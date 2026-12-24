@@ -20,7 +20,7 @@ class ustring;
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 class DocumentUndo {
 public:
@@ -92,6 +92,6 @@ public:
     };
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_SP_DOCUMENT_UNDO_H

@@ -34,73 +34,73 @@ namespace ActionsPaths {
 
 // App-level actions
 
-void object_path_union(Inkscape::Selection* selection) {
+void object_path_union(Linea::Selection* selection) {
     selection->removeLPESRecursive(true);
     selection->unlinkRecursive(true);
     selection->pathUnion();
 }
 
-void select_path_difference(Inkscape::Selection* selection) {
+void select_path_difference(Linea::Selection* selection) {
     selection->removeLPESRecursive(true);
     selection->unlinkRecursive(true);
     selection->pathDiff();
 }
 
-void select_path_intersection(Inkscape::Selection* selection) {
+void select_path_intersection(Linea::Selection* selection) {
     selection->removeLPESRecursive(true);
     selection->unlinkRecursive(true);
     selection->pathIntersect();
 }
 
-void select_path_exclusion(Inkscape::Selection* selection) {
+void select_path_exclusion(Linea::Selection* selection) {
     selection->removeLPESRecursive(true);
     selection->unlinkRecursive(true);
     selection->pathSymDiff();
 }
 
-void select_path_division(Inkscape::Selection* selection) {
+void select_path_division(Linea::Selection* selection) {
     selection->removeLPESRecursive(true);
     selection->unlinkRecursive(true);
     selection->pathCut();
 }
 
-void select_path_cut(Inkscape::Selection* selection) {
+void select_path_cut(Linea::Selection* selection) {
     selection->removeLPESRecursive(true);
     selection->unlinkRecursive(true);
     selection->pathSlice();
 }
 
-void select_path_combine(Inkscape::Selection* selection) {
+void select_path_combine(Linea::Selection* selection) {
     selection->unlinkRecursive(true);
     selection->combine();
 }
 
-void select_path_break_apart(Inkscape::Selection* selection) {
+void select_path_break_apart(Linea::Selection* selection) {
     selection->breakApart();
 }
 
-void select_path_split(Inkscape::Selection* selection) {
+void select_path_split(Linea::Selection* selection) {
     selection->breakApart(false, false);
 }
 
-void select_path_fracture(Inkscape::Selection* selection) {
-    auto boolean_builder = Inkscape::BooleanBuilder(selection);
+void select_path_fracture(Linea::Selection* selection) {
+    auto boolean_builder = Linea::BooleanBuilder(selection);
     selection->setList(boolean_builder.shape_commit(true, true));
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Fracture"), INKSCAPE_ICON("path-fracture"));
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Fracture"), INKSCAPE_ICON("path-fracture"));
 }
 
-void select_path_flatten(Inkscape::Selection* selection) {
+void select_path_flatten(Linea::Selection* selection) {
     selection->strokesToPaths(false, true);
-    auto boolean_builder = Inkscape::BooleanBuilder(selection, true);
+    auto boolean_builder = Linea::BooleanBuilder(selection, true);
     selection->setList(boolean_builder.shape_commit(true, true));
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Flatten"), INKSCAPE_ICON("path-flatten"));
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Flatten"), INKSCAPE_ICON("path-flatten"));
 }
 
-void fill_between_paths(Inkscape::Selection* selection) {
+void fill_between_paths(Linea::Selection* selection) {
     selection->fillBetweenMany();
 }
 
-void select_path_simplify(Inkscape::Selection* selection) {
+void select_path_simplify(Linea::Selection* selection) {
     selection->simplifyPaths();
 }
 
@@ -173,11 +173,11 @@ void select_path_reverse(SPDesktop* desktop) {
         return;
     }
 
-    Inkscape::SelectionHelper::reverse(desktop);
+    Linea::SelectionHelper::reverse(desktop);
 }
 
 void set_shape_builder_mode(int value, SPDesktop* /*desktop*/) {
-    Inkscape::Preferences* pref = Inkscape::Preferences::get();
+    Linea::Preferences* pref = Linea::Preferences::get();
     pref->setInt("/tools/booleans/mode", value);
 }
 
@@ -191,7 +191,7 @@ void shape_builder_mode_delete(SPDesktop* desktop) {
 
 const Glib::ustring SECTION = NC_("Action Section", "Path");
 
-static auto path_selection_actions = std::to_array<ActionSpec<Inkscape::Selection*>>({
+static auto path_selection_actions = std::to_array<ActionSpec<Linea::Selection*>>({
     // clang-format off
     {"path-union",              N_("Union"),                    SECTION, N_("Create union of selected paths"), "path-union", object_path_union},
     {"path-difference",         N_("Difference"),               SECTION, N_("Create difference of selected paths (bottom minus top)"), "path-difference", select_path_difference},
@@ -224,9 +224,9 @@ static auto path_desktop_actions = std::to_array<ActionSpec<SPDesktop*>>({
 static auto shape_builder_mode_actions = std::to_array<ActionSpec<SPDesktop*>>({
     // clang-format off
     {"shapebuilder-additive-mode",    N_("Shape Builder: Add"),    SECTION, N_("Add shapes by clicking or clicking and dragging"), "shapebuilder-additive-mode", shape_builder_mode_add,
-        [](SPDesktop*) { return Inkscape::Preferences::get()->getInt("/tools/booleans/mode", 0) == 0; }},
+        [](SPDesktop*) { return Linea::Preferences::get()->getInt("/tools/booleans/mode", 0) == 0; }},
     {"shapebuilder-subtractive-mode", N_("Shape Builder: Delete"), SECTION, N_("Remove shapes by clicking or clicking and dragging"), "shapebuilder-subtractive-mode", shape_builder_mode_delete,
-        [](SPDesktop*) { return Inkscape::Preferences::get()->getInt("/tools/booleans/mode", 0) != 0; }},
+        [](SPDesktop*) { return Linea::Preferences::get()->getInt("/tools/booleans/mode", 0) != 0; }},
     // clang-format on
 });
 
@@ -241,13 +241,13 @@ void add_actions_path(LineaApplication* app) {
     registry.registerActions(app, path_desktop_actions);
     registry.registerActions(app, shape_builder_mode_actions, /*radioGroup=*/true);
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     bool replace = prefs->getBool("/tools/booleans/replace", true);
 
     auto replace_action = registry.createBoolAction(
         ActionSpec<>{"shape-builder-replace", N_("Replace Objects"), SECTION,
                      N_("Remove selected objects when shape building is completed"), nullptr},
-        [](bool checked) { Inkscape::Preferences::get()->setBool("/tools/booleans/replace", checked); },
-        []() -> bool { return Inkscape::Preferences::get()->getBool("/tools/booleans/replace", true); }, replace);
+        [](bool checked) { Linea::Preferences::get()->setBool("/tools/booleans/replace", checked); },
+        []() -> bool { return Linea::Preferences::get()->getBool("/tools/booleans/replace", true); }, replace);
     app->get_active_window()->addAction(replace_action);
 }

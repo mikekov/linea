@@ -9,13 +9,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_MANIPULATOR_H
-#define INKSCAPE_UI_TOOL_MANIPULATOR_H
+#ifndef LINEA_UI_TOOL_MANIPULATOR_H
+#define LINEA_UI_TOOL_MANIPULATOR_H
 
 #include "ui/tools/tool-base.h"
 
 class SPDesktop;
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 class ControlPointSelection;
@@ -31,7 +31,7 @@ public:
     virtual ~Manipulator() = default;
 
     /// Handle input event. Returns true if handled.
-    virtual bool event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) = 0;
+    virtual bool event(Linea::UI::Tools::ToolBase* tool, const CanvasEvent& event) = 0;
     SPDesktop* const _desktop;
 };
 
@@ -55,6 +55,6 @@ protected:
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOL_MANIPULATOR_H
+#endif // LINEA_UI_TOOL_MANIPULATOR_H

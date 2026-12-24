@@ -17,8 +17,8 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
-using Inkscape::UI::Tools::MeasureTool;
+using Linea::Preferences;
+using Linea::UI::Tools::MeasureTool;
 
 MeasureWidget::MeasureWidget(QWidget* parent)
     : QWidget(parent)
@@ -75,11 +75,11 @@ void MeasureWidget::setDesktop(SPDesktop* desktop) {
     }
 }
 
-Inkscape::UI::Tools::MeasureTool* MeasureWidget::getMeasureTool() const {
+Linea::UI::Tools::MeasureTool* MeasureWidget::getMeasureTool() const {
     if (!_desktop) {
         return nullptr;
     }
-    return dynamic_cast<Inkscape::UI::Tools::MeasureTool*>(_desktop->getTool());
+    return dynamic_cast<Linea::UI::Tools::MeasureTool*>(_desktop->getTool());
 }
 
 void MeasureWidget::showOptionsPopup() {

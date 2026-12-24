@@ -8,7 +8,7 @@
 #include "display/cairo-utils.h"
 #include "libnrtype/font-instance.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 void draw_glyph(const draw_glyph_params& params) {
     if (params.rect.hasZeroArea()) return;
@@ -111,4 +111,4 @@ void draw_glyph(const draw_glyph_params& params) {
     ctx->restore();
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

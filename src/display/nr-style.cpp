@@ -20,7 +20,7 @@
 #include "object/sp-paint-server.h"
 #include "style.h"
 
-namespace Inkscape {
+namespace Linea {
 
 void NRStyleData::Paint::clear() {
     server.reset();
@@ -329,8 +329,8 @@ NRStyleData::NRStyleData(const SPStyle* style, const FillStrokePaints& context_p
     text_direction = style->direction.as_enum();
 }
 
-auto NRStyle::preparePaint(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc, const Geom::IntRect& area,
-                           const Geom::OptRect& paintbox, const Inkscape::DrawingPattern* pattern,
+auto NRStyle::preparePaint(Linea::DrawingContext& dc, Linea::RenderContext& rc, const Geom::IntRect& area,
+                           const Geom::OptRect& paintbox, const Linea::DrawingPattern* pattern,
                            const NRStyleData::Paint& paint, const CachedPattern& cp) const -> CairoPatternUniqPtr {
     if (paint.type == NRStyleData::PaintType::SERVER && pattern) {
         // If a DrawingPattern, then always regenerate the pattern, because it may depend on 'area'.
@@ -369,41 +369,41 @@ void NRStyle::set(NRStyleData&& data_) {
     invalidate();
 }
 
-auto NRStyle::prepareFill(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc, const Geom::IntRect& area,
-                          const Geom::OptRect& paintbox, const Inkscape::DrawingPattern* pattern) const
+auto NRStyle::prepareFill(Linea::DrawingContext& dc, Linea::RenderContext& rc, const Geom::IntRect& area,
+                          const Geom::OptRect& paintbox, const Linea::DrawingPattern* pattern) const
     -> CairoPatternUniqPtr {
     return preparePaint(dc, rc, area, paintbox, pattern, data.fill, fill_pattern);
 }
 
-auto NRStyle::prepareStroke(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc, const Geom::IntRect& area,
-                            const Geom::OptRect& paintbox, const Inkscape::DrawingPattern* pattern) const
+auto NRStyle::prepareStroke(Linea::DrawingContext& dc, Linea::RenderContext& rc, const Geom::IntRect& area,
+                            const Geom::OptRect& paintbox, const Linea::DrawingPattern* pattern) const
     -> CairoPatternUniqPtr {
     return preparePaint(dc, rc, area, paintbox, pattern, data.stroke, stroke_pattern);
 }
 
-auto NRStyle::prepareTextDecorationFill(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc,
+auto NRStyle::prepareTextDecorationFill(Linea::DrawingContext& dc, Linea::RenderContext& rc,
                                         const Geom::IntRect& area, const Geom::OptRect& paintbox,
-                                        const Inkscape::DrawingPattern* pattern) const -> CairoPatternUniqPtr {
+                                        const Linea::DrawingPattern* pattern) const -> CairoPatternUniqPtr {
     return preparePaint(dc, rc, area, paintbox, pattern, data.text_decoration_fill, text_decoration_fill_pattern);
 }
 
-auto NRStyle::prepareTextDecorationStroke(Inkscape::DrawingContext& dc, Inkscape::RenderContext& rc,
+auto NRStyle::prepareTextDecorationStroke(Linea::DrawingContext& dc, Linea::RenderContext& rc,
                                           const Geom::IntRect& area, const Geom::OptRect& paintbox,
-                                          const Inkscape::DrawingPattern* pattern) const -> CairoPatternUniqPtr {
+                                          const Linea::DrawingPattern* pattern) const -> CairoPatternUniqPtr {
     return preparePaint(dc, rc, area, paintbox, pattern, data.text_decoration_stroke, text_decoration_stroke_pattern);
 }
 
-void NRStyle::applyFill(Inkscape::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
+void NRStyle::applyFill(Linea::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
     dc.setSource(cp.get());
     dc.setFillRule(data.fill_rule);
 }
 
-void NRStyle::applyTextDecorationFill(Inkscape::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
+void NRStyle::applyTextDecorationFill(Linea::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
     dc.setSource(cp.get());
     // Fill rule does not matter, no intersections.
 }
 
-void NRStyle::applyStroke(Inkscape::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
+void NRStyle::applyStroke(Linea::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
     dc.setSource(cp.get());
     if (data.hairline) {
         dc.setHairline();
@@ -416,7 +416,7 @@ void NRStyle::applyStroke(Inkscape::DrawingContext& dc, const CairoPatternUniqPt
     dc.setDash(data.dash, data.dash_offset);
 }
 
-void NRStyle::applyTextDecorationStroke(Inkscape::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
+void NRStyle::applyTextDecorationStroke(Linea::DrawingContext& dc, const CairoPatternUniqPtr& cp) const {
     dc.setSource(cp.get());
     if (data.hairline) {
         dc.setHairline();
@@ -437,4 +437,4 @@ void NRStyle::invalidate() {
     text_decoration_stroke_pattern.reset();
 }
 
-} // namespace Inkscape
+} // namespace Linea

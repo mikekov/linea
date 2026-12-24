@@ -7,7 +7,7 @@
 #include "document.h"
 #include "object/sp-grid.h"
 
-namespace Inkscape {
+namespace Linea {
 
 void change_grid_type(SPGrid* grid, GridType type) {
     if (!grid || !grid->document || grid->getType() == type) return;
@@ -45,4 +45,4 @@ void change_perspective_grid_parameter(SPGrid* grid, PerspectiveGridParameter pa
     DocumentUndo::done(grid->document, RC_("Undo", "Change perspective grid"), "");
 }
 
-} // namespace Inkscape
+} // namespace Linea

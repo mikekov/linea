@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void Emboss::applyEffect(Magick::Image* image) {
     image->emboss(_radius, _sigma);
 }
 
-void Emboss::refreshParameters(Inkscape::Extension::Effect* module) {
+void Emboss::refreshParameters(Linea::Extension::Effect* module) {
     _radius = module->get_param_float("radius");
     _sigma = module->get_param_float("sigma");
 }
@@ -32,7 +32,7 @@ void Emboss::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Emboss::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Emboss") "</name>\n"
             "<id>org.inkscape.effect.bitmap.emboss</id>\n"
@@ -52,4 +52,4 @@ void Emboss::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

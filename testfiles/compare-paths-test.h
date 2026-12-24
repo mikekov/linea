@@ -22,7 +22,7 @@
 #include "svg/svg.h"
 #include "util/numeric/converters.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 /* This class allow test LPE's. To make possible in latest release of Inkscape
  * LPE is not updated on load (if in the future any do we must take account) so we load

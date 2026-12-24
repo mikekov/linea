@@ -16,7 +16,7 @@
 
 #include "object/sp-object.h"
 
-namespace Inkscape {
+namespace Linea {
 
 ObjectHierarchy::ObjectHierarchy(SPObject* top) {
     if (top) {
@@ -173,4 +173,4 @@ void ObjectHierarchy::_detach(ObjectHierarchy::Record& rec) {
     sp_object_unref(rec.object, nullptr);
 }
 
-} // namespace Inkscape
+} // namespace Linea

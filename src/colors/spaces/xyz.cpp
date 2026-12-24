@@ -18,7 +18,7 @@
 
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Print the color to a CSS Color module 4 xyz-d65 color.
@@ -43,9 +43,9 @@ std::string XYZ50::toString(std::span<const double> values, bool opacity) const 
 /**
  * Return the XYZ D50 color profile
  */
-const std::shared_ptr<Inkscape::Colors::CMS::Profile> XYZ50::getProfile() const {
+const std::shared_ptr<Linea::Colors::CMS::Profile> XYZ50::getProfile() const {
     static std::shared_ptr<Colors::CMS::Profile> xyz_profile = Colors::CMS::Profile::create_xyz50();
     return xyz_profile;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

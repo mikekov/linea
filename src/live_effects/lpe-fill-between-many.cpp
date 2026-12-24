@@ -17,7 +17,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<Filllpemethod> FilllpemethodData[] = {
@@ -88,7 +88,7 @@ void LPEFillBetweenMany::doBeforeEffect(const SPLPEItem* lpeitem) {
 void LPEFillBetweenMany::transform_multiply_nested(const Geom::Affine& postmul) {
     if (is_visible && sp_lpe_item->pathEffectsEnabled() && !isOnClipboard() && !postmul.isIdentity()) {
         SPDesktop* desktop = SP_ACTIVE_DESKTOP;
-        Inkscape::Selection* selection = nullptr;
+        Linea::Selection* selection = nullptr;
         if (desktop) {
             selection = desktop->getSelection();
         }
@@ -274,4 +274,4 @@ void LPEFillBetweenMany::doEffect(Geom::PathVector& curve) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

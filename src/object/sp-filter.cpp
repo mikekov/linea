@@ -79,7 +79,7 @@ SPFilter::SPFilter()
 
 SPFilter::~SPFilter() = default;
 
-void SPFilter::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFilter::build(SPDocument* document, Linea::XML::Node* repr) {
     // Read values of key attributes from XML nodes into object.
     readAttr(SPAttr::STYLE); // struct not derived from SPItem, we need to do this ourselves.
     readAttr(SPAttr::FILTERUNITS);
@@ -171,8 +171,8 @@ void SPFilter::set(SPAttr key, const char* value) {
         case SPAttr::XLINK_HREF:
             if (value) {
                 try {
-                    href->attach(Inkscape::URI(value));
-                } catch (const Inkscape::BadURIException& e) {
+                    href->attach(Linea::URI(value));
+                } catch (const Linea::BadURIException& e) {
                     g_warning("%s", e.what());
                     href->detach();
                 }
@@ -241,14 +241,14 @@ void SPFilter::modified(unsigned flags) {
     }
 }
 
-Inkscape::XML::Node* SPFilter::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPFilter::write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) {
     // Original from sp-item-group.cpp
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (!repr) {
             repr = doc->createElement("svg:filter");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
         for (auto& child : children) {
             auto crepr = child.updateRepr(doc, nullptr, flags);
             if (crepr) {
@@ -258,7 +258,7 @@ Inkscape::XML::Node* SPFilter::write(Inkscape::XML::Document* doc, Inkscape::XML
 
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {
@@ -327,7 +327,7 @@ Inkscape::XML::Node* SPFilter::write(Inkscape::XML::Document* doc, Inkscape::XML
 
     if (href->getURI()) {
         auto uri_string = href->getURI()->str();
-        auto href_key = Inkscape::getHrefAttribute(*repr).first;
+        auto href_key = Linea::getHrefAttribute(*repr).first;
         repr->setAttributeOrRemoveIfEmpty(href_key, uri_string);
     }
 
@@ -419,7 +419,7 @@ Geom::Rect SPFilter::get_automatic_filter_region(const SPItem* item) const {
 }
 
 static bool preserves_transparent_alpha(const SPFeComponentTransfer& transfer) {
-    using namespace Inkscape::Filters;
+    using namespace Linea::Filters;
     const SPFeFuncNode* alpha = nullptr;
     for (const auto& child : transfer.children) {
         if (auto node = cast<SPFeFuncNode>(&child); node && node->channel == SPFeFuncNode::A) {
@@ -448,7 +448,7 @@ static bool preserves_transparent_alpha(const SPFeComponentTransfer& transfer) {
 
 Geom::OptRect SPFilter::output_bounds(const Geom::OptRect& source, const Geom::Rect& item_bbox,
                                     const Geom::Rect& filter_region) {
-    using namespace Inkscape::Filters;
+    using namespace Linea::Filters;
     if (filter_region.width() <= 0 || filter_region.height() <= 0) return {};
 
     ensure_slots();
@@ -604,7 +604,7 @@ bool SPFilter::valid_for(const SPObject* obj) const {
     return true;
 }
 
-void SPFilter::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPFilter::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObject::child_added(child, ref);
 
     if (auto f = cast<SPFilterPrimitive>(get_child_by_repr(child))) {
@@ -616,7 +616,7 @@ void SPFilter::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref)
     invalidate_slots();
 }
 
-void SPFilter::remove_child(Inkscape::XML::Node* child) {
+void SPFilter::remove_child(Linea::XML::Node* child) {
     if (auto f = cast<SPFilterPrimitive>(get_child_by_repr(child))) {
         for (auto& v : views) {
             f->hide(v.item);
@@ -628,7 +628,7 @@ void SPFilter::remove_child(Inkscape::XML::Node* child) {
     invalidate_slots();
 }
 
-void SPFilter::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr, Inkscape::XML::Node* new_repr) {
+void SPFilter::order_changed(Linea::XML::Node* child, Linea::XML::Node* old_repr, Linea::XML::Node* new_repr) {
     SPObject::order_changed(child, old_repr, new_repr);
     invalidate_slots();
 }
@@ -652,8 +652,8 @@ void SPFilter::ensure_slots() {
     }
 }
 
-std::unique_ptr<Inkscape::Filters::Filter> SPFilter::build_renderer(Inkscape::DrawingItem* item) {
-    auto nr_filter = std::make_unique<Inkscape::Filters::Filter>(primitive_count());
+std::unique_ptr<Linea::Filters::Filter> SPFilter::build_renderer(Linea::DrawingItem* item) {
+    auto nr_filter = std::make_unique<Linea::Filters::Filter>(primitive_count());
 
     ensure_slots();
 
@@ -715,7 +715,7 @@ Glib::ustring SPFilter::get_new_result_name() const {
     return "result" + Glib::Ascii::dtostr(largest + 1);
 }
 
-void SPFilter::show(Inkscape::DrawingItem* item, size_t slot) {
+void SPFilter::show(Linea::DrawingItem* item, size_t slot) {
     views.push_back({item, slot});
 
     for (auto& c : children) {
@@ -727,7 +727,7 @@ void SPFilter::show(Inkscape::DrawingItem* item, size_t slot) {
     item->setFilterRenderer(slot, build_renderer(item));
 }
 
-void SPFilter::hide(Inkscape::DrawingItem* item, size_t slot) {
+void SPFilter::hide(Linea::DrawingItem* item, size_t slot) {
     auto it = std::find_if(views.begin(), views.end(),
                            [item, slot](auto& v) { return v.item == item && v.slot == slot; });
     assert(it != views.end());

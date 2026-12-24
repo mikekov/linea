@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_CALLIGRAPHIC_TOOL_H
-#define INKSCAPE_UI_TOOLS_CALLIGRAPHIC_TOOL_H
+#ifndef LINEA_UI_TOOLS_CALLIGRAPHIC_TOOL_H
+#define LINEA_UI_TOOLS_CALLIGRAPHIC_TOOL_H
 
 /*
  * Handwriting-like drawing mode
@@ -28,7 +28,7 @@
 class SPItem;
 class Path;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemBpath;
 struct ExtendedInput;
@@ -80,6 +80,6 @@ private:
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOLS_CALLIGRAPHIC_TOOL_H
+#endif // LINEA_UI_TOOLS_CALLIGRAPHIC_TOOL_H

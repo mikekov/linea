@@ -34,9 +34,9 @@ public:
     int getFaceId();
     static Box3DSide* createBox3DSide(SPBox3D* box);
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     void update(SPCtx* ctx, unsigned int flags) override;
 
@@ -48,7 +48,7 @@ public:
 
     Persp3D* perspective() const;
 
-    Inkscape::XML::Node* convert_to_path() const;
+    Linea::XML::Node* convert_to_path() const;
 };
 
 #endif // SEEN_BOX3D_SIDE_H

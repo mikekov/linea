@@ -22,7 +22,7 @@
 #include "object/filters/sp-filter-primitive.h"   // for SPFilterPrimitive
 #include "object/sp-object.h"                     // for SPObject, SP_OBJ...
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -30,19 +30,19 @@ class FilterPrimitive;
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeComponentTransfer::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeComponentTransfer::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
     document->addResource("feComponentTransfer", this);
 }
 
-void SPFeComponentTransfer::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPFeComponentTransfer::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPFilterPrimitive::child_added(child, ref);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeComponentTransfer::remove_child(Inkscape::XML::Node* child) {
+void SPFeComponentTransfer::remove_child(Linea::XML::Node* child) {
     SPFilterPrimitive::remove_child(child);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
@@ -64,9 +64,9 @@ void SPFeComponentTransfer::modified(unsigned flags) {
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive>
-SPFeComponentTransfer::build_renderer(Inkscape::DrawingItem*) const {
-    auto componenttransfer = std::make_unique<Inkscape::Filters::FilterComponentTransfer>();
+std::unique_ptr<Linea::Filters::FilterPrimitive>
+SPFeComponentTransfer::build_renderer(Linea::DrawingItem*) const {
+    auto componenttransfer = std::make_unique<Linea::Filters::FilterComponentTransfer>();
     build_renderer_common(componenttransfer.get());
 
     bool set[4] = {false, false, false, false};
@@ -110,7 +110,7 @@ nested_break:;
     // Set any types not explicitly set to the identity transform
     for (int i = 0; i < 4; i++) {
         if (!set[i]) {
-            componenttransfer->type[i] = Inkscape::Filters::COMPONENTTRANSFER_TYPE_IDENTITY;
+            componenttransfer->type[i] = Linea::Filters::COMPONENTTRANSFER_TYPE_IDENTITY;
         }
     }
 

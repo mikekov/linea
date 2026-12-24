@@ -66,7 +66,7 @@ public:
 
     char* sourceHref;
     SPUseReference* sourceRef;
-    Inkscape::XML::Node* sourceRepr; ///< the repr associated with that id
+    Linea::XML::Node* sourceRepr; ///< the repr associated with that id
     SPItem* sourceObject;
 
     sigc::connection _modified_connection;
@@ -74,14 +74,14 @@ public:
     sigc::connection _changed_connection;
     sigc::connection _transformed_connection;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, unsigned flags) override;
     void release() override;
 
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
     const char* displayName() const override;
     const char* typeName() const override;
     char* description() const override;

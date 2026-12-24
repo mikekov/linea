@@ -16,7 +16,7 @@
 
 #include "colors/color.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
 namespace Space {
 class AnySpace;
@@ -105,6 +105,6 @@ private:
     bool _blocked = false;
 };
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif

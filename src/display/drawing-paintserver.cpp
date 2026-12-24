@@ -7,23 +7,23 @@
 #include "colors/color.h"
 #include "object/sp-paint-server.h"
 
-namespace Inkscape {
+namespace Linea {
 
-std::unique_ptr<Inkscape::DrawingPaintServer> create_drawing_paintserver(SPPaintServer* ps) {
+std::unique_ptr<Linea::DrawingPaintServer> create_drawing_paintserver(SPPaintServer* ps) {
     switch (ps->getPaintType()) {
         case PaintServerType::SOLID_COLOR:
-            return std::make_unique<Inkscape::DrawingSolidColor>(ps->getSolidColor());
+            return std::make_unique<Linea::DrawingSolidColor>(ps->getSolidColor());
             break;
         case PaintServerType::LINEAR_GRADIENT:
-            return std::make_unique<Inkscape::DrawingLinearGradient>(
+            return std::make_unique<Linea::DrawingLinearGradient>(
                 ps->getSpread(), ps->getUnits(), ps->getGradientTransform(), ps->getGradientVector());
             break;
         case PaintServerType::RADIAL_GRADIENT:
-            return std::make_unique<Inkscape::DrawingRadialGradient>(
+            return std::make_unique<Linea::DrawingRadialGradient>(
                 ps->getSpread(), ps->getUnits(), ps->getGradientTransform(), ps->getGradientVector());
             break;
         case PaintServerType::MESH_GRADIENT:
-            return std::make_unique<Inkscape::DrawingMeshGradient>(ps->getSpread(), ps->getUnits(),
+            return std::make_unique<Linea::DrawingMeshGradient>(ps->getSpread(), ps->getUnits(),
                                                                    ps->getGradientTransform(), ps->getGradientMesh());
             break;
     }
@@ -203,4 +203,4 @@ cairo_pattern_t* DrawingMeshGradient::create_pattern(cairo_t*, const Geom::OptRe
     return pat;
 }
 
-} // namespace Inkscape
+} // namespace Linea

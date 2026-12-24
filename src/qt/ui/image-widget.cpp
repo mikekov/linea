@@ -43,17 +43,17 @@
 #include "util/format_size.h"
 #include "xml/href-attribute-helper.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 namespace Linea::UI {
 
 namespace {
 
-QPixmap draw_preview(const Inkscape::Pixbuf* image, double alpha, int width, int height, double device_scale,
+QPixmap draw_preview(const Linea::Pixbuf* image, double alpha, int width, int height, double device_scale,
                      const QColor& background) {
     if (!image) return {};
 
-    QImage src = Inkscape::UI::cairo_surface_to_qimage(image->getSurfaceRaw());
+    QImage src = Linea::UI::cairo_surface_to_qimage(image->getSurfaceRaw());
     if (src.isNull()) return {};
 
     // minify to fit within width x height, preserving aspect ratio (smooth bilinear)
@@ -79,12 +79,12 @@ QPixmap draw_preview(const Inkscape::Pixbuf* image, double alpha, int width, int
 
 // Save 'pixbuf' image into a file. The format is inferred from the filename
 // extension by Qt's image writer (Qt replacement for gdk_pixbuf_save).
-bool save_png(const QString& fname, const Inkscape::Pixbuf* pixbuf) {
+bool save_png(const QString& fname, const Linea::Pixbuf* pixbuf) {
     if (fname.isEmpty() || !pixbuf) return false;
 
-    Inkscape::Pixbuf image(*pixbuf);
+    Linea::Pixbuf image(*pixbuf);
     // Cairo stores premultiplied ARGB32, which maps onto QImage directly.
-    image.ensurePixelFormat(Inkscape::Pixbuf::PF_CAIRO);
+    image.ensurePixelFormat(Linea::Pixbuf::PF_CAIRO);
 
     // QImage wraps the buffer without copying; 'image' outlives the save() call.
     QImage qimage(image.pixels(), image.width(), image.height(), image.rowstride(),
@@ -166,7 +166,7 @@ void ImageWidget::bind(Linea::Props::Binder& binder) {
         if (e.image_embedded.is_single() && e.image_embedded.value()) {
             ost << _("Embedded");
             if (e.image_data_size.is_single()) {
-                ost << " (" << Inkscape::Util::format_file_size(e.image_data_size.value()) << ")";
+                ost << " (" << Linea::Util::format_file_size(e.image_data_size.value()) << ")";
             }
             ost << '\n';
         } else if (e.image_linked.is_single() && e.image_linked.value()) {
@@ -221,7 +221,7 @@ void ImageWidget::setImage(SPImage* image) {
     update(image ? image->pixbuf : nullptr, opacity);
 }
 
-void ImageWidget::update(std::shared_ptr<const Inkscape::Pixbuf> pixbuf, double opacity) {
+void ImageWidget::update(std::shared_ptr<const Linea::Pixbuf> pixbuf, double opacity) {
     if (pixbuf != _pixbuf || _imageOpacity != opacity) {
         _pixbuf = pixbuf;
         _imageOpacity = opacity;
@@ -258,7 +258,7 @@ void ImageWidget::onChangeImage() {
 
     char* uri = g_filename_to_uri(file.toUtf8().constData(), nullptr, nullptr);
     if (!uri) return;
-    Inkscape::setHrefAttribute(*_image->getRepr(), uri);
+    Linea::setHrefAttribute(*_image->getRepr(), uri);
     g_free(uri);
 
     // SPImage modifies size when href changes; trigger it now before undo concludes
@@ -284,7 +284,7 @@ void ImageWidget::onEmbed() {
     if (_update.pending() || !_image || !_image->pixbuf) return;
 
     // embed image in the current document
-    Inkscape::Pixbuf copy(*_image->pixbuf);
+    Linea::Pixbuf copy(*_image->pixbuf);
     sp_embed_image(_image->getRepr(), &copy);
     DocumentUndo::done(_image->document, RC_("Undo", "Embed image"), INKSCAPE_ICON("selection-make-bitmap-copy"));
 }
@@ -294,7 +294,7 @@ void ImageWidget::onTrace() {
 
     // Build a BitmapView from the pixbuf's cairo surface (ARGB32 premultiplied).
     auto pb = _image->pixbuf.get();
-    Inkscape::Trace::BitmapView bmp{pb->width(), pb->height(), pb->rowstride(), pb->pixels()};
+    Linea::Trace::BitmapView bmp{pb->width(), pb->height(), pb->rowstride(), pb->pixels()};
 
     // Lazily create the trace panel (reused across popups).
     if (!_tracePanel) {
@@ -302,7 +302,7 @@ void ImageWidget::onTrace() {
         connect(_tracePanel, &TracePanel::traceRequested, this, [this] {
             _traceFuture.cancel();
             auto engine = _tracePanel->takeEngine();
-            _traceFuture = Inkscape::Trace::trace(
+            _traceFuture = Linea::Trace::trace(
                 std::move(engine), _tracePanel->sioxEnabled(),
                 [this](double frac) { _tracePanel->setTraceProgress(frac); },
                 [this] { _tracePanel->setTraceComplete(); });
@@ -310,7 +310,7 @@ void ImageWidget::onTrace() {
         connect(_tracePanel, &TracePanel::previewRequested, this, [this] {
             _previewFuture.cancel();
             auto engine = _tracePanel->takeEngine();
-            _previewFuture = Inkscape::Trace::preview(std::move(engine), _tracePanel->sioxEnabled(),
+            _previewFuture = Linea::Trace::preview(std::move(engine), _tracePanel->sioxEnabled(),
                                                       [this](QImage img) { _tracePanel->setPreview(std::move(img)); });
         });
         connect(_tracePanel, &TracePanel::traceAborted, this, [this] { _traceFuture.cancel(); });

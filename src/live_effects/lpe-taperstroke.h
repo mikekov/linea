@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_TAPERSTROKE_H
-#define INKSCAPE_LPE_TAPERSTROKE_H
+#ifndef LINEA_LPE_TAPERSTROKE_H
+#define LINEA_LPE_TAPERSTROKE_H
 
 #include "live_effects/effect.h"
 #include "live_effects/parameter/enum.h"
@@ -18,7 +18,7 @@
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/scalararray.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace TpS {
@@ -67,6 +67,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

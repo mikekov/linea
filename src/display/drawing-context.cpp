@@ -15,7 +15,7 @@
 #include "display/cairo-utils.h"
 #include "display/drawing-surface.h"
 
-namespace Inkscape {
+namespace Linea {
 
 using Geom::X;
 using Geom::Y;
@@ -137,4 +137,4 @@ Geom::Rect DrawingContext::targetLogicalBounds() const {
     return ret;
 }
 
-} // end namespace Inkscape
+} // end namespace Linea

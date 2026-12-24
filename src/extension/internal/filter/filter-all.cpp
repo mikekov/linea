@@ -23,7 +23,7 @@
 #include "textures.h"
 #include "transparency.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -122,4 +122,4 @@ void Filter::filters_all() {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

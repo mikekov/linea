@@ -20,9 +20,9 @@
 #include "document.h"   // for SPDocument
 #include "xml/node.h"   // for Node
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 struct Document;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 SPFeSpotLight::SPFeSpotLight()
     : x(0)
@@ -44,7 +44,7 @@ SPFeSpotLight::SPFeSpotLight()
 
 SPFeSpotLight::~SPFeSpotLight() = default;
 
-void SPFeSpotLight::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeSpotLight::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     readAttr(SPAttr::X);
@@ -120,7 +120,7 @@ void SPFeSpotLight::set(SPAttr key, const char* value) {
     }
 }
 
-Inkscape::XML::Node* SPFeSpotLight::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPFeSpotLight::write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) {
     if (!repr) {
         repr = getRepr()->duplicate(doc);
     }

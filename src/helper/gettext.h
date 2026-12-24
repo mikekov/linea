@@ -13,10 +13,10 @@
 #ifndef SEEN_GETTEXT_HELPER_H
 #define SEEN_GETTEXT_HELPER_H
 
-namespace Inkscape {
+namespace Linea {
 void initialize_gettext();
 void bind_textdomain_codeset_utf8();
 void bind_textdomain_codeset_console();
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_GETTEXT_HELPER_H

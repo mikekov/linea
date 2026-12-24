@@ -31,10 +31,10 @@ public:
     // SVGLength ty[4];  // Tensor points
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
     void modified(unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 };
 
 #endif /* !SEEN_SP_MESHPATCH_H */

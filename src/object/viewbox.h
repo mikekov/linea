@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_VIEWBOX_H
-#define SEEN_INKSCAPE_VIEWBOX_H
+#ifndef SEEN_LINEA_VIEWBOX_H
+#define SEEN_LINEA_VIEWBOX_H
 
 /*
  * viewBox helper class, common code used by root, symbol, marker, pattern, image, view
@@ -19,9 +19,9 @@
 #include <glib.h>
 #include <2geom/rect.h>
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 class SPItemCtx;
 
@@ -43,8 +43,8 @@ public:
 
     void set_viewBox(const gchar* value);
     void set_preserveAspectRatio(const gchar* value);
-    void write_viewBox(Inkscape::XML::Node* repr) const;
-    void write_preserveAspectRatio(Inkscape::XML::Node* repr) const;
+    void write_viewBox(Linea::XML::Node* repr) const;
+    void write_preserveAspectRatio(Linea::XML::Node* repr) const;
 
     /* Viewbox fit transform without touching c2p */
     Geom::Affine viewbox_transform(const Geom::Rect& in, double scale_none = 1.0) const;

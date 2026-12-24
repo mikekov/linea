@@ -9,7 +9,7 @@
 
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Print the Lch color to a CSS string.
@@ -37,4 +37,4 @@ bool Lch::Parser::parse(std::istringstream& ss, ChannelVector& output) const {
            && end;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -24,7 +24,7 @@ void Raise::applyEffect(Magick::Image* image) {
     image->raise(geometry, _raisedFlag);
 }
 
-void Raise::refreshParameters(Inkscape::Extension::Effect* module) {
+void Raise::refreshParameters(Linea::Extension::Effect* module) {
     _width = module->get_param_int("width");
     _height = module->get_param_int("height");
     _raisedFlag = module->get_param_bool("raisedFlag");
@@ -34,7 +34,7 @@ void Raise::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Raise::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Raise") "</name>\n"
             "<id>org.inkscape.effect.bitmap.raise</id>\n"
@@ -55,4 +55,4 @@ void Raise::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

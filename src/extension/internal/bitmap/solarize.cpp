@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -25,7 +25,7 @@ void Solarize::applyEffect(Magick::Image* image) {
     image->solarize(_factor * 655.35);
 }
 
-void Solarize::refreshParameters(Inkscape::Extension::Effect* module) {
+void Solarize::refreshParameters(Linea::Extension::Effect* module) {
     _factor = module->get_param_float("factor");
 }
 
@@ -33,7 +33,7 @@ void Solarize::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Solarize::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Solarize") "</name>\n"
             "<id>org.inkscape.effect.bitmap.solarize</id>\n"
@@ -52,4 +52,4 @@ void Solarize::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

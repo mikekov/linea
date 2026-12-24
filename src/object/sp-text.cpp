@@ -72,7 +72,7 @@ SPText::~SPText() {
     }
 };
 
-void SPText::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPText::build(SPDocument* doc, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::X);
     this->readAttr(SPAttr::Y);
     this->readAttr(SPAttr::DX);
@@ -126,13 +126,13 @@ void SPText::set(SPAttr key, const gchar* value) {
     }
 }
 
-void SPText::child_added(Inkscape::XML::Node* rch, Inkscape::XML::Node* ref) {
+void SPText::child_added(Linea::XML::Node* rch, Linea::XML::Node* ref) {
     SPItem::child_added(rch, ref);
 
     this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_TEXT_CONTENT_MODIFIED_FLAG | SP_TEXT_LAYOUT_MODIFIED_FLAG);
 }
 
-void SPText::remove_child(Inkscape::XML::Node* rch) {
+void SPText::remove_child(Linea::XML::Node* rch) {
     SPItem::remove_child(rch);
 
     this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG | SP_TEXT_CONTENT_MODIFIED_FLAG | SP_TEXT_LAYOUT_MODIFIED_FLAG);
@@ -193,7 +193,7 @@ void SPText::update(SPCtx* ctx, guint flags) {
         for (auto& v : views) {
             auto& sa = view_style_attachments[v.key];
             sa.unattachAll();
-            auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+            auto g = cast<Linea::DrawingGroup>(v.drawingitem.get());
             _clearFlow(g);
             g->setStyle(style, parent->style);
             // pass the bbox of this as paintbox (used for paintserver fills)
@@ -226,7 +226,7 @@ void SPText::modified(guint flags) {
     }
 }
 
-Inkscape::XML::Node* SPText::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPText::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (!repr) {
             repr = xml_doc->createElement("svg:text");
@@ -234,14 +234,14 @@ Inkscape::XML::Node* SPText::write(Inkscape::XML::Document* xml_doc, Inkscape::X
             repr->setAttribute("xml:space", "preserve");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         for (auto& child : children) {
             if (is<SPTitle>(&child) || is<SPDesc>(&child)) {
                 continue;
             }
 
-            Inkscape::XML::Node* crepr = nullptr;
+            Linea::XML::Node* crepr = nullptr;
 
             if (is<SPString>(&child)) {
                 crepr = xml_doc->createTextNode(cast<SPString>(&child)->string.c_str());
@@ -256,7 +256,7 @@ Inkscape::XML::Node* SPText::write(Inkscape::XML::Document* xml_doc, Inkscape::X
 
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {
@@ -283,8 +283,8 @@ Geom::OptRect SPText::bbox(const Geom::Affine& transform, SPItem::BBoxType type)
     return this->layout.bounds(transform, type == SPItem::VISUAL_BBOX);
 }
 
-Inkscape::DrawingItem* SPText::show(Inkscape::Drawing& drawing, unsigned key, unsigned /*flags*/) {
-    Inkscape::DrawingGroup* flowed = new Inkscape::DrawingGroup(drawing);
+Linea::DrawingItem* SPText::show(Linea::Drawing& drawing, unsigned key, unsigned /*flags*/) {
+    Linea::DrawingGroup* flowed = new Linea::DrawingGroup(drawing);
     flowed->setPickChildren(false);
     flowed->setStyle(this->style, this->parent->style);
 
@@ -298,7 +298,7 @@ void SPText::hide(unsigned key) {
     view_style_attachments.erase(key);
     for (auto& v : views) {
         if (v.key == key) {
-            auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+            auto g = cast<Linea::DrawingGroup>(v.drawingitem.get());
             _clearFlow(g);
         }
     }
@@ -326,19 +326,19 @@ gchar* SPText::description() const {
     return g_strdup_printf(ngettext("(%d character%s)", "(%d characters%s)", nChars), nChars, trunc);
 }
 
-void SPText::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                        const Inkscape::SnapPreferences* snapprefs) const {
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_TEXT_BASELINE)) {
+void SPText::snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                        const Linea::SnapPreferences* snapprefs) const {
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_TEXT_BASELINE)) {
         // Choose a point on the baseline for snapping from or to, with the horizontal position
         // of this point depending on the text alignment (left vs. right)
-        const Inkscape::Text::Layout* layout = te_get_layout(this);
+        const Linea::Text::Layout* layout = te_get_layout(this);
 
         if (layout != nullptr && layout->outputExists()) {
             std::optional<Geom::Point> pt = layout->baselineAnchorPoint();
 
             if (pt) {
-                p.emplace_back((*pt) * this->i2dt_affine(), Inkscape::SNAPSOURCE_TEXT_ANCHOR,
-                               Inkscape::SNAPTARGET_TEXT_ANCHOR);
+                p.emplace_back((*pt) * this->i2dt_affine(), Linea::SNAPSOURCE_TEXT_ANCHOR,
+                               Linea::SNAPTARGET_TEXT_ANCHOR);
             }
         }
     }
@@ -447,7 +447,7 @@ void SPText::print(SPPrintContext* ctx) {
 
 void SPText::_buildLayoutInit() {
     layout.strut.reset();
-    layout.wrap_mode = Inkscape::Text::Layout::WRAP_NONE; // Default to SVG 1.1
+    layout.wrap_mode = Linea::Text::Layout::WRAP_NONE; // Default to SVG 1.1
 
     if (style) {
         // Strut
@@ -457,7 +457,7 @@ void SPText::_buildLayoutInit() {
         }
         layout.strut *= style->font_size.computed;
         if (style->line_height.normal) {
-            layout.strut.computeEffective(Inkscape::Text::Layout::LINE_HEIGHT_NORMAL);
+            layout.strut.computeEffective(Linea::Text::Layout::LINE_HEIGHT_NORMAL);
         } else if (style->line_height.unit == SP_CSS_UNIT_NONE) {
             layout.strut.computeEffective(style->line_height.computed);
         } else {
@@ -468,12 +468,12 @@ void SPText::_buildLayoutInit() {
 
         // To do: follow SPItem clip_ref/mask_ref code
         if (style->shape_inside.set) {
-            layout.wrap_mode = Inkscape::Text::Layout::WRAP_SHAPE_INSIDE;
+            layout.wrap_mode = Linea::Text::Layout::WRAP_SHAPE_INSIDE;
             for (auto&& wrap_shape : makeEffectiveShapes()) {
                 layout.appendWrapShape(std::move(wrap_shape));
             }
         } else if (has_inline_size()) {
-            layout.wrap_mode = Inkscape::Text::Layout::WRAP_INLINE_SIZE;
+            layout.wrap_mode = Linea::Text::Layout::WRAP_INLINE_SIZE;
 
             // If both shape_inside and inline_size are set, shape_inside wins out.
 
@@ -500,18 +500,18 @@ void SPText::_buildLayoutInit() {
         } else if (style->white_space.value == SP_CSS_WHITE_SPACE_PRE ||
                    style->white_space.value == SP_CSS_WHITE_SPACE_PREWRAP ||
                    style->white_space.value == SP_CSS_WHITE_SPACE_PRELINE) {
-            layout.wrap_mode = Inkscape::Text::Layout::WRAP_WHITE_SPACE;
+            layout.wrap_mode = Linea::Text::Layout::WRAP_WHITE_SPACE;
         }
 
     } // if (style)
 }
 
 unsigned SPText::_buildLayoutInput(SPObject* object,
-                                   const Inkscape::Text::Layout::OptionalTextTagAttrs& parent_optional_attrs,
+                                   const Linea::Text::Layout::OptionalTextTagAttrs& parent_optional_attrs,
                                    unsigned parent_attrs_offset, bool in_textpath) {
     unsigned length = 0;
     unsigned child_attrs_offset = 0;
-    Inkscape::Text::Layout::OptionalTextTagAttrs optional_attrs;
+    Linea::Text::Layout::OptionalTextTagAttrs optional_attrs;
 
     // Per SVG spec, an object with 'display:none' doesn't contribute to text layout.
     if (object->style->display.computed == SP_CSS_DISPLAY_NONE) {
@@ -528,8 +528,8 @@ unsigned SPText::_buildLayoutInput(SPObject* object,
         bool use_dxdyrotate = true;
 
         // SVG 2 Text wrapping.
-        if (layout.wrap_mode == Inkscape::Text::Layout::WRAP_SHAPE_INSIDE ||
-            layout.wrap_mode == Inkscape::Text::Layout::WRAP_INLINE_SIZE) {
+        if (layout.wrap_mode == Linea::Text::Layout::WRAP_SHAPE_INSIDE ||
+            layout.wrap_mode == Linea::Text::Layout::WRAP_INLINE_SIZE) {
             use_xy = false;
             use_dxdyrotate = false;
         }
@@ -538,7 +538,7 @@ unsigned SPText::_buildLayoutInput(SPObject* object,
                                           use_dxdyrotate);
 
         // SVG 2 Text wrapping
-        if (layout.wrap_mode == Inkscape::Text::Layout::WRAP_INLINE_SIZE) {
+        if (layout.wrap_mode == Linea::Text::Layout::WRAP_INLINE_SIZE) {
             // For horizontal text:
             //   'x' is used to calculate the left/right edges of the rectangle but is not
             //   needed later. If not deleted here, it will cause an incorrect positioning
@@ -578,7 +578,7 @@ unsigned SPText::_buildLayoutInput(SPObject* object,
             layout.textLength.value = text_object->attributes.getTextLength()->value;
             layout.textLength.computed = text_object->attributes.getTextLength()->computed;
             layout.textLength.unit = text_object->attributes.getTextLength()->unit;
-            layout.lengthAdjust = (Inkscape::Text::Layout::LengthAdjust)text_object->attributes.getLengthAdjust();
+            layout.lengthAdjust = (Linea::Text::Layout::LengthAdjust)text_object->attributes.getLengthAdjust();
         }
     }
 
@@ -590,8 +590,8 @@ unsigned SPText::_buildLayoutInput(SPObject* object,
         bool use_dxdyrotate = true;
 
         // SVG 2 Text wrapping: see comment above.
-        if (layout.wrap_mode == Inkscape::Text::Layout::WRAP_SHAPE_INSIDE ||
-            layout.wrap_mode == Inkscape::Text::Layout::WRAP_INLINE_SIZE) {
+        if (layout.wrap_mode == Linea::Text::Layout::WRAP_SHAPE_INSIDE ||
+            layout.wrap_mode == Linea::Text::Layout::WRAP_INLINE_SIZE) {
             use_xy = false;
             use_dxdyrotate = false;
         }
@@ -609,7 +609,7 @@ unsigned SPText::_buildLayoutInput(SPObject* object,
                     // Add an object to store style, needed even if there is no text. When does this happen?
                     layout.appendText("", prev_object->style, prev_object, &optional_attrs);
                 }
-                layout.appendControlCode(Inkscape::Text::Layout::PARAGRAPH_BREAK, prev_object);
+                layout.appendControlCode(Linea::Text::Layout::PARAGRAPH_BREAK, prev_object);
             }
 
             // Create empty span to store info (any non-empty tspan with sodipodi:role="line" has a child).
@@ -757,7 +757,7 @@ Geom::Point SPText::getFirstInsertionPosition(SPShape* shape, bool ltr) {
     auto layout_shape = SPText::makeInclusionShape(shape);
     // TODO: Layout direction would need to return the value unrotated, since
     // the scanline maker can return interesting results when not in TTB.
-    auto scan = Inkscape::Text::Layout::ShapeScanlineMaker(layout_shape.get(), Inkscape::Text::Layout::TOP_TO_BOTTOM);
+    auto scan = Linea::Text::Layout::ShapeScanlineMaker(layout_shape.get(), Linea::Text::Layout::TOP_TO_BOTTOM);
     auto line = scan.makeScanline({});
     return Geom::Point(ltr ? line[0].x_start : line[0].x_end, line[0].y);
 }
@@ -831,7 +831,7 @@ void SPText::rebuildLayout() {
     layout.clear();
     _buildLayoutInit();
 
-    Inkscape::Text::Layout::OptionalTextTagAttrs optional_attrs;
+    Linea::Text::Layout::OptionalTextTagAttrs optional_attrs;
     _buildLayoutInput(this, optional_attrs, 0, false);
 
     layout.calculateFlow();
@@ -856,7 +856,7 @@ void SPText::rebuildLayout() {
         if (is<SPTSpan>(&child)) {
             auto tspan = cast<SPTSpan>(&child);
             if ((tspan->role != SP_TSPAN_ROLE_UNSPECIFIED) && tspan->attributes.singleXYCoordinates()) {
-                Inkscape::Text::Layout::iterator iter = layout.sourceToIterator(tspan);
+                Linea::Text::Layout::iterator iter = layout.sourceToIterator(tspan);
                 Geom::Point anchor_point = layout.chunkAnchorPoint(iter);
                 tspan->attributes.setFirstXY(anchor_point);
                 // repr needs to be updated but if we do it here we get a loop.
@@ -959,7 +959,7 @@ void SPText::_adjustCoordsRecursive(SPItem* item, const Geom::Affine& m, double 
     }
 }
 
-void SPText::_clearFlow(Inkscape::DrawingGroup* in_arena) {
+void SPText::_clearFlow(Linea::DrawingGroup* in_arena) {
     in_arena->clearChildren();
 }
 
@@ -1079,7 +1079,7 @@ Geom::OptRect SPText::get_frame() {
 
     } else {
         // See if 'shape-inside' has rectangle
-        Inkscape::XML::Node* rectangle = get_first_rectangle();
+        Linea::XML::Node* rectangle = get_first_rectangle();
 
         if (rectangle) {
             double x = rectangle->getAttributeDouble("x", 0.0);
@@ -1095,7 +1095,7 @@ Geom::OptRect SPText::get_frame() {
 }
 
 // Find the node of the first rectangle (if it exists) in 'shape-inside'.
-Inkscape::XML::Node* SPText::get_first_rectangle() {
+Linea::XML::Node* SPText::get_first_rectangle() {
     if (style->shape_inside.set) {
         for (auto href : style->shape_inside.hrefs) {
             auto shape = href->getObject();
@@ -1159,8 +1159,8 @@ const std::vector<SPItem*> SPText::get_all_shape_dependencies() const {
  */
 SPText* create_text_at_position(SPGroup* parent, SPCSSAttr* css, Geom::Point doc_pos,
                                 std::optional<double> inline_size) {
-    Inkscape::XML::Document* xml_doc = parent->document->getReprDoc();
-    Inkscape::XML::Node* text_repr = xml_doc->createElement("svg:text");
+    Linea::XML::Document* xml_doc = parent->document->getReprDoc();
+    Linea::XML::Node* text_repr = xml_doc->createElement("svg:text");
     text_repr->setAttribute("xml:space", "preserve"); // we preserve spaces in the text objects we create
 
     auto pos = doc_pos * parent->i2doc_affine().inverse();
@@ -1168,17 +1168,17 @@ SPText* create_text_at_position(SPGroup* parent, SPCSSAttr* css, Geom::Point doc
     text_repr->setAttributeSvgDouble("y", pos.y());
 
     /* Create <tspan> */
-    Inkscape::XML::Node* span_repr = xml_doc->createElement("svg:tspan");
+    Linea::XML::Node* span_repr = xml_doc->createElement("svg:tspan");
     span_repr->setAttribute("sodipodi:role", "line"); // otherwise, why bother creating the tspan?
     text_repr->addChild(span_repr, nullptr);
-    Inkscape::GC::release(span_repr);
+    Linea::GC::release(span_repr);
 
     /* Create TEXT */
-    Inkscape::XML::Node* rstring = xml_doc->createTextNode("");
+    Linea::XML::Node* rstring = xml_doc->createTextNode("");
     span_repr->addChild(rstring, nullptr);
-    Inkscape::GC::release(rstring);
+    Linea::GC::release(rstring);
     auto text_item = cast<SPText>(parent->appendChildRepr(text_repr));
-    Inkscape::GC::release(text_repr);
+    Linea::GC::release(text_repr);
 
     if (!css) {
         css = sp_repr_css_attr(text_repr, "style");
@@ -1200,11 +1200,11 @@ SPText* create_text_at_position(SPGroup* parent, SPCSSAttr* css, Geom::Point doc
 }
 
 SPText* create_text_in_rectangle(SPGroup* parent, SPCSSAttr* css, Geom::Rect doc_rect) {
-    Inkscape::XML::Document* xml_doc = parent->document->getReprDoc();
+    Linea::XML::Document* xml_doc = parent->document->getReprDoc();
 
     // Create rectangle
     auto rect = doc_rect * parent->i2doc_affine().inverse();
-    Inkscape::XML::Node* rect_repr = xml_doc->createElement("svg:rect");
+    Linea::XML::Node* rect_repr = xml_doc->createElement("svg:rect");
     rect_repr->setAttributeSvgDouble("x", rect.left());
     rect_repr->setAttributeSvgDouble("y", rect.top());
     rect_repr->setAttributeSvgDouble("width", rect.width());
@@ -1213,15 +1213,15 @@ SPText* create_text_in_rectangle(SPGroup* parent, SPCSSAttr* css, Geom::Rect doc
     // Add rectangle to defs.
     auto defs = parent->document->getDefs();
     auto box = cast<SPRect>(defs->appendChildRepr(rect_repr));
-    Inkscape::GC::release(rect_repr);
+    Linea::GC::release(rect_repr);
 
     return create_text_in_shape(parent, css, box);
 }
 
 SPText* create_text_in_shape(SPGroup* parent, SPCSSAttr* css, SPShape* shape) {
-    Inkscape::XML::Document* xml_doc = parent->document->getReprDoc();
+    Linea::XML::Document* xml_doc = parent->document->getReprDoc();
 
-    Inkscape::XML::Node* text_repr = xml_doc->createElement("svg:text");
+    Linea::XML::Node* text_repr = xml_doc->createElement("svg:text");
     text_repr->setAttribute("xml:space", "preserve"); // we preserve spaces in the text objects we create
 
     // Text transform is uneffected by the shape's parent transforms (groups etc) but does already
@@ -1244,23 +1244,23 @@ SPText* create_text_in_shape(SPGroup* parent, SPCSSAttr* css, SPShape* shape) {
     sp_repr_css_attr_unref(css);
 
     /* Create <tspan> */
-    Inkscape::XML::Node* rtspan = xml_doc->createElement("svg:tspan");
+    Linea::XML::Node* rtspan = xml_doc->createElement("svg:tspan");
     rtspan->setAttribute("sodipodi:role", "line"); // otherwise, why bother creating the tspan?
-    Inkscape::XML::Node* text_node = xml_doc->createTextNode("");
+    Linea::XML::Node* text_node = xml_doc->createTextNode("");
     rtspan->appendChild(text_node);
     text_repr->appendChild(rtspan);
 
-    Inkscape::GC::release(rtspan);
-    Inkscape::GC::release(text_repr);
-    Inkscape::GC::release(text_node);
+    Linea::GC::release(rtspan);
+    Linea::GC::release(text_repr);
+    Linea::GC::release(text_node);
 
     return text_item;
 }
 
 SPText* create_text_on_path(SPGroup* parent, SPCSSAttr* css, SPShape* path, double offset, int align, bool right_side) {
-    Inkscape::XML::Document* xml_doc = parent->document->getReprDoc();
+    Linea::XML::Document* xml_doc = parent->document->getReprDoc();
 
-    Inkscape::XML::Node* text_repr = xml_doc->createElement("svg:text");
+    Linea::XML::Node* text_repr = xml_doc->createElement("svg:text");
     text_repr->setAttribute("xml:space", "preserve"); // we preserve spaces in the text objects we create
 
     auto text_item = cast<SPText>(parent->appendChildRepr(text_repr));
@@ -1268,8 +1268,8 @@ SPText* create_text_on_path(SPGroup* parent, SPCSSAttr* css, SPShape* path, doub
 
     // Create textPath object and link to path
     auto textpath_repr = xml_doc->createElement("svg:textPath");
-    Inkscape::setHrefAttribute(*textpath_repr, std::string("#") + path->getId());
-    Inkscape::XML::Node* text_node = xml_doc->createTextNode("");
+    Linea::setHrefAttribute(*textpath_repr, std::string("#") + path->getId());
+    Linea::XML::Node* text_node = xml_doc->createTextNode("");
     textpath_repr->appendChild(text_node);
     text_repr->appendChild(textpath_repr);
 
@@ -1288,15 +1288,15 @@ SPText* create_text_on_path(SPGroup* parent, SPCSSAttr* css, SPShape* path, doub
         sp_repr_css_set_property(css, "text-anchor", "middle");
         sp_repr_css_set_property(css, "text-align", "center");
     }
-    textpath_repr->setAttribute("startOffset", Inkscape::Util::format_number(offset * 100.0, 3) + "%");
+    textpath_repr->setAttribute("startOffset", Linea::Util::format_number(offset * 100.0, 3) + "%");
     textpath_repr->setAttribute("side", right_side ? "right" : "left");
 
     sp_repr_css_set(text_repr, css, "style");
     sp_repr_css_attr_unref(css);
 
-    Inkscape::GC::release(textpath_repr);
-    Inkscape::GC::release(text_repr);
-    Inkscape::GC::release(text_node);
+    Linea::GC::release(textpath_repr);
+    Linea::GC::release(text_repr);
+    Linea::GC::release(text_node);
     return text_item;
 }
 
@@ -1305,7 +1305,7 @@ SPText* create_text_on_path(SPGroup* parent, SPCSSAttr* css, SPShape* path, doub
  */
 
 // Not used.
-// void TextTagAttributes::readFrom(Inkscape::XML::Node const *node)
+// void TextTagAttributes::readFrom(Linea::XML::Node const *node)
 // {
 //     readSingleAttribute(SPAttr::X, node->attribute("x").data());
 //     readSingleAttribute(SPAttr::Y, node->attribute("y").data());
@@ -1349,8 +1349,8 @@ bool TextTagAttributes::readSingleAttribute(SPAttr key, const gchar* value, cons
             break;
         case SPAttr::LENGTHADJUST:
             attributes.lengthAdjust = (value && !strcmp(value, "spacingAndGlyphs")
-                                           ? Inkscape::Text::Layout::LENGTHADJUST_SPACINGANDGLYPHS
-                                           : Inkscape::Text::Layout::LENGTHADJUST_SPACING); // default is "spacing"
+                                           ? Linea::Text::Layout::LENGTHADJUST_SPACINGANDGLYPHS
+                                           : Linea::Text::Layout::LENGTHADJUST_SPACING); // default is "spacing"
             return true;
             break;
         default:
@@ -1373,7 +1373,7 @@ bool TextTagAttributes::readSingleAttribute(SPAttr key, const gchar* value, cons
     return true;
 }
 
-void TextTagAttributes::writeTo(Inkscape::XML::Node* node) const {
+void TextTagAttributes::writeTo(Linea::XML::Node* node) const {
     writeSingleAttributeVector(node, "x", attributes.x);
     writeSingleAttributeVector(node, "y", attributes.y);
     writeSingleAttributeVector(node, "dx", attributes.dx);
@@ -1383,9 +1383,9 @@ void TextTagAttributes::writeTo(Inkscape::XML::Node* node) const {
     writeSingleAttributeLength(node, "textLength", attributes.textLength);
 
     if (attributes.textLength._set) {
-        if (attributes.lengthAdjust == Inkscape::Text::Layout::LENGTHADJUST_SPACING) {
+        if (attributes.lengthAdjust == Linea::Text::Layout::LENGTHADJUST_SPACING) {
             node->setAttribute("lengthAdjust", "spacing");
-        } else if (attributes.lengthAdjust == Inkscape::Text::Layout::LENGTHADJUST_SPACINGANDGLYPHS) {
+        } else if (attributes.lengthAdjust == Linea::Text::Layout::LENGTHADJUST_SPACINGANDGLYPHS) {
             node->setAttribute("lengthAdjust", "spacingAndGlyphs");
         }
     }
@@ -1406,7 +1406,7 @@ void TextTagAttributes::update(double em, double ex, double w, double h) {
     }
 }
 
-void TextTagAttributes::writeSingleAttributeLength(Inkscape::XML::Node* node, const gchar* key,
+void TextTagAttributes::writeSingleAttributeLength(Linea::XML::Node* node, const gchar* key,
                                                    const SVGLength& length) {
     if (length._set) {
         node->setAttribute(key, length.write());
@@ -1414,7 +1414,7 @@ void TextTagAttributes::writeSingleAttributeLength(Inkscape::XML::Node* node, co
         node->removeAttribute(key);
 }
 
-void TextTagAttributes::writeSingleAttributeVector(Inkscape::XML::Node* node, const gchar* key,
+void TextTagAttributes::writeSingleAttributeVector(Linea::XML::Node* node, const gchar* key,
                                                    const std::vector<SVGLength>& attr_vector) {
     if (attr_vector.empty())
         node->removeAttribute(key);
@@ -1484,8 +1484,8 @@ SVGLength* TextTagAttributes::getFirstYLength() {
 // parent_attrs_offset: Where this element fits into the parent_attrs.
 // copy_xy: Should this elements x, y attributes contribute to output (can preserve set values but not use them... kind
 // of strange). copy_dxdxrotate: Should this elements dx, dy, rotate attributes contribute to output.
-void TextTagAttributes::mergeInto(Inkscape::Text::Layout::OptionalTextTagAttrs* output,
-                                  const Inkscape::Text::Layout::OptionalTextTagAttrs& parent_attrs,
+void TextTagAttributes::mergeInto(Linea::Text::Layout::OptionalTextTagAttrs* output,
+                                  const Linea::Text::Layout::OptionalTextTagAttrs& parent_attrs,
                                   unsigned parent_attrs_offset, bool copy_xy, bool copy_dxdyrotate) const {
     mergeSingleAttribute(&output->x, parent_attrs.x, parent_attrs_offset, copy_xy ? &attributes.x : nullptr);
     mergeSingleAttribute(&output->y, parent_attrs.y, parent_attrs_offset, copy_xy ? &attributes.y : nullptr);

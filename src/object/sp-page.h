@@ -24,7 +24,7 @@
 
 class SPDesktop;
 class SPItem;
-namespace Inkscape {
+namespace Linea {
 class ObjectSet;
 }
 
@@ -41,8 +41,8 @@ public:
     static void moveItems(Geom::Affine translate, const std::vector<SPItem*>& objects);
 
     // Canvas visualisation
-    void showPage(Inkscape::CanvasItemGroup* fg, Inkscape::CanvasItemGroup* bg);
-    void hidePage(Inkscape::UI::Widget::Canvas* canvas) { _canvas_item->remove(canvas); }
+    void showPage(Linea::CanvasItemGroup* fg, Linea::CanvasItemGroup* bg);
+    void hidePage(Linea::UI::Widget::Canvas* canvas) { _canvas_item->remove(canvas); }
     void showPage() { _canvas_item->show(); }
     void hidePage() { _canvas_item->hide(); }
     void set_guides_visible(bool show);
@@ -106,17 +106,17 @@ public:
     const char* displayName() const override;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
     void position_changed(SPObject* prev) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) override;
 
     void update_relatives();
 
 private:
-    Inkscape::CanvasPage* _canvas_item = nullptr;
+    Linea::CanvasPage* _canvas_item = nullptr;
 
     SVGBox margin;
     SVGBox bleed;

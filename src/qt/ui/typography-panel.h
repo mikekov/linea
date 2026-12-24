@@ -22,7 +22,7 @@ class TypographyPanel;
 }
 QT_END_NAMESPACE
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 class TextTool;
 }
 
@@ -56,10 +56,10 @@ public:
 
     /// Push text-tool cursor state (kerning, char rotation) that
     /// cannot be expressed as bound properties.
-    void updateTypographyState(Inkscape::UI::Tools::TextTool* text_tool);
+    void updateTypographyState(Linea::UI::Tools::TextTool* text_tool);
 
 private:
-    Inkscape::UI::Tools::TextTool* getTextTool() const;
+    Linea::UI::Tools::TextTool* getTextTool() const;
     bool canUpdate() const;
 
     std::unique_ptr<Ui::TypographyPanel> _ui;

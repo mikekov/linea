@@ -36,26 +36,26 @@
 #include "snap-enums.h"
 #include "text-editing.h"
 
-Inkscape::ObjectSnapper::ObjectSnapper(SnapManager* sm, const Geom::Coord d)
+Linea::ObjectSnapper::ObjectSnapper(SnapManager* sm, const Geom::Coord d)
     : Snapper(sm, d) {
     _points_to_snap_to = std::make_unique<std::vector<SnapCandidatePoint>>();
     _paths_to_snap_to = std::make_unique<std::vector<SnapCandidatePath>>();
 }
 
-Inkscape::ObjectSnapper::~ObjectSnapper() {
+Linea::ObjectSnapper::~ObjectSnapper() {
     _points_to_snap_to->clear();
     _clear_paths();
 }
 
-Geom::Coord Inkscape::ObjectSnapper::getSnapperTolerance() const {
+Geom::Coord Linea::ObjectSnapper::getSnapperTolerance() const {
     return _snapmanager->getSnapperTolerance(_snapmanager->snapprefs.getObjectTolerance());
 }
 
-bool Inkscape::ObjectSnapper::getSnapperAlwaysSnap(const SnapSourceType& /*source*/) const {
+bool Linea::ObjectSnapper::getSnapperAlwaysSnap(const SnapSourceType& /*source*/) const {
     return Preferences::get()->getBool("/options/snap/object/always", false);
 }
 
-void Inkscape::ObjectSnapper::_collectNodes(const SnapSourceType& t, const bool& first_point) const {
+void Linea::ObjectSnapper::_collectNodes(const SnapSourceType& t, const bool& first_point) const {
     // Now, let's first collect all points to snap to. If we have a whole bunch of points to snap,
     // e.g. when translating an item using the selector tool, then we will only do this for the
     // first point and store the collection for later use. This significantly improves the performance
@@ -180,7 +180,7 @@ void Inkscape::ObjectSnapper::_collectNodes(const SnapSourceType& t, const bool&
     }
 }
 
-void Inkscape::ObjectSnapper::_snapNodes(IntermSnapResults& isr, const SnapCandidatePoint& p,
+void Linea::ObjectSnapper::_snapNodes(IntermSnapResults& isr, const SnapCandidatePoint& p,
                                          std::vector<SnapCandidatePoint>* unselected_nodes, const SnapConstraint& c,
                                          const Geom::Point& p_proj_on_constraint) const {
     // Iterate through all nodes, find out which one is the closest to p, and snap to it!
@@ -225,7 +225,7 @@ void Inkscape::ObjectSnapper::_snapNodes(IntermSnapResults& isr, const SnapCandi
     }
 }
 
-void Inkscape::ObjectSnapper::_snapTranslatingGuide(IntermSnapResults& isr, const Geom::Point& p,
+void Linea::ObjectSnapper::_snapTranslatingGuide(IntermSnapResults& isr, const Geom::Point& p,
                                                     const Geom::Point& guide_normal) const {
     // Iterate through all nodes, find out which one is the closest to this guide, and snap to it!
     _collectNodes(SNAPSOURCE_GUIDE, true);
@@ -257,7 +257,7 @@ void Inkscape::ObjectSnapper::_snapTranslatingGuide(IntermSnapResults& isr, cons
 }
 
 /// @todo investigate why Geom::Point p is passed in but ignored.
-void Inkscape::ObjectSnapper::_collectPaths(Geom::Point /*p*/, const SnapSourceType source_type,
+void Linea::ObjectSnapper::_collectPaths(Geom::Point /*p*/, const SnapSourceType source_type,
                                             const bool& first_point) const {
     // Now, let's first collect all paths to snap to. If we have a whole bunch of points to snap,
     // e.g. when translating an item using the selector tool, then we will only do this for the
@@ -397,7 +397,7 @@ void Inkscape::ObjectSnapper::_collectPaths(Geom::Point /*p*/, const SnapSourceT
     }
 }
 
-void Inkscape::ObjectSnapper::_snapPaths(IntermSnapResults& isr, const SnapCandidatePoint& p,
+void Linea::ObjectSnapper::_snapPaths(IntermSnapResults& isr, const SnapCandidatePoint& p,
                                          std::vector<SnapCandidatePoint>* unselected_nodes,
                                          const SPPath* selected_path) const {
     _collectPaths(p.getPoint(), p.getSourceType(), p.getSourceNum() <= 0);
@@ -432,8 +432,8 @@ void Inkscape::ObjectSnapper::_snapPaths(IntermSnapResults& isr, const SnapCandi
                       // continue counting
 
     bool strict_snapping = _snapmanager->snapprefs.getStrictSnapping();
-    bool snap_perp = _snapmanager->snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_PATH_PERPENDICULAR);
-    bool snap_tang = _snapmanager->snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_PATH_TANGENTIAL);
+    bool snap_perp = _snapmanager->snapprefs.isTargetSnappable(Linea::SNAPTARGET_PATH_PERPENDICULAR);
+    bool snap_tang = _snapmanager->snapprefs.isTargetSnappable(Linea::SNAPTARGET_PATH_TANGENTIAL);
 
     // dt->getSnapIndicator()->remove_debugging_points();
     for (const auto& it_p : *_paths_to_snap_to) {
@@ -486,7 +486,7 @@ void Inkscape::ObjectSnapper::_snapPaths(IntermSnapResults& isr, const SnapCandi
                         if (dist < getSnapperTolerance()) {
                             // Add the curve we have snapped to
                             Geom::Point sp_tangent_dt = Geom::Point(0, 0);
-                            if (p.getSourceType() == Inkscape::SNAPSOURCE_GUIDE_ORIGIN) {
+                            if (p.getSourceType() == Linea::SNAPSOURCE_GUIDE_ORIGIN) {
                                 // We currently only use the tangent when snapping guides, so only in this case we will
                                 // actually calculate the tangent to avoid wasting CPU cycles
                                 Geom::Point sp_tangent_doc = curve->unitTangentAt(*np);
@@ -511,7 +511,7 @@ void Inkscape::ObjectSnapper::_snapPaths(IntermSnapResults& isr, const SnapCandi
 }
 
 /* Returns true if point is coincident with one of the unselected nodes */
-bool Inkscape::ObjectSnapper::isUnselectedNode(const Geom::Point& point,
+bool Linea::ObjectSnapper::isUnselectedNode(const Geom::Point& point,
                                                const std::vector<SnapCandidatePoint>* unselected_nodes) const {
     if (unselected_nodes == nullptr) {
         return false;
@@ -530,7 +530,7 @@ bool Inkscape::ObjectSnapper::isUnselectedNode(const Geom::Point& point,
     return false;
 }
 
-void Inkscape::ObjectSnapper::_snapPathsConstrained(IntermSnapResults& isr, const SnapCandidatePoint& p,
+void Linea::ObjectSnapper::_snapPathsConstrained(IntermSnapResults& isr, const SnapCandidatePoint& p,
                                                     const SnapConstraint& c, const Geom::Point& p_proj_on_constraint,
                                                     std::vector<SnapCandidatePoint>* unselected_nodes,
                                                     const SPPath* selected_path) const {
@@ -635,7 +635,7 @@ void Inkscape::ObjectSnapper::_snapPathsConstrained(IntermSnapResults& isr, cons
     }
 }
 
-void Inkscape::ObjectSnapper::freeSnap(IntermSnapResults& isr, const SnapCandidatePoint& p,
+void Linea::ObjectSnapper::freeSnap(IntermSnapResults& isr, const SnapCandidatePoint& p,
                                        const Geom::OptRect& bbox_to_snap, const std::vector<const SPObject*>* it,
                                        std::vector<SnapCandidatePoint>* unselected_nodes) const {
     if (_snap_enabled == false || _snapmanager->snapprefs.isSourceSnappable(p.getSourceType()) == false ||
@@ -679,7 +679,7 @@ void Inkscape::ObjectSnapper::freeSnap(IntermSnapResults& isr, const SnapCandida
     }
 }
 
-void Inkscape::ObjectSnapper::constrainedSnap(IntermSnapResults& isr, const SnapCandidatePoint& p,
+void Linea::ObjectSnapper::constrainedSnap(IntermSnapResults& isr, const SnapCandidatePoint& p,
                                               const Geom::OptRect& bbox_to_snap, const SnapConstraint& c,
                                               const std::vector<const SPObject*>* it,
                                               std::vector<SnapCandidatePoint>* unselected_nodes) const {
@@ -733,22 +733,22 @@ void Inkscape::ObjectSnapper::constrainedSnap(IntermSnapResults& isr, const Snap
     }
 }
 
-bool Inkscape::ObjectSnapper::ThisSnapperMightSnap() const {
+bool Linea::ObjectSnapper::ThisSnapperMightSnap() const {
     return true;
 }
 
-void Inkscape::ObjectSnapper::_clear_paths() const {
+void Linea::ObjectSnapper::_clear_paths() const {
     _paths_to_snap_to->clear();
 }
 
-Geom::PathVector Inkscape::ObjectSnapper::_getPathvFromRect(const Geom::Rect rect) const {
+Geom::PathVector Linea::ObjectSnapper::_getPathvFromRect(const Geom::Rect rect) const {
     return rect_to_open_path(rect);
 }
 
 /**
  * Default version of the getBBoxPoints with default corner source types.
  */
-void Inkscape::getBBoxPoints(const Geom::OptRect bbox, std::vector<SnapCandidatePoint>* points, const bool isTarget,
+void Linea::getBBoxPoints(const Geom::OptRect bbox, std::vector<SnapCandidatePoint>* points, const bool isTarget,
                              const bool corners, const bool edges, const bool midpoint) {
     getBBoxPoints(bbox, points, isTarget, corners ? SNAPSOURCE_BBOX_CORNER : SNAPSOURCE_UNDEFINED,
                   corners ? SNAPTARGET_BBOX_CORNER : SNAPTARGET_UNDEFINED,
@@ -758,10 +758,10 @@ void Inkscape::getBBoxPoints(const Geom::OptRect bbox, std::vector<SnapCandidate
                   midpoint ? SNAPTARGET_BBOX_MIDPOINT : SNAPTARGET_UNDEFINED);
 }
 
-void Inkscape::getBBoxPoints(const Geom::OptRect bbox, std::vector<SnapCandidatePoint>* points, const bool /*isTarget*/,
-                             Inkscape::SnapSourceType corner_src, Inkscape::SnapTargetType corner_tgt,
-                             Inkscape::SnapSourceType edge_src, Inkscape::SnapTargetType edge_tgt,
-                             Inkscape::SnapSourceType mid_src, Inkscape::SnapTargetType mid_tgt) {
+void Linea::getBBoxPoints(const Geom::OptRect bbox, std::vector<SnapCandidatePoint>* points, const bool /*isTarget*/,
+                             Linea::SnapSourceType corner_src, Linea::SnapTargetType corner_tgt,
+                             Linea::SnapSourceType edge_src, Linea::SnapTargetType edge_tgt,
+                             Linea::SnapSourceType mid_src, Linea::SnapTargetType mid_tgt) {
     if (bbox) {
         // collect the corners of the bounding box
         for (unsigned k = 0; k < 4; k++) {
@@ -779,7 +779,7 @@ void Inkscape::getBBoxPoints(const Geom::OptRect bbox, std::vector<SnapCandidate
     }
 }
 
-bool Inkscape::ObjectSnapper::_allowSourceToSnapToTarget(SnapSourceType source, SnapTargetType target,
+bool Linea::ObjectSnapper::_allowSourceToSnapToTarget(SnapSourceType source, SnapTargetType target,
                                                          bool strict_snapping) const {
     bool allow_this_pair_to_snap = true;
 
@@ -793,7 +793,7 @@ bool Inkscape::ObjectSnapper::_allowSourceToSnapToTarget(SnapSourceType source, 
     return allow_this_pair_to_snap;
 }
 
-void Inkscape::ObjectSnapper::_snapPathsTangPerp(bool snap_tang, bool snap_perp, IntermSnapResults& isr,
+void Linea::ObjectSnapper::_snapPathsTangPerp(bool snap_tang, bool snap_perp, IntermSnapResults& isr,
                                                  const SnapCandidatePoint& p, const Geom::Curve* curve,
                                                  const SPDesktop* dt) const {
     bool always = getSnapperAlwaysSnap(p.getSourceType());

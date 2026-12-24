@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void Threshold::applyEffect(Magick::Image* image) {
     image->threshold(_threshold);
 }
 
-void Threshold::refreshParameters(Inkscape::Extension::Effect* module) {
+void Threshold::refreshParameters(Linea::Extension::Effect* module) {
     _threshold = module->get_param_float("threshold");
 }
 
@@ -31,7 +31,7 @@ void Threshold::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Threshold::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             // TRANSLATORS: see http://docs.gimp.org/en/gimp-tool-threshold.html
             "<name>" N_("Threshold") "</name>\n"
@@ -51,4 +51,4 @@ void Threshold::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

@@ -23,7 +23,7 @@ static const char* local_part(const char* const qname) {
         return qname;
 }
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 extern "C" {
@@ -63,11 +63,11 @@ static gboolean is_element_node(CRXMLNodePtr n) {
 /**
  * Interface for XML nodes used by libcroco.
  *
- * This structure defines operations on Inkscape::XML::Node used by the libcroco
+ * This structure defines operations on Linea::XML::Node used by the libcroco
  * CSS parsing library.
  */
 const CRNodeIface croco_node_iface = {get_parent,     get_first_child, get_next, get_prev,
                                       get_local_name, get_attr,        g_free,   is_element_node};
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea

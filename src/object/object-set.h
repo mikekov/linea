@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_PROTOTYPE_OBJECTSET_H
-#define INKSCAPE_PROTOTYPE_OBJECTSET_H
+#ifndef LINEA_PROTOTYPE_OBJECTSET_H
+#define LINEA_PROTOTYPE_OBJECTSET_H
 
 #include <ranges>
 #include <type_traits>
@@ -53,7 +53,7 @@ class SPDesktop;
 class SPBox3D;
 class Persp3D;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -132,7 +132,7 @@ public:
      * Returns true if the given object is selected.
      */
     bool includes(SPObject* object, bool anyAncestor = false);
-    bool includes(Inkscape::XML::Node* node, bool anyAncestor = false);
+    bool includes(Linea::XML::Node* node, bool anyAncestor = false);
 
     /**
      * Returns ancestor if the given object has ancestor selected.
@@ -394,7 +394,7 @@ public:
     void relinkTo(SPItem* target);
     void cloneOriginal(bool at_chain_end = false);
     void cloneOriginalPathLPE(bool allow_transforms = false, bool sync = false, bool skip_undo = false);
-    Inkscape::XML::Node* group(bool is_anchor = false);
+    Linea::XML::Node* group(bool is_anchor = false);
     void popFromGroup();
     void ungroup(bool skip_undo = false);
     void ungroup_all(bool skip_undo = false);
@@ -410,7 +410,7 @@ public:
     void toNextLayer(bool skip_undo = false);
     void toPrevLayer(bool skip_undo = false);
     void toLayer(SPObject* layer);
-    void toLayer(SPObject* layer, Inkscape::XML::Node* after);
+    void toLayer(SPObject* layer, Linea::XML::Node* after);
 
     // clipboard management
     // in selection-chemistry.cpp
@@ -512,9 +512,9 @@ protected:
     std::unordered_map<SPObject*, sigc::connection> _releaseConnections;
 
 private:
-    void _pathBoolOpIterative(BooleanOp bop, const char* icon_name, Inkscape::Util::Internal::ContextString description,
+    void _pathBoolOpIterative(BooleanOp bop, const char* icon_name, Linea::Util::Internal::ContextString description,
                               bool skip_undo, bool silent);
-    void _pathBoolOp(BooleanOp bop, const char* icon_name, Inkscape::Util::Internal::ContextString description,
+    void _pathBoolOp(BooleanOp bop, const char* icon_name, Linea::Util::Internal::ContextString description,
                      bool skip_undo, bool silent);
     void _pathBoolOp(BooleanOp bop);
 
@@ -525,6 +525,6 @@ private:
     bool _last_preserve_native_stroke = false;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_PROTOTYPE_OBJECTSET_H
+#endif // LINEA_PROTOTYPE_OBJECTSET_H

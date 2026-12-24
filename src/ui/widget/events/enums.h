@@ -8,10 +8,10 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_UI_WIDGET_EVENTS_ENUMS_H
-#define INKSCAPE_UI_WIDGET_EVENTS_ENUMS_H
+#ifndef LINEA_UI_WIDGET_EVENTS_ENUMS_H
+#define LINEA_UI_WIDGET_EVENTS_ENUMS_H
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * The type of a CanvasEvent.
@@ -50,6 +50,6 @@ constexpr EventMask operator | (EventType a, EventMask b) {
     return EventMask(a) | b;
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_WIDGET_EVENTS_ENUMS_H
+#endif // LINEA_UI_WIDGET_EVENTS_ENUMS_H

@@ -14,7 +14,7 @@
 #include "colors/color.h"
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Print the DeviceCMYK color to a CSS Color Module Level 5 string.
@@ -41,4 +41,4 @@ bool DeviceCMYK::overInk(std::span<const double> input) const {
     return input[0] + input[1] + input[2] + input[3] > 3.2;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

@@ -37,7 +37,7 @@ static int calculate_scaling_factor(double length, int major) {
     return multiply;
 }
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create a null control grid.
@@ -151,7 +151,7 @@ void CanvasItemGrid::set_page_rect(const Geom::OptRect& rect) {
     });
 }
 
-void CanvasItemGrid::_clip_to_page(const Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemGrid::_clip_to_page(const Linea::CanvasItemBuffer& buf) const {
     if (!_page_rect) return;
 
     // _page_rect is in document coordinates; transform each corner to the same absolute
@@ -213,14 +213,14 @@ static std::optional<Geom::Line> get_grid_line(const Geom::IntRect& screen_rect,
 }
 
 template <typename Line>
-static void add_line(Inkscape::CanvasItemBuffer& buf, const Line& line) {
+static void add_line(Linea::CanvasItemBuffer& buf, const Line& line) {
     buf.cr->move_to(line.initialPoint().x(), line.initialPoint().y());
     buf.cr->line_to(line.finalPoint().x(), line.finalPoint().y());
 }
 
 /** ====== Rectangular Grid  ====== **/
 
-CanvasItemGridXY::CanvasItemGridXY(Inkscape::CanvasItemGroup* group)
+CanvasItemGridXY::CanvasItemGridXY(Linea::CanvasItemGroup* group)
     : CanvasItemGrid(group) {
     _name = "CanvasItemGridXY";
 }
@@ -243,7 +243,7 @@ void CanvasItemGridXY::_update(bool) {
     request_redraw();
 }
 
-void CanvasItemGridXY::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemGridXY::_render(Linea::CanvasItemBuffer& buf) const {
     // no_emphasize_when_zoomedout determines color (minor or major) when only major grid lines/dots shown.
     uint32_t empcolor = ((scaled[Geom::X] || scaled[Geom::Y]) && _no_emp_when_zoomed_out) ? _minor_color : _major_color;
     uint32_t color = _minor_color;
@@ -348,7 +348,7 @@ void CanvasItemGridXY::_render(Inkscape::CanvasItemBuffer& buf) const {
  * than 90 degrees (measured from horizontal, 0 degrees being a line extending to the
  * right). The x-axis will always have an angle between 0 and 90 degrees.
  */
-CanvasItemGridAxonom::CanvasItemGridAxonom(Inkscape::CanvasItemGroup* group)
+CanvasItemGridAxonom::CanvasItemGridAxonom(Linea::CanvasItemGroup* group)
     : CanvasItemGrid(group) {
     _name = "CanvasItemGridAxonom";
     angle_y_vertical = true;
@@ -448,7 +448,7 @@ void CanvasItemGridAxonom::set_angle_z(double deg) {
  * This function calls Cairo to render a line on a particular canvas buffer.
  * Coordinates are interpreted as SCREENcoordinates
  */
-void CanvasItemGridAxonom::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemGridAxonom::_render(Linea::CanvasItemBuffer& buf) const {
     // Set correct coloring, depending preference (when zoomed out, always major coloring or minor coloring)
     uint32_t empcolor = (scaled && _no_emp_when_zoomed_out) ? _minor_color : _major_color;
     uint32_t color = _minor_color;
@@ -489,7 +489,7 @@ void CanvasItemGridAxonom::_render(Inkscape::CanvasItemBuffer& buf) const {
     buf.cr->restore();
 }
 
-CanvasItemGridTiles::CanvasItemGridTiles(Inkscape::CanvasItemGroup* group)
+CanvasItemGridTiles::CanvasItemGridTiles(Linea::CanvasItemGroup* group)
     : CanvasItemGrid(group) {
     _name = "CanvasItemGridTiles";
 }
@@ -537,7 +537,7 @@ void CanvasItemGridTiles::_update(bool) {
     request_redraw();
 }
 
-void CanvasItemGridTiles::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemGridTiles::_render(Linea::CanvasItemBuffer& buf) const {
     // minute tiles bring no real value, they look like noise, skip them
     const double MIN_SIZE_SQ = 3 * 3;
     if (_world_pitch[0].lengthSq() < MIN_SIZE_SQ || _world_pitch[1].lengthSq() < MIN_SIZE_SQ) {
@@ -641,4 +641,4 @@ void CanvasItemGridPerspective::_render(CanvasItemBuffer& buf) const {
     buf.cr->restore();
 }
 
-} // namespace Inkscape
+} // namespace Linea

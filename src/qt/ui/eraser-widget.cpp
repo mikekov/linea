@@ -16,7 +16,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
+using Linea::Preferences;
 
 EraserWidget::EraserWidget(QWidget* parent)
     : QWidget(parent)

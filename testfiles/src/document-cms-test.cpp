@@ -24,8 +24,8 @@ static std::string svg_objs_file = INKSCAPE_TESTS_DIR "/data/colors/cms-in-objs.
 static std::string svg_defs_file = INKSCAPE_TESTS_DIR "/data/colors/cms-in-defs.svg";
 static std::string grb_profile = INKSCAPE_TESTS_DIR "/data/colors/SwappedRedAndGreen.icc";
 
-using namespace Inkscape;
-using namespace Inkscape::Colors;
+using namespace Linea;
+using namespace Linea::Colors;
 
 namespace {
 
@@ -35,10 +35,10 @@ protected:
     void SetUp() override
     {
         // Setup inkscape dependency
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
 
         // Allow lookup by ID and name with test icc profiles
-        auto &cms = Inkscape::Colors::CMS::System::get();
+        auto &cms = Linea::Colors::CMS::System::get();
         cms.clearDirectoryPaths();
         cms.addDirectoryPath(icc_dir, false);
 

@@ -14,16 +14,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_GRADIENT_TOOL_H
-#define INKSCAPE_UI_TOOLS_GRADIENT_TOOL_H
+#ifndef LINEA_UI_TOOLS_GRADIENT_TOOL_H
+#define LINEA_UI_TOOLS_GRADIENT_TOOL_H
 
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class GradientTool : public ToolBase {
 public:
@@ -59,6 +59,6 @@ private:
     SPItem* is_over_curve(const Geom::Point& event_p);
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_GRADIENT_TOOL_H
+#endif // LINEA_UI_TOOLS_GRADIENT_TOOL_H

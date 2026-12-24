@@ -39,7 +39,7 @@ class SPItem;
 class SPObject;
 class SPDesktop;
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 class Effect;
 }
 
@@ -129,7 +129,7 @@ private:
     // dialog): when the list grows, the new filter's section expands.
     std::optional<size_t> _pendingExpandCount;
     struct PanelState {
-        Inkscape::SPWeakPtr<SPObject> object;
+        Linea::SPWeakPtr<SPObject> object;
         std::string filterId;
         bool expanded = true;
     };

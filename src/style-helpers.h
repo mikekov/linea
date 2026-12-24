@@ -17,57 +17,57 @@
 
 class SPDocument;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
 
-namespace Inkscape::Css {
+namespace Linea::Css {
 
 // True if the node is an <svg:style> element.
-bool is_style_element(const Inkscape::XML::Node& node);
+bool is_style_element(const Linea::XML::Node& node);
 
 // The first <svg:style> child of the document root, or nullptr.
-Inkscape::XML::Node* first_style_element(SPDocument* document);
+Linea::XML::Node* first_style_element(SPDocument* document);
 
 // The first <svg:style> child of the document root, creating it (inserted
 // as the root's first child) if absent.
-Inkscape::XML::Node* ensure_style_element(SPDocument* document);
+Linea::XML::Node* ensure_style_element(SPDocument* document);
 
 // Replace the element's entire textual content: the first text child gets
 // the full text and any remaining text children are removed, so the whole
 // concatenated content equals the given text. Non-text children (e.g.
 // comments) are left in place.
-void set_style_text(SPDocument* document, Inkscape::XML::Node* elem, const char* text);
+void set_style_text(SPDocument* document, Linea::XML::Node* elem, const char* text);
 
 // Watches the document root's direct children; on_change fires when an
 // <svg:style> child is added, removed, or renamed to or from something else.
-class StyleRootWatcher final : public Inkscape::XML::NodeObserver {
+class StyleRootWatcher final : public Linea::XML::NodeObserver {
 public:
-    StyleRootWatcher(Inkscape::XML::Node* root, std::function<void()> on_change);
+    StyleRootWatcher(Linea::XML::Node* root, std::function<void()> on_change);
     ~StyleRootWatcher() override;
 
 private:
-    void notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) override;
-    void notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) override;
-    void notifyElementNameChanged(Inkscape::XML::Node&, GQuark, GQuark) override;
+    void notifyChildAdded(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) override;
+    void notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) override;
+    void notifyElementNameChanged(Linea::XML::Node&, GQuark, GQuark) override;
 
-    Inkscape::XML::Node* _root;
+    Linea::XML::Node* _root;
     std::function<void()> _on_change;
 };
 
 // Watches an <svg:style> element's subtree; on_change fires when text or
 // children change (e.g. via the XML editor or undo).
-class StyleSubtreeWatcher final : public Inkscape::XML::NodeObserver {
+class StyleSubtreeWatcher final : public Linea::XML::NodeObserver {
 public:
-    StyleSubtreeWatcher(Inkscape::XML::Node* elem, std::function<void()> on_change);
+    StyleSubtreeWatcher(Linea::XML::Node* elem, std::function<void()> on_change);
     ~StyleSubtreeWatcher() override;
 
 private:
-    void notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*) override;
-    void notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*) override;
-    void notifyContentChanged(Inkscape::XML::Node&, Inkscape::Util::ptr_shared, Inkscape::Util::ptr_shared) override;
+    void notifyChildAdded(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*) override;
+    void notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*) override;
+    void notifyContentChanged(Linea::XML::Node&, Linea::Util::ptr_shared, Linea::Util::ptr_shared) override;
 
-    Inkscape::XML::Node* _elem;
+    Linea::XML::Node* _elem;
     std::function<void()> _on_change;
 };
 
@@ -150,12 +150,12 @@ private:
     void syncStyleElement();
 
     SPDocument* _document = nullptr;
-    Inkscape::XML::Node* _elem = nullptr;
+    Linea::XML::Node* _elem = nullptr;
     std::unique_ptr<StyleRootWatcher> _root;
     std::unique_ptr<StyleSubtreeWatcher> _subtree;
     std::function<void()> _on_change;
 };
 
-} // namespace Inkscape::Css
+} // namespace Linea::Css
 
 #endif // LINEA_STYLE_HELPERS_H

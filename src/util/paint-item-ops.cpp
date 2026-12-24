@@ -27,7 +27,7 @@
 
 namespace {
 
-std::optional<Inkscape::Colors::Color> get_item_color(SPItem* item, bool fill) {
+std::optional<Linea::Colors::Color> get_item_color(SPItem* item, bool fill) {
     if (!item || !item->style) return {};
 
     auto paint = item->style->getFillOrStroke(fill);
@@ -36,7 +36,7 @@ std::optional<Inkscape::Colors::Color> get_item_color(SPItem* item, bool fill) {
 
 } // namespace
 
-using Inkscape::UI::EditOperation;
+using Linea::UI::EditOperation;
 using Linea::calc_scale_line_width;
 using Linea::set_scaled_dash;
 // using Linea::Util::PaintEditDelegate;
@@ -63,7 +63,7 @@ void set_item_style(SPItem* item, SPCSSAttr* css) {
     item->changeCSS(css, "style");
 }
 
-void set_stroke_width(SPItem* item, double width_typed, bool hairline, const ::Inkscape::Util::Unit* unit) {
+void set_stroke_width(SPItem* item, double width_typed, bool hairline, const ::Linea::Util::Unit* unit) {
     auto css = new_css_attr();
     if (hairline) {
         // For renderers that don't understand -inkscape-stroke:hairline, fall back to 1px non-scaling

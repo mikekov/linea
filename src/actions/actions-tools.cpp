@@ -109,12 +109,12 @@ void tool_toggle(const char* tool, SPDesktop* desk) {
     tool_switch(target_tool.c_str(), desk);
 }
 
-void start_stkey(SPDesktop* desk, Inkscape::SelTrans::StickyTransform type) {
+void start_stkey(SPDesktop* desk, Linea::SelTrans::StickyTransform type) {
     if (!desk || !is_tool("Select", desk) || !desk->getSelection() || desk->getSelection()->isEmpty()) {
         return;
     }
 
-    auto select_tool = dynamic_cast<Inkscape::UI::Tools::SelectTool*>(desk->getTool());
+    auto select_tool = dynamic_cast<Linea::UI::Tools::SelectTool*>(desk->getTool());
     if (!select_tool || !select_tool->_seltrans) {
         return;
     }
@@ -125,7 +125,7 @@ void start_stkey(SPDesktop* desk, Inkscape::SelTrans::StickyTransform type) {
 void booleans_finish(SPDesktop* desk, bool commit) {
     if (!desk || !is_tool("ShapeBuilder", desk)) return;
 
-    auto tool = dynamic_cast<Inkscape::UI::Tools::InteractiveBooleansTool*>(desk->getTool());
+    auto tool = dynamic_cast<Linea::UI::Tools::InteractiveBooleansTool*>(desk->getTool());
     if (!tool) return;
 
     if (commit) {
@@ -150,7 +150,7 @@ void pen_action(SPDesktop* desk, PenAction action) {
         return;
     }
 
-    auto pen = dynamic_cast<Inkscape::UI::Tools::PenTool*>(desk->getTool());
+    auto pen = dynamic_cast<Linea::UI::Tools::PenTool*>(desk->getTool());
     if (!pen) {
         return;
     }
@@ -189,7 +189,7 @@ void node_action(SPDesktop* desk, NodeAction action) {
         return;
     }
 
-    auto node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desk->getTool());
+    auto node_tool = dynamic_cast<Linea::UI::Tools::NodeTool*>(desk->getTool());
     if (!node_tool || !node_tool->_multipath) {
         return;
     }
@@ -215,25 +215,25 @@ void node_action(SPDesktop* desk, NodeAction action) {
             manipulator->deleteSegments();
             return;
         case NodeAction::Cusp:
-            manipulator->setNodeType(Inkscape::UI::NODE_CUSP);
+            manipulator->setNodeType(Linea::UI::NODE_CUSP);
             return;
         case NodeAction::Smooth:
-            manipulator->setNodeType(Inkscape::UI::NODE_SMOOTH);
+            manipulator->setNodeType(Linea::UI::NODE_SMOOTH);
             return;
         case NodeAction::AutoSmooth:
-            manipulator->setNodeType(Inkscape::UI::NODE_AUTO);
+            manipulator->setNodeType(Linea::UI::NODE_AUTO);
             return;
         case NodeAction::Symmetric:
-            manipulator->setNodeType(Inkscape::UI::NODE_SYMMETRIC);
+            manipulator->setNodeType(Linea::UI::NODE_SYMMETRIC);
             return;
         case NodeAction::ReverseSubpaths:
             manipulator->reverseSubpaths();
             return;
         case NodeAction::StraightSegments:
-            manipulator->setSegmentType(Inkscape::UI::SEGMENT_STRAIGHT);
+            manipulator->setSegmentType(Linea::UI::SEGMENT_STRAIGHT);
             return;
         case NodeAction::CurveSegments:
-            manipulator->setSegmentType(Inkscape::UI::SEGMENT_CUBIC_BEZIER);
+            manipulator->setSegmentType(Linea::UI::SEGMENT_CUBIC_BEZIER);
             return;
     }
 }
@@ -243,7 +243,7 @@ void append_node(SPDesktop* desk) {
         return;
     }
 
-    auto node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desk->getTool());
+    auto node_tool = dynamic_cast<Linea::UI::Tools::NodeTool*>(desk->getTool());
     if (!node_tool || !node_tool->_multipath) {
         return;
     }
@@ -336,15 +336,15 @@ const auto toolSpecific = std::to_array<ActionSpec<SPDesktop*>>({
 
     {"tool-sel-stkey-grab", N_("Grab/Move Objects"), SECTION,
      N_("Move the objects even if the mouse is not over the selected object."), nullptr,
-     [](SPDesktop* desk) { start_stkey(desk, Inkscape::SelTrans::StickyTransform::Grab); }, nullptr, nullptr,
+     [](SPDesktop* desk) { start_stkey(desk, Linea::SelTrans::StickyTransform::Grab); }, nullptr, nullptr,
      select_transform_enabled},
     {"tool-sel-stkey-scale", N_("Scale Objects"), SECTION,
      N_("Resize or scale selected objects without using the scaling handles."), nullptr,
-     [](SPDesktop* desk) { start_stkey(desk, Inkscape::SelTrans::StickyTransform::Scale); }, nullptr, nullptr,
+     [](SPDesktop* desk) { start_stkey(desk, Linea::SelTrans::StickyTransform::Scale); }, nullptr, nullptr,
      select_transform_enabled},
     {"tool-sel-stkey-rotate", N_("Rotate Objects"), SECTION,
      N_("Rotate the selected objects without using the rotate handles."), nullptr,
-     [](SPDesktop* desk) { start_stkey(desk, Inkscape::SelTrans::StickyTransform::Rotate); }, nullptr, nullptr,
+     [](SPDesktop* desk) { start_stkey(desk, Linea::SelTrans::StickyTransform::Rotate); }, nullptr, nullptr,
      select_transform_enabled},
 
     {"tool-pen-to-line", N_("Pen Segment to Line"), SECTION,
@@ -437,7 +437,7 @@ void set_active_tool(SPDesktop* desktop, SPItem* item, const Geom::Point p) {
     } else if (is<SPMarker>(item)) {
         tool_switch("Marker", desktop);
     } else if (is<SPPath>(item)) {
-        if (Inkscape::UI::Tools::cc_item_is_connector(item)) {
+        if (Linea::UI::Tools::cc_item_is_connector(item)) {
             tool_switch("Connector", desktop);
         } else {
             tool_switch("Node", desktop);
@@ -464,7 +464,7 @@ void tool_preferences(const Glib::ustring& tool, LineaWindow* win) {
         return;
     }
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     prefs->setInt("/dialogs/preferences/page", tool_it->second.pref);
     // QT TODO: Open preferences dialog to tool page
     Q_UNUSED(win)

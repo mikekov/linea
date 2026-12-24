@@ -50,8 +50,8 @@ void transform_translate(const Glib::VariantBase& value, LineaApplication* app) 
     selection->move(dx, dy);
 
     // Needed to update repr (is this the best way?).
-    Inkscape::DocumentUndo::done(app->get_active_document(),
-                                 Inkscape::Util::Internal::ContextString("ActionTransformTranslate"), "");
+    Linea::DocumentUndo::done(app->get_active_document(),
+                                 Linea::Util::Internal::ContextString("ActionTransformTranslate"), "");
 }
 
 void transform_scale(const Glib::VariantBase& value, LineaApplication* app) {
@@ -65,7 +65,7 @@ void transform_grow(const Glib::VariantBase& value, LineaApplication* app) {
 }
 
 void transform_grow_step(const Glib::VariantBase& value, LineaApplication* app) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     auto scale = (Glib::VariantBase::cast_dynamic<Glib::Variant<double>>(value)).get();
     app->get_active_selection()->scaleAnchored(scale *
@@ -78,7 +78,7 @@ void transform_grow_screen(const Glib::VariantBase& value, LineaWindow* win) {
     desktop->getSelection()->scaleAnchored(scale / desktop->current_zoom());
 }
 
-void transform_rotate(Inkscape::Selection* selection, double angle) {
+void transform_rotate(Linea::Selection* selection, double angle) {
     // auto angle = (Glib::VariantBase::cast_dynamic<Glib::Variant<double>>(value)).get();
 
     if (auto doc = selection->document()) {
@@ -87,16 +87,16 @@ void transform_rotate(Inkscape::Selection* selection, double angle) {
     selection->rotateAnchored(angle);
 }
 
-void transform_rotate_right(Inkscape::Selection* selection) {
+void transform_rotate_right(Linea::Selection* selection) {
     transform_rotate(selection, 90.0);
 }
 
-void transform_rotate_left(Inkscape::Selection* selection) {
+void transform_rotate_left(Linea::Selection* selection) {
     transform_rotate(selection, -90.0);
 }
 
-void transform_rotate_step(double angle, Inkscape::Selection* selection) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+void transform_rotate_step(double angle, Linea::Selection* selection) {
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
@@ -106,10 +106,10 @@ void transform_rotate_step(double angle, Inkscape::Selection* selection) {
     selection->rotateAnchored(angle / snaps);
 }
 
-void transform_rotate_step_cw(Inkscape::Selection* selection) {
+void transform_rotate_step_cw(Linea::Selection* selection) {
     transform_rotate_step(180.0, selection);
 }
-void transform_rotate_step_ccw(Inkscape::Selection* selection) {
+void transform_rotate_step_ccw(Linea::Selection* selection) {
     transform_rotate_step(-180.0, selection);
 }
 
@@ -126,14 +126,14 @@ void transform_remove(LineaApplication* app) {
     selection->removeTransform();
 
     // Needed to update repr (is this the best way?).
-    Inkscape::DocumentUndo::done(app->get_active_document(),
-                                 Inkscape::Util::Internal::ContextString("ActionTransformRemoveTransform"), "");
+    Linea::DocumentUndo::done(app->get_active_document(),
+                                 Linea::Util::Internal::ContextString("ActionTransformRemoveTransform"), "");
 }
 
 void transform_reapply(LineaApplication* app) {
     auto selection = app->get_active_selection();
     selection->reapplyAffine();
-    Inkscape::DocumentUndo::maybeDone(app->get_active_document(), "reapply-transform",
+    Linea::DocumentUndo::maybeDone(app->get_active_document(), "reapply-transform",
                                       RC_("Undo", "Reapply Transforms"), INKSCAPE_ICON("tool-pointer"));
 }
 
@@ -141,7 +141,7 @@ void page_rotate(const Glib::VariantBase& value, LineaApplication* app) {
     auto document = app->get_active_document();
     Glib::Variant<int> i = Glib::VariantBase::cast_dynamic<Glib::Variant<int>>(value);
     document->getPageManager().rotatePage(i.get());
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Rotate Page"), INKSCAPE_ICON("tool-pages"));
+    Linea::DocumentUndo::done(document, RC_("Undo", "Rotate Page"), INKSCAPE_ICON("tool-pages"));
 }
 
 const Glib::ustring SECTION = NC_("Action Section", "Transform");
@@ -183,7 +183,7 @@ std::vector<std::vector<Glib::ustring>> hint_data_transform =
 void
 add_actions_transform(InkscapeApplication* app)
 {
-    // If these ever get moved to the Inkscape::Selection object, the screen and app based ones can be combined again.
+    // If these ever get moved to the Linea::Selection object, the screen and app based ones can be combined again.
     Glib::VariantType Bool(  Glib::VARIANT_TYPE_BOOL);
     Glib::VariantType Int(   Glib::VARIANT_TYPE_INT32);
     Glib::VariantType Double(Glib::VARIANT_TYPE_DOUBLE);
@@ -220,7 +220,7 @@ add_actions_transform(LineaWindow* win)
 }
 #endif
 
-static auto transform_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
+static auto transform_action_defs = std::to_array<ActionSpec<Linea::Selection*>>({
     // clang-format off
     { "transform-rotate-right",    N_("Rotate 90°"),            SECTION, N_("Rotate selection 90° clockwise"),               nullptr, transform_rotate_right },
     { "transform-rotate-left",     N_("Rotate 90° CCW"),        SECTION, N_("Rotate selection 90° counter-clockwise"),       nullptr, transform_rotate_left },

@@ -7,12 +7,12 @@
  * Copyright (C) 2022 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_UTIL_CALLBACK_CONVERTER_H
-#define INKSCAPE_UTIL_CALLBACK_CONVERTER_H
+#ifndef LINEA_UTIL_CALLBACK_CONVERTER_H
+#define LINEA_UTIL_CALLBACK_CONVERTER_H
 
 #include <utility>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 namespace detail {
 
 template <auto Fp>
@@ -63,6 +63,6 @@ template <auto Fp>
 inline auto make_g_callback =
     reinterpret_cast<void (*)()>(make_c_callback<Fp>); // inline instead of constexpr due to reinterpret_cast
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_CALLBACK_CONVERTER_H
+#endif // LINEA_UTIL_CALLBACK_CONVERTER_H

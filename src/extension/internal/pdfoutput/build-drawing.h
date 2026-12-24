@@ -21,11 +21,11 @@ class SPShape;
 class SPText;
 class SPUse;
 
-namespace Inkscape::Text {
+namespace Linea::Text {
 class Layout;
 }
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 class DrawContext {
 public:
@@ -98,6 +98,6 @@ private:
     const SPItem* _item;
 };
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder
 
 #endif /* !EXTENSION_INTERNAL_PDF_CAPYPDF_H */

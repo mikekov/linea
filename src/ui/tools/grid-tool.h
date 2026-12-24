@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_GRID_TOOL_H
-#define INKSCAPE_UI_TOOLS_GRID_TOOL_H
+#ifndef LINEA_UI_TOOLS_GRID_TOOL_H
+#define LINEA_UI_TOOLS_GRID_TOOL_H
 
 /*
  * Grid tool: on-canvas editing of perspective grid vanishing points
@@ -15,7 +15,7 @@ class SPGrid;
 class SPKnot;
 class SPObject;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class GridTool : public ToolBase {
 public:
@@ -59,6 +59,6 @@ private:
     Modifiers::Modifier* mod_move_no_snapping;
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_GRID_TOOL_H
+#endif // LINEA_UI_TOOLS_GRID_TOOL_H

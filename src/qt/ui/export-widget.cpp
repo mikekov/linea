@@ -51,7 +51,7 @@ class SingleExport final : public QWidget {
 public:
     explicit SingleExport(QWidget* parent = nullptr)
         : QWidget(parent) {
-        auto prefs = Inkscape::Preferences::get();
+        auto prefs = Linea::Preferences::get();
         constexpr auto dpi_pref = "/dialogs/export/defaultxdpi/value";
 
         auto layout = new QGridLayout(this);
@@ -131,7 +131,7 @@ public:
 
     int dpi() const { return _dpi; }
 
-    Inkscape::Extension::Output* selectedExtension() const { return _extensionSelector->selectedExtension(); }
+    Linea::Extension::Output* selectedExtension() const { return _extensionSelector->selectedExtension(); }
 
 private:
     void showOptions(QToolButton* button) {

@@ -326,12 +326,12 @@ void ObjectTreeView::selectObject(SPObject* object, bool edit) {
     _model->selectObject(this, object, edit);
 }
 
-void ObjectTreeView::selectObjects(const Inkscape::RandomAccessIndex& objects) {
+void ObjectTreeView::selectObjects(const Linea::RandomAccessIndex& objects) {
     auto guard = _selectingProgrammatically.block();
     _model->selectObjects(this, objects);
 }
 
-void ObjectTreeView::restoreSelection(const Inkscape::RandomAccessIndex& objects) {
+void ObjectTreeView::restoreSelection(const Linea::RandomAccessIndex& objects) {
     auto guard = _selectingProgrammatically.block();
     _model->selectObjects(this, objects);
     emitSelectionSignals();
@@ -575,7 +575,7 @@ void ObjectTreeView::contextMenuEvent(QContextMenuEvent* event) {
     // dialog behavior). Layers are not selected — they get their own menu.
     auto item = cast<SPItem>(object);
     auto selection = _desktop->getSelection();
-    bool isLayer = item && Inkscape::LayerManager::asLayer(item);
+    bool isLayer = item && Linea::LayerManager::asLayer(item);
     if (!isLayer && !selection->includes(object)) {
         selectObject(object);
         Q_EMIT objectsSelected({object}, event->modifiers(), false);

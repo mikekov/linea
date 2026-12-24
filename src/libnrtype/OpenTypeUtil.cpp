@@ -27,7 +27,7 @@
 
 // Utilities used in this file
 
-using HbSet = std::unique_ptr<hb_set_t, Inkscape::Util::Deleter<hb_set_destroy>>;
+using HbSet = std::unique_ptr<hb_set_t, Linea::Util::Deleter<hb_set_destroy>>;
 
 #ifdef DEBUG_OPENTYPEUTIL
 void dump_tag(guint32* tag, Glib::ustring prefix = "", bool lf = true) {
@@ -514,8 +514,8 @@ void readOpenTypeSVGTable(hb_font_t* hb_font, std::map<unsigned int, SVGGlyphEnt
                 buffer.push_back(data[offset + c]);
             }
 
-            Inkscape::IO::BufferInputStream zipped(buffer);
-            Inkscape::IO::GzipInputStream gzin(zipped);
+            Linea::IO::BufferInputStream zipped(buffer);
+            Linea::IO::GzipInputStream gzin(zipped);
             for (int character = gzin.get(); character != -1; character = gzin.get()) {
                 svg += (char)character;
             }

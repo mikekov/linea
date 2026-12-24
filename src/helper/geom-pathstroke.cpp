@@ -966,7 +966,7 @@ void peak_cap(Geom::PathBuilder& res, const Geom::Path& with_dir, const Geom::Pa
 
 } // namespace
 
-namespace Inkscape {
+namespace Linea {
 
 Geom::PathVector outline(const Geom::Path& input, double width, double miter, LineJoinType join, LineCapType butt,
                          double tolerance) {
@@ -1078,7 +1078,7 @@ Geom::Path half_outline(const Geom::Path& input, double width, double miter, Lin
 }
 
 void outline_join(Geom::Path& res, const Geom::Path& temp, Geom::Point in_tang, Geom::Point out_tang, double width,
-                  double miter, Inkscape::LineJoinType join) {
+                  double miter, Linea::LineJoinType join) {
     if (res.size() == 0 || temp.size() == 0) return;
     const Geom::Curve& outgoing = temp.front();
     if (Geom::are_near(res.finalPoint(), outgoing.initialPoint(), 0.01)) {
@@ -1090,29 +1090,29 @@ void outline_join(Geom::Path& res, const Geom::Path& temp, Geom::Point in_tang, 
 
     join_data jd(res, temp, in_tang, out_tang, miter, width);
     if (!(Geom::cross(in_tang, out_tang) > 0)) {
-        join = Inkscape::JOIN_BEVEL;
+        join = Linea::JOIN_BEVEL;
     }
     join_func* jf;
     switch (join) {
-        case Inkscape::JOIN_BEVEL:
+        case Linea::JOIN_BEVEL:
             jf = &bevel_join;
             break;
-        case Inkscape::JOIN_ROUND:
+        case Linea::JOIN_ROUND:
             jf = &round_join;
             break;
-        case Inkscape::JOIN_EXTRAPOLATE:
+        case Linea::JOIN_EXTRAPOLATE:
             jf = &extrapolate_join;
             break;
-        case Inkscape::JOIN_EXTRAPOLATE1:
+        case Linea::JOIN_EXTRAPOLATE1:
             jf = &extrapolate_join_alt1;
             break;
-        case Inkscape::JOIN_EXTRAPOLATE2:
+        case Linea::JOIN_EXTRAPOLATE2:
             jf = &extrapolate_join_alt2;
             break;
-        case Inkscape::JOIN_EXTRAPOLATE3:
+        case Linea::JOIN_EXTRAPOLATE3:
             jf = &extrapolate_join_alt3;
             break;
-        case Inkscape::JOIN_MITER_CLIP:
+        case Linea::JOIN_MITER_CLIP:
             jf = &miter_clip_join;
             break;
         default:
@@ -1307,7 +1307,7 @@ std::vector<Geom::PathVector> split_non_intersecting_paths(Geom::PathVector&& pa
 }
 
 Geom::PathVector do_offset(const Geom::PathVector& path_in, double to_offset, double tolerance, double miter_limit,
-                           FillRule fillrule, Inkscape::LineJoinType join, Geom::Point point // knot on LPE
+                           FillRule fillrule, Linea::LineJoinType join, Geom::Point point // knot on LPE
                            ,
                            Geom::PathVector& helper_path, Geom::PathVector& mix_pathv_all) {
     Geom::PathVector ret_closed;
@@ -1421,10 +1421,10 @@ Geom::PathVector do_offset(const Geom::PathVector& path_in, double to_offset, do
 }
 
 Geom::PathVector do_offset(const Geom::PathVector& path_in, double to_offset, double tolerance, double miter_limit,
-                           FillRule fillrule, Inkscape::LineJoinType join) {
+                           FillRule fillrule, Linea::LineJoinType join) {
     Geom::PathVector not_used;
     return do_offset(path_in, to_offset, tolerance, miter_limit, fillrule, join,
                      Geom::Point(Geom::infinity(), Geom::infinity()), not_used, not_used);
 }
 
-} // namespace Inkscape
+} // namespace Linea

@@ -49,7 +49,7 @@ Glib::ustring getLayoutPrefPath(SPDesktop* desktop) {
 }
 
 void sp_ui_error_dialog(const char* message) {
-    const auto safeMsg = Inkscape::IO::sanitizeString(message);
+    const auto safeMsg = Linea::IO::sanitizeString(message);
     const auto error = QString::fromUtf8(safeMsg.c_str()).toHtmlEscaped();
     auto& app = LineaApplication::instance();
     if (auto window = app.get_active_window()) {

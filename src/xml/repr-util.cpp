@@ -260,7 +260,7 @@ const gchar* sp_xml_ns_prefix_uri(const gchar* prefix) {
  *  - child
  *  sp_repr_compare_position(parent, child) => -1
  */
-int sp_repr_compare_position(const Inkscape::XML::Node* first, const Inkscape::XML::Node* second) {
+int sp_repr_compare_position(const Linea::XML::Node* first, const Linea::XML::Node* second) {
     int p1, p2;
     if (first->parent() == second->parent()) {
         /* Basic case - first and second have same parent */
@@ -272,7 +272,7 @@ int sp_repr_compare_position(const Inkscape::XML::Node* first, const Inkscape::X
            instance. */
 
         // Find the lowest common ancestor(LCA)
-        const Inkscape::XML::Node* ancestor = lowest_common_ancestor(first, second);
+        const Linea::XML::Node* ancestor = lowest_common_ancestor(first, second);
         g_assert(ancestor != nullptr);
 
         if (ancestor == first) {
@@ -280,8 +280,8 @@ int sp_repr_compare_position(const Inkscape::XML::Node* first, const Inkscape::X
         } else if (ancestor == second) {
             return 1;
         } else {
-            const Inkscape::XML::Node* to_first = find_containing_child(first, ancestor);
-            const Inkscape::XML::Node* to_second = find_containing_child(second, ancestor);
+            const Linea::XML::Node* to_first = find_containing_child(first, ancestor);
+            const Linea::XML::Node* to_second = find_containing_child(second, ancestor);
             g_assert(to_second->parent() == to_first->parent());
             p1 = to_first->position();
             p2 = to_second->position();
@@ -309,7 +309,7 @@ int sp_repr_compare_position(const Inkscape::XML::Node* first, const Inkscape::X
        pjrm */
 }
 
-bool sp_repr_compare_position_bool(const Inkscape::XML::Node* first, const Inkscape::XML::Node* second) {
+bool sp_repr_compare_position_bool(const Linea::XML::Node* first, const Linea::XML::Node* second) {
     return sp_repr_compare_position(first, second) < 0;
 }
 
@@ -322,11 +322,11 @@ bool sp_repr_compare_position_bool(const Inkscape::XML::Node* first, const Inksc
  * @param repr The node to start from
  * @param key The name of the attribute to use for comparisons
  * @param value The value of the attribute to look for
- * @relatesalso Inkscape::XML::Node
+ * @relatesalso Linea::XML::Node
  */
-Inkscape::XML::Node* sp_repr_lookup_child(Inkscape::XML::Node* repr, const gchar* key, const gchar* value) {
+Linea::XML::Node* sp_repr_lookup_child(Linea::XML::Node* repr, const gchar* key, const gchar* value) {
     g_return_val_if_fail(repr != nullptr, NULL);
-    for (Inkscape::XML::Node* child = repr->firstChild(); child; child = child->next()) {
+    for (Linea::XML::Node* child = repr->firstChild(); child; child = child->next()) {
         const gchar* child_value = child->attribute(key).data();
         if ((child_value == value) || (value && child_value && !strcmp(child_value, value))) {
             return child;
@@ -338,29 +338,29 @@ Inkscape::XML::Node* sp_repr_lookup_child(Inkscape::XML::Node* repr, const gchar
 /**
  * Recursive version of sp_repr_lookup_child().
  */
-const Inkscape::XML::Node* sp_repr_lookup_descendant(const Inkscape::XML::Node* repr, const gchar* key,
+const Linea::XML::Node* sp_repr_lookup_descendant(const Linea::XML::Node* repr, const gchar* key,
                                                      const gchar* value) {
-    const Inkscape::XML::Node* found = nullptr;
+    const Linea::XML::Node* found = nullptr;
     g_return_val_if_fail(repr != nullptr, NULL);
     const gchar* repr_value = repr->attribute(key).data();
     if ((repr_value == value) || (repr_value && value && strcmp(repr_value, value) == 0)) {
         found = repr;
     } else {
-        for (const Inkscape::XML::Node* child = repr->firstChild(); child && !found; child = child->next()) {
+        for (const Linea::XML::Node* child = repr->firstChild(); child && !found; child = child->next()) {
             found = sp_repr_lookup_descendant(child, key, value);
         }
     }
     return found;
 }
 
-Inkscape::XML::Node* sp_repr_lookup_descendant(Inkscape::XML::Node* repr, const gchar* key, const gchar* value) {
-    const Inkscape::XML::Node* found =
-        sp_repr_lookup_descendant(const_cast<const Inkscape::XML::Node*>(repr), key, value);
-    return const_cast<Inkscape::XML::Node*>(found);
+Linea::XML::Node* sp_repr_lookup_descendant(Linea::XML::Node* repr, const gchar* key, const gchar* value) {
+    const Linea::XML::Node* found =
+        sp_repr_lookup_descendant(const_cast<const Linea::XML::Node*>(repr), key, value);
+    return const_cast<Linea::XML::Node*>(found);
 }
 
-const Inkscape::XML::Node* sp_repr_lookup_name(const Inkscape::XML::Node* repr, const gchar* name, gint maxdepth) {
-    const Inkscape::XML::Node* found = nullptr;
+const Linea::XML::Node* sp_repr_lookup_name(const Linea::XML::Node* repr, const gchar* name, gint maxdepth) {
+    const Linea::XML::Node* found = nullptr;
     g_return_val_if_fail(repr != nullptr, NULL);
     g_return_val_if_fail(name != nullptr, NULL);
 
@@ -374,27 +374,27 @@ const Inkscape::XML::Node* sp_repr_lookup_name(const Inkscape::XML::Node* repr, 
             maxdepth = 0;
         }
 
-        for (const Inkscape::XML::Node* child = repr->firstChild(); child && !found; child = child->next()) {
+        for (const Linea::XML::Node* child = repr->firstChild(); child && !found; child = child->next()) {
             found = sp_repr_lookup_name(child, name, maxdepth - 1);
         }
     }
     return found;
 }
 
-Glib::ustring sp_repr_text_content(const Inkscape::XML::Node* repr) {
+Glib::ustring sp_repr_text_content(const Linea::XML::Node* repr) {
     Glib::ustring ret;
     if (!repr) {
         return ret;
     }
-    for (const Inkscape::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
-        if (child->type() == Inkscape::XML::NodeType::TEXT_NODE) {
+    for (const Linea::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
+        if (child->type() == Linea::XML::NodeType::TEXT_NODE) {
             ret += child->content();
         }
     }
     return ret;
 }
 
-Glib::ustring sp_repr_lookup_content(const Inkscape::XML::Node* repr, const gchar* name, Glib::ustring otherwise) {
+Glib::ustring sp_repr_lookup_content(const Linea::XML::Node* repr, const gchar* name, Glib::ustring otherwise) {
     if (auto node = sp_repr_lookup_name(repr, name, 1)) {
         if (auto ret = node->firstChild()->content()) {
             return ret;
@@ -403,16 +403,16 @@ Glib::ustring sp_repr_lookup_content(const Inkscape::XML::Node* repr, const gcha
     return otherwise;
 }
 
-Inkscape::XML::Node* sp_repr_lookup_name(Inkscape::XML::Node* repr, const gchar* name, gint maxdepth) {
-    const Inkscape::XML::Node* found =
-        sp_repr_lookup_name(const_cast<const Inkscape::XML::Node*>(repr), name, maxdepth);
-    return const_cast<Inkscape::XML::Node*>(found);
+Linea::XML::Node* sp_repr_lookup_name(Linea::XML::Node* repr, const gchar* name, gint maxdepth) {
+    const Linea::XML::Node* found =
+        sp_repr_lookup_name(const_cast<const Linea::XML::Node*>(repr), name, maxdepth);
+    return const_cast<Linea::XML::Node*>(found);
 }
 
-std::vector<const Inkscape::XML::Node*> sp_repr_lookup_name_many(const Inkscape::XML::Node* repr, const gchar* name,
+std::vector<const Linea::XML::Node*> sp_repr_lookup_name_many(const Linea::XML::Node* repr, const gchar* name,
                                                                  gint maxdepth) {
-    std::vector<const Inkscape::XML::Node*> nodes;
-    std::vector<const Inkscape::XML::Node*> found;
+    std::vector<const Linea::XML::Node*> nodes;
+    std::vector<const Linea::XML::Node*> found;
     g_return_val_if_fail(repr != nullptr, nodes);
     g_return_val_if_fail(name != nullptr, nodes);
 
@@ -428,7 +428,7 @@ std::vector<const Inkscape::XML::Node*> sp_repr_lookup_name_many(const Inkscape:
             maxdepth = 0;
         }
 
-        for (const Inkscape::XML::Node* child = repr->firstChild(); child; child = child->next()) {
+        for (const Linea::XML::Node* child = repr->firstChild(); child; child = child->next()) {
             found = sp_repr_lookup_name_many(child, name, maxdepth - 1);
             nodes.insert(nodes.end(), found.begin(), found.end());
         }
@@ -437,10 +437,10 @@ std::vector<const Inkscape::XML::Node*> sp_repr_lookup_name_many(const Inkscape:
     return nodes;
 }
 
-std::vector<Inkscape::XML::Node*> sp_repr_lookup_property_many(Inkscape::XML::Node* repr, const Glib::ustring& property,
+std::vector<Linea::XML::Node*> sp_repr_lookup_property_many(Linea::XML::Node* repr, const Glib::ustring& property,
                                                                const Glib::ustring& value, int maxdepth) {
-    std::vector<Inkscape::XML::Node*> nodes;
-    std::vector<Inkscape::XML::Node*> found;
+    std::vector<Linea::XML::Node*> nodes;
+    std::vector<Linea::XML::Node*> found;
     g_return_val_if_fail(repr != nullptr, nodes);
 
     SPCSSAttr* css = sp_repr_css_attr(repr, "style");
@@ -454,7 +454,7 @@ std::vector<Inkscape::XML::Node*> sp_repr_lookup_property_many(Inkscape::XML::No
             maxdepth = 0;
         }
 
-        for (Inkscape::XML::Node* child = repr->firstChild(); child; child = child->next()) {
+        for (Linea::XML::Node* child = repr->firstChild(); child; child = child->next()) {
             found = sp_repr_lookup_property_many(child, property, value, maxdepth - 1);
             nodes.insert(nodes.end(), found.begin(), found.end());
         }
@@ -466,9 +466,9 @@ std::vector<Inkscape::XML::Node*> sp_repr_lookup_property_many(Inkscape::XML::No
 /**
  * Determine if the node is a 'title', 'desc' or 'metadata' element.
  */
-bool sp_repr_is_meta_element(const Inkscape::XML::Node* node) {
+bool sp_repr_is_meta_element(const Linea::XML::Node* node) {
     if (node == nullptr) return false;
-    if (node->type() != Inkscape::XML::NodeType::ELEMENT_NODE) return false;
+    if (node->type() != Linea::XML::NodeType::ELEMENT_NODE) return false;
     const gchar* name = node->name();
     if (name == nullptr) return false;
     if (!std::strcmp(name, "svg:title")) return true;

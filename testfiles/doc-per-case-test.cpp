@@ -18,9 +18,9 @@ std::unique_ptr<SPDocument> DocPerCaseTest::_doc;
 
 void DocPerCaseTest::SetUpTestCase()
 {
-    if (!Inkscape::Application::exists()) {
+    if (!Linea::Application::exists()) {
         // Create the global inkscape object.
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
     }
 
     _doc = SPDocument::createNewDoc(nullptr, true);

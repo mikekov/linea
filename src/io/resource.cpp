@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::IO::Resource - simple resource API
+ * Linea::IO::Resource - simple resource API
  *//*
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -34,7 +34,7 @@
 #include "preferences.h"
 #include "sys.h"
 
-namespace Inkscape::IO::Resource {
+namespace Linea::IO::Resource {
 
 #define APP_NAME "linea"
 #define INKSCAPE_PROFILE_DIR APP_NAME
@@ -517,7 +517,7 @@ std::string shared_path(const char* filename) {
 
 std::string shared_path() {
     // if (InkscapeApplication::instance()) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     std::string shared_dir = prefs->getString("/options/resources/sharedpath");
     if (!shared_dir.empty() && Glib::file_test(shared_dir, Glib::FileTest::IS_DIR)) {
         return shared_dir;
@@ -538,4 +538,4 @@ std::string homedir_path() {
     return g_get_home_dir();
 }
 
-} // namespace Inkscape::IO::Resource
+} // namespace Linea::IO::Resource

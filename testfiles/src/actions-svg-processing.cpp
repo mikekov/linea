@@ -20,14 +20,14 @@
 
 #include "geom-predicates.h"
 
-using namespace Inkscape;
-using namespace Inkscape::XML;
+using namespace Linea;
+using namespace Linea::XML;
 using namespace std::literals;
 
 class ObjectLinksTest : public ::testing::Test {
 public:
     static void SetUpTestCase() {
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
     }
 
     void SetUp() override {

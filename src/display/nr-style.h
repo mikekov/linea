@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_NR_STYLE_H
-#define INKSCAPE_DISPLAY_NR_STYLE_H
+#ifndef LINEA_DISPLAY_NR_STYLE_H
+#define LINEA_DISPLAY_NR_STYLE_H
 
 #include <array>
 #include <memory>
@@ -27,7 +27,7 @@ class SPPaintServer;
 class SPStyle;
 class SPIPaint;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingContext;
 class DrawingPattern;
 class RenderContext;
@@ -166,6 +166,6 @@ private:
     CachedPattern text_decoration_stroke_pattern;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_NR_STYLE_H
+#endif // LINEA_DISPLAY_NR_STYLE_H

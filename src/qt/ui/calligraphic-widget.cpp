@@ -15,7 +15,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
+using Linea::Preferences;
 
 CalligraphicWidget::CalligraphicWidget(QWidget* parent)
     : QWidget(parent)

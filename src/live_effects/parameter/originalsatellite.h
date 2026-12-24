@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_ORIGINAL_ITEM_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_ORIGINAL_ITEM_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_ORIGINAL_ITEM_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_ORIGINAL_ITEM_H
 
 /*
- * Inkscape::LiveItemEffectParameters
+ * Linea::LiveItemEffectParameters
  *
  * Copyright (C) Johan Engelen 2012 <j.b.c.engelen@alumnus.utwente.nl>
  *
@@ -12,14 +12,14 @@
 
 #include "live_effects/parameter/satellite.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class OriginalSatelliteParam : public SatelliteParam {
 public:
     OriginalSatelliteParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                           Inkscape::UI::Widget::Registry* wr, Effect* effect);
+                           Linea::UI::Widget::Registry* wr, Effect* effect);
     QWidget* param_newWidget() override;
     ParamType paramType() const override { return ParamType::ORIGINAL_SATELLITE; };
 
@@ -33,6 +33,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -9,8 +9,8 @@
  * The contents of this file may be used under the GNU General Public License Version 2 or later.
  */
 
-#ifndef INKSCAPE_UTIL_DOCUMENT_FONTS_H
-#define INKSCAPE_UTIL_DOCUMENT_FONTS_H
+#ifndef LINEA_UTIL_DOCUMENT_FONTS_H
+#define LINEA_UTIL_DOCUMENT_FONTS_H
 
 #include <map>
 #include <set>
@@ -19,7 +19,7 @@
 #include <sigc++/connection.h>
 #include <sigc++/signal.h>
 
-namespace Inkscape {
+namespace Linea {
 
 class DocumentFonts {
 public:
@@ -42,6 +42,6 @@ private:
     sigc::signal<void()> update_signal;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UTIL_DOCUMENT_FONTS_H
+#endif // LINEA_UTIL_DOCUMENT_FONTS_H

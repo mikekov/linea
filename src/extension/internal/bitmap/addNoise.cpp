@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -37,7 +37,7 @@ void AddNoise::applyEffect(Magick::Image* image) {
     image->addNoise(noiseType);
 }
 
-void AddNoise::refreshParameters(Inkscape::Extension::Effect* module) {
+void AddNoise::refreshParameters(Linea::Extension::Effect* module) {
     _noiseTypeName = module->get_param_optiongroup("noiseType");
 }
 
@@ -45,7 +45,7 @@ void AddNoise::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void AddNoise::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Add Noise") "</name>\n"
             "<id>org.inkscape.effect.bitmap.addNoise</id>\n"
@@ -71,4 +71,4 @@ void AddNoise::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

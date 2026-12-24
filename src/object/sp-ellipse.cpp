@@ -58,7 +58,7 @@ void SPGenericEllipse::tag_name_changed(const gchar* oldname, const gchar* newna
     }
 }
 
-void SPGenericEllipse::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPGenericEllipse::build(SPDocument* document, Linea::XML::Node* repr) {
     // std::cout << "SPGenericEllipse::build: Entrance: " << this->type
     //           << "  ("  << g_quark_to_string(repr->code()) << ")" << std::endl;
 
@@ -221,7 +221,7 @@ void SPGenericEllipse::update(SPCtx* ctx, guint flags) {
     // std::cout << "SPGenericEllipse::update: Exit\n" << std::endl;
 }
 
-Inkscape::XML::Node* SPGenericEllipse::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPGenericEllipse::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     // std::cout << "\nSPGenericEllipse::write: Entrance ("
     //           << (repr == NULL ? " NULL" : g_quark_to_string(repr->code()))
     //           << ")" << std::endl;
@@ -543,8 +543,8 @@ bool SPGenericEllipse::evaluatePreviewCurve(const ItemTransformPlan& plan, const
     return false;
 }
 
-void SPGenericEllipse::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                                  const Inkscape::SnapPreferences* snapprefs) const {
+void SPGenericEllipse::snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                                  const Linea::SnapPreferences* snapprefs) const {
     // CPPIFY: is this call necessary?
     const_cast<SPGenericEllipse*>(this)->normalize();
 
@@ -552,12 +552,12 @@ void SPGenericEllipse::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
 
     // Snap to the 4 quadrant points of the ellipse, but only if the arc
     // spans far enough to include them
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_ELLIPSE_QUADRANT_POINT)) {
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_ELLIPSE_QUADRANT_POINT)) {
         for (double angle = 0; angle < SP_2PI; angle += M_PI_2) {
             if (Geom::AngleInterval(this->start, this->end, true).contains(angle)) {
                 Geom::Point pt = this->getPointAtAngle(angle) * i2dt;
-                p.emplace_back(pt, Inkscape::SNAPSOURCE_ELLIPSE_QUADRANT_POINT,
-                               Inkscape::SNAPTARGET_ELLIPSE_QUADRANT_POINT);
+                p.emplace_back(pt, Linea::SNAPSOURCE_ELLIPSE_QUADRANT_POINT,
+                               Linea::SNAPTARGET_ELLIPSE_QUADRANT_POINT);
             }
         }
     }
@@ -568,29 +568,29 @@ void SPGenericEllipse::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
     bool slice = this->_isSlice();
 
     // Add the centre, if we have a closed slice or when explicitly asked for
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP) && slice &&
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_NODE_CUSP) && slice &&
         this->arc_type == SP_GENERIC_ELLIPSE_ARC_TYPE_SLICE) {
         Geom::Point pt = Geom::Point(cx, cy) * i2dt;
-        p.emplace_back(pt, Inkscape::SNAPSOURCE_NODE_CUSP, Inkscape::SNAPTARGET_NODE_CUSP);
+        p.emplace_back(pt, Linea::SNAPSOURCE_NODE_CUSP, Linea::SNAPTARGET_NODE_CUSP);
     }
 
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_OBJECT_MIDPOINT)) {
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_OBJECT_MIDPOINT)) {
         Geom::Point pt = Geom::Point(cx, cy) * i2dt;
-        p.emplace_back(pt, Inkscape::SNAPSOURCE_OBJECT_MIDPOINT, Inkscape::SNAPTARGET_OBJECT_MIDPOINT);
+        p.emplace_back(pt, Linea::SNAPSOURCE_OBJECT_MIDPOINT, Linea::SNAPTARGET_OBJECT_MIDPOINT);
     }
 
     // And if we have a slice, also snap to the endpoints
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP) && slice) {
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_NODE_CUSP) && slice) {
         // Add the start point, if it's not coincident with a quadrant point
         if (!Geom::are_near(std::fmod(this->start, M_PI_2), 0)) {
             Geom::Point pt = this->getPointAtAngle(this->start) * i2dt;
-            p.emplace_back(pt, Inkscape::SNAPSOURCE_NODE_CUSP, Inkscape::SNAPTARGET_NODE_CUSP);
+            p.emplace_back(pt, Linea::SNAPSOURCE_NODE_CUSP, Linea::SNAPTARGET_NODE_CUSP);
         }
 
         // Add the end point, if it's not coincident with a quadrant point
         if (!Geom::are_near(std::fmod(this->end, M_PI_2), 0)) {
             Geom::Point pt = this->getPointAtAngle(this->end) * i2dt;
-            p.emplace_back(pt, Inkscape::SNAPSOURCE_NODE_CUSP, Inkscape::SNAPTARGET_NODE_CUSP);
+            p.emplace_back(pt, Linea::SNAPSOURCE_NODE_CUSP, Linea::SNAPTARGET_NODE_CUSP);
         }
     }
 }
@@ -626,7 +626,7 @@ Geom::Point SPGenericEllipse::getPointAtAngle(double arg) const {
  * See SVG 1.0 Specification W3C Recommendation
  * ``F.6 Elliptical arc implementation notes'' for more detail.
  */
-bool SPGenericEllipse::set_elliptical_path_attribute(Inkscape::XML::Node* repr) {
+bool SPGenericEllipse::set_elliptical_path_attribute(Linea::XML::Node* repr) {
     // Make sure our pathvector is up to date.
     this->set_shape();
 
@@ -645,7 +645,7 @@ void SPGenericEllipse::position_set(gdouble x, gdouble y, gdouble rx, gdouble ry
     this->rx = rx;
     this->ry = ry;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     // those pref values are in degrees, while we want radians
     if (prefs->getDouble("/tools/shapes/arc/start", 0.0) != 0) {

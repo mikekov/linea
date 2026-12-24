@@ -21,7 +21,7 @@
 #include "persp3d.h"
 #include "preferences.h"
 
-namespace Inkscape {
+namespace Linea {
 
 ObjectSet::ObjectSet(SPDesktop* desktop)
     : _desktop(desktop) {
@@ -92,7 +92,7 @@ bool ObjectSet::includes(SPObject* object, bool anyAncestor) {
     }
 }
 
-bool ObjectSet::includes(Inkscape::XML::Node* node, bool anyAncestor) {
+bool ObjectSet::includes(Linea::XML::Node* node, bool anyAncestor) {
     if (node) {
         return includes(document()->getObjectByRepr(node), anyAncestor);
     }
@@ -280,12 +280,12 @@ SPItem* ObjectSet::_sizeistItem(bool sml, CompareSize compare) {
     return ist;
 }
 
-Inkscape::XML::Node* ObjectSet::singleRepr() {
+Linea::XML::Node* ObjectSet::singleRepr() {
     SPObject* obj = single();
     return obj ? obj->getRepr() : nullptr;
 }
 
-Inkscape::XML::Node* ObjectSet::topRepr() const {
+Linea::XML::Node* ObjectSet::topRepr() const {
     auto nodes = const_cast<ObjectSet*>(this)->xmlNodes();
 
     if (nodes.empty()) {
@@ -295,7 +295,7 @@ Inkscape::XML::Node* ObjectSet::topRepr() const {
 #ifdef _LIBCPP_VERSION
     // workaround for
     // static_assert(__is_cpp17_forward_iterator<_ForwardIterator>::value
-    auto n = std::vector<Inkscape::XML::Node*>(nodes.begin(), nodes.end());
+    auto n = std::vector<Linea::XML::Node*>(nodes.begin(), nodes.end());
 #else
     auto& n = nodes;
 #endif
@@ -392,7 +392,7 @@ Geom::OptRect ObjectSet::strokedBounds() const {
 }
 
 Geom::OptRect ObjectSet::preferredBounds() const {
-    if (Inkscape::Preferences::get()->getInt("/tools/bounding_box") == 0) {
+    if (Linea::Preferences::get()->getInt("/tools/bounding_box") == 0) {
         return bounds(SPItem::VISUAL_BBOX);
     } else {
         return bounds(SPItem::GEOMETRIC_BBOX);
@@ -412,7 +412,7 @@ Geom::OptRect ObjectSet::documentBounds(SPItem::BBoxType type) const {
 }
 
 Geom::OptRect ObjectSet::documentPreferredBounds() const {
-    if (Inkscape::Preferences::get()->getInt("/tools/bounding_box") == 0) {
+    if (Linea::Preferences::get()->getInt("/tools/bounding_box") == 0) {
         return documentBounds(SPItem::VISUAL_BBOX);
     } else {
         return documentBounds(SPItem::GEOMETRIC_BBOX);
@@ -481,4 +481,4 @@ void ObjectSet::_remove3DBoxesRecursively(SPObject* obj) {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

@@ -20,7 +20,7 @@
 #include "io/resource.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 // These strings are for XML attribute comparisons and should not be translated;
@@ -51,11 +51,11 @@ const gchar* Dependency::_location_str[] = {
     a little bit easier to use later.  Also, a pointer to the core
     content is pulled out -- also to make things easier.
 */
-Dependency::Dependency(Inkscape::XML::Node* in_repr, const Extension* extension, type_t default_type)
+Dependency::Dependency(Linea::XML::Node* in_repr, const Extension* extension, type_t default_type)
     : _repr(in_repr)
     , _extension(extension)
     , _type(default_type) {
-    Inkscape::GC::anchor(_repr);
+    Linea::GC::anchor(_repr);
 
     if (const gchar* location = _repr->attribute("location").data()) {
         for (int i = 0; i < LOCATION_CNT && location != nullptr; i++) {
@@ -95,7 +95,7 @@ Dependency::Dependency(Inkscape::XML::Node* in_repr, const Extension* extension,
     Unreference the XML structure.
 */
 Dependency::~Dependency() {
-    Inkscape::GC::release(_repr);
+    Linea::GC::release(_repr);
 }
 
 /**
@@ -176,7 +176,7 @@ bool Dependency::check() {
                     //                          use location="inx" instead
                 case LOCATION_EXTENSIONS: {
                     // get_filename will warn if the resource isn't found, while returning an empty string.
-                    std::string temploc = Inkscape::IO::Resource::get_filename(Inkscape::IO::Resource::EXTENSIONS,
+                    std::string temploc = Linea::IO::Resource::get_filename(Linea::IO::Resource::EXTENSIONS,
                                                                                location.c_str(), false, true);
                     if (!temploc.empty()) {
                         location = temploc;
@@ -186,7 +186,7 @@ bool Dependency::check() {
                     /* Look for deprecated locations next */
                     auto deprloc = g_build_filename("inkex", "deprecated-simple", location.c_str(), nullptr);
                     std::string tempdepr =
-                        Inkscape::IO::Resource::get_filename(Inkscape::IO::Resource::EXTENSIONS, deprloc, false, true);
+                        Linea::IO::Resource::get_filename(Linea::IO::Resource::EXTENSIONS, deprloc, false, true);
                     g_free(deprloc);
                     if (!tempdepr.empty()) {
                         location = tempdepr;
@@ -342,4 +342,4 @@ Glib::ustring Dependency::info_string() {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

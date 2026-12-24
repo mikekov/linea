@@ -99,7 +99,7 @@
  *   them "externally" (e.g. gradient CanvasItemCurves).
  */
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 namespace {
 
 /*
@@ -2744,7 +2744,7 @@ Geom::Affine Canvas::canvasToWindowTransform() const {
 void Canvas::set_cursor(const std::string& cursor_name) {
     // SVG cursor files (e.g. "select.svg", "rotate.svg") — load and render.
     if (cursor_name.size() >= 4 && cursor_name.compare(cursor_name.size() - 4, 4, ".svg") == 0) {
-        setCursor(Inkscape::load_svg_cursor_qt(cursor_name, devicePixelRatioF()));
+        setCursor(Linea::load_svg_cursor_qt(cursor_name, devicePixelRatioF()));
     } else {
         g_warning("Canvas: Unknown cursor type requested: '%s'", cursor_name.c_str());
     }
@@ -2816,4 +2816,4 @@ void Canvas::ensureWidgetFbo(int w, int h) {
     d->_widgetFboH = h;
 }
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

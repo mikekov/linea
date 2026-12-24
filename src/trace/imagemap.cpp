@@ -11,7 +11,7 @@
 
 #include <cstdio>
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 /*
@@ -118,4 +118,4 @@ bool IndexedMap::writePPM(const char* fileName) {
 }
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea

@@ -41,8 +41,8 @@ public:
 
     // semiprivate:  (need to be accessed by the C-style functions still)
     TextTagAttributes attributes;
-    Inkscape::Text::Layout layout;
-    std::unordered_map<unsigned, Inkscape::Text::StyleAttachments> view_style_attachments;
+    Linea::Text::Layout layout;
+    std::unordered_map<unsigned, Linea::Text::StyleAttachments> view_style_attachments;
 
     /** when the object is transformed it's nicer to change the font size
     and coordinates when we can, rather than just applying a matrix
@@ -60,7 +60,7 @@ public:
     void hide_shape_inside();
 
     /** discards the drawing objects representing this text. */
-    void _clearFlow(Inkscape::DrawingGroup* in_arena);
+    void _clearFlow(Linea::DrawingGroup* in_arena);
 
     bool _optimizeTextpathText = false;
 
@@ -91,7 +91,7 @@ private:
     breaks and makes sure both that they are assigned the correct SPObject and
     that we don't get a spurious extra one at the end of the flow. */
     unsigned _buildLayoutInput(SPObject* object,
-                               const Inkscape::Text::Layout::OptionalTextTagAttrs& parent_optional_attrs,
+                               const Linea::Text::Layout::OptionalTextTagAttrs& parent_optional_attrs,
                                unsigned parent_attrs_offset, bool in_textpath);
 
     /** Find first x/y values which may be in a descendent element. */
@@ -105,24 +105,24 @@ public:
     /** Optimize textpath text on next set_transform. */
     void optimizeTextpathText() { _optimizeTextpathText = true; }
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 
     Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const override;
     void print(SPPrintContext* ctx) override;
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
     void hide(unsigned int key) override;
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
     ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
     void getLinked(std::vector<SPObject*>& objects,
@@ -138,7 +138,7 @@ public:
     bool has_inline_size() const;
     bool has_shape_inside() const;
     Geom::OptRect get_frame();                  // Gets inline-size or shape-inside frame.
-    Inkscape::XML::Node* get_first_rectangle(); // Gets first shape-inside rectangle (if it exists).
+    Linea::XML::Node* get_first_rectangle(); // Gets first shape-inside rectangle (if it exists).
     SPItem* get_first_shape_dependency();
     const std::vector<SPItem*> get_all_shape_dependencies() const;
     void remove_newlines(); // Removes newlines in text.

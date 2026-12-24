@@ -16,7 +16,7 @@
 
 class SPNamedView;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Snap to guides.
@@ -45,6 +45,6 @@ private:
                           const SnapSourceType& source, long source_num, bool constrained_snap) const override;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

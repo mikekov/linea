@@ -18,7 +18,7 @@
 #include "display/nr-filter-units.h"
 #include "object/filters/composite.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterComposite : public FilterPrimitive {
@@ -45,6 +45,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_COMPOSITE_H

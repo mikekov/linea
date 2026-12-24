@@ -63,7 +63,7 @@ public:
 
 int main(int argc, char* argv[]) {
     try {
-        Inkscape::Util::Statics statics;
+        Linea::Util::Statics statics;
 
         // Required before QApplication: share GL contexts so QOpenGLWidget can composite
         // into the parent window on macOS (fixes "Failed to create wrapper texture").
@@ -71,8 +71,8 @@ int main(int argc, char* argv[]) {
         // QApplication::setAttribute(Qt::AA_DontShowIconsInMenus, true);
 
         // GLib threading is automatically initialized in modern GLib
-        Inkscape::GC::init();
-        Inkscape::initialize_gettext();
+        Linea::GC::init();
+        Linea::initialize_gettext();
 
         QSurfaceFormat format;
         format.setVersion(3, 3);
@@ -99,11 +99,11 @@ int main(int argc, char* argv[]) {
         // Qt bundles don't have girepository-1.0, so force bundle env setup
         // setenv("INKSCAPE_FORCE_BUNDLE_ENV", "1", 1);
         set_xdg_env();
-        Inkscape::Application::create(true);
+        Linea::Application::create(true);
         LineaApplication::create();
         app.installEventFilter(new FileOpenFilter(&app));
         app.installEventFilter(new Linea::UI::PopupHoverFix(&app));
-        Inkscape::AutoSave::getInstance().init(&LineaApplication::instance());
+        Linea::AutoSave::getInstance().init(&LineaApplication::instance());
 
         auto setTheme = [] {
             auto theme = static_cast<Linea::UI::ThemeMode>(
@@ -118,8 +118,8 @@ int main(int argc, char* argv[]) {
         setTheme();
 
         // Initialize extensions (similar to InkscapeApplication::on_startup)
-        Inkscape::Extension::init();
-        // Inkscape::Extension::shallow_init();
+        Linea::Extension::init();
+        // Linea::Extension::shallow_init();
         app.setApplicationName("LineaDraw");
         app.setApplicationDisplayName("Linea Draw");
 #if 0
@@ -186,7 +186,7 @@ int main(int argc, char* argv[]) {
             if (args.isEmpty()) {
                 std::cerr << "Linea: --export-filename requires an input file" << std::endl;
                 LINEA_APP.shutdown();
-                Inkscape::Util::Statics::destroy();
+                Linea::Util::Statics::destroy();
                 return 1;
             }
             auto file = Gio::File::create_for_path(args.first().toStdString());
@@ -194,7 +194,7 @@ int main(int argc, char* argv[]) {
             if (!document) {
                 std::cerr << "Linea: failed to load " << args.first().toStdString() << std::endl;
                 LINEA_APP.shutdown();
-                Inkscape::Util::Statics::destroy();
+                Linea::Util::Statics::destroy();
                 return 1;
             }
             InkFileExportCmd exporter;
@@ -205,7 +205,7 @@ int main(int argc, char* argv[]) {
             exporter.export_overwrite = true;
             exporter.do_export(document.get(), args.first().toStdString());
             LINEA_APP.shutdown();
-            Inkscape::Util::Statics::destroy();
+            Linea::Util::Statics::destroy();
             return 0;
         }
 
@@ -230,7 +230,7 @@ int main(int argc, char* argv[]) {
         if (!LINEA_APP.get_active_window()) {
             std::cerr << "Linea: Failed to open document" << std::endl;
             LINEA_APP.shutdown();
-            Inkscape::Util::Statics::destroy();
+            Linea::Util::Statics::destroy();
             return 1;
         }
 
@@ -240,8 +240,8 @@ int main(int argc, char* argv[]) {
 
         int result = app.exec();
 
-        Inkscape::Preferences::get()->save();
-        Inkscape::Util::Statics::destroy();
+        Linea::Preferences::get()->save();
+        Linea::Util::Statics::destroy();
 
         return result;
     } catch (const std::exception& e) {

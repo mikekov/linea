@@ -30,7 +30,7 @@ class SPDocument;
 class SPStop;
 class SPGradient;
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
 }
 
@@ -61,7 +61,7 @@ class GradientEditor
     Q_OBJECT
 
 public:
-    GradientEditor(const std::string& prefs, Inkscape::Colors::Space::Type space, bool showTypeSelector,
+    GradientEditor(const std::string& prefs, Linea::Colors::Space::Type space, bool showTypeSelector,
                    bool showColorwheelExpander, QWidget* parent = nullptr);
     ~GradientEditor() override;
 
@@ -105,7 +105,7 @@ private Q_SLOTS:
     void onRepeatModeTriggered();
 
 private:
-    void setupCustomWidgets(Inkscape::Colors::Space::Type space, bool showTypeSelector, bool showColorwheelExpander);
+    void setupCustomWidgets(Linea::Colors::Space::Type space, bool showTypeSelector, bool showColorwheelExpander);
     void connectSignals();
     void setGradientInternal(SPGradient* gradient);
     void onVectorModified();
@@ -119,7 +119,7 @@ private:
     void reverseGradient();
     void turnGradient(double angle, bool relative);
     void updateAngleSpin();
-    void setStopColor(const Inkscape::Colors::Color& color);
+    void setStopColor(const Linea::Colors::Color& color);
     void setStopSwatch(const Linea::Swatch& swatch);
     SPStop* currentStop();
     std::optional<int> currentStopIndex();

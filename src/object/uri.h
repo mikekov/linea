@@ -9,15 +9,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_URI_H
-#define INKSCAPE_URI_H
+#ifndef LINEA_URI_H
+#define LINEA_URI_H
 
 #include <memory>
 #include <string>
 #include <libxml/uri.h>
 #include <libxml/xmlmemory.h>
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Represents an URI as per RFC 2396.
@@ -28,7 +28,7 @@ namespace Inkscape {
  * - generic handling of data/file/http URIs (e.g. URI::getContents and URI::getMimeType)
  *
  * Wraps libxml2's URI functions. Direct usage of libxml2's C-API is discouraged if favor of
- * Inkscape::URI. (At the time of writing this, no de-factor standard C++ URI library exists, so
+ * Linea::URI. (At the time of writing this, no de-factor standard C++ URI library exists, so
  * wrapping libxml2 seems like a good solution)
  *
  * Implementation detail: Immutable type, copies share a ref-counted data pointer.
@@ -198,6 +198,6 @@ private:
  */
 std::string uri_to_iri(const char* uri);
 
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 #endif

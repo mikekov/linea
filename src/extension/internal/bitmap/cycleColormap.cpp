@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void CycleColormap::applyEffect(Magick::Image* image) {
     image->cycleColormap(_amount);
 }
 
-void CycleColormap::refreshParameters(Inkscape::Extension::Effect* module) {
+void CycleColormap::refreshParameters(Linea::Extension::Effect* module) {
     _amount = module->get_param_int("amount");
 }
 
@@ -31,7 +31,7 @@ void CycleColormap::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void CycleColormap::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Cycle Colormap") "</name>\n"
             "<id>org.inkscape.effect.bitmap.cycleColormap</id>\n"
@@ -50,4 +50,4 @@ void CycleColormap::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

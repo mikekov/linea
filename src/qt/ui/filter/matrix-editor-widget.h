@@ -35,7 +35,7 @@ private:
     void rebuild();
     void writeValues();
 
-    Inkscape::SPWeakPtr<SPFilterPrimitive> _primitive;
+    Linea::SPWeakPtr<SPFilterPrimitive> _primitive;
     QString _attribute;
     int _rows = 0;
     int _columns = 0;

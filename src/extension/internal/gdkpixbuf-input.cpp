@@ -28,11 +28,11 @@
 #include "ui/monitor.h"
 #include "util/units.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-std::unique_ptr<SPDocument> GdkpixbufInput::open(Inkscape::Extension::Input* mod, const char* uri, bool) {
+std::unique_ptr<SPDocument> GdkpixbufInput::open(Linea::Extension::Input* mod, const char* uri, bool) {
     // Determine whether the image should be embedded
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool ask = prefs->getBool("/dialogs/import/ask");
     bool forcexdpi = prefs->getBool("/dialogs/import/forcexdpi");
     Glib::ustring link = prefs->getString("/dialogs/import/link");
@@ -54,7 +54,7 @@ std::unique_ptr<SPDocument> GdkpixbufInput::open(Inkscape::Extension::Input* mod
     bool embed = (link == "embed");
 
     std::unique_ptr<SPDocument> doc;
-    std::unique_ptr<Inkscape::Pixbuf> pb(Inkscape::Pixbuf::create_from_file(uri));
+    std::unique_ptr<Linea::Pixbuf> pb(Linea::Pixbuf::create_from_file(uri));
 
     // TODO: the pixbuf is created again from the base64-encoded attribute in SPImage.
     // Find a way to create the pixbuf only once.
@@ -88,8 +88,8 @@ std::unique_ptr<SPDocument> GdkpixbufInput::open(Inkscape::Extension::Input* mod
         height *= yscale;
 
         // Create image node
-        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-        Inkscape::XML::Node* image_node = xml_doc->createElement("svg:image");
+        Linea::XML::Document* xml_doc = doc->getReprDoc();
+        Linea::XML::Node* image_node = xml_doc->createElement("svg:image");
         image_node->setAttributeSvgDouble("width", width);
         image_node->setAttributeSvgDouble("height", height);
 
@@ -118,13 +118,13 @@ std::unique_ptr<SPDocument> GdkpixbufInput::open(Inkscape::Extension::Input* mod
         }
 
         // Add it to the current layer
-        Inkscape::XML::Node* layer_node = xml_doc->createElement("svg:g");
+        Linea::XML::Node* layer_node = xml_doc->createElement("svg:g");
         layer_node->setAttribute("inkscape:groupmode", "layer");
         layer_node->setAttribute("inkscape:label", "Image");
         doc->getRoot()->appendChildRepr(layer_node);
         layer_node->appendChild(image_node);
-        Inkscape::GC::release(image_node);
-        Inkscape::GC::release(layer_node);
+        Linea::GC::release(image_node);
+        Linea::GC::release(layer_node);
         fit_canvas_to_drawing(doc.get());
 
         // Set viewBox if it doesn't exist
@@ -201,7 +201,7 @@ void GdkpixbufInput::init() {
                                                                                                                                                                                                                                                                                                                                                                              "<filetypename>%s (*.%s)</filetypename><filetypetooltip>%s</filetypetooltip></input>\n"
                                                                                                                                                                                                                                                                                                                                                                              "</inkscape-extension>",
                     caption, name.c_str(), name.c_str(), mime.c_str(), name.c_str(), name.c_str(), caption);
-        Inkscape::Extension::build_from_mem(xmlString, std::make_unique<GdkpixbufInput>());
+        Linea::Extension::build_from_mem(xmlString, std::make_unique<GdkpixbufInput>());
         g_free(xmlString);
         g_free(caption);
     }
@@ -276,7 +276,7 @@ GdkpixbufInput::init()
                 );
             // clang-format off
 
-            Inkscape::Extension::build_from_mem(xmlString, std::make_unique<GdkpixbufInput>());
+            Linea::Extension::build_from_mem(xmlString, std::make_unique<GdkpixbufInput>());
             g_free(xmlString);
             g_free(caption);
         }}
@@ -289,4 +289,4 @@ GdkpixbufInput::init()
 }
 #endif
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

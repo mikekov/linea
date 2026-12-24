@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::IO::Resource - simple resource API
+ * Linea::IO::Resource - simple resource API
  *//*
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -10,15 +10,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_IO_RESOURCE_H
-#define SEEN_INKSCAPE_IO_RESOURCE_H
+#ifndef SEEN_LINEA_IO_RESOURCE_H
+#define SEEN_LINEA_IO_RESOURCE_H
 
 #include <string>
 #include <vector>
 
 #include "util/share.h"
 
-namespace Inkscape::IO::Resource {
+namespace Linea::IO::Resource {
 
 enum Type {
     ATTRIBUTES,
@@ -93,6 +93,6 @@ void get_filenames_from_path(std::vector<std::string>& files, const std::string&
 [[nodiscard]] std::string homedir_path();
 [[nodiscard]] std::string log_path(const char* filename);
 
-} // namespace Inkscape::IO::Resource
+} // namespace Linea::IO::Resource
 
-#endif // SEEN_INKSCAPE_IO_RESOURCE_H
+#endif // SEEN_LINEA_IO_RESOURCE_H

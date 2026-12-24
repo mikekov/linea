@@ -343,7 +343,7 @@ std::vector<StyleNames> FontFactory::GetUIStyles(const Glib::RefPtr<Pango::FontF
                 }
             }
 
-            styleUIName = Inkscape::canonize_fontspec(styleUIName);
+            styleUIName = Linea::canonize_fontspec(styleUIName);
 
             // NOTE: CSS no longer limits weights to multiple of 100.
             // As of Pango 1.23.0, "weight=450" is valid font description syntax.
@@ -501,7 +501,7 @@ std::shared_ptr<FontInstance> FontFactory::Face(PangoFontDescription* descr, boo
 void FontFactory::AddFontFilesWin32(const char* directory_path) {
     static const std::vector<const char*> allowed_ext = {"ttf", "otf"};
     std::vector<std::string> files;
-    Inkscape::IO::Resource::get_filenames_from_path(files, directory_path, allowed_ext, {});
+    Linea::IO::Resource::get_filenames_from_path(files, directory_path, allowed_ext, {});
     for (const auto& file : files) {
         wchar_t* file_utf16 = (wchar_t*)g_utf8_to_utf16(file.c_str(), -1, NULL, NULL, NULL);
         if (!file_utf16) {
@@ -520,7 +520,7 @@ void FontFactory::AddFontFilesWin32(const char* directory_path) {
 #endif
 
 void FontFactory::AddFontsDir(const char* utf8dir) {
-    if (!Inkscape::IO::file_test(utf8dir, G_FILE_TEST_IS_DIR)) {
+    if (!Linea::IO::file_test(utf8dir, G_FILE_TEST_IS_DIR)) {
         g_info("Fonts dir '%s' does not exist and will be ignored.", utf8dir);
         return;
     }
@@ -552,7 +552,7 @@ void FontFactory::AddFontsDir(const char* utf8dir) {
 }
 
 void FontFactory::AddFontFile(const char* utf8file) {
-    if (!Inkscape::IO::file_test(utf8file, G_FILE_TEST_IS_REGULAR)) {
+    if (!Linea::IO::file_test(utf8file, G_FILE_TEST_IS_REGULAR)) {
         g_warning("Font file '%s' does not exist and will be ignored.", utf8file);
         return;
     }
@@ -576,7 +576,7 @@ void FontFactory::AddFontFile(const char* utf8file) {
 }
 
 void FontFactory::AddFontConfig(const char* utf8file) {
-    if (!Inkscape::IO::file_test(utf8file, G_FILE_TEST_IS_REGULAR)) {
+    if (!Linea::IO::file_test(utf8file, G_FILE_TEST_IS_REGULAR)) {
         g_warning("Font config '%s' does not exist and will be ignored.", utf8file);
         return;
     }

@@ -10,7 +10,7 @@
 
 #include "extension/implementation/implementation.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Effect;
@@ -20,17 +20,17 @@ namespace Internal {
 
 /** \brief  Create a grid.
  */
-class Grid : public Inkscape::Extension::Implementation::Implementation {
+class Grid : public Linea::Extension::Implementation::Implementation {
 public:
-    bool load(Inkscape::Extension::Extension* module) override;
-    void effect(Inkscape::Extension::Effect* module, ExecutionEnv* executionEnv, SPDesktop* desktop,
-                Inkscape::Extension::Implementation::ImplementationDocumentCache* docCache) override;
-    QWidget* prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* desktop, sigc::signal<void()>* changeSignal,
-                          Inkscape::Extension::Implementation::ImplementationDocumentCache* docCache) override;
+    bool load(Linea::Extension::Extension* module) override;
+    void effect(Linea::Extension::Effect* module, ExecutionEnv* executionEnv, SPDesktop* desktop,
+                Linea::Extension::Implementation::ImplementationDocumentCache* docCache) override;
+    QWidget* prefs_effect(Linea::Extension::Effect* module, SPDesktop* desktop, sigc::signal<void()>* changeSignal,
+                          Linea::Extension::Implementation::ImplementationDocumentCache* docCache) override;
 
     static void init();
 };
 
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

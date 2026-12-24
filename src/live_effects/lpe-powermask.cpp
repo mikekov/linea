@@ -18,7 +18,7 @@
 #include "selection.h"
 #include "svg/svg.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEPowerMask::LPEPowerMask(LivePathEffectObject* lpeobject)
@@ -102,7 +102,7 @@ void LPEPowerMask::doOnRemove(const SPLPEItem* lpeitem) {
     }
 }
 
-void sp_inverse_powermask(Inkscape::Selection* sel) {
+void sp_inverse_powermask(Linea::Selection* sel) {
     if (!sel->isEmpty()) {
         SPDocument* document = SP_ACTIVE_DOCUMENT;
         if (!document) {
@@ -116,7 +116,7 @@ void sp_inverse_powermask(Inkscape::Selection* sel) {
     }
 }
 
-void sp_remove_powermask(Inkscape::Selection* sel) {
+void sp_remove_powermask(Linea::Selection* sel) {
     if (sel->isEmpty()) {
         return;
     }
@@ -256,9 +256,9 @@ Glib::ustring LPEPowerMask::prepare_color_inversion_filter(const SPLPEItem* lpei
     filter->appendChild(primitive1);
     filter->appendChild(primitive2);
 
-    Inkscape::GC::release(primitive1);
-    Inkscape::GC::release(primitive2);
-    Inkscape::GC::release(filter);
+    Linea::GC::release(primitive1);
+    Linea::GC::release(primitive2);
+    Linea::GC::release(filter);
 
     return filter_uri;
 }
@@ -285,7 +285,7 @@ void LPEPowerMask::update_mask_box() {
     }
 
     // Prepare the background box
-    Inkscape::XML::Node* box = nullptr;
+    Linea::XML::Node* box = nullptr;
 
     if (box_ref) {
         const auto box_item = cast<SPItem>(box_ref);
@@ -297,7 +297,7 @@ void LPEPowerMask::update_mask_box() {
         box = xml_doc->createElement("svg:path");
         box->setAttribute("id", box_id);
         mask->appendChildRepr(box);
-        Inkscape::GC::release(box);
+        Linea::GC::release(box);
     }
 
     // Add CSS
@@ -313,4 +313,4 @@ void LPEPowerMask::update_mask_box() {
 }
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

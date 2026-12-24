@@ -124,7 +124,7 @@ bool SPAttributeRelCSS::findIfProperty(const Glib::ustring& property) {
 SPAttributeRelCSS::SPAttributeRelCSS() {
     // Read data from standard path
 
-    using namespace Inkscape::IO::Resource;
+    using namespace Linea::IO::Resource;
     auto filepath = get_path_string(SYSTEM, ATTRIBUTES, "cssprops");
 
     // Try and load data from filepath

@@ -39,7 +39,7 @@
 
 namespace Linea::UI {
 
-using namespace Inkscape::IO;
+using namespace Linea::IO;
 
 const std::array<std::tuple<SPGradientSpread, const char*, const char*>, 3>& spGetSpreadRepeats() {
     static const auto repeats = std::to_array({
@@ -50,7 +50,7 @@ const std::array<std::tuple<SPGradientSpread, const char*, const char*>, 3>& spG
     return repeats;
 }
 
-GradientEditor::GradientEditor(const std::string& prefs, Inkscape::Colors::Space::Type space, bool showTypeSelector,
+GradientEditor::GradientEditor(const std::string& prefs, Linea::Colors::Space::Type space, bool showTypeSelector,
                                bool showColorwheelExpander, QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::GradientEditor>())
@@ -63,7 +63,7 @@ GradientEditor::GradientEditor(const std::string& prefs, Inkscape::Colors::Space
 
 GradientEditor::~GradientEditor() = default;
 
-void GradientEditor::setupCustomWidgets(Inkscape::Colors::Space::Type space, bool showTypeSelector,
+void GradientEditor::setupCustomWidgets(Linea::Colors::Space::Type space, bool showTypeSelector,
                                         bool showColorwheelExpander) {
     // Create gradient image widget and add to placeholder
     _gradientImage = std::make_unique<GradientWithStops>();
@@ -358,7 +358,7 @@ QWidget& GradientEditor::getColorBox() {
     return *_colorPicker;
 }
 
-void GradientEditor::setStopColor(const Inkscape::Colors::Color& color) {
+void GradientEditor::setStopColor(const Linea::Colors::Color& color) {
     if (_update.pending()) return;
 
     SPGradient* vector = getGradientVector();

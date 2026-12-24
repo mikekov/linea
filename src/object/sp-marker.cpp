@@ -36,11 +36,11 @@
 #include "ui/icon-names.h"
 #include "xml/document.h" // for Document
 
-using Inkscape::DocumentUndo;
-using Inkscape::ObjectSet;
+using Linea::DocumentUndo;
+using Linea::ObjectSet;
 
 struct SPMarkerView {
-    std::vector<DrawingItemPtr<Inkscape::DrawingItem>> items;
+    std::vector<DrawingItemPtr<Linea::DrawingItem>> items;
 };
 
 SPMarker::SPMarker()
@@ -75,7 +75,7 @@ SPMarker::~SPMarker() = default;
  *
  * \see SPObject::build()
  */
-void SPMarker::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPMarker::build(SPDocument* document, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::MARKERUNITS);
     this->readAttr(SPAttr::REFX);
     this->readAttr(SPAttr::REFY);
@@ -214,14 +214,14 @@ void SPMarker::update(SPCtx* ctx, guint flags) {
     for (auto& it : views_map) {
         for (auto& item : it.second.items) {
             if (item) {
-                auto g = cast<Inkscape::DrawingGroup>(item.get());
+                auto g = cast<Linea::DrawingGroup>(item.get());
                 g->setChildTransform(c2p);
             }
         }
     }
 }
 
-Inkscape::XML::Node* SPMarker::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPMarker::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:marker");
     }
@@ -280,12 +280,12 @@ Inkscape::XML::Node* SPMarker::write(Inkscape::XML::Document* xml_doc, Inkscape:
     return repr;
 }
 
-Inkscape::DrawingItem* SPMarker::show(Inkscape::Drawing& /*drawing*/, unsigned int /*key*/, unsigned int /*flags*/) {
+Linea::DrawingItem* SPMarker::show(Linea::Drawing& /*drawing*/, unsigned int /*key*/, unsigned int /*flags*/) {
     // Markers in tree are never shown directly even if outside of <defs>.
     return nullptr;
 }
 
-Inkscape::DrawingItem* SPMarker::private_show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) {
+Linea::DrawingItem* SPMarker::private_show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) {
     return SPGroup::show(drawing, key, flags);
 }
 
@@ -375,7 +375,7 @@ void sp_validate_marker(SPMarker* sp_marker, SPDocument* doc) {
             }
         }
     } else {
-        Inkscape::CSSOStringStream os;
+        Linea::CSSOStringStream os;
         os << "0 0 " << bounds.dimensions()[Geom::X] << " " << bounds.dimensions()[Geom::Y];
         sp_marker->setAttribute("viewBox", os.str().c_str());
     }
@@ -430,7 +430,7 @@ void sp_marker_show_dimension(SPMarker* marker, unsigned int key, unsigned int s
  * Shows an instance of a marker.  This is called during sp_shape_update_marker_view()
  * show and transform a child item in the drawing for all views with the given key.
  */
-Inkscape::DrawingItem* sp_marker_show_instance(SPMarker* marker, Inkscape::DrawingItem* parent, unsigned int loc,
+Linea::DrawingItem* sp_marker_show_instance(SPMarker* marker, Linea::DrawingItem* parent, unsigned int loc,
                                                unsigned int pos, unsigned int z_order,
                                                const Geom::Affine& marker_transform, float linewidth) {
     // Do not show marker if linewidth == 0 and markerUnits == strokeWidth
@@ -460,7 +460,7 @@ Inkscape::DrawingItem* sp_marker_show_instance(SPMarker* marker, Inkscape::Drawi
 
         if (view->items[pos]) {
             parent->appendChild(view->items[pos].get());
-            if (auto g = cast<Inkscape::DrawingGroup>(view->items[pos].get())) {
+            if (auto g = cast<Linea::DrawingGroup>(view->items[pos].get())) {
                 g->setChildTransform(marker->c2p);
             }
         }
@@ -484,12 +484,12 @@ void sp_marker_hide(SPMarker* marker, unsigned int key) {
     marker->views_map.erase(key);
 }
 
-const gchar* generate_marker(std::vector<Inkscape::XML::Node*>& reprs, Geom::Rect bounds, SPDocument* document,
+const gchar* generate_marker(std::vector<Linea::XML::Node*>& reprs, Geom::Rect bounds, SPDocument* document,
                              Geom::Point center, Geom::Affine move) {
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
-    Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Node* defsrepr = document->getDefs()->getRepr();
 
-    Inkscape::XML::Node* repr = xml_doc->createElement("svg:marker");
+    Linea::XML::Node* repr = xml_doc->createElement("svg:marker");
 
     // Uncommenting this will make the marker fixed-size independent of stroke width.
     // Commented out for consistency with standard markers which scale when you change
@@ -517,7 +517,7 @@ const gchar* generate_marker(std::vector<Inkscape::XML::Node*>& reprs, Geom::Rec
         copy->doWriteTransform(dup_transform);
     }
 
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     return mark_id;
 }
 
@@ -526,7 +526,7 @@ SPObject* sp_marker_fork_if_necessary(SPObject* marker) {
         return marker;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     gboolean colorStock = prefs->getBool("/options/markers/colorStockMarkers", true);
     gboolean colorCustom = prefs->getBool("/options/markers/colorCustomMarkers", false);
     const gchar* stock = marker->getRepr()->attribute("inkscape:isstock").data();
@@ -537,10 +537,10 @@ SPObject* sp_marker_fork_if_necessary(SPObject* marker) {
     }
 
     SPDocument* doc = marker->document;
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
     // Turn off garbage-collectable or it might be collected before we can use it
     marker->removeAttribute("inkscape:collect");
-    Inkscape::XML::Node* mark_repr = marker->getRepr()->duplicate(xml_doc);
+    Linea::XML::Node* mark_repr = marker->getRepr()->duplicate(xml_doc);
     doc->getDefs()->getRepr()->appendChild(mark_repr);
     if (mark_repr->attribute("inkscape:stockid").missing()) {
         mark_repr->setAttribute("inkscape:stockid", mark_repr->attribute("id").data());
@@ -548,7 +548,7 @@ SPObject* sp_marker_fork_if_necessary(SPObject* marker) {
     marker->setAttribute("inkscape:collect", "always");
 
     SPObject* marker_new = static_cast<SPObject*>(doc->getObjectByRepr(mark_repr));
-    Inkscape::GC::release(mark_repr);
+    Linea::GC::release(mark_repr);
     return marker_new;
 }
 

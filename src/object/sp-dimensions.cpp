@@ -78,7 +78,7 @@ void SPDimensions::calcDimsFromParentViewport(const SPItemCtx* ictx, bool assign
 /**
  * Write the geometric properties (x/y/width/height) to XML attributes, if they are set.
  */
-void SPDimensions::writeDimensions(Inkscape::XML::Node* repr) const {
+void SPDimensions::writeDimensions(Linea::XML::Node* repr) const {
     if (x._set) {
         repr->setAttribute("x", sp_svg_length_write_with_units(x));
     }

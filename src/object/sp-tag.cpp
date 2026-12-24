@@ -28,8 +28,8 @@ class SPDocument;
  * \param  intoafter - move to after the target (false), move inside (sublayer) of the target (true)
  */
 void SPTag::moveTo(SPObject* target, gboolean intoafter) {
-    Inkscape::XML::Node* target_ref = (target ? target->getRepr() : nullptr);
-    Inkscape::XML::Node* our_ref = getRepr();
+    Linea::XML::Node* target_ref = (target ? target->getRepr() : nullptr);
+    Linea::XML::Node* our_ref = getRepr();
     gboolean first = FALSE;
 
     if (target_ref == our_ref) {
@@ -61,11 +61,11 @@ void SPTag::moveTo(SPObject* target, gboolean intoafter) {
 }
 
 /**
- * Reads the Inkscape::XML::Node, and initializes SPTag variables.  For this to get called,
+ * Reads the Linea::XML::Node, and initializes SPTag variables.  For this to get called,
  * our name must be associated with a repr via "sp_object_type_register".  Best done through
  * sp-object-repr.cpp's repr_name_entries array.
  */
-void SPTag::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPTag::build(SPDocument* document, Linea::XML::Node* repr) {
     readAttr(SPAttr::INKSCAPE_EXPANDED);
     SPObject::build(document, repr);
 }
@@ -105,7 +105,7 @@ void SPTag::update(SPCtx* ctx, guint flags) {
 /**
  * Writes its settings to an incoming repr object, if any.
  */
-Inkscape::XML::Node* SPTag::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPTag::write(Linea::XML::Document* doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = doc->createElement("inkscape:tag");
     }

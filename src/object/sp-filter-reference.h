@@ -16,7 +16,7 @@
 class SPObject;
 class SPDocument;
 
-class SPFilterReference : public Inkscape::URIReference {
+class SPFilterReference : public Linea::URIReference {
 public:
     SPFilterReference(SPObject* obj)
         : URIReference(obj) {}

@@ -15,7 +15,7 @@
 
 #include "base.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 class LinearRGB : public ProfileSpace<true> {
 public:
@@ -60,6 +60,6 @@ public:
     }
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_LINEARRGB_H

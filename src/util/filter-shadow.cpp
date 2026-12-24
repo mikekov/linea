@@ -85,13 +85,13 @@ static SPFilter* ensure_unshared_filter(SPItem* item, SPFilter* filter) {
 
     // If there are more users for this filter, duplicate it
     if (filter->hrefcount > count_filter_hrefs(item, filter)) {
-        Inkscape::XML::Document* xml_doc = item->document->getReprDoc();
-        Inkscape::XML::Node* repr = filter->getRepr()->duplicate(xml_doc);
+        Linea::XML::Document* xml_doc = item->document->getReprDoc();
+        Linea::XML::Node* repr = filter->getRepr()->duplicate(xml_doc);
         SPDefs* defs = item->document->getDefs();
         defs->appendChild(repr);
 
         auto new_filter = cast<SPFilter>(item->document->getObjectByRepr(repr));
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
 
         // Re-point only this item's reference at the duplicate, keeping the
         // rest of its filter list and other users of the filter intact.
@@ -102,7 +102,7 @@ static SPFilter* ensure_unshared_filter(SPItem* item, SPFilter* filter) {
     return filter;
 }
 
-static bool filter_repr_is_drop_shadow(Inkscape::XML::Node* repr) {
+static bool filter_repr_is_drop_shadow(Linea::XML::Node* repr) {
     if (!repr) return false;
 
     size_t i = 0;
@@ -144,7 +144,7 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
     }
 
     DropShadowParams params;
-    std::vector<Inkscape::XML::Node*> composites;
+    std::vector<Linea::XML::Node*> composites;
     const char* flood_result = "flood";
 
     auto repr = shadow_filter->getRepr();
@@ -166,7 +166,7 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
                 flood_result = v;
             }
             if (auto v = p->attribute("flood-color").data()) {
-                if (auto color = Inkscape::Colors::Color::parse(v)) {
+                if (auto color = Linea::Colors::Color::parse(v)) {
                     params.color = *color;
                 }
             }
@@ -301,7 +301,7 @@ modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params, SPFilter
 }
 
 DropShadowParams get_drop_shadow_defaults() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     DropShadowParams params;
     params.blur = prefs->getDouble(DROP_SHADOW_PREF "blur", 3.0);
     params.offset.first = prefs->getDouble(DROP_SHADOW_PREF "xoffset", 6.0);
@@ -313,7 +313,7 @@ DropShadowParams get_drop_shadow_defaults() {
 }
 
 void store_drop_shadow_defaults(const DropShadowParams& params) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     prefs->setDouble(DROP_SHADOW_PREF "blur", params.blur);
     prefs->setDouble(DROP_SHADOW_PREF "xoffset", params.offset.first);
     prefs->setDouble(DROP_SHADOW_PREF "yoffset", params.offset.second);
@@ -415,11 +415,11 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
 
     const auto& uid = filter->filter_uid;
     if (!uid.empty()) {
-        if (uid == builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR)) {
+        if (uid == builtin_filter_uid(Linea::Filters::NR_FILTER_GAUSSIANBLUR)) {
             info.is_gaussian_blur = true;
             info.blur_percent = blur_percent(item, filter);
             info.label =
-                _(FPConverter.get_label(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
+                _(FPConverter.get_label(Linea::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
         } else if (uid == DROP_SHADOW_UID) {
             info.is_drop_shadow = true;
             info.drop_shadow = drop_shadow_params(item, filter);
@@ -427,7 +427,7 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
         } else {
             // Another tagged effect: name it via the extension registry,
             // falling back to its own label and then the raw uid.
-            if (auto ext = Inkscape::Extension::db.get(uid.c_str())) {
+            if (auto ext = Linea::Extension::db.get(uid.c_str())) {
                 if (auto name = ext->get_name()) {
                     info.label = name;
                 }
@@ -463,7 +463,7 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
     if (primitives == 1 && only && only->getRepr()) {
         auto id = FPConverter.get_id_from_key(only->getRepr()->name());
         info.label = _(FPConverter.get_label(id).c_str());
-        if (id == Inkscape::Filters::NR_FILTER_GAUSSIANBLUR) {
+        if (id == Linea::Filters::NR_FILTER_GAUSSIANBLUR) {
             info.is_gaussian_blur = true;
             info.blur_percent = blur_percent(item, filter);
         }

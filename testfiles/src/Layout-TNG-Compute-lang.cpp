@@ -22,8 +22,8 @@
 
 #define DEBUG_PANGO_ITEMIZATION
 
-using namespace Inkscape;
-using namespace Inkscape::Text;
+using namespace Linea;
+using namespace Linea::Text;
 
 struct PangoDeleter
 {
@@ -59,7 +59,7 @@ static void print_attribute(PangoAttribute *attr)
 class LibnrtypeLayoutTNGComputeTest : public ::testing::Test
 {
 public:
-    static void SetUpTestSuite() { Inkscape::Application::create(false); }
+    static void SetUpTestSuite() { Linea::Application::create(false); }
 
     ~LibnrtypeLayoutTNGComputeTest() override = default;
 
@@ -88,7 +88,7 @@ void LibnrtypeLayoutTNGComputeTest::testLangAttribute()
     Glib::ustring text5 = "text5";
 
     Text::Layout layout;
-    layout.wrap_mode = Inkscape::Text::Layout::WRAP_NONE;
+    layout.wrap_mode = Linea::Text::Layout::WRAP_NONE;
     layout.appendText(text1, object1.style, &object1);
     layout.appendText(text2, object2.style, &object2);
     layout.appendText(text3, object3.style, &object3);

@@ -43,10 +43,10 @@ public:
     Geom::Line getLine() const { return Geom::Line({x1.computed, y1.computed}, {x2.computed, y2.computed}); }
 
 protected:
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, guint flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 };
 

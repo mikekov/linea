@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_CSS_SYNTACTIC_DECOMPOSITION_H
-#define INKSCAPE_CSS_SYNTACTIC_DECOMPOSITION_H
+#ifndef LINEA_CSS_SYNTACTIC_DECOMPOSITION_H
+#define LINEA_CSS_SYNTACTIC_DECOMPOSITION_H
 
 #include <algorithm>
 #include <memory>
@@ -20,7 +20,7 @@
 
 using CRSelector = struct _CRSelector;
 
-namespace Inkscape::CSS {
+namespace Linea::CSS {
 
 class SyntacticDecomposition;
 
@@ -107,6 +107,6 @@ private:
  */
 std::string selector_to_validated_string(const CRSelector& croco_selector);
 
-} // namespace Inkscape::CSS
+} // namespace Linea::CSS
 
-#endif // INKSCAPE_CSS_SYNTACTIC_DECOMPOSITION_H
+#endif // LINEA_CSS_SYNTACTIC_DECOMPOSITION_H

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef __INKSCAPE_EXTENSION_INTERNAL_PRINT_LATEX_H__
-#define __INKSCAPE_EXTENSION_INTERNAL_PRINT_LATEX_H__
+#ifndef __LINEA_EXTENSION_INTERNAL_PRINT_LATEX_H__
+#define __LINEA_EXTENSION_INTERNAL_PRINT_LATEX_H__
 
 /*
  * LaTeX Printing
@@ -20,11 +20,11 @@
 #include "extension/implementation/implementation.h"
 #include "svg/stringstream.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
-class PrintLatex : public Inkscape::Extension::Implementation::Implementation {
+class PrintLatex : public Linea::Extension::Implementation::Implementation {
     float _width;
     float _height;
     FILE* _stream;
@@ -39,28 +39,28 @@ public:
     ~PrintLatex() override;
 
     /* Print functions */
-    unsigned int setup(Inkscape::Extension::Print* module) override;
+    unsigned int setup(Linea::Extension::Print* module) override;
 
-    unsigned int begin(Inkscape::Extension::Print* module, SPDocument* doc) override;
-    unsigned int finish(Inkscape::Extension::Print* module) override;
+    unsigned int begin(Linea::Extension::Print* module, SPDocument* doc) override;
+    unsigned int finish(Linea::Extension::Print* module) override;
 
     /* Rendering methods */
-    unsigned int bind(Inkscape::Extension::Print* module, const Geom::Affine& transform, float opacity) override;
-    unsigned int release(Inkscape::Extension::Print* module) override;
+    unsigned int bind(Linea::Extension::Print* module, const Geom::Affine& transform, float opacity) override;
+    unsigned int release(Linea::Extension::Print* module) override;
 
-    unsigned int fill(Inkscape::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
+    unsigned int fill(Linea::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
                       const SPStyle* style, const Geom::OptRect& pbox, const Geom::OptRect& dbox,
                       const Geom::OptRect& bbox) override;
-    unsigned int stroke(Inkscape::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
+    unsigned int stroke(Linea::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
                         const SPStyle* style, const Geom::OptRect& pbox, const Geom::OptRect& dbox,
                         const Geom::OptRect& bbox) override;
-    bool textToPath(Inkscape::Extension::Print* ext) override;
+    bool textToPath(Linea::Extension::Print* ext) override;
 
     static void init();
 };
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 #endif /* __INKSCAPE_EXTENSION_INTERNAL_PRINT_LATEX */

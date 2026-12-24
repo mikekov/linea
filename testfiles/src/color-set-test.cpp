@@ -18,7 +18,7 @@
 #include "colors/spaces/base.h"
 #include "colors/spaces/components.h"
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 namespace {
 

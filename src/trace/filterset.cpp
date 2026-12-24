@@ -17,7 +17,7 @@
 #include "imagemap-gdk.h"
 #include "quantize.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 /*#########################################################################
@@ -247,4 +247,4 @@ GrayMap quantizeBand(const RgbMap& rgbMap, int nrColors) {
 }
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea

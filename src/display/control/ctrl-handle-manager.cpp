@@ -12,7 +12,7 @@
 #include "io/resource.h"
 #include "preferences.h"
 
-namespace Inkscape::Handles {
+namespace Linea::Handles {
 namespace {
 
 class ManagerImpl final : public Manager {
@@ -37,7 +37,7 @@ private:
 };
 
 ManagerImpl::ManagerImpl() {
-    current_theme = Inkscape::Preferences::get()->getIntLimited("/handles/color-scheme-index", 0, 0,
+    current_theme = Linea::Preferences::get()->getIntLimited("/handles/color-scheme-index", 0, 0,
                                                                 get_handle_themes().size() - 1);
 
     // Set the initial css.
@@ -125,7 +125,7 @@ void Manager::select_theme(int index) {
         return;
     }
     current_theme = index;
-    Inkscape::Preferences::get()->setInt("/handles/color-scheme-index", index);
+    Linea::Preferences::get()->setInt("/handles/color-scheme-index", index);
     auto& d = static_cast<ManagerImpl&>(*this);
     d.updateCss();
     d.signal_css_updated.emit();
@@ -139,4 +139,4 @@ void Manager::select_theme(int index) {
     }
 }
 
-} // namespace Inkscape::Handles
+} // namespace Linea::Handles

@@ -33,11 +33,11 @@ class Cursor;
 class SPDesktop;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemCtrl;
 struct CanvasEvent;
 struct MotionEvent;
-} // namespace Inkscape
+} // namespace Linea
 
 /**
  * Desktop-bound visual control object.
@@ -50,7 +50,7 @@ struct MotionEvent;
  */
 class SPKnot {
 public:
-    SPKnot(SPDesktop* desktop, const char* tip, Inkscape::CanvasItemCtrlType type,
+    SPKnot(SPDesktop* desktop, const char* tip, Linea::CanvasItemCtrlType type,
            const Glib::ustring& name = "unknown");
     virtual ~SPKnot();
 
@@ -58,12 +58,12 @@ public:
     SPKnot& operator = (const SPKnot&) = delete;
 
     SPDesktop* desktop = nullptr;                 /**< Desktop we are on. */
-    CanvasItemPtr<Inkscape::CanvasItemCtrl> ctrl; /**< Our CanvasItemCtrl. */
+    CanvasItemPtr<Linea::CanvasItemCtrl> ctrl; /**< Our CanvasItemCtrl. */
     SPItem* owner = nullptr;                      /**< Optional Owner Item */
     SPItem* sub_owner = nullptr;                  /**< Optional SubOwner Item */
     unsigned int flags = SP_KNOT_VISIBLE;
 
-    Inkscape::HandleSize _size = Inkscape::HandleSize::NORMAL; /**< Always square. Must be odd. */
+    Linea::HandleSize _size = Linea::HandleSize::NORMAL; /**< Always square. Must be odd. */
     bool size_set = false;                                     /**< Use default size unless explicitly set. */
     double angle = 0.0;                                        /**< Angle of mesh handle. */
     bool is_lpe = false;                                       /**< is lpe knot. */
@@ -79,7 +79,7 @@ public:
     bool within_tolerance = false;
     bool transform_escaped = false; // true iff resize or rotate was cancelled by esc.
 
-    Inkscape::CanvasItemCtrlShape shape = Inkscape::CANVAS_ITEM_CTRL_SHAPE_SQUARE; /**< Shape type. */
+    Linea::CanvasItemCtrlShape shape = Linea::CANVAS_ITEM_CTRL_SHAPE_SQUARE; /**< Shape type. */
     bool shape_set = false; /**< Use default shape unless explicitly set. */
 
     unsigned char* image[SP_KNOT_VISIBLE_STATES];
@@ -97,12 +97,12 @@ public:
     sigc::signal<void(SPKnot*, unsigned int)> grabbed_signal;
     sigc::signal<void(SPKnot*, unsigned int)> ungrabbed_signal;
     sigc::signal<void(SPKnot*, const Geom::Point&, unsigned int)> moved_signal;
-    sigc::signal<bool(SPKnot*, const Inkscape::CanvasEvent&)> event_signal;
+    sigc::signal<bool(SPKnot*, const Linea::CanvasEvent&)> event_signal;
 
     sigc::signal<bool(SPKnot*, Geom::Point*, unsigned int)> request_signal;
 
     // TODO: all the members above should eventually become private, accessible via setters/getters
-    void setSize(Inkscape::HandleSize size);
+    void setSize(Linea::HandleSize size);
     void setAnchor(unsigned int i);
     void setAngle(double i);
 
@@ -163,7 +163,7 @@ public:
     /**
      * Event handler (from CanvasItems).
      */
-    bool eventHandler(const Inkscape::CanvasEvent& event);
+    bool eventHandler(const Linea::CanvasEvent& event);
 
     bool is_visible() const { return (flags & SP_KNOT_VISIBLE) != 0; }
     bool is_selected() const { return (flags & SP_KNOT_SELECTED) != 0; }
@@ -171,7 +171,7 @@ public:
     bool is_dragging() const { return (flags & SP_KNOT_DRAGGING) != 0; }
     bool is_grabbed() const { return (flags & SP_KNOT_GRABBED) != 0; }
 
-    void handler_request_position(const Inkscape::MotionEvent& event);
+    void handler_request_position(const Linea::MotionEvent& event);
 
     static void ref(SPKnot* knot) { knot->ref_count++; }
     static void unref(SPKnot* knot);

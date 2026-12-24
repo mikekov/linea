@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_SELECT_TOOl_H
-#define INKSCAPE_UI_TOOLS_SELECT_TOOl_H
+#ifndef LINEA_UI_TOOLS_SELECT_TOOl_H
+#define LINEA_UI_TOOLS_SELECT_TOOl_H
 
 /*
  * Select tool
@@ -16,14 +16,14 @@
 #include "rubberband.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape {
+namespace Linea {
 struct ScrollEvent;
 class SelTrans;
 class SelectionDescriber;
 class Selection;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class SelectTool : public ToolBase {
 public:
@@ -85,6 +85,6 @@ private:
     Modifiers::Modifier* mod_select_touch_path;
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_SELECT_TOOl_H
+#endif // LINEA_UI_TOOLS_SELECT_TOOl_H

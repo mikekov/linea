@@ -7,7 +7,7 @@
 
 #include "dispatch-pool.h"
 
-namespace Inkscape {
+namespace Linea {
 
 dispatch_pool::dispatch_pool(int size) {
     const int num_threads = std::max(size, 1) - 1;
@@ -84,4 +84,4 @@ void dispatch_pool::execute_batch(std::unique_lock<std::mutex>& lk, local_id id,
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

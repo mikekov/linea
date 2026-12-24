@@ -10,12 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * enumerations of snap source types and snap target types.
  */
-enum SnapSourceType { // When adding source types here, then also update Inkscape::SnapPreferences::source2target!
+enum SnapSourceType { // When adding source types here, then also update Linea::SnapPreferences::source2target!
     SNAPSOURCE_UNDEFINED = 0,
     //-------------------------------------------------------------------
     // Bbox points can be located at the edge of the stroke (for visual bboxes); they will therefore not snap
@@ -159,5 +159,5 @@ enum class SimpleSnap {
     _MaxEnumValue
 };
 
-} // namespace Inkscape
+} // namespace Linea
 #endif /* SNAPENUMS_H_ */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::SimpleEvent - trivial implementation of Debug::Event
+ * Linea::Debug::SimpleEvent - trivial implementation of Debug::Event
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_DEBUG_SIMPLE_EVENT_H
-#define SEEN_INKSCAPE_DEBUG_SIMPLE_EVENT_H
+#ifndef SEEN_LINEA_DEBUG_SIMPLE_EVENT_H
+#define SEEN_LINEA_DEBUG_SIMPLE_EVENT_H
 
 #include <cstdarg>
 #include <memory>
@@ -21,7 +21,7 @@
 
 #include "debug/event.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Debug {
 
@@ -66,6 +66,6 @@ private:
 
 } // namespace Debug
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

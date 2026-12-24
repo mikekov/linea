@@ -5,12 +5,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_CAIROGRAPHICS_H
-#define INKSCAPE_UI_WIDGET_CANVAS_CAIROGRAPHICS_H
+#ifndef LINEA_UI_WIDGET_CANVAS_CAIROGRAPHICS_H
+#define LINEA_UI_WIDGET_CANVAS_CAIROGRAPHICS_H
 
 #include "graphics.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 struct CairoFragment {
     Cairo::RefPtr<Cairo::ImageSurface> surface;
@@ -66,6 +66,6 @@ private:
     uint32_t page, desk, shadow;
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_CAIROGRAPHICS_H
+#endif // LINEA_UI_WIDGET_CANVAS_CAIROGRAPHICS_H

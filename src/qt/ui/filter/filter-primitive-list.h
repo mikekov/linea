@@ -70,9 +70,9 @@ private:
     int inputSlot(SPFilterPrimitive* primitive, int input) const;
     void drawNode(QPainter& painter, const QPointF& point, bool active) const;
 
-    Inkscape::SPWeakPtr<SPFilter> _filter;
-    Inkscape::SPWeakPtr<SPFilterPrimitive> _selected;
-    Inkscape::SPWeakPtr<SPFilterPrimitive> _dragPrimitive;
+    Linea::SPWeakPtr<SPFilter> _filter;
+    Linea::SPWeakPtr<SPFilterPrimitive> _selected;
+    Linea::SPWeakPtr<SPFilterPrimitive> _dragPrimitive;
     int _dragInput = -1;
     QPoint _dragPoint;
     QPoint _pressPoint;
@@ -80,7 +80,7 @@ private:
     bool _pendingDrag = false;
     int _pendingDragRow = -1;
     bool _reordering = false;
-    Inkscape::SPWeakPtr<SPFilterPrimitive> _reorderPrimitive;
+    Linea::SPWeakPtr<SPFilterPrimitive> _reorderPrimitive;
     bool _showAllSources = false;
 
     static constexpr int SourceWidth = 18;

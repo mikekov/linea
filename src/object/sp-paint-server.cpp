@@ -39,7 +39,7 @@ bool SPPaintServer::isValid() const {
     return true;
 }
 
-Inkscape::DrawingPattern* SPPaintServer::show(Inkscape::Drawing& /*drawing*/, unsigned /*key*/,
+Linea::DrawingPattern* SPPaintServer::show(Linea::Drawing& /*drawing*/, unsigned /*key*/,
                                               const Geom::OptRect& /*bbox*/) {
     return nullptr;
 }

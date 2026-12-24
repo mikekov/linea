@@ -7,7 +7,7 @@
 
 #include "helper/mathfns.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -103,4 +103,4 @@ std::unique_ptr<TextureCache> TextureCache::create() {
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

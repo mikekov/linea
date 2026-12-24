@@ -2,8 +2,8 @@
 /** @file
  * Enable smart pointers to be used as map keys.
  */
-#ifndef INKSCAPE_UTIL_SMART_PTR_KEYS_H
-#define INKSCAPE_UTIL_SMART_PTR_KEYS_H
+#ifndef LINEA_UTIL_SMART_PTR_KEYS_H
+#define LINEA_UTIL_SMART_PTR_KEYS_H
 
 #include <functional> // for std::hash
 
@@ -39,4 +39,4 @@ struct TransparentPtrEqual {
     }
 };
 
-#endif // INKSCAPE_UTIL_SMART_PTR_KEYS_H
+#endif // LINEA_UTIL_SMART_PTR_KEYS_H

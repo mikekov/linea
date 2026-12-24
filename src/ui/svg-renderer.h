@@ -19,7 +19,7 @@ namespace Glib {
 class ustring;
 } // namespace Glib
 
-namespace Inkscape {
+namespace Linea {
 
 class Pixbuf;
 
@@ -62,6 +62,6 @@ private:
     double _scale = 1.0;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_SVG_RENDERER_H

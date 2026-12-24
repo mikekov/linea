@@ -23,7 +23,7 @@
 #define BLACK_NUM 0x2c292a00
 #endif
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 static std::string cmyk_icc = INKSCAPE_TESTS_DIR "/data/colors/default_cmyk.icc";
 
@@ -35,7 +35,7 @@ class CMS : public Space::CMS
 public:
     CMS(unsigned size, Space::Type type = Space::Type::CMYK)
         : Space::CMS("test-profile", size, type){};
-    CMS(std::shared_ptr<Inkscape::Colors::CMS::Profile> profile, std::string name = {})
+    CMS(std::shared_ptr<Linea::Colors::CMS::Profile> profile, std::string name = {})
         : Space::CMS(profile, name) {};
     std::string toString(std::vector<double> const &values, bool opacity = true) const
     {
@@ -50,7 +50,7 @@ public:
 
 TEST(ColorsSpacesCms, getNames)
 {
-    auto cmyk_profile = Inkscape::Colors::CMS::Profile::create_from_uri(cmyk_icc);
+    auto cmyk_profile = Linea::Colors::CMS::Profile::create_from_uri(cmyk_icc);
     auto cmyk = std::make_shared<CMS>(cmyk_profile);
     ASSERT_EQ(cmyk->getName(), "Artifex-CMYK-SWOP-Profile");
     ASSERT_EQ(cmyk->getShortName(), "Artifex-CMYK-SWOP-Profile");
@@ -77,7 +77,7 @@ TEST(ColorsSpacesCms, parseColor)
 
 TEST(ColorsSpacesCms, getType)
 {
-    auto cmyk_profile = Inkscape::Colors::CMS::Profile::create_from_uri(cmyk_icc);
+    auto cmyk_profile = Linea::Colors::CMS::Profile::create_from_uri(cmyk_icc);
     auto cmyk = std::make_shared<CMS>(cmyk_profile);
 
     EXPECT_EQ(cmyk->getType(), Space::Type::CMS);
@@ -87,7 +87,7 @@ TEST(ColorsSpacesCms, getType)
 
 TEST(ColorsSpacesCms, isDirect)
 {
-    auto cmyk_profile = Inkscape::Colors::CMS::Profile::create_from_uri(cmyk_icc);
+    auto cmyk_profile = Linea::Colors::CMS::Profile::create_from_uri(cmyk_icc);
     auto cmyk = std::make_shared<CMS>(cmyk_profile);
 
     ASSERT_TRUE(std::dynamic_pointer_cast<Space::ProfileSpace<true>>(cmyk));
@@ -95,7 +95,7 @@ TEST(ColorsSpacesCms, isDirect)
 
 TEST(ColorsSpacesCms, realColor)
 {
-    auto cmyk_profile = Inkscape::Colors::CMS::Profile::create_from_uri(cmyk_icc);
+    auto cmyk_profile = Linea::Colors::CMS::Profile::create_from_uri(cmyk_icc);
     auto cmyk = std::make_shared<CMS>(cmyk_profile);
     auto color = Color(cmyk, {0, 0, 0, 1});
 
@@ -126,7 +126,7 @@ TEST(ColorsSpacesCms, realColor)
 
 TEST(ColorsSpacesCms, renderingIntent)
 {
-    auto cmyk_profile = Inkscape::Colors::CMS::Profile::create_from_uri(cmyk_icc);
+    auto cmyk_profile = Linea::Colors::CMS::Profile::create_from_uri(cmyk_icc);
     auto cmyk = std::make_shared<CMS>(cmyk_profile, "vals");
 
     auto color1 = Color(cmyk, {0, 0, 0, 1});
@@ -193,7 +193,7 @@ TEST(ColorsSpacesCms, printColor)
     EXPECT_EQ(space.toString({0, 0.5001, 1, 1, 2}), "#0080ff icc-color(test-profile, 1, 2)");
     EXPECT_EQ(space.toString({0, 0, 0, 1, 2, 3}), "#000000 icc-color(test-profile, 1, 2)");
 
-    auto srgb = Inkscape::Colors::CMS::Profile::create_srgb();
+    auto srgb = Linea::Colors::CMS::Profile::create_srgb();
     space = CMS(srgb);
     space.setIntent(RenderingIntent::AUTO);
     ASSERT_TRUE(space.hasValidCmsProfile());
@@ -203,8 +203,8 @@ TEST(ColorsSpacesCms, printColor)
 
 TEST(ColorsSpacesCms, outOfGamut)
 {
-    auto srgb = Inkscape::Colors::CMS::Profile::create_srgb();
-    auto cmyk = Inkscape::Colors::CMS::Profile::create_from_uri(cmyk_icc);
+    auto srgb = Linea::Colors::CMS::Profile::create_srgb();
+    auto cmyk = Linea::Colors::CMS::Profile::create_from_uri(cmyk_icc);
     auto space = CMS(srgb);
     auto to_space = std::make_shared<CMS>(cmyk);
 
@@ -213,10 +213,10 @@ TEST(ColorsSpacesCms, outOfGamut)
     EXPECT_TRUE(space.testOutOfGamut({1.0, 0.0, 1.0}, to_space));
 
     auto from_space = std::make_shared<CMS>(srgb);
-    auto pink = Inkscape::Colors::Color(from_space, {0.83, 0.19, 0.49});
+    auto pink = Linea::Colors::Color(from_space, {0.83, 0.19, 0.49});
     EXPECT_FALSE(pink.isOutOfGamut(to_space));
 
-    auto magenta = Inkscape::Colors::Color(from_space, {1.0, 0.0, 1.0});
+    auto magenta = Linea::Colors::Color(from_space, {1.0, 0.0, 1.0});
     EXPECT_TRUE(magenta.isOutOfGamut(to_space));
 }
 
@@ -232,7 +232,7 @@ TEST(ColorsSpacesCms, overInk)
 
 TEST(ColorsSpacesCms, getBestPicker)
 {
-    auto cmyk = Inkscape::Colors::CMS::Profile::create_from_uri(cmyk_icc);
+    auto cmyk = Linea::Colors::CMS::Profile::create_from_uri(cmyk_icc);
     auto space = std::make_shared<CMS>(cmyk);
     ASSERT_EQ(space->getBestPicker()->getName(), "Artifex-CMYK-SWOP-Profile");
 }

@@ -48,7 +48,7 @@
 #define debug(f, a...) /* */
 #endif
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -390,8 +390,8 @@ void ImageResolution::readmagick(const char* fn) {
 
     // TODO: find out why the hell the following conversion is necessary
     if (type == "BMP") {
-        x_ = Inkscape::Util::Quantity::convert(x_, "in", "cm");
-        y_ = Inkscape::Util::Quantity::convert(y_, "in", "cm");
+        x_ = Linea::Util::Quantity::convert(x_, "in", "cm");
+        y_ = Linea::Util::Quantity::convert(y_, "in", "cm");
     }
 
     if (x_ != 0 && y_ != 0) {
@@ -416,4 +416,4 @@ void ImageResolution::readmagick(const char*) {}
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

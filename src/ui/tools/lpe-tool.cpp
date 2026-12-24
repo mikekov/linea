@@ -30,22 +30,22 @@
 #include "ui/widget/events/canvas-event.h"
 #include "util/units.h"
 
-using Inkscape::UI::Tools::PenTool;
-using Inkscape::Util::UnitTable;
+using Linea::UI::Tools::PenTool;
+using Linea::Util::UnitTable;
 
 const int num_subtools = 8;
 
 const SubtoolEntry lpesubtools[] = {// this must be here to account for the "all inactive" action
-                                    {Inkscape::LivePathEffect::INVALID_LPE, "draw-geometry-inactive"},
-                                    {Inkscape::LivePathEffect::LINE_SEGMENT, "draw-geometry-line-segment"},
-                                    {Inkscape::LivePathEffect::CIRCLE_3PTS, "draw-geometry-circle-from-three-points"},
-                                    {Inkscape::LivePathEffect::CIRCLE_WITH_RADIUS, "draw-geometry-circle-from-radius"},
-                                    {Inkscape::LivePathEffect::PARALLEL, "draw-geometry-line-parallel"},
-                                    {Inkscape::LivePathEffect::PERP_BISECTOR, "draw-geometry-line-perpendicular"},
-                                    {Inkscape::LivePathEffect::ANGLE_BISECTOR, "draw-geometry-angle-bisector"},
-                                    {Inkscape::LivePathEffect::MIRROR_SYMMETRY, "draw-geometry-mirror"}};
+                                    {Linea::LivePathEffect::INVALID_LPE, "draw-geometry-inactive"},
+                                    {Linea::LivePathEffect::LINE_SEGMENT, "draw-geometry-line-segment"},
+                                    {Linea::LivePathEffect::CIRCLE_3PTS, "draw-geometry-circle-from-three-points"},
+                                    {Linea::LivePathEffect::CIRCLE_WITH_RADIUS, "draw-geometry-circle-from-radius"},
+                                    {Linea::LivePathEffect::PARALLEL, "draw-geometry-line-parallel"},
+                                    {Linea::LivePathEffect::PERP_BISECTOR, "draw-geometry-line-perpendicular"},
+                                    {Linea::LivePathEffect::ANGLE_BISECTOR, "draw-geometry-angle-bisector"},
+                                    {Linea::LivePathEffect::MIRROR_SYMMETRY, "draw-geometry-mirror"}};
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 LpeTool::LpeTool(SPDesktop* desktop)
     : PenTool(desktop, "/tools/lpetool", "geometric.svg") {
@@ -293,7 +293,7 @@ void LpeTool::create_measuring_items(Selection* selection) {
             double lengthval = Geom::length(pwd2);
             lengthval = Util::Quantity::convert(lengthval, "px", unit);
 
-            auto arc_length = Inkscape::ustring::format_classic(std::setprecision(2), std::fixed, lengthval);
+            auto arc_length = Linea::ustring::format_classic(std::setprecision(2), std::fixed, lengthval);
             arc_length += " ";
             arc_length += unit->abbr;
 
@@ -330,7 +330,7 @@ void LpeTool::update_measuring_items() {
         double lengthval = Geom::length(pwd2);
         lengthval = Util::Quantity::convert(lengthval, "px", unit);
 
-        auto arc_length = Inkscape::ustring::format_classic(std::setprecision(2), std::fixed, lengthval);
+        auto arc_length = Linea::ustring::format_classic(std::setprecision(2), std::fixed, lengthval);
         arc_length += " ";
         arc_length += unit->abbr;
 
@@ -345,4 +345,4 @@ void LpeTool::show_measuring_info(bool show) {
     }
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

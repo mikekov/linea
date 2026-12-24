@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_MEASURE_TOOL_H
-#define INKSCAPE_UI_TOOLS_MEASURE_TOOL_H
+#ifndef LINEA_UI_TOOLS_MEASURE_TOOL_H
+#define LINEA_UI_TOOLS_MEASURE_TOOL_H
 
 #include <glibmm/i18n.h>
 
@@ -22,11 +22,11 @@
 
 class SPKnot;
 class SPShape;
-namespace Inkscape {
+namespace Linea {
 class CanvasItemCurve;
 }
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 namespace MT { // using namespace not to interfere with any other tool
 
@@ -146,7 +146,7 @@ public:
 
     bool root_handler(const CanvasEvent& event) override;
     void showCanvasItems(bool to_guides = false, bool to_item = false, bool to_phantom = false,
-                         Inkscape::XML::Node* measure_repr = nullptr);
+                         Linea::XML::Node* measure_repr = nullptr);
     void reverseKnots();
     void toGuides();
     void toPhantom();
@@ -164,26 +164,26 @@ public:
                            const Glib::ustring& measure_str, double fontsize, Geom::Point anchor = {},
                            Geom::Point adjust = {});
     void setGuide(Geom::Point origin, double angle, const char* label);
-    void setPoint(Geom::Point origin, Inkscape::XML::Node* measure_repr);
+    void setPoint(Geom::Point origin, Linea::XML::Node* measure_repr);
     void setLine(Geom::Point start_point, Geom::Point end_point, bool markers, guint32 color,
-                 Inkscape::XML::Node* measure_repr = nullptr);
+                 Linea::XML::Node* measure_repr = nullptr);
     void setMeasureCanvasText(bool is_angle, double precision, double amount, double fontsize, Glib::ustring unit_name,
                               Geom::Point position, guint32 background, bool to_left, bool to_item, bool to_phantom,
-                              Inkscape::XML::Node* measure_repr, Glib::ustring label = "");
-    void setMeasureCanvasItem(Geom::Point position, bool to_item, bool to_phantom, Inkscape::XML::Node* measure_repr);
+                              Linea::XML::Node* measure_repr, Glib::ustring label = "");
+    void setMeasureCanvasItem(Geom::Point position, bool to_item, bool to_phantom, Linea::XML::Node* measure_repr);
     void setMeasureCanvasControlLine(Geom::Point start, Geom::Point end, bool to_item, bool to_phantom,
-                                     Inkscape::CanvasItemColor color, Inkscape::XML::Node* measure_repr);
+                                     Linea::CanvasItemColor color, Linea::XML::Node* measure_repr);
     void setLabelText(const Glib::ustring& value, Geom::Point pos, double fontsize, Geom::Coord angle,
-                      guint32 background, Inkscape::XML::Node* measure_repr = nullptr);
+                      guint32 background, Linea::XML::Node* measure_repr = nullptr);
 
     void knotStartMovedHandler(SPKnot* /*knot*/, const Geom::Point& ppointer, guint state);
     void knotEndMovedHandler(SPKnot* /*knot*/, const Geom::Point& ppointer, guint state);
     void knotClickHandler(SPKnot* knot, guint state);
     void knotUngrabbedHandler(SPKnot* /*knot*/, unsigned int /*state*/);
     void setMeasureItem(Geom::PathVector pathv, bool is_curve, bool markers, guint32 color,
-                        Inkscape::XML::Node* measure_repr);
+                        Linea::XML::Node* measure_repr);
     void createAngleDisplayCurve(const Geom::Point& center, const Geom::Point& end, const Geom::Point& anchor,
-                                 double angle, bool to_phantom, Inkscape::XML::Node* measure_repr = nullptr);
+                                 double angle, bool to_phantom, Linea::XML::Node* measure_repr = nullptr);
     void copyToClipboard();
     std::vector<Geom::Point> calcDeltaBasePoint(double dX, double dY);
     bool equalWithinRange(double value, double reference_value, double epsilon, bool positiveAllowed = true,
@@ -232,6 +232,6 @@ private:
     Modifiers::Modifier* mod_select_in_groups;
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_MEASURE_TOOL_H
+#endif // LINEA_UI_TOOLS_MEASURE_TOOL_H

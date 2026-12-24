@@ -28,10 +28,10 @@
 #include "ui/tools/booleans-builder.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::Modifiers::Modifier;
+using Linea::DocumentUndo;
+using Linea::Modifiers::Modifier;
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Tools {
 
@@ -53,7 +53,7 @@ InteractiveBooleansTool::InteractiveBooleansTool(SPDesktop* desktop)
     }
     _desktop->doc()->get_event_log()->updateUndoVerbs();
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     _translucency_key =
         _desktop->getTranslucencyGroups().createGroupKey(prefs->getDouble("/tools/booleans/opacity", 0.5));
     _desktop->getTranslucencyGroups().setTranslucentItem(_translucency_key, _desktop->doc()->getRoot());
@@ -109,7 +109,7 @@ void InteractiveBooleansTool::switching_away(const std::string& new_tool) {
             // disconnect so we don't hit this code path again when shape builder switches to Select tool
             _sel_modified.disconnect();
             _sel_changed.disconnect();
-            bool replace = Inkscape::Preferences::get()->getBool("/tools/booleans/replace", true);
+            bool replace = Linea::Preferences::get()->getBool("/tools/booleans/replace", true);
             _desktop->getSelection()->setList(boolean_builder->shape_commit(true, replace));
             DocumentUndo::done(_desktop->doc(), RC_("Undo", "Built Shapes"), INKSCAPE_ICON("draw-booleans"));
         }
@@ -193,7 +193,7 @@ void InteractiveBooleansTool::update_status() {
     bool pref = prefs->getInt("/tools/booleans/mode", 0) == 0;
     auto modifier = Modifier::get(Modifiers::Type::BOOL_SHIFT);
     message_context->setF(
-        Inkscape::IMMEDIATE_MESSAGE,
+        Linea::IMMEDIATE_MESSAGE,
         (pref
              ? "<b>Drag</b> over fragments to unite them. <b>Click</b> to create a segment. Hold <b>%s</b> to Subtract."
              : "<b>Drag</b> over fragments to delete them. <b>Click</b> to delete a segment. Hold <b>%s</b> to Unite."),
@@ -272,4 +272,4 @@ bool InteractiveBooleansTool::event_key_press_handler(const KeyPressEvent& event
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

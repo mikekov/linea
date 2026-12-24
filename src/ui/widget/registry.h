@@ -7,12 +7,12 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef SEEN_INKSCAPE_UI_WIDGET_REGISTRY_H
-#define SEEN_INKSCAPE_UI_WIDGET_REGISTRY_H
+#ifndef SEEN_LINEA_UI_WIDGET_REGISTRY_H
+#define SEEN_LINEA_UI_WIDGET_REGISTRY_H
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -35,6 +35,6 @@ protected:
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_UI_WIDGET_REGISTRY_H
+#endif // SEEN_LINEA_UI_WIDGET_REGISTRY_H

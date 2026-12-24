@@ -12,7 +12,7 @@
 #include <glibmm/convert.h>
 #include <glibmm/miscutils.h>
 
-namespace Inkscape::IO::Sandbox {
+namespace Linea::IO::Sandbox {
 
 bool filesystem_is_sandboxed() {
     // Simplification: Whenever xdg portal is active, we assume that the full filesystem is hidden behind the portal.
@@ -48,4 +48,4 @@ Glib::ustring filesystem_get_display_path(std::optional<Glib::RefPtr<const Gio::
     return path.value()->get_parse_name();
 }
 
-} // namespace Inkscape::IO::Sandbox
+} // namespace Linea::IO::Sandbox

@@ -23,8 +23,8 @@
 #include <src/xml/simple-document.h>
 //#include <unistd.h>
 #include <2geom/transforms.h>
-using namespace Inkscape;
-using namespace Inkscape::XML;
+using namespace Linea;
+using namespace Linea::XML;
 
 class ObjectSetTest: public DocPerCaseTest {
 public:
@@ -64,7 +64,7 @@ public:
         A->invoke_build(_doc, at, 0);
         
         //create 3 rects at root of document
-        Inkscape::XML::Node *repr = _doc->getReprDoc()->createElement("svg:rect");
+        Linea::XML::Node *repr = _doc->getReprDoc()->createElement("svg:rect");
         _doc->getRoot()->appendChild(repr);
         r1.reset(cast<SPRect>(_doc->getObjectByRepr(repr)));
         repr = _doc->getReprDoc()->createElement("svg:rect");
@@ -143,7 +143,7 @@ TEST_F(ObjectSetTest, Basics) {
     EXPECT_FALSE(set->includes(D->getRepr()));
     EXPECT_FALSE(set->includes(X));
     EXPECT_FALSE(set->includes((SPObject*)nullptr));
-    EXPECT_FALSE(set->includes((Inkscape::XML::Node*)nullptr));
+    EXPECT_FALSE(set->includes((Linea::XML::Node*)nullptr));
     set->remove(A);
     EXPECT_EQ(2, set->size());
     EXPECT_FALSE(set->includes(A));

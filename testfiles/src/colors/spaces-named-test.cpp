@@ -11,7 +11,7 @@
 
 #include "colors/color.h"
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 namespace {
 

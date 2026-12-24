@@ -43,7 +43,7 @@
 #include "xml/node.h"
 using namespace std::literals;
 
-namespace Inkscape {
+namespace Linea {
 
 // traverse nodes starting from a given 'object' until a visitor returns an object that evaluates to true
 template <typename V>
@@ -72,7 +72,7 @@ const char* style_from_use_element(const char* id, SPDocument* document) {
 
     visit_until(*root, [&](SPObject& obj) {
         if (auto use = cast<SPUse>(&obj)) {
-            if (auto href = Inkscape::getHrefAttribute(*use->getRepr()).second) {
+            if (auto href = Linea::getHrefAttribute(*use->getRepr()).second) {
                 if (ident == href) {
                     // style = use->getRepr()->attribute("style").data();
                     style = use->getAttribute("style").data();
@@ -101,7 +101,7 @@ static std::unique_ptr<SPDocument> symbols_preview_doc() {
 Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double box_h, double device_scale,
                                           SPDocument* preview_document, bool style_from_use, bool allow_upscale) {
     // Create a copy repr of the symbol with id="the_symbol"
-    Inkscape::XML::Node* repr = symbol.getRepr()->duplicate(preview_document->getReprDoc());
+    Linea::XML::Node* repr = symbol.getRepr()->duplicate(preview_document->getReprDoc());
     repr->setAttribute("id", "the_symbol");
 
     // First look for the default style stored in <symbol>
@@ -130,7 +130,7 @@ Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double
     SPDocument::install_reference_document scoped(preview_document, symbol.document);
 
     preview_document->getDefs()->getRepr()->appendChild(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     // Uncomment this to get the preview_document documents saved (useful for debugging)
     // FILE *fp = fopen (g_strconcat(id, ".svg", NULL), "w");
@@ -141,7 +141,7 @@ Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double
     preview_document->ensureUpToDate();
 
     unsigned dkey = SPItem::display_key_new(1);
-    Inkscape::Drawing drawing; // New drawing for offscreen rendering.
+    Linea::Drawing drawing; // New drawing for offscreen rendering.
     drawing.setRoot(preview_document->getRoot()->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY));
     auto invoke_hide_guard = scope_exit([&] { preview_document->getRoot()->invoke_hide(dkey); });
     // drawing.root()->setTransform(affine);
@@ -330,7 +330,7 @@ std::unique_ptr<SPDocument> ink_markers_preview_doc(const Glib::ustring& group_i
 Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& group_id, SPDocument* _sandbox,
                                                        QColor marker_color, Geom::IntPoint pixel_size,
                                                        const char* mname, SPDocument* source,
-                                                       Inkscape::Drawing& drawing, std::optional<guint32> checkerboard,
+                                                       Linea::Drawing& drawing, std::optional<guint32> checkerboard,
                                                        bool no_clip, double scale, double device_scale,
                                                        bool add_cross) {
     Cairo::RefPtr<Cairo::ImageSurface> g_bad_marker;
@@ -352,17 +352,17 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& grou
     }
 
     // Create a copy repr of the marker with id="sample"
-    Inkscape::XML::Document* xml_doc = _sandbox->getReprDoc();
-    Inkscape::XML::Node* mrepr = marker->getRepr()->duplicate(xml_doc);
+    Linea::XML::Document* xml_doc = _sandbox->getReprDoc();
+    Linea::XML::Node* mrepr = marker->getRepr()->duplicate(xml_doc);
     mrepr->setAttribute("id", "sample");
 
     // Replace the old sample in the sandbox by the new one
-    Inkscape::XML::Node* defsrepr = _sandbox->getObjectById("defs")->getRepr();
+    Linea::XML::Node* defsrepr = _sandbox->getObjectById("defs")->getRepr();
 
     // TODO - This causes a SIGTRAP on windows
     defsrepr->appendChild(mrepr);
 
-    Inkscape::GC::release(mrepr);
+    Linea::GC::release(mrepr);
 
     // If the marker color is a url link to a pattern or gradient, copy that too
     SPObject* mk = source->getObjectById(mname);
@@ -374,24 +374,24 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& grou
         // QT TODO: getMarkerObj from stroke-style.cpp not compiled in Qt port
         SPObject* linkObj = nullptr; // getMarkerObj(mstroke, source);
         if (linkObj) {
-            Inkscape::XML::Node* grepr = linkObj->getRepr()->duplicate(xml_doc);
+            Linea::XML::Node* grepr = linkObj->getRepr()->duplicate(xml_doc);
             SPObject* oldmarker = _sandbox->getObjectById(linkObj->getId());
             if (oldmarker) {
                 oldmarker->deleteObject(false);
             }
             defsrepr->appendChild(grepr);
-            Inkscape::GC::release(grepr);
+            Linea::GC::release(grepr);
 
             if (is<SPGradient>(linkObj)) {
                 SPGradient* vector = sp_gradient_get_forked_vector_if_necessary(cast<SPGradient>(linkObj), false);
                 if (vector) {
-                    Inkscape::XML::Node* grepr = vector->getRepr()->duplicate(xml_doc);
+                    Linea::XML::Node* grepr = vector->getRepr()->duplicate(xml_doc);
                     SPObject* oldmarker = _sandbox->getObjectById(vector->getId());
                     if (oldmarker) {
                         oldmarker->deleteObject(false);
                     }
                     defsrepr->appendChild(grepr);
-                    Inkscape::GC::release(grepr);
+                    Linea::GC::release(grepr);
                 }
             }
         }
@@ -414,7 +414,7 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& grou
     const auto qcolor_to_css = [](const QColor& c) {
         const auto u32 = static_cast<uint32_t>(c.red()) << 24 | static_cast<uint32_t>(c.green()) << 16 |
                          static_cast<uint32_t>(c.blue()) << 8 | static_cast<uint32_t>(c.alpha());
-        return Glib::ustring(Inkscape::Colors::rgba_to_hex(u32, true));
+        return Glib::ustring(Linea::Colors::rgba_to_hex(u32, true));
     };
     auto fgcolor = qcolor_to_css(fg);
     fg.setRedF(1 - fg.redF());
@@ -492,7 +492,7 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& grou
     return Cairo::RefPtr<Cairo::ImageSurface>(new Cairo::ImageSurface(surface, true));
 }
 
-Cairo::RefPtr<Cairo::Surface> render_image(const Inkscape::Pixbuf* pixbuf, int width, int height, int device_scale) {
+Cairo::RefPtr<Cairo::Surface> render_image(const Linea::Pixbuf* pixbuf, int width, int height, int device_scale) {
     Cairo::RefPtr<Cairo::Surface> surface;
 
     if (!pixbuf || width <= 0 || height <= 0 || pixbuf->width() <= 0 || pixbuf->height() <= 0) return surface;
@@ -642,7 +642,7 @@ Cairo::RefPtr<Cairo::Surface> object_renderer::render_object(SPObject& object, d
         double scale = 1.0;
 
         const unsigned dkey = SPItem::display_key_new(1);
-        Inkscape::Drawing drawing; // New drawing for offscreen rendering.
+        Linea::Drawing drawing; // New drawing for offscreen rendering.
         drawing.setRoot(_sandbox->getRoot()->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY));
         auto invoke_hide_guard = scope_exit([&] { _sandbox->getRoot()->invoke_hide(dkey); });
         drawing.setExact(); // Maximum quality for blurs.
@@ -678,4 +678,4 @@ QImage object_renderer::render(SPObject& object, double width, double height, do
     return UI::cairo_surface_to_qimage(surface->cobj());
 }
 
-} // namespace Inkscape
+} // namespace Linea

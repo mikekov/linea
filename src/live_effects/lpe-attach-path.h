@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_ATTACH_PATH_H
-#define INKSCAPE_LPE_ATTACH_PATH_H
+#ifndef LINEA_LPE_ATTACH_PATH_H
+#define LINEA_LPE_ATTACH_PATH_H
 
 /*
- * Inkscape::LPEAttachPath
+ * Linea::LPEAttachPath
  *
  * Copyright (C) Ted Janeczko 2012 <flutterguy317@gmail.com>
  *
@@ -18,7 +18,7 @@
 #include "live_effects/parameter/transformedpoint.h"
 #include "live_effects/parameter/vector.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEAttachPath : public Effect {
@@ -50,6 +50,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

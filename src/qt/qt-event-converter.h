@@ -21,7 +21,7 @@ class QWheelEvent;
 class QKeyEvent;
 QT_END_NAMESPACE
 
-namespace Inkscape {
+namespace Linea {
 namespace UI::Widget {
 class Canvas;
 }
@@ -33,7 +33,7 @@ struct MotionEvent;
 struct KeyPressEvent;
 struct KeyReleaseEvent;
 struct ScrollEvent;
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Linea {
 
@@ -48,22 +48,22 @@ namespace Linea {
 int convertModifiers(Qt::KeyboardModifiers qtMods);
 
 // Mouse events
-std::unique_ptr<Inkscape::ButtonPressEvent> convertMousePress(QMouseEvent* event, Inkscape::UI::Widget::Canvas* canvas);
-std::unique_ptr<Inkscape::ButtonReleaseEvent> convertMouseRelease(QMouseEvent* event,
-                                                                  Inkscape::UI::Widget::Canvas* canvas);
-std::unique_ptr<Inkscape::MotionEvent> convertMotion(QMouseEvent* event, Inkscape::UI::Widget::Canvas* canvas);
-std::unique_ptr<Inkscape::ButtonPressEvent> convertTabletPress(QTabletEvent* event,
-                                                               Inkscape::UI::Widget::Canvas* canvas);
-std::unique_ptr<Inkscape::ButtonReleaseEvent> convertTabletRelease(QTabletEvent* event,
-                                                                   Inkscape::UI::Widget::Canvas* canvas);
-std::unique_ptr<Inkscape::MotionEvent> convertTabletMotion(QTabletEvent* event, Inkscape::UI::Widget::Canvas* canvas);
+std::unique_ptr<Linea::ButtonPressEvent> convertMousePress(QMouseEvent* event, Linea::UI::Widget::Canvas* canvas);
+std::unique_ptr<Linea::ButtonReleaseEvent> convertMouseRelease(QMouseEvent* event,
+                                                                  Linea::UI::Widget::Canvas* canvas);
+std::unique_ptr<Linea::MotionEvent> convertMotion(QMouseEvent* event, Linea::UI::Widget::Canvas* canvas);
+std::unique_ptr<Linea::ButtonPressEvent> convertTabletPress(QTabletEvent* event,
+                                                               Linea::UI::Widget::Canvas* canvas);
+std::unique_ptr<Linea::ButtonReleaseEvent> convertTabletRelease(QTabletEvent* event,
+                                                                   Linea::UI::Widget::Canvas* canvas);
+std::unique_ptr<Linea::MotionEvent> convertTabletMotion(QTabletEvent* event, Linea::UI::Widget::Canvas* canvas);
 
 // Wheel/scroll event
-std::unique_ptr<Inkscape::ScrollEvent> convertWheel(QWheelEvent* event, Inkscape::UI::Widget::Canvas* canvas);
+std::unique_ptr<Linea::ScrollEvent> convertWheel(QWheelEvent* event, Linea::UI::Widget::Canvas* canvas);
 
 // Keyboard events
-std::unique_ptr<Inkscape::KeyPressEvent> convertKeyPress(QKeyEvent* event);
-std::unique_ptr<Inkscape::KeyReleaseEvent> convertKeyRelease(QKeyEvent* event);
+std::unique_ptr<Linea::KeyPressEvent> convertKeyPress(QKeyEvent* event);
+std::unique_ptr<Linea::KeyReleaseEvent> convertKeyRelease(QKeyEvent* event);
 bool isTextInputKey(QKeyEvent* event);
 
 } // namespace Linea

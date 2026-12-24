@@ -31,9 +31,9 @@
 #include "preferences.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-ParamPath::ParamPath(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamPath::ParamPath(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // get value
     const char* value = nullptr;
@@ -41,7 +41,7 @@ ParamPath::ParamPath(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* e
         value = xml->firstChild()->content();
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _value = prefs->getString(pref_name()).raw();
 
     if (_value.empty() && value) {
@@ -89,7 +89,7 @@ ParamPath::ParamPath(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* e
 const std::string& ParamPath::set(const std::string& in) {
     _value = in;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setString(pref_name(), _value);
 
     return _value;
@@ -210,4 +210,4 @@ void ParamPath::on_button_clicked() {
     }
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

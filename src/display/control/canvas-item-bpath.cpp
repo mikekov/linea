@@ -23,7 +23,7 @@
 #include "helper/geom.h" // bounds_exact_transformed()
 #include "path/path-curve.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create a null control bpath.
@@ -131,7 +131,7 @@ void CanvasItemBpath::_update(bool) {
 /**
  * Render bpath to screen via Cairo.
  */
-void CanvasItemBpath::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemBpath::_render(Linea::CanvasItemBuffer& buf) const {
     bool do_fill = (_fill & 0xff) != 0;     // Not invisible.
     bool do_stroke = (_stroke & 0xff) != 0; // Not invisible.
 
@@ -196,4 +196,4 @@ void CanvasItemBpath::_render(Inkscape::CanvasItemBuffer& buf) const {
     buf.cr->restore();
 }
 
-} // namespace Inkscape
+} // namespace Linea

@@ -7,13 +7,13 @@
  * Copyright (C) 2014 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef SVG_CSS_OSTRINGSTREAM_H_INKSCAPE
-#define SVG_CSS_OSTRINGSTREAM_H_INKSCAPE
+#ifndef SVG_CSS_OSTRINGSTREAM_H_LINEA
+#define SVG_CSS_OSTRINGSTREAM_H_LINEA
 
 #include <sstream>
 #include <type_traits>
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * A thin wrapper around std::ostringstream, but writing floating point numbers in the format
@@ -43,6 +43,6 @@ public:
     std::streamsize precision(std::streamsize p) { return ostr.precision(p); }
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif /* !SVG_CSS_OSTRINGSTREAM_H_INKSCAPE */
+#endif /* !SVG_CSS_OSTRINGSTREAM_H_LINEA */

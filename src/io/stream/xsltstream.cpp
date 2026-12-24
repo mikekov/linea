@@ -16,7 +16,7 @@
 
 #include "stringstream.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace IO {
 
 // #########################################################################
@@ -201,7 +201,7 @@ int XsltOutputStream::put(char ch) {
 }
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
 // #########################################################################
 // # E N D    O F    F I L E

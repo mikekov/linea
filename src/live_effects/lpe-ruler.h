@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_RULER_H
-#define INKSCAPE_LPE_RULER_H
+#ifndef LINEA_LPE_RULER_H
+#define LINEA_LPE_RULER_H
 
 /** \file
  * LPE <ruler> implementation, see lpe-ruler.cpp.
@@ -20,7 +20,7 @@
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/unit.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum MarkType { MARK_MAJOR, MARK_MINOR };
@@ -72,6 +72,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

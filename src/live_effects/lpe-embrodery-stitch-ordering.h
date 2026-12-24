@@ -7,12 +7,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_EMBRODERY_STITCH_ORDERING_H
-#define INKSCAPE_LPE_EMBRODERY_STITCH_ORDERING_H
+#ifndef LINEA_LPE_EMBRODERY_STITCH_ORDERING_H
+#define LINEA_LPE_EMBRODERY_STITCH_ORDERING_H
 
 #include "live_effects/effect.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 namespace LPEEmbroderyStitchOrdering {
 
@@ -278,6 +278,6 @@ void OrderingAdvanced(std::vector<OrderingInfo>& infos, int nDims);
 
 } // namespace LPEEmbroderyStitchOrdering
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

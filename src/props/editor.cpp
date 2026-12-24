@@ -6,15 +6,15 @@
 
 namespace Linea::Props {
 
-void Editor::commit(const char* undo_key, Inkscape::Util::Internal::ContextString label) {
+void Editor::commit(const char* undo_key, Linea::Util::Internal::ContextString label) {
     if (!_desktop || !_pendingUndo) return;
 
     _pendingUndo = false;
-    Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), undo_key, label, "", _tag);
+    Linea::DocumentUndo::maybeDone(_desktop->getDocument(), undo_key, label, "", _tag);
 }
 
 SPPaintServer* Editor::apply(const Util::PaintEditDelegate::Op& op, const char* undo_key,
-                             Inkscape::Util::Internal::ContextString undo_label) {
+                             Linea::Util::Internal::ContextString undo_label) {
     if (!_desktop || _blocker.pending()) return nullptr;
 
     auto scoped = _blocker.block();
@@ -35,7 +35,7 @@ SPPaintServer* Editor::apply(const Util::PaintEditDelegate::Op& op, const char* 
         });
     }
 
-    Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), undo_key, undo_label, "", _tag);
+    Linea::DocumentUndo::maybeDone(_desktop->getDocument(), undo_key, undo_label, "", _tag);
     return server;
 }
 

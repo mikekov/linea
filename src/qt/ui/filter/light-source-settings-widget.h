@@ -35,7 +35,7 @@ private:
     void writeAttribute(const char* attribute, double value);
     void changeSource(int index);
 
-    Inkscape::SPWeakPtr<SPFilterPrimitive> _primitive;
+    Linea::SPWeakPtr<SPFilterPrimitive> _primitive;
     QGridLayout* _form = nullptr;
     QComboBox* _source = nullptr;
     OperationBlocker _loading;

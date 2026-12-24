@@ -13,11 +13,11 @@
 
 #include "base.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class DocumentCMS;
 }
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 // A class for containing the icc profile and the machinery for converting colors
 class CMS : public ProfileSpace<true> {
@@ -58,6 +58,6 @@ public:
     };
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_CMS_H

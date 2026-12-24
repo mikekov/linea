@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout - text layout engine output functions
+ * Linea::Text::Layout - text layout engine output functions
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -23,10 +23,10 @@
 #include "style-text.h"
 #include "util-string/symbol-convert.h"
 
-using Inkscape::Extension::Internal::CairoGlyphInfo;
-using Inkscape::Extension::Internal::CairoRenderContext;
+using Linea::Extension::Internal::CairoGlyphInfo;
+using Linea::Extension::Internal::CairoRenderContext;
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 /*
@@ -955,7 +955,7 @@ void Layout::transform(const Geom::Affine& transform) {
 }
 
 double Layout::getTextLengthIncrementDue() const {
-    if (textLength._set && textLengthIncrement != 0 && lengthAdjust == Inkscape::Text::Layout::LENGTHADJUST_SPACING) {
+    if (textLength._set && textLengthIncrement != 0 && lengthAdjust == Linea::Text::Layout::LENGTHADJUST_SPACING) {
         return textLengthIncrement;
     }
     return 0;
@@ -963,7 +963,7 @@ double Layout::getTextLengthIncrementDue() const {
 
 double Layout::getTextLengthMultiplierDue() const {
     if (textLength._set && textLengthMultiplier != 1 &&
-        (lengthAdjust == Inkscape::Text::Layout::LENGTHADJUST_SPACINGANDGLYPHS)) {
+        (lengthAdjust == Linea::Text::Layout::LENGTHADJUST_SPACINGANDGLYPHS)) {
         return textLengthMultiplier;
     }
     return 1;
@@ -979,15 +979,15 @@ double Layout::getActualLength() const {
 }
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea
 
-std::ostream& operator << (std::ostream& out, const Inkscape::Text::Layout::FontMetrics& f) {
+std::ostream& operator << (std::ostream& out, const Linea::Text::Layout::FontMetrics& f) {
     out << " emSize: " << f.emSize() << " ascent: " << f.ascent << " descent: " << f.descent
         << " xheight: " << f.xheight;
     return out;
 }
 
-std::ostream& operator << (std::ostream& out, const Inkscape::Text::Layout::FontMetrics* f) {
+std::ostream& operator << (std::ostream& out, const Linea::Text::Layout::FontMetrics* f) {
     out << " emSize: " << f->emSize() << " ascent: " << f->ascent << " descent: " << f->descent
         << " xheight: " << f->xheight;
     return out;

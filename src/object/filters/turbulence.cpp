@@ -27,7 +27,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -35,9 +35,9 @@ class FilterPrimitive;
 namespace XML {
 class Document;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeTurbulence::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeTurbulence::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::BASEFREQUENCY);
@@ -68,25 +68,25 @@ static bool read_stitchtiles(const char* value) {
     return false; // 'noStitch' is default
 }
 
-static Inkscape::Filters::FilterTurbulenceType read_type(const char* value) {
+static Linea::Filters::FilterTurbulenceType read_type(const char* value) {
     if (!value) {
-        return Inkscape::Filters::TURBULENCE_TURBULENCE; // 'turbulence' is default
+        return Linea::Filters::TURBULENCE_TURBULENCE; // 'turbulence' is default
     }
 
     switch (value[0]) {
         case 'f':
             if (std::strcmp(value, "fractalNoise") == 0) {
-                return Inkscape::Filters::TURBULENCE_FRACTALNOISE;
+                return Linea::Filters::TURBULENCE_FRACTALNOISE;
             }
             break;
         case 't':
             if (std::strcmp(value, "turbulence") == 0) {
-                return Inkscape::Filters::TURBULENCE_TURBULENCE;
+                return Linea::Filters::TURBULENCE_TURBULENCE;
             }
             break;
     }
 
-    return Inkscape::Filters::TURBULENCE_TURBULENCE; // 'turbulence' is default
+    return Linea::Filters::TURBULENCE_TURBULENCE; // 'turbulence' is default
 }
 
 void SPFeTurbulence::set(SPAttr key, const char* value) {
@@ -106,7 +106,7 @@ void SPFeTurbulence::set(SPAttr key, const char* value) {
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         case SPAttr::NUMOCTAVES: {
-            int n_int = value ? (int)std::floor(Inkscape::Util::read_number(value)) : 1;
+            int n_int = value ? (int)std::floor(Linea::Util::read_number(value)) : 1;
             if (n_int != numOctaves) {
                 numOctaves = n_int;
                 updated = false;
@@ -115,7 +115,7 @@ void SPFeTurbulence::set(SPAttr key, const char* value) {
             break;
         }
         case SPAttr::SEED: {
-            double n_num = value ? Inkscape::Util::read_number(value) : 0;
+            double n_num = value ? Linea::Util::read_number(value) : 0;
             if (n_num != seed) {
                 seed = n_num;
                 updated = false;
@@ -147,7 +147,7 @@ void SPFeTurbulence::set(SPAttr key, const char* value) {
     }
 }
 
-Inkscape::XML::Node* SPFeTurbulence::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPFeTurbulence::write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) {
     // TODO: Don't just clone, but create a new repr node and write all relevant values into it.
     if (!repr) {
         repr = getRepr()->duplicate(doc);
@@ -161,8 +161,8 @@ Inkscape::XML::Node* SPFeTurbulence::write(Inkscape::XML::Document* doc, Inkscap
     return repr;
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeTurbulence::build_renderer(Inkscape::DrawingItem*) const {
-    auto turbulence = std::make_unique<Inkscape::Filters::FilterTurbulence>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeTurbulence::build_renderer(Linea::DrawingItem*) const {
+    auto turbulence = std::make_unique<Linea::Filters::FilterTurbulence>();
     build_renderer_common(turbulence.get());
 
     turbulence->set_baseFrequency(0, baseFrequency.getNumber());

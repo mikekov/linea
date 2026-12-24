@@ -10,14 +10,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_HELPER_MATHFNS_H
-#define INKSCAPE_HELPER_MATHFNS_H
+#ifndef LINEA_HELPER_MATHFNS_H
+#define LINEA_HELPER_MATHFNS_H
 
 #include <bit>
 #include <cmath>
 #include <concepts>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /**
  * \return x rounded to the nearest multiple of c1 plus c0.
@@ -123,6 +123,6 @@ inline double derived_angle_y(double angle_x_rad, double angle_z_rad) {
     double angle_y_rad = std::atan(1.0 / cot_y);
     return M_PI_2 - angle_y_rad;
 }
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_HELPER_MATHFNS_H
+#endif // LINEA_HELPER_MATHFNS_H

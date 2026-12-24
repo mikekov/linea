@@ -9,15 +9,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_COLORS_DRAGNDROP
-#define INKSCAPE_COLORS_DRAGNDROP
+#ifndef LINEA_COLORS_DRAGNDROP
+#define LINEA_COLORS_DRAGNDROP
 
 #include <span>
 #include <vector>
 
 #include "xml-color.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 inline constexpr auto mimeOSWB_COLOR = "application/x-oswb-color";
 inline constexpr auto mimeX_COLOR = "application/x-color";
@@ -26,6 +26,6 @@ inline constexpr auto mimeTEXT = "text/plain";
 std::vector<char> getMIMEData(const Paint& paint, const char* mime_type);
 Paint fromMIMEData(std::span<const char> data, const char* mime_type);
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
-#endif // INKSCAPE_COLORS_DRAGNDROP
+#endif // LINEA_COLORS_DRAGNDROP

@@ -16,13 +16,13 @@
 #include "live_effects/effect.h"
 #include "util/units.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 UnitParam::UnitParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                     Inkscape::UI::Widget::Registry* wr, Effect* effect, Glib::ustring default_unit)
+                     Linea::UI::Widget::Registry* wr, Effect* effect, Glib::ustring default_unit)
     : Parameter(label, tip, key, wr, effect)
     , defunit{default_unit} {
-    unit = std::make_unique<const Inkscape::Util::Unit>(*Util::UnitTable::get().getUnit(default_unit));
+    unit = std::make_unique<const Linea::Util::Unit>(*Util::UnitTable::get().getUnit(default_unit));
 }
 
 UnitParam::~UnitParam() = default;
@@ -57,7 +57,7 @@ void UnitParam::param_update_default(const gchar* default_unit) {
 void UnitParam::param_set_value(const gchar* strvalue) {
     if (strvalue) {
         param_effect->refresh_widgets = true;
-        unit = std::make_unique<const Inkscape::Util::Unit>(*Util::UnitTable::get().getUnit(strvalue));
+        unit = std::make_unique<const Linea::Util::Unit>(*Util::UnitTable::get().getUnit(strvalue));
     }
 }
 
@@ -84,4 +84,4 @@ QWidget* UnitParam::param_newWidget() {
     return combo;
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

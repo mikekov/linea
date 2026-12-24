@@ -26,10 +26,10 @@ private:
     double dx = 0.0;
     double dy = 0.0;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_FEOFFSET_H_SEEN

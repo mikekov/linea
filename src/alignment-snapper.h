@@ -24,7 +24,7 @@ class SPObject;
 class SPPath;
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Snapping things to on-canvas alignment guides
@@ -49,11 +49,11 @@ public:
     bool getSnapperAlwaysSnap(const SnapSourceType& source) const override; // if true, then the snapper will always
                                                                             // snap, regardless of its tolerance
 
-    void freeSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p, const Geom::OptRect& bbox_to_snap,
+    void freeSnap(IntermSnapResults& isr, const Linea::SnapCandidatePoint& p, const Geom::OptRect& bbox_to_snap,
                   const std::vector<const SPObject*>* it,
                   std::vector<SnapCandidatePoint>* unselected_nodes) const override;
 
-    void constrainedSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+    void constrainedSnap(IntermSnapResults& isr, const Linea::SnapCandidatePoint& p,
                          const Geom::OptRect& bbox_to_snap, const SnapConstraint& c,
                          const std::vector<const SPObject*>* it,
                          std::vector<SnapCandidatePoint>* unselected_nodes) const override;
@@ -76,6 +76,6 @@ private:
 
 }; // end of AlignmentSnapper class
 
-} // end of namespace Inkscape
+} // end of namespace Linea
 
 #endif

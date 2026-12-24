@@ -9,14 +9,14 @@
  *  @brief
  *  A helper variant type wrapping either an owning pointer (std::unique_ptr) or a non-owning, plain pointer.
  */
-#ifndef SEEN_INKSCAPE_UTIL_HYBRID_POINTER_H
-#define SEEN_INKSCAPE_UTIL_HYBRID_POINTER_H
+#ifndef SEEN_LINEA_UTIL_HYBRID_POINTER_H
+#define SEEN_LINEA_UTIL_HYBRID_POINTER_H
 
 #include <concepts>
 #include <memory>
 #include <variant>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /** @brief
  * A helper class holding an owning or non-owning pointer depending on the memory management requirements.
@@ -60,6 +60,6 @@ public:
     }
 };
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // SEEN_INKSCAPE_UTIL_HYBRID_POINTER_H
+#endif // SEEN_LINEA_UTIL_HYBRID_POINTER_H

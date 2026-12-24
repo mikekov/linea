@@ -17,7 +17,7 @@
 #include "preferences.h"
 #include "svg/svg.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 static constexpr double BSPLINE_TOL = 0.001;
 static constexpr double NO_POWER = 0.0;
@@ -137,7 +137,7 @@ void sp_bspline_do_effect(Geom::PathVector& curve, double helper_size, Geom::Pat
     }
     Geom::PathVector original_pathv = curve;
     curve.clear();
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     for (auto& path_it : original_pathv) {
         if (path_it.empty()) {
             continue;
@@ -414,4 +414,4 @@ void LPEBSpline::doBSplineFromWidget(Geom::PathVector& curve, double weight_amou
     }
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

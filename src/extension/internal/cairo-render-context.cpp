@@ -85,18 +85,18 @@
 /*struct SPClipPathView {
     SPClipPathView *next;
     unsigned int key;
-    Inkscape::DrawingItem *arenaitem;
+    Linea::DrawingItem *arenaitem;
     Geom::OptRect bbox;
 };
 
 struct SPMaskView {
     SPMaskView *next;
     unsigned int key;
-    Inkscape::DrawingItem *arenaitem;
+    Linea::DrawingItem *arenaitem;
     Geom::OptRect bbox;
 };*/
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -331,8 +331,8 @@ bool CairoRenderContext::_setVectorTarget(const gchar* utf8_fn) {
             fn += 1;
             while (isspace(*fn))
                 fn += 1;
-            Inkscape::IO::dump_fopen_call(fn, "K");
-            osf = Inkscape::IO::fopen_utf8name(fn, "w+");
+            Linea::IO::dump_fopen_call(fn, "K");
+            osf = Linea::IO::fopen_utf8name(fn, "w+");
             if (!osf) {
                 fprintf(stderr, "inkscape: fopen(%s): %s\n", fn, strerror(errno));
                 return false;
@@ -673,14 +673,14 @@ bool CairoRenderContext::setupSurface(double width, double height) {
             break;
 #ifdef CAIRO_HAS_PDF_SURFACE
         case CAIRO_SURFACE_TYPE_PDF:
-            surface = cairo_pdf_surface_create_for_stream(Inkscape::Extension::Internal::_write_callback, _stream,
+            surface = cairo_pdf_surface_create_for_stream(Linea::Extension::Internal::_write_callback, _stream,
                                                           width, height);
             cairo_pdf_surface_restrict_to_version(surface, (cairo_pdf_version_t)_pdf_level);
             break;
 #endif
 #ifdef CAIRO_HAS_PS_SURFACE
         case CAIRO_SURFACE_TYPE_PS:
-            surface = cairo_ps_surface_create_for_stream(Inkscape::Extension::Internal::_write_callback, _stream, width,
+            surface = cairo_ps_surface_create_for_stream(Linea::Extension::Internal::_write_callback, _stream, width,
                                                          height);
             if (CAIRO_STATUS_SUCCESS != cairo_surface_status(surface)) {
                 return FALSE;
@@ -758,8 +758,8 @@ bool CairoRenderContext::_finishSurfaceSetup(cairo_surface_t* surface, cairo_mat
     _surface = surface;
 
     if (_vector_based_target) {
-        cairo_scale(_cr, Inkscape::Util::Quantity::convert(1, "px", "pt"),
-                    Inkscape::Util::Quantity::convert(1, "px", "pt"));
+        cairo_scale(_cr, Linea::Util::Quantity::convert(1, "px", "pt"),
+                    Linea::Util::Quantity::convert(1, "px", "pt"));
     } else if (cairo_surface_get_content(_surface) != CAIRO_CONTENT_ALPHA) {
         // set background color on non-alpha surfaces
         // TODO: bgcolor should be derived from SPDocument (see IconImpl)
@@ -1049,7 +1049,7 @@ cairo_pattern_t* CairoRenderContext::_createPatternPainter(const SPPaintServer* 
     pattern_ctx.pushState();
 
     // create drawing and group
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     unsigned dkey = SPItem::display_key_new(1);
 
     // show items and render them
@@ -1099,7 +1099,7 @@ cairo_pattern_t* CairoRenderContext::_createHatchPainter(const SPPaintServer* co
     g_assert(hatch->pitch() > 0);
 
     // create drawing and group
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     unsigned dkey = SPItem::display_key_new(1);
 
     // TODO need to refactor 'evil' referenced code for const correctness.
@@ -1208,7 +1208,7 @@ cairo_pattern_t* CairoRenderContext::_createPatternForPaintServer(const SPPaintS
             ink_cairo_pattern_add_color_stop(pattern, rg->vector.stops[i].offset, *rg->vector.stops[i].color, alpha);
         }
     } else if (auto mg = cast<SPMeshGradient>(paintserver_mutable)) {
-        pattern = Inkscape::create_drawing_paintserver(mg)->create_pattern(_cr, pbox, 1.0);
+        pattern = Linea::create_drawing_paintserver(mg)->create_pattern(_cr, pbox, 1.0);
     } else if (is<SPPattern>(paintserver)) {
         pattern = _createPatternPainter(paintserver, pbox);
     } else if (is<SPHatch>(paintserver)) {
@@ -1501,7 +1501,7 @@ bool CairoRenderContext::renderPathVector(const Geom::PathVector& pathv, const S
     return true;
 }
 
-bool CairoRenderContext::renderImage(const Inkscape::Pixbuf* pb, const Geom::Affine& image_transform,
+bool CairoRenderContext::renderImage(const Linea::Pixbuf* pb, const Geom::Affine& image_transform,
                                      const SPStyle* style) {
     g_assert(_is_valid);
 
@@ -1718,7 +1718,7 @@ static cairo_status_t _write_callback(void* closure, const unsigned char* data, 
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 #undef TRACE
 #undef TEST

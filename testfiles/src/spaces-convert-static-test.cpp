@@ -15,7 +15,7 @@
 
 #include "../test-utils.h"
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 namespace {
 
@@ -91,7 +91,7 @@ TEST(ColorSpaceStaticConvertTest, correctConversion)
                     for (unsigned i = 0; i <= space->getComponentCount(); i++) {
                         out_b.emplace_back(0.5);
                     }
-                    auto out_a = Inkscape::Colors::Color(profile, in).converted(space)->getValues();
+                    auto out_a = Linea::Colors::Color(profile, in).converted(space)->getValues();
                     Space::profileToSpace<double, false>(convertable)(in.data(), out_b.data());
                     EXPECT_TRUE(VectorIsNear(out_a, out_b, 0.01)) << profile->getName() << " to " << space->getName();
                 }
@@ -104,7 +104,7 @@ TEST(ColorSpaceStaticConvertTest, correctConversion)
                     for (unsigned i = 0; i <= profile->getComponentCount(); i++) {
                         out_b.emplace_back(0.5);
                     }
-                    auto out_a = Inkscape::Colors::Color(space, in).converted(profile)->getValues();
+                    auto out_a = Linea::Colors::Color(space, in).converted(profile)->getValues();
                     Space::spaceToProfile<double, false>(convertable)(in.data(), out_b.data());
                     EXPECT_TRUE(VectorIsNear(out_a, out_b, 0.01)) << space->getName() << " to " << profile->getName();
                 }

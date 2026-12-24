@@ -19,7 +19,7 @@
 
 #include "lab.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 class Lch : public LabBase<Lch> {
 public:
@@ -112,6 +112,6 @@ public:
     };
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_LCH_H

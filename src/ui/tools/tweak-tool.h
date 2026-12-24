@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_TWEAK_TOOl_H
-#define INKSCAPE_UI_TOOLS_TWEAK_TOOl_H
+#ifndef LINEA_UI_TOOLS_TWEAK_TOOl_H
+#define LINEA_UI_TOOLS_TWEAK_TOOl_H
 
 /*
  * tweaking paths without node editing
@@ -20,11 +20,11 @@
 #define TC_MAX_PRESSURE 1.0
 #define TC_DEFAULT_PRESSURE 0.35
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemBpath;
 }
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 enum {
     TWEAK_MODE_MOVE,
@@ -84,6 +84,6 @@ private:
     bool set_style(const SPCSSAttr* css);
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_TWEAK_TOOl_H
+#endif // LINEA_UI_TOOLS_TWEAK_TOOl_H

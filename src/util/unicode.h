@@ -11,7 +11,7 @@
 #include <glib.h>
 #include <glibmm/ustring.h>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 struct UnicodeRange {
     // Unicode range, inclusive
@@ -27,6 +27,6 @@ const std::vector<UnicodeRange>& get_unicode_ranges();
 // Retrieve Unicode character name (read from official NamesList.txt), English names only ATM.
 std::string get_unicode_name(std::uint32_t unicode);
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
 #endif // UNICODE_H

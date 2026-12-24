@@ -13,12 +13,12 @@
 
 #include "hidden.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 HiddenParam::HiddenParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                         Inkscape::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value,
+                         Linea::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value,
                          bool is_visible)
     : Parameter(label, tip, key, wr, effect)
     , value(default_value)
@@ -60,4 +60,4 @@ void HiddenParam::param_setValue(const Glib::ustring newvalue, bool write) {
 
 } /* namespace LivePathEffect */
 
-} /* namespace Inkscape */
+} /* namespace Linea */

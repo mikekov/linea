@@ -13,12 +13,12 @@
 
 #include "base.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Return the RGB color profile, this is static for all RGB sub-types
  */
-static const std::shared_ptr<Inkscape::Colors::CMS::Profile> getLabProfile() {
+static const std::shared_ptr<Linea::Colors::CMS::Profile> getLabProfile() {
     static std::shared_ptr<Colors::CMS::Profile> lab_profile = Colors::CMS::Profile::create_lab();
     return lab_profile;
 }
@@ -29,7 +29,7 @@ public:
     LabBase(Type type, std::string name, std::string shortName, std::string icon, bool spaceIsUnbounded = false)
         : ConvertableSpace<T>(type, std::move(name), std::move(shortName), std::move(icon), spaceIsUnbounded) {}
 
-    const std::shared_ptr<Inkscape::Colors::CMS::Profile> getProfile() const override { return getLabProfile(); }
+    const std::shared_ptr<Linea::Colors::CMS::Profile> getProfile() const override { return getLabProfile(); }
 };
 
 class Lab : public ProfileSpace<true> {
@@ -47,7 +47,7 @@ public:
     }
     ~Lab() override = default;
 
-    const std::shared_ptr<Inkscape::Colors::CMS::Profile> getProfile() const override { return getLabProfile(); }
+    const std::shared_ptr<Linea::Colors::CMS::Profile> getProfile() const override { return getLabProfile(); }
 
     std::string toString(std::span<const double> values, bool opacity) const override;
 
@@ -62,6 +62,6 @@ public:
     static void scaleUp(ChannelVector& in_out);
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_LAB_H

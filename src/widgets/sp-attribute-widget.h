@@ -32,9 +32,9 @@ class Entry;
 class Grid;
 } // namespace Gtk
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 class SPObject;
 
@@ -50,7 +50,7 @@ public:
     /**
      * Constructor defaulting to no content. Call create() afterwards.
      */
-    SPAttributeTable(Inkscape::UI::Syntax::SyntaxMode mode = Inkscape::UI::Syntax::SyntaxMode::PlainText)
+    SPAttributeTable(Linea::UI::Syntax::SyntaxMode mode = Linea::UI::Syntax::SyntaxMode::PlainText)
         : _syntax(mode) {}
 
     /**
@@ -139,7 +139,7 @@ private:
      * the user can midify the attributes of the selected object.
      */
     std::vector<EntryWidget> _entries;
-    std::vector<std::unique_ptr<Inkscape::UI::Syntax::TextEditView>> _textviews;
+    std::vector<std::unique_ptr<Linea::UI::Syntax::TextEditView>> _textviews;
 
     /**
      * Sets the callback for a modification of the selection.
@@ -151,7 +151,7 @@ private:
      */
     sigc::scoped_connection release_connection;
 
-    Inkscape::UI::Syntax::SyntaxMode _syntax;
+    Linea::UI::Syntax::SyntaxMode _syntax;
 
     void attribute_table_entry_changed(size_t index);
     void attribute_table_object_modified(SPObject* object, unsigned flags);

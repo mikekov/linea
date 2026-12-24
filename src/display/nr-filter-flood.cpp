@@ -19,7 +19,7 @@
 #include "display/nr-filter-flood.h"
 #include "display/nr-filter-slot.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterFlood::FilterFlood() = default;
@@ -92,4 +92,4 @@ double FilterFlood::complexity(const Geom::Affine&) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

@@ -3,8 +3,8 @@
  * Copyright (C) 2022 Authors
  */
 
-#ifndef INKSCAPE_UI_WIDGET_PATTERN_STORE_H
-#define INKSCAPE_UI_WIDGET_PATTERN_STORE_H
+#ifndef LINEA_UI_WIDGET_PATTERN_STORE_H
+#define LINEA_UI_WIDGET_PATTERN_STORE_H
 
 #include <QImage>
 #include <memory>
@@ -16,7 +16,7 @@
 
 class SPDocument;
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 // pattern parameters
 class PatternItem {
@@ -31,7 +31,7 @@ public:
     std::optional<double> pitch;
     std::optional<double> stroke;
     Geom::Point offset;
-    std::optional<Inkscape::Colors::Color> color;
+    std::optional<Linea::Colors::Color> color;
     Geom::Scale gap;
     bool editable = true;
     SPDocument* collection = nullptr;
@@ -47,6 +47,6 @@ public:
     static std::shared_ptr<PatternItem> create() { return std::make_shared<PatternItem>(); }
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
 #endif

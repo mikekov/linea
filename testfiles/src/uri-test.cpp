@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Test Inkscape::URI
+ * Test Linea::URI
  */
 /*
  * Authors:
@@ -15,7 +15,7 @@
 #include "object/uri.h"
 #include <gtest/gtest.h>
 
-using Inkscape::URI;
+using Linea::URI;
 
 #define BASE64_HELLO_WORLD_P1 "SGVsbG8g"
 #define BASE64_HELLO_WORLD_P2 "V29ybGQ="
@@ -285,11 +285,11 @@ TEST(UriTest, from_native_filename)
 TEST(UriTest, uri_to_iri)
 {
     // unescape UTF-8 (U+00D6)
-    ASSERT_EQ(Inkscape::uri_to_iri("data:,umlaut-%C3%96"), "data:,umlaut-\xC3\x96");
+    ASSERT_EQ(Linea::uri_to_iri("data:,umlaut-%C3%96"), "data:,umlaut-\xC3\x96");
     // don't unescape ASCII (U+003A)
-    ASSERT_EQ(Inkscape::uri_to_iri("foo%3Abar"), "foo%3Abar");
+    ASSERT_EQ(Linea::uri_to_iri("foo%3Abar"), "foo%3Abar");
     // sequence (U+00D6 U+1F37A U+003A)
-    ASSERT_EQ(Inkscape::uri_to_iri("%C3%96%F0%9F%8D%BA%3A"), "\xC3\x96\xF0\x9F\x8D\xBA%3A");
+    ASSERT_EQ(Linea::uri_to_iri("%C3%96%F0%9F%8D%BA%3A"), "\xC3\x96\xF0\x9F\x8D\xBA%3A");
 }
 
 /*

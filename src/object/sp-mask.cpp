@@ -35,7 +35,7 @@ SPMask::SPMask() {
 
 SPMask::~SPMask() = default;
 
-void SPMask::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPMask::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPObjectGroup::build(doc, repr);
 
     readAttr(SPAttr::MASKUNITS);
@@ -124,7 +124,7 @@ Geom::OptRect SPMask::visualBounds(const Geom::Affine& transform) const {
     return bbox;
 }
 
-void SPMask::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPMask::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObjectGroup::child_added(child, ref);
 
     if (auto item = cast<SPItem>(document->getObjectByRepr(child))) {
@@ -172,7 +172,7 @@ void SPMask::modified(unsigned flags) {
     }
 }
 
-Inkscape::XML::Node* SPMask::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPMask::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, unsigned flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:mask");
     }
@@ -183,7 +183,7 @@ Inkscape::XML::Node* SPMask::write(Inkscape::XML::Document* xml_doc, Inkscape::X
 }
 
 // Create a mask element (using passed elements), add it to <defs>
-const char* SPMask::create(std::vector<Inkscape::XML::Node*>& reprs, SPDocument* document) {
+const char* SPMask::create(std::vector<Linea::XML::Node*>& reprs, SPDocument* document) {
     auto defsrepr = document->getDefs()->getRepr();
 
     auto xml_doc = document->getReprDoc();
@@ -202,12 +202,12 @@ const char* SPMask::create(std::vector<Inkscape::XML::Node*>& reprs, SPDocument*
         defsrepr->changeOrder(repr, defsrepr->lastChild()); // workaround for bug 989084
     }
 
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     return mask_id;
 }
 
-Inkscape::DrawingItem* SPMask::show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
-    views.emplace_back(make_drawingitem<Inkscape::DrawingGroup>(drawing), bbox, key);
+Linea::DrawingItem* SPMask::show(Linea::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
+    views.emplace_back(make_drawingitem<Linea::DrawingGroup>(drawing), bbox, key);
     auto& v = views.back();
     auto root = v.drawingitem.get();
 

@@ -26,13 +26,13 @@ class SPDesktop;
 class SPItem;
 class SPText;
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
-namespace Inkscape::Util {
+namespace Linea::Util {
 class Unit;
 }
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 class TextTool;
 }
 
@@ -89,7 +89,7 @@ struct TypographyState {
 // First item's values are used as baseline; subsequent items flag Mixed if different.
 TypographyState query_text_properties(const std::vector<SPItem*>& items);
 
-// namespace Inkscape::UI::Tools { class TextTool; }
+// namespace Linea::UI::Tools { class TextTool; }
 
 // Resolve start/end text-align to left/right based on text direction.
 SPCSSTextAlign text_align_to_side(SPCSSTextAlign align, SPCSSDirection direction);
@@ -120,58 +120,58 @@ void fill_css_from_fontspec(SPCSSAttr* css, const Glib::ustring& fontspec);
 // Apply horizontal kerning (dx) at the text tool's cursor/selection position.
 // Computes delta from current dx and calls sp_te_adjust_dx.
 // Returns true if applied. Does NOT call DocumentUndo.
-bool apply_text_dx(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_dx);
+bool apply_text_dx(Linea::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_dx);
 
 // Apply vertical kerning (dy) at the text tool's cursor/selection position.
 // Computes delta from current dy and calls sp_te_adjust_dy.
 // Returns true if applied. Does NOT call DocumentUndo.
-bool apply_text_dy(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_dy);
+bool apply_text_dy(Linea::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_dy);
 
 // Query horizontal kerning (dx) at the text tool's cursor position.
 // Returns the dx value, or nullopt if unavailable.
-std::optional<double> query_text_dx(Inkscape::UI::Tools::TextTool* tool);
+std::optional<double> query_text_dx(Linea::UI::Tools::TextTool* tool);
 
 // Query vertical kerning (dy) at the text tool's cursor position.
 // Returns the dy value, or nullopt if unavailable.
-std::optional<double> query_text_dy(Inkscape::UI::Tools::TextTool* tool);
+std::optional<double> query_text_dy(Linea::UI::Tools::TextTool* tool);
 
 // Apply character rotation at the text tool's cursor/selection position.
 // Computes delta from current rotation and calls sp_te_adjust_rotation.
 // Returns true if rotation was applied. Does NOT call DocumentUndo.
-bool apply_text_char_rotation(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_degrees);
+bool apply_text_char_rotation(Linea::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_degrees);
 
 // Query character rotation at the text tool's cursor position.
 // Returns the rotation in degrees (-180..180), or nullopt if unavailable.
-std::optional<double> query_text_char_rotation(Inkscape::UI::Tools::TextTool* tool);
+std::optional<double> query_text_char_rotation(Linea::UI::Tools::TextTool* tool);
 
 // Apply CSS to text: if text tool has a subselection, apply to that range via sp_te_apply_style;
 // otherwise apply recursively to the text item. Does NOT call DocumentUndo — caller is
 // responsible for maybeDone with a per-property undo key.
-void apply_text_css(SPItem* text_item, Inkscape::UI::Tools::TextTool* tool, SPCSSAttr* css);
+void apply_text_css(SPItem* text_item, Linea::UI::Tools::TextTool* tool, SPCSSAttr* css);
 
 // --- Unit helpers for font-size / line-height ---
 
 // True if unit is relative (unitless/em/ex/%).
-bool is_relative_unit(const Inkscape::Util::Unit* unit);
+bool is_relative_unit(const Linea::Util::Unit* unit);
 bool is_relative_unit(int css_unit);
 
 // Convert a Unit abbreviation to SP_CSS_UNIT_xx.
-int unit_to_css_unit(const Inkscape::Util::Unit* unit);
+int unit_to_css_unit(const Linea::Util::Unit* unit);
 
 // Convert a line-height value between old and new units.
 // avg_font_size is needed for relative ↔ absolute conversion (in px).
-double convert_lineheight_between_units(double value, int old_css_unit, const Inkscape::Util::Unit* new_unit,
+double convert_lineheight_between_units(double value, int old_css_unit, const Linea::Util::Unit* new_unit,
                                         double avg_font_size);
 
 // Format a line-height value + unit as a CSS string suitable for sp_repr_css_set_property.
 // Relative units emit "value + abbr"; absolute units convert to px.
-std::string format_line_height_css(double value, const Inkscape::Util::Unit* unit);
+std::string format_line_height_css(double value, const Linea::Util::Unit* unit);
 
 // Return all text spans in a text object
 std::vector<SPItem*> get_all_text_spans(SPItem* text);
 
 // ditto, but in a selection
-std::vector<SPItem*> get_all_text_spans(Inkscape::Selection* selection);
+std::vector<SPItem*> get_all_text_spans(Linea::Selection* selection);
 
 // true if obj represents a textual element
 bool is_textual_item(const SPObject* obj);

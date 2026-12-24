@@ -22,7 +22,7 @@
 class SPDocument;
 class SPItem;
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
 }
 
@@ -35,14 +35,14 @@ enum ExportResult { EXPORT_ERROR = 0, EXPORT_OK, EXPORT_ABORTED };
  */
 ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, double x0, double y0, double x1, double y1,
                                 unsigned long int width, unsigned long int height, double xdpi, double ydpi,
-                                const Inkscape::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
+                                const Linea::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
                                 void* data, bool force_overwrite = false,
                                 const std::vector<const SPItem*>& items_only = {}, bool interlace = false,
                                 int color_type = 6, int bit_depth = 8, int zlib = 6, int antialiasing = 2);
 
 ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, const Geom::Rect& area, unsigned long int width,
                                 unsigned long int height, double xdpi, double ydpi,
-                                const Inkscape::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
+                                const Linea::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
                                 void* data, bool force_overwrite = false,
                                 const std::vector<const SPItem*>& items_only = {}, bool interlace = false,
                                 int color_type = 6, int bit_depth = 8, int zlib = 6, int antialiasing = 2);

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#ifndef INKSCAPE_PATTERN_EDITOR_H
-#define INKSCAPE_PATTERN_EDITOR_H
+#ifndef LINEA_PATTERN_EDITOR_H
+#define LINEA_PATTERN_EDITOR_H
 
 #include <giomm/liststore.h>
 
 // Simplistic filtered list store implementation
 // It's a GIO ListStore plus custom filter function to control visibility of items
 
-namespace Inkscape {
+namespace Linea {
 
 template <class T>
 class FilteredStore {
@@ -81,6 +81,6 @@ private:
     std::vector<TPtr> _visible;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_PATTERN_EDITOR_H
+#endif // LINEA_PATTERN_EDITOR_H

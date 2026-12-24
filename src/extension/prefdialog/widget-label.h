@@ -21,7 +21,7 @@
 
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Xml {
 class Node;
@@ -34,7 +34,7 @@ class WidgetLabel : public InxWidget {
 public:
     enum AppearanceMode { DEFAULT, HEADER, URL };
 
-    WidgetLabel(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    WidgetLabel(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
 
     QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
@@ -47,6 +47,6 @@ private:
 };
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* SEEN_INK_EXTENSION_WIDGET_LABEL_H */

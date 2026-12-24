@@ -1,18 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Maximilian Albert 2008 <maximilian.albert@gmail.com>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_UNIT_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_UNIT_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_UNIT_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_UNIT_H
 
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Util {
 class Unit;
@@ -23,7 +23,7 @@ namespace LivePathEffect {
 class UnitParam : public Parameter {
 public:
     UnitParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-              Inkscape::UI::Widget::Registry* wr, Effect* effect, Glib::ustring default_unit = "px");
+              Linea::UI::Widget::Registry* wr, Effect* effect, Glib::ustring default_unit = "px");
     ~UnitParam() override;
 
     UnitParam(const UnitParam&) = delete;
@@ -42,10 +42,10 @@ public:
 
 private:
     Glib::ustring defunit;
-    std::unique_ptr<const Inkscape::Util::Unit> unit;
+    std::unique_ptr<const Linea::Util::Unit> unit;
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_UNIT_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_UNIT_H

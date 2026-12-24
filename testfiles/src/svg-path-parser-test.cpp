@@ -43,7 +43,7 @@ public:
 TEST_F(SvgPathParserTest, testParseSvgPaths)
 {
     for (auto const &[path, expected_prettified_path] : svg_path_map) {
-        auto prettified_path = Inkscape::SvgPathParser::prettify_svgd(path);
+        auto prettified_path = Linea::SvgPathParser::prettify_svgd(path);
         ASSERT_EQ(prettified_path, expected_prettified_path);
     }
 }

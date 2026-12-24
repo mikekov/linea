@@ -13,7 +13,7 @@
 
 namespace Linea {
 
-using FlatColor = std::variant<Inkscape::Colors::Color, Linea::Swatch, std::monostate>;
+using FlatColor = std::variant<Linea::Colors::Color, Linea::Swatch, std::monostate>;
 
 } // namespace Linea
 

@@ -23,9 +23,9 @@
 #include "preferences.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-ParamString::ParamString(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamString::ParamString(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // get value
     const char* value = nullptr;
@@ -33,7 +33,7 @@ ParamString::ParamString(Inkscape::XML::Node* xml, Inkscape::Extension::Extensio
         value = xml->firstChild()->content();
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _value = prefs->getString(pref_name());
 
     if (_value.empty() && value) {
@@ -76,7 +76,7 @@ ParamString::ParamString(Inkscape::XML::Node* xml, Inkscape::Extension::Extensio
  */
 const Glib::ustring& ParamString::set(Glib::ustring in) {
     _value = std::move(in);
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setString(pref_name(), _value);
     return _value;
 }
@@ -152,4 +152,4 @@ QWidget* ParamString::get_widget(sigc::signal<void()>* changeSignal) {
     return box;
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

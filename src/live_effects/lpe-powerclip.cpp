@@ -23,7 +23,7 @@
 #include "style.h"
 #include "svg/svg.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEPowerClip::LPEPowerClip(LivePathEffectObject* lpeobject)
@@ -141,8 +141,8 @@ void LPEPowerClip::add() {
     SPObject* clip_path = sp_lpe_item->getClipObject();
     SPObject* elemref = NULL;
     if (clip_path) {
-        Inkscape::XML::Document* xml_doc = document->getReprDoc();
-        Inkscape::XML::Node* parent = clip_path->getRepr();
+        Linea::XML::Document* xml_doc = document->getReprDoc();
+        Linea::XML::Node* parent = clip_path->getRepr();
         auto childitems = clip_path->childList(true);
         auto childitem = cast<SPLPEItem>(childitems.empty() ? nullptr : childitems.back());
         if (childitem) {
@@ -153,7 +153,7 @@ void LPEPowerClip::add() {
                     parent = clip_path->getRepr()->duplicate(xml_doc);
                     parent->setAttribute("id", newclip);
                     clip_path = document->getDefs()->appendChildRepr(parent);
-                    Inkscape::GC::release(parent);
+                    Linea::GC::release(parent);
                     sp_lpe_item->setAttribute("clip-path", uri);
                     auto childitems2 = clip_path->childList(true);
                     if (auto childitemdel = cast<SPLPEItem>(childitems2.empty() ? nullptr : childitems2.back())) {
@@ -163,9 +163,9 @@ void LPEPowerClip::add() {
                 }
             }
         }
-        Inkscape::XML::Node* clip_path_node = xml_doc->createElement("svg:path");
+        Linea::XML::Node* clip_path_node = xml_doc->createElement("svg:path");
         parent->appendChild(clip_path_node);
-        Inkscape::GC::release(clip_path_node);
+        Linea::GC::release(clip_path_node);
         elemref = document->getObjectByRepr(clip_path_node);
         if (elemref) {
             if (childitem) {
@@ -213,7 +213,7 @@ void LPEPowerClip::doOnRemove(const SPLPEItem* /*lpeitem*/) {
     if (!document) {
         return;
     }
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (keep_paths || prefs->getBool("/options/onungroup", false)) {
         SPObject* clip_path = sp_lpe_item->getClipObject();
         if (clip_path) {
@@ -259,7 +259,7 @@ void LPEPowerClip::doOnVisibilityToggled(const SPLPEItem* lpeitem) {
     upd();
 }
 
-void sp_remove_powerclip(Inkscape::Selection* sel) {
+void sp_remove_powerclip(Linea::Selection* sel) {
     if (!sel->isEmpty()) {
         for (auto lpeitem : sel->objects_of_type<SPLPEItem>() | std::views::reverse) {
             if (lpeitem->hasPathEffect() && lpeitem->pathEffectsEnabled()) {
@@ -285,7 +285,7 @@ void sp_remove_powerclip(Inkscape::Selection* sel) {
     }
 }
 
-void sp_inverse_powerclip(Inkscape::Selection* sel) {
+void sp_inverse_powerclip(Linea::Selection* sel) {
     if (!sel->isEmpty()) {
         for (auto lpeitem : sel->objects_of_type<SPLPEItem>() | std::views::reverse) {
             if (auto clip_path = lpeitem->getClipObject()) {
@@ -305,4 +305,4 @@ void sp_inverse_powerclip(Inkscape::Selection* sel) {
 }
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

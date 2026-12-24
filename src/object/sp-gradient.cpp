@@ -50,7 +50,7 @@
 #include "svg/svg.h"
 #include "xml/href-attribute-helper.h"
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 template <typename Derived>
 SVGLength SPGradient::find_attr_length(const Derived* src, SVGLength Derived::* attr) {
@@ -326,7 +326,7 @@ SPGradient::~SPGradient() = default;
 /**
  * Virtual build: set gradient attributes from its associated repr.
  */
-void SPGradient::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPGradient::build(SPDocument* document, Linea::XML::Node* repr) {
     // Work-around in case a swatch had been marked for immediate collection:
     if (repr->attribute("inkscape:swatch") && repr->attribute("inkscape:collect")) {
         repr->removeAttribute("inkscape:collect");
@@ -450,8 +450,8 @@ void SPGradient::set(SPAttr key, const gchar* value) {
         case SPAttr::XLINK_HREF:
             if (value) {
                 try {
-                    this->ref->attach(Inkscape::URI(value));
-                } catch (Inkscape::BadURIException& e) {
+                    this->ref->attach(Linea::URI(value));
+                } catch (Linea::BadURIException& e) {
                     g_warning("%s", e.what());
                     this->ref->detach();
                 }
@@ -531,7 +531,7 @@ void SPGradient::gradientRefChanged(SPObject* old_ref, SPObject* ref, SPGradient
 /**
  * Callback for child_added event.
  */
-void SPGradient::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPGradient::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     this->invalidateVector();
 
     SPPaintServer::child_added(child, ref);
@@ -557,7 +557,7 @@ void SPGradient::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* re
 /**
  * Callback for remove_child event.
  */
-void SPGradient::remove_child(Inkscape::XML::Node* child) {
+void SPGradient::remove_child(Linea::XML::Node* child) {
     this->invalidateVector();
 
     SPPaintServer::remove_child(child);
@@ -666,7 +666,7 @@ int SPGradient::getStopCount() const {
 /**
  * Write gradient attributes to repr.
  */
-Inkscape::XML::Node* SPGradient::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPGradient::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
 #ifdef OBJECT_TRACE
     objectTrace("SPGradient::write");
 #endif
@@ -674,10 +674,10 @@ Inkscape::XML::Node* SPGradient::write(Inkscape::XML::Document* xml_doc, Inkscap
     SPPaintServer::write(xml_doc, repr, flags);
 
     if (flags & SP_OBJECT_WRITE_BUILD) {
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         for (auto& child : children) {
-            Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
+            Linea::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
 
             if (crepr) {
                 l.push_back(crepr);
@@ -686,13 +686,13 @@ Inkscape::XML::Node* SPGradient::write(Inkscape::XML::Document* xml_doc, Inkscap
 
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     }
 
     if (this->ref->getURI()) {
         auto uri_string = this->ref->getURI()->str();
-        auto href_key = Inkscape::getHrefAttribute(*repr).first;
+        auto href_key = Linea::getHrefAttribute(*repr).first;
         repr->setAttributeOrRemoveIfEmpty(href_key, uri_string);
     }
 
@@ -896,11 +896,11 @@ Geom::Affine SPGradient::fetchTransform() {
  * Clears the gradient's svg:stop children from its repr.
  */
 void SPGradient::repr_clear_vector() {
-    Inkscape::XML::Node* repr = getRepr();
+    Linea::XML::Node* repr = getRepr();
 
     /* Collect stops from original repr */
-    std::vector<Inkscape::XML::Node*> l;
-    for (Inkscape::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
+    std::vector<Linea::XML::Node*> l;
+    for (Linea::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
         if (!strcmp(child->name(), "svg:stop")) {
             l.push_back(child);
         }
@@ -920,15 +920,15 @@ void SPGradient::repr_clear_vector() {
  * inherited from refs) into the gradient repr as svg:stop elements.
  */
 void SPGradient::repr_write_vector() {
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
-    Inkscape::XML::Node* repr = getRepr();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Node* repr = getRepr();
 
     /* We have to be careful, as vector may be our own, so construct repr list at first */
-    std::vector<Inkscape::XML::Node*> l;
+    std::vector<Linea::XML::Node*> l;
 
     for (auto& stop : vector.stops) {
-        Inkscape::CSSOStringStream os;
-        Inkscape::XML::Node* child = xml_doc->createElement("svg:stop");
+        Linea::CSSOStringStream os;
+        Linea::XML::Node* child = xml_doc->createElement("svg:stop");
         child->setAttributeCssDouble("offset", stop.offset);
         /* strictly speaking, offset an SVG <number> rather than a CSS one, but exponents make no
          * sense for offset proportions. */
@@ -942,9 +942,9 @@ void SPGradient::repr_write_vector() {
 
     /* And insert new children from list */
     for (auto i = l.rbegin(); i != l.rend(); ++i) {
-        Inkscape::XML::Node* child = *i;
+        Linea::XML::Node* child = *i;
         repr->addChild(child, nullptr);
-        Inkscape::GC::release(child);
+        Linea::GC::release(child);
     }
 }
 

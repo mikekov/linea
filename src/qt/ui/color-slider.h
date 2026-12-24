@@ -27,14 +27,14 @@ class ColorHolder;
 class ColorSlider : public QWidget {
     Q_OBJECT
 public:
-    ColorSlider(std::shared_ptr<ColorHolder> colors, Inkscape::Colors::Space::Component component,
+    ColorSlider(std::shared_ptr<ColorHolder> colors, Linea::Colors::Space::Component component,
                 QWidget* parent = nullptr);
     ~ColorSlider() override;
 
     double getScaled() const;
     void setScaled(double value);
 
-    const Inkscape::Colors::Space::Component& getComponent() const { return _component; }
+    const Linea::Colors::Space::Component& getComponent() const { return _component; }
 
 Q_SIGNALS:
     void valueChanged();
@@ -58,7 +58,7 @@ private:
     void startAnimation();
 
     std::shared_ptr<ColorHolder> _colors;
-    Inkscape::Colors::Space::Component _component;
+    Linea::Colors::Space::Component _component;
 
     // Gradient pixel cache
     std::vector<uint32_t> _gr_buffer;

@@ -8,22 +8,22 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_PROCESSING_ACTION_H__
-#define INKSCAPE_EXTENSION_PROCESSING_ACTION_H__
+#ifndef LINEA_EXTENSION_PROCESSING_ACTION_H__
+#define LINEA_EXTENSION_PROCESSING_ACTION_H__
 
 #include <string> // for string
 
 class SPDocument;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 class ProcessingAction {
 public:
-    ProcessingAction(Inkscape::XML::Node* in_repr);
+    ProcessingAction(Linea::XML::Node* in_repr);
     ~ProcessingAction() = default;
     bool is_enabled();
     void run(SPDocument* doc);
@@ -31,12 +31,12 @@ public:
     const std::string& get_action_name() const { return _action_name; }
 
 private:
-    Inkscape::XML::Node* _repr;
+    Linea::XML::Node* _repr;
     std::string _action_name;
     std::string _pref;
     bool _pref_default = true;
 };
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
-#endif /* INKSCAPE_EXTENSION_PROCESSING_ACTION_H__ */
+#endif /* LINEA_EXTENSION_PROCESSING_ACTION_H__ */

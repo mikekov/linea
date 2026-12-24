@@ -89,8 +89,8 @@ struct ColorTheme {
  * the current UI theme. Unknown ids fall back to that same default.
  */
 QString findSchemeFile(QString theme) {
-    const auto dir = QString::fromStdString(Inkscape::IO::Resource::get_path_string(
-        Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS, "syntax-themes"));
+    const auto dir = QString::fromStdString(Linea::IO::Resource::get_path_string(
+        Linea::IO::Resource::SYSTEM, Linea::IO::Resource::UIS, "syntax-themes"));
     if (dir.isEmpty()) {
         return {};
     }
@@ -241,7 +241,7 @@ QString joinPatternAlternatives(QStringList names) {
 
 QStringList cssColorFunctionNames() {
     QStringList names;
-    for (const auto& name : Inkscape::Colors::Parsers::get().getCssFunctionNames()) {
+    for (const auto& name : Linea::Colors::Parsers::get().getCssFunctionNames()) {
         names.append(QString::fromStdString(name));
     }
     return names;
@@ -413,7 +413,7 @@ private:
             if (hidden) {
                 continue;
             }
-            const auto color = Inkscape::Colors::Color::parse(match.captured().toStdString());
+            const auto color = Linea::Colors::Color::parse(match.captured().toStdString());
             if (!color) {
                 continue;
             }
@@ -795,7 +795,7 @@ QString minifySvgd(const QString& d) {
 }
 
 QString prettifySvgd(const QString& d) {
-    Glib::ustring u = Inkscape::SvgPathParser::prettify_svgd(Glib::ustring(d.toStdString()));
+    Glib::ustring u = Linea::SvgPathParser::prettify_svgd(Glib::ustring(d.toStdString()));
     return QString::fromStdString(u.raw());
 }
 

@@ -21,10 +21,10 @@
 #include "selection.h"
 #include "ui/clipboard.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 SatelliteArrayParam::SatelliteArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                                         Inkscape::UI::Widget::Registry* wr, Effect* effect, bool visible)
+                                         Linea::UI::Widget::Registry* wr, Effect* effect, bool visible)
     : ArrayParam<std::shared_ptr<SatelliteReference>>(label, tip, key, wr, effect)
     , _visible(visible) {
     param_widget_is_visible(_visible);
@@ -149,7 +149,7 @@ void SatelliteArrayParam::link(SPObject* obj, size_t pos) {
         itemid += obj->getId();
         auto satellitereference = std::make_shared<SatelliteReference>(param_effect->getLPEObj(), _visible);
         try {
-            satellitereference->attach(Inkscape::URI(itemid.c_str()));
+            satellitereference->attach(Linea::URI(itemid.c_str()));
             if (_visible) {
                 satellitereference->setActive(true);
             }
@@ -158,7 +158,7 @@ void SatelliteArrayParam::link(SPObject* obj, size_t pos) {
             } else {
                 _vector[pos] = std::move(satellitereference);
             }
-        } catch (Inkscape::BadURIException& e) {
+        } catch (Linea::BadURIException& e) {
             g_warning("%s", e.what());
             satellitereference->detach();
         }
@@ -183,4 +183,4 @@ void SatelliteArrayParam::clear() {
     _vector.clear();
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

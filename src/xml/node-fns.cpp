@@ -19,7 +19,7 @@
 
 #include "xml/node-iterators.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 /* the id_permitted stuff is a temporary-ish hack */
@@ -71,4 +71,4 @@ Node* previous_node(Node* node) {
 }
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea

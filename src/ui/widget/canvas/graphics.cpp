@@ -8,7 +8,7 @@
 #include "ui/util.h"
 #include "util.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 namespace {
 
@@ -100,16 +100,16 @@ std::pair<Geom::IntRect, Geom::IntRect> Graphics::calc_splitview_cliprects(const
     };
 
     switch (split_direction) {
-        case Inkscape::SplitDirection::NORTH:
+        case Linea::SplitDirection::NORTH:
             split(Geom::Y, content, outline);
             break;
-        case Inkscape::SplitDirection::EAST:
+        case Linea::SplitDirection::EAST:
             split(Geom::X, outline, content);
             break;
-        case Inkscape::SplitDirection::SOUTH:
+        case Linea::SplitDirection::SOUTH:
             split(Geom::Y, outline, content);
             break;
-        case Inkscape::SplitDirection::WEST:
+        case Linea::SplitDirection::WEST:
             split(Geom::X, content, outline);
             break;
         default:
@@ -128,7 +128,7 @@ void Graphics::paint_splitview_controller(const Geom::IntPoint& size, const Geom
     // Add dividing line.
     cr->set_source_rgb(0.0, 0.0, 0.0);
     cr->set_line_width(1.0);
-    if (split_direction == Inkscape::SplitDirection::EAST || split_direction == Inkscape::SplitDirection::WEST) {
+    if (split_direction == Linea::SplitDirection::EAST || split_direction == Linea::SplitDirection::WEST) {
         cr->move_to(split_position.x() + 0.5, 0.0);
         cr->line_to(split_position.x() + 0.5, size.y());
         cr->stroke();
@@ -139,7 +139,7 @@ void Graphics::paint_splitview_controller(const Geom::IntPoint& size, const Geom
     }
 
     // Add controller image.
-    double a = hover_direction == Inkscape::SplitDirection::NONE ? 0.5 : 1.0;
+    double a = hover_direction == Linea::SplitDirection::NONE ? 0.5 : 1.0;
     cr->set_source_rgba(0.2, 0.2, 0.2, a);
     cr->arc(split_position.x(), split_position.y(), 20, 0, 2 * M_PI);
     cr->fill();
@@ -172,4 +172,4 @@ bool Graphics::check_single_page(const Fragment& view, const PageInfo& pi) {
                        [&](auto& rect) { return Geom::Parallelogram(rect).contains(pl); });
 }
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

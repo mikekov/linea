@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_NODESATELLITES_ARRAY_H
-#define INKSCAPE_LIVEPATHEFFECT_NODESATELLITES_ARRAY_H
+#ifndef LINEA_LIVEPATHEFFECT_NODESATELLITES_ARRAY_H
+#define LINEA_LIVEPATHEFFECT_NODESATELLITES_ARRAY_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  * Copyright (C) Jabiertxo Arraiza Cenoz <jabier.arraiza@marker.es>
  * Special thanks to Johan Engelen for the base of the effect -powerstroke-
  * Also to ScislaC for pointing me to the idea
@@ -27,7 +27,7 @@
 #include "ui/knot/knot-holder-entity.h"
 #include "ui/knot/knot-holder.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
@@ -36,7 +36,7 @@ class FilletChamferKnotHolderEntity;
 class NodeSatelliteArrayParam : public ArrayParam<std::vector<NodeSatellite>> {
 public:
     NodeSatelliteArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                            Inkscape::UI::Widget::Registry* wr, Effect* effect);
+                            Linea::UI::Widget::Registry* wr, Effect* effect);
 
     QWidget* param_newWidget() override {
         // this param has no UI to use
@@ -57,7 +57,7 @@ public:
     void updateAmmount(double amount);
     void setPathVectorNodeSatellites(PathVectorNodeSatellites* pathVectorNodeSatellites, bool write = true);
 
-    void set_oncanvas_looks(Inkscape::CanvasItemCtrlShape shape, uint32_t color);
+    void set_oncanvas_looks(Linea::CanvasItemCtrlShape shape, uint32_t color);
 
     friend class FilletChamferKnotHolderEntity;
     friend class LPEFilletChamfer;
@@ -67,7 +67,7 @@ private:
     NodeSatelliteArrayParam(const NodeSatelliteArrayParam&) = delete;
     NodeSatelliteArrayParam& operator = (const NodeSatelliteArrayParam&) = delete;
 
-    Inkscape::CanvasItemCtrlShape _knot_shape = Inkscape::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
+    Linea::CanvasItemCtrlShape _knot_shape = Linea::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
     guint32 _knot_color = 0xaaff8800;
     Geom::PathVector _hp;
     bool _use_distance = false;
@@ -101,6 +101,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

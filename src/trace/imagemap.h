@@ -7,13 +7,13 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_TRACE_IMAGEMAP_H
-#define INKSCAPE_TRACE_IMAGEMAP_H
+#ifndef LINEA_TRACE_IMAGEMAP_H
+#define LINEA_TRACE_IMAGEMAP_H
 
 #include <array>
 #include <vector>
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 template <typename T>
@@ -78,6 +78,6 @@ struct IndexedMap : MapBase<unsigned> {
 };
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TRACE_IMAGEMAP_H
+#endif // LINEA_TRACE_IMAGEMAP_H

@@ -23,7 +23,7 @@
 #include "object/sp-text.h"
 #include "object/sp-tspan.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 namespace Glib {
 
@@ -39,7 +39,7 @@ class SPObjectLangTest : public ::testing::Test
 public:
     static void SetUpTestSuite()
     {
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
 
         main_loop = Glib::MainLoop::create();
     }

@@ -82,8 +82,8 @@ void SPFlowdiv::modified(unsigned int flags) {
     }
 }
 
-void SPFlowdiv::build(SPDocument* doc, Inkscape::XML::Node* repr) {
-    this->_requireSVGVersion(Inkscape::Version(1, 2));
+void SPFlowdiv::build(SPDocument* doc, Linea::XML::Node* repr) {
+    this->_requireSVGVersion(Linea::Version(1, 2));
 
     SPItem::build(doc, repr);
 }
@@ -92,16 +92,16 @@ void SPFlowdiv::set(SPAttr key, const gchar* value) {
     SPItem::set(key, value);
 }
 
-Inkscape::XML::Node* SPFlowdiv::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPFlowdiv::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (repr == nullptr) {
             repr = xml_doc->createElement("svg:flowDiv");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         for (auto& child : children) {
-            Inkscape::XML::Node* c_repr = nullptr;
+            Linea::XML::Node* c_repr = nullptr;
 
             if (is<SPFlowtspan>(&child)) {
                 c_repr = child.updateRepr(xml_doc, nullptr, flags);
@@ -117,7 +117,7 @@ Inkscape::XML::Node* SPFlowdiv::write(Inkscape::XML::Document* xml_doc, Inkscape
         }
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {
@@ -205,7 +205,7 @@ void SPFlowtspan::modified(unsigned int flags) {
     }
 }
 
-void SPFlowtspan::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPFlowtspan::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPItem::build(doc, repr);
 }
 
@@ -213,16 +213,16 @@ void SPFlowtspan::set(SPAttr key, const gchar* value) {
     SPItem::set(key, value);
 }
 
-Inkscape::XML::Node* SPFlowtspan::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPFlowtspan::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (repr == nullptr) {
             repr = xml_doc->createElement("svg:flowSpan");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         for (auto& child : children) {
-            Inkscape::XML::Node* c_repr = nullptr;
+            Linea::XML::Node* c_repr = nullptr;
 
             if (is<SPFlowtspan>(&child)) {
                 c_repr = child.updateRepr(xml_doc, nullptr, flags);
@@ -238,7 +238,7 @@ Inkscape::XML::Node* SPFlowtspan::write(Inkscape::XML::Document* xml_doc, Inksca
         }
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {
@@ -326,7 +326,7 @@ void SPFlowpara::modified(unsigned int flags) {
     }
 }
 
-void SPFlowpara::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPFlowpara::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPItem::build(doc, repr);
 }
 
@@ -334,16 +334,16 @@ void SPFlowpara::set(SPAttr key, const gchar* value) {
     SPItem::set(key, value);
 }
 
-Inkscape::XML::Node* SPFlowpara::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPFlowpara::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (repr == nullptr) {
             repr = xml_doc->createElement("svg:flowPara");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         for (auto& child : children) {
-            Inkscape::XML::Node* c_repr = nullptr;
+            Linea::XML::Node* c_repr = nullptr;
 
             if (is<SPFlowtspan>(&child)) {
                 c_repr = child.updateRepr(xml_doc, nullptr, flags);
@@ -360,7 +360,7 @@ Inkscape::XML::Node* SPFlowpara::write(Inkscape::XML::Document* xml_doc, Inkscap
 
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {
@@ -402,7 +402,7 @@ void SPFlowline::modified(unsigned int flags) {
     flags &= SP_OBJECT_MODIFIED_CASCADE;
 }
 
-Inkscape::XML::Node* SPFlowline::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPFlowline::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (repr == nullptr) {
             repr = xml_doc->createElement("svg:flowLine");
@@ -437,7 +437,7 @@ void SPFlowregionbreak::modified(unsigned int flags) {
     flags &= SP_OBJECT_MODIFIED_CASCADE;
 }
 
-Inkscape::XML::Node* SPFlowregionbreak::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+Linea::XML::Node* SPFlowregionbreak::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                               guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (repr == nullptr) {

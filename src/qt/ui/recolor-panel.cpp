@@ -23,7 +23,7 @@
 
 namespace Linea::UI {
 
-// Recolor writes go through Inkscape::apply_recolor, not Props::Editor, so
+// Recolor writes go through Linea::apply_recolor, not Props::Editor, so
 // the panel only needs its own tag to stamp on undo records and recognize
 // its echoes in binder updates.
 const auto TAG = get_next_object_modified_tag();
@@ -37,8 +37,8 @@ struct KindInfo {
     const char* label;
 };
 
-KindInfo kindInfo(Inkscape::ObjectStyleType type) {
-    using Inkscape::ObjectStyleType;
+KindInfo kindInfo(Linea::ObjectStyleType type) {
+    using Linea::ObjectStyleType;
     switch (type) {
         case ObjectStyleType::Fill:
             return {"object-fill", QT_TR_NOOP("fill")};
@@ -65,14 +65,14 @@ KindInfo kindInfo(Inkscape::ObjectStyleType type) {
 }
 
 // Resolved color of a FlatColor for preview display.
-Inkscape::Colors::Color resolved(const Linea::FlatColor& paint) {
-    if (auto color = std::get_if<Inkscape::Colors::Color>(&paint)) {
+Linea::Colors::Color resolved(const Linea::FlatColor& paint) {
+    if (auto color = std::get_if<Linea::Colors::Color>(&paint)) {
         return *color;
     }
     if (auto swatch = std::get_if<Linea::Swatch>(&paint)) {
         return swatch->color();
     }
-    return Inkscape::Colors::Color::transparent();
+    return Linea::Colors::Color::transparent();
 }
 
 // Two paints are the same when they are the same color or the same swatch.
@@ -80,8 +80,8 @@ bool samePaint(const Linea::FlatColor& a, const Linea::FlatColor& b) {
     if (a.index() != b.index()) {
         return false;
     }
-    if (auto ca = std::get_if<Inkscape::Colors::Color>(&a)) {
-        return ca->toRGBA() == std::get<Inkscape::Colors::Color>(b).toRGBA();
+    if (auto ca = std::get_if<Linea::Colors::Color>(&a)) {
+        return ca->toRGBA() == std::get<Linea::Colors::Color>(b).toRGBA();
     }
     if (auto sa = std::get_if<Linea::Swatch>(&a)) {
         return sa->cssName() == std::get<Linea::Swatch>(b).cssName();
@@ -168,7 +168,7 @@ void RecolorPanel::rebuild() {
 bool RecolorPanel::supportsRecolor() const {
     // Single visibility truth for collapsed and expanded paths alike
     // (port of the GTK RecolorArtManager::checkSelection).
-    return _desktop && Inkscape::selection_supports_recolor(_desktop->getSelection());
+    return _desktop && Linea::selection_supports_recolor(_desktop->getSelection());
 }
 
 void RecolorPanel::rebuildCollapsed() {
@@ -178,7 +178,7 @@ void RecolorPanel::rebuildCollapsed() {
 
 void RecolorPanel::rebuildExpanded() {
     refreshColors();
-    auto entries = Inkscape::recolor_entries(_colors);
+    auto entries = Linea::recolor_entries(_colors);
 
     updateResetButton();
 
@@ -196,7 +196,7 @@ void RecolorPanel::refreshColors() {
     // Recollecting reads the already-recolored document; carrying over the
     // previous set's baseline keeps the original colors known to the UI and
     // to the reset action.
-    auto fresh = Inkscape::collect_selection_colors(_desktop->getSelection());
+    auto fresh = Linea::collect_selection_colors(_desktop->getSelection());
     fresh.preserveOriginalColors(_colors);
     _colors = std::move(fresh);
 }
@@ -209,7 +209,7 @@ void RecolorPanel::clearRows() {
     }
 }
 
-void RecolorPanel::addColorRow(int row, const Inkscape::RecolorEntry& entry) {
+void RecolorPanel::addColorRow(int row, const Linea::RecolorEntry& entry) {
     auto container = _ui->colorsContainer;
 
     // Original color swatch, overlaid with usage badges.
@@ -275,7 +275,7 @@ void RecolorPanel::addColorRow(int row, const Inkscape::RecolorEntry& entry) {
         }
     });
     connect(button, &ColorPicker::colorChanged, this,
-            [this, key = entry.key](const Inkscape::Colors::Color& color) { applyColor(key, color); });
+            [this, key = entry.key](const Linea::Colors::Color& color) { applyColor(key, color); });
     // a swatch applies to the use as a var() reference (the swatch itself is
     // not edited — that is the swatch editor's job)
     button->signalSwatchClicked().connect([this, button, key = entry.key](const Linea::Swatch& swatch) {
@@ -302,22 +302,22 @@ void RecolorPanel::updateResetButton() {
     // Reset only makes sense once a color has actually been changed. Our own
     // applies/resets suppress the binder echo, so the button is refreshed
     // here rather than by a rebuild.
-    auto entries = Inkscape::recolor_entries(_colors);
+    auto entries = Linea::recolor_entries(_colors);
     _ui->resetButton->setVisible(
         std::any_of(entries.begin(), entries.end(), [](const auto& e) { return !samePaint(e.current, e.original); }));
 }
 
-void RecolorPanel::applyColor(const Inkscape::PaintKey& key, const Linea::FlatColor& paint) {
+void RecolorPanel::applyColor(const Linea::PaintKey& key, const Linea::FlatColor& paint) {
     if (_update.pending() || !_desktop) return;
 
-    Inkscape::apply_recolor(_desktop->getDocument(), _colors, key, paint, TAG);
+    Linea::apply_recolor(_desktop->getDocument(), _colors, key, paint, TAG);
     updateResetButton();
 }
 
 void RecolorPanel::resetColors() {
     if (_update.pending() || !_desktop) return;
 
-    Inkscape::reset_recolors(_desktop->getDocument(), _colors, TAG);
+    Linea::reset_recolors(_desktop->getDocument(), _colors, TAG);
     // Echo suppression means no rebuild follows — a reset is a single click,
     // so just rebuild directly (deferred automatically if a popup is open).
     rebuild();

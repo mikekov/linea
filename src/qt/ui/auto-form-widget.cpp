@@ -224,7 +224,7 @@ void AutoFormWidget::build() {
             picker->setDesktop(_desktop);
             connect(
                 picker, &ColorPicker::colorChanged, this,
-                [this, i](const Inkscape::Colors::Color& c) { updateValue(i, c); });
+                [this, i](const Linea::Colors::Color& c) { updateValue(i, c); });
             control = picker;
         } else {
             auto edit = new QLineEdit(this);
@@ -339,7 +339,7 @@ void AutoFormWidget::setValues(const AutoForm::FieldValues& values) {
                 break;
             }
             case AutoForm::FieldType::Color: {
-                auto v = std::get_if<Inkscape::Colors::Color>(&values[i]);
+                auto v = std::get_if<Linea::Colors::Color>(&values[i]);
                 if (!v) break;
                 if (auto picker = dynamic_cast<ColorPicker*>(control)) {
                     picker->setColor(*v);

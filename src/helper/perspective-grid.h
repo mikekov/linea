@@ -1,5 +1,5 @@
-#ifndef INKSCAPE_HELPER_PERSPECTIVE_GRID_H
-#define INKSCAPE_HELPER_PERSPECTIVE_GRID_H
+#ifndef LINEA_HELPER_PERSPECTIVE_GRID_H
+#define LINEA_HELPER_PERSPECTIVE_GRID_H
 
 #include <algorithm>
 #include <array>
@@ -9,7 +9,7 @@
 #include <2geom/line.h>
 #include <2geom/rect.h>
 
-namespace Inkscape {
+namespace Linea {
 
 struct PerspectiveGridLine {
     Geom::Point origin;
@@ -173,6 +173,6 @@ struct PerspectiveGrid : PerspectiveGridDefinition {
     }
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

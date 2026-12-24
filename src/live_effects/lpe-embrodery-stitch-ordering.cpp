@@ -11,7 +11,7 @@
 
 #include <numeric>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 namespace LPEEmbroderyStitchOrdering {
 
@@ -1110,4 +1110,4 @@ void OrderingAdvanced(std::vector<OrderingInfo>& infos, int nDims) {
 
 } // namespace LPEEmbroderyStitchOrdering
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_WIDGET_EVENTS_KEYVALS_H
-#define INKSCAPE_UI_WIDGET_EVENTS_KEYVALS_H
+#ifndef LINEA_UI_WIDGET_EVENTS_KEYVALS_H
+#define LINEA_UI_WIDGET_EVENTS_KEYVALS_H
 
 /**
  * @file
@@ -172,4 +172,4 @@ constexpr unsigned INK_KEY_bracketright = 0x005D;
 constexpr unsigned INK_KEY_braceleft = 0x007B;
 constexpr unsigned INK_KEY_braceright = 0x007D;
 
-#endif // INKSCAPE_UI_WIDGET_EVENTS_KEYVALS_H
+#endif // LINEA_UI_WIDGET_EVENTS_KEYVALS_H

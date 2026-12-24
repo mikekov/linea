@@ -37,13 +37,13 @@
 #include "util/font-tags.h"
 
 namespace {
-const char* sort_icon(Inkscape::FontOrder order) {
+const char* sort_icon(Linea::FontOrder order) {
     switch (order) {
-        case Inkscape::FontOrder::ByFamily:
+        case Linea::FontOrder::ByFamily:
             return ":/icons/sort-by-family";
-        case Inkscape::FontOrder::ByWeight:
+        case Linea::FontOrder::ByWeight:
             return ":/icons/sort-by-weight";
-        case Inkscape::FontOrder::ByWidth:
+        case Linea::FontOrder::ByWidth:
             return ":/icons/sort-by-width";
         default:
             return ":/icons/sort-alphabetically";
@@ -69,11 +69,11 @@ FontBrowser::FontBrowser(QWidget* parent)
     const struct {
         const char* icon;
         QString label;
-        Inkscape::FontOrder order;
+        Linea::FontOrder order;
     } sorting[] = {
-        {":/icons/sort-by-family", tr("Group by family"), Inkscape::FontOrder::ByFamily},
-        {":/icons/sort-by-weight", tr("Light to heavy"), Inkscape::FontOrder::ByWeight},
-        {":/icons/sort-by-width", tr("Condensed to expanded"), Inkscape::FontOrder::ByWidth},
+        {":/icons/sort-by-family", tr("Group by family"), Linea::FontOrder::ByFamily},
+        {":/icons/sort-by-weight", tr("Light to heavy"), Linea::FontOrder::ByWeight},
+        {":/icons/sort-by-width", tr("Condensed to expanded"), Linea::FontOrder::ByWidth},
     };
     for (auto& entry : sorting) {
         auto action = menu->addAction(QIcon(entry.icon), entry.label);
@@ -85,9 +85,9 @@ FontBrowser::FontBrowser(QWidget* parent)
     ui->sortButton->setMenu(menu);
 
     // restore sorting
-    auto order = static_cast<Inkscape::FontOrder>(Inkscape::Preferences::get()->getIntLimited(
-        (_prefsPath + "/font-order").toStdString(), static_cast<int>(Inkscape::FontOrder::ByFamily),
-        static_cast<int>(Inkscape::FontOrder::_First), static_cast<int>(Inkscape::FontOrder::_Last)));
+    auto order = static_cast<Linea::FontOrder>(Linea::Preferences::get()->getIntLimited(
+        (_prefsPath + "/font-order").toStdString(), static_cast<int>(Linea::FontOrder::ByFamily),
+        static_cast<int>(Linea::FontOrder::_First), static_cast<int>(Linea::FontOrder::_Last)));
     setSortOrder(order);
 
     connect(ui->searchEntry, &QLineEdit::textChanged, ui->fontList, &FontList::filterFonts);
@@ -128,7 +128,7 @@ FontBrowser::FontBrowser(QWidget* parent)
 
     // preview size is a percentage of the base point size
     constexpr int basePreviewPoints = 13;
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     auto pref = [this](const char* key) { return (_prefsPath + key).toStdString(); };
 
     auto sample = QString::fromStdString(prefs->getString(pref("/sample-text")));
@@ -143,15 +143,15 @@ FontBrowser::FontBrowser(QWidget* parent)
 
     connect(options, &FontBrowserOptions::sampleTextChanged, this, [this, pref](const QString& text) {
         ui->fontList->setSampleText(text);
-        Inkscape::Preferences::get()->setString(pref("/sample-text"), text.toStdString());
+        Linea::Preferences::get()->setString(pref("/sample-text"), text.toStdString());
     });
     connect(options, &FontBrowserOptions::showFontNameChanged, this, [this, pref](bool show) {
         ui->fontList->setShowFontName(show);
-        Inkscape::Preferences::get()->setBool(pref("/show-font-names"), show);
+        Linea::Preferences::get()->setBool(pref("/show-font-names"), show);
     });
     connect(options, &FontBrowserOptions::previewPercentChanged, this, [this, pref](int value) {
         ui->fontList->setPreviewSize(std::max(1, value * basePreviewPoints / 100));
-        Inkscape::Preferences::get()->setInt(pref("/preview-size"), value);
+        Linea::Preferences::get()->setInt(pref("/preview-size"), value);
     });
 
     connect(ui->fontList, &FontList::fontChanged, this, &FontBrowser::fontChanged);
@@ -159,7 +159,7 @@ FontBrowser::FontBrowser(QWidget* parent)
     connect(ui->fontList, &FontList::fontCountChanged, this, &FontBrowser::updateFontCount);
 
     // category selection is shared state; keep tags and the filter in sync
-    _tagConnection = Inkscape::FontTags::get().get_signal_tag_changed().connect([this](const Inkscape::FontTag*, bool) {
+    _tagConnection = Linea::FontTags::get().get_signal_tag_changed().connect([this](const Linea::FontTag*, bool) {
         updateTags();
         applyCategoryFilter();
         if (_categoryList) {
@@ -195,13 +195,13 @@ void FontBrowser::setCurrentFont(const QString& fontspec) {
     ui->fontList->setCurrentFont(fontspec);
 }
 
-void FontBrowser::setSortOrder(Inkscape::FontOrder order) {
-    if (order == Inkscape::FontOrder::ByName) {
-        order = Inkscape::FontOrder::ByFamily;
+void FontBrowser::setSortOrder(Linea::FontOrder order) {
+    if (order == Linea::FontOrder::ByName) {
+        order = Linea::FontOrder::ByFamily;
     }
     ui->fontList->setFontOrder(order);
     ui->sortButton->setIcon(QIcon(sort_icon(order)));
-    Inkscape::Preferences::get()->setInt((_prefsPath + "/font-order").toStdString(), static_cast<int>(order));
+    Linea::Preferences::get()->setInt((_prefsPath + "/font-order").toStdString(), static_cast<int>(order));
 
     if (auto menu = ui->sortButton->menu()) {
         for (auto action : menu->actions()) {
@@ -216,12 +216,12 @@ QWidget* FontBrowser::createCategoryList() {
     layout->setContentsMargins(0, 0, 0, 0);
     layout->setSpacing(8);
 
-    auto& tags = Inkscape::FontTags::get();
+    auto& tags = Linea::FontTags::get();
     for (auto& tag : tags.get_tags()) {
         auto btn = new QCheckBox(QString::fromUtf8(tag.display_name.raw()), list);
         btn->setProperty("tag", QString::fromStdString(tag.tag));
         connect(btn, &QCheckBox::toggled, list,
-                [t = tag.tag](bool on) { Inkscape::FontTags::get().select_tag(t, on); });
+                [t = tag.tag](bool on) { Linea::FontTags::get().select_tag(t, on); });
         layout->addWidget(btn);
     }
 
@@ -232,7 +232,7 @@ QWidget* FontBrowser::createCategoryList() {
 
     auto reset = new QPushButton(QIcon(":/icons/edit-clear"), tr("Reset"), list);
     reset->setFlat(true);
-    connect(reset, &QPushButton::clicked, list, [] { Inkscape::FontTags::get().deselect_all(); });
+    connect(reset, &QPushButton::clicked, list, [] { Linea::FontTags::get().deselect_all(); });
     layout->addWidget(reset);
 
     return list;
@@ -240,7 +240,7 @@ QWidget* FontBrowser::createCategoryList() {
 
 void FontBrowser::syncCategoryChecks() {
     // resync checkboxes; selection may have changed while the menu was closed
-    auto& tags = Inkscape::FontTags::get();
+    auto& tags = Linea::FontTags::get();
     for (auto btn : _categoryList->findChildren<QCheckBox*>()) {
         auto tag = btn->property("tag").toString();
         if (tag.isEmpty()) continue;
@@ -251,7 +251,7 @@ void FontBrowser::syncCategoryChecks() {
 }
 
 void FontBrowser::updateTags() {
-    auto& tags = Inkscape::FontTags::get();
+    auto& tags = Linea::FontTags::get();
     auto& selected = tags.get_selected_tags();
 
     while (auto item = ui->tagsLayout->takeAt(0)) {
@@ -264,7 +264,7 @@ void FontBrowser::updateTags() {
         pill->setProperty("class", "tag-pill");
         pill->setToolTip(tr("Remove category filter"));
         connect(pill, &QPushButton::clicked, this,
-                [tag = ft.tag] { Inkscape::FontTags::get().select_tag(tag, false); });
+                [tag = ft.tag] { Linea::FontTags::get().select_tag(tag, false); });
         ui->tagsLayout->addWidget(pill, 0, Qt::AlignVCenter);
         // a previously empty scroll area marks its content hidden; an explicit
         // show clears that flag or the layout treats the pill as an empty item
@@ -289,7 +289,7 @@ void FontBrowser::updateTags() {
 }
 
 void FontBrowser::applyCategoryFilter() {
-    auto& tags = Inkscape::FontTags::get();
+    auto& tags = Linea::FontTags::get();
     auto& selected = tags.get_selected_tags();
     if (selected.empty()) {
         ui->fontList->setFontFilter({});
@@ -300,9 +300,9 @@ void FontBrowser::applyCategoryFilter() {
     for (auto& ft : selected) {
         active.insert(ft.tag);
     }
-    ui->fontList->setFontFilter([active = std::move(active)](const Inkscape::FontInfo& info) {
+    ui->fontList->setFontFilter([active = std::move(active)](const Linea::FontInfo& info) {
         if (!info.face) return false;
-        auto faceTags = Inkscape::FontTags::get().get_font_tags(info.face);
+        auto faceTags = Linea::FontTags::get().get_font_tags(info.face);
         return std::any_of(active.begin(), active.end(), [&](const std::string& t) { return faceTags.count(t) > 0; });
     });
 }

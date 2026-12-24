@@ -21,7 +21,7 @@
 #include "svg/svg-length.h"
 #include "util/numeric/converters.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 void Node::setAttribute(Util::const_char_ptr key, Util::const_char_ptr value) {
@@ -52,7 +52,7 @@ bool Node::getAttributeBoolean(Util::const_char_ptr key, bool default_value) con
         return default_value;
     }
 
-    return Inkscape::Util::read_bool(v, false);
+    return Linea::Util::read_bool(v, false);
 }
 
 int Node::getAttributeInt(Util::const_char_ptr key, int default_value) const {
@@ -87,7 +87,7 @@ bool Node::setAttributeInt(Util::const_char_ptr key, int val) {
 }
 
 bool Node::setAttributeCssDouble(Util::const_char_ptr key, double val, int precision) {
-    Inkscape::CSSOStringStream os;
+    Linea::CSSOStringStream os;
     if (precision >= 0) {
         os.precision(precision);
     }
@@ -100,7 +100,7 @@ bool Node::setAttributeCssDouble(Util::const_char_ptr key, double val, int preci
 bool Node::setAttributeSvgDouble(Util::const_char_ptr key, double val) {
     g_return_val_if_fail(val == val, false); // tests for nan
 
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << val;
 
     this->setAttribute(key, os.str());
@@ -121,7 +121,7 @@ bool Node::setAttributeSvgLength(Util::const_char_ptr key, const SVGLength& val)
 }
 
 bool Node::setAttributePoint(Util::const_char_ptr key, const Geom::Point& val) {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << val[Geom::X] << "," << val[Geom::Y];
 
     this->setAttribute(key, os.str());
@@ -129,7 +129,7 @@ bool Node::setAttributePoint(Util::const_char_ptr key, const Geom::Point& val) {
 }
 
 bool Node::setAttributeRect(Util::const_char_ptr key, const Geom::Rect& val) {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << val.left() << " "  //
        << val.top() << " "   //
        << val.width() << " " //
@@ -158,9 +158,9 @@ Geom::Point Node::getAttributePoint(Util::const_char_ptr key, Geom::Point defaul
     return default_value;
 }
 
-void Node::setAttributeOrRemoveIfEmpty(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value) {
+void Node::setAttributeOrRemoveIfEmpty(Linea::Util::const_char_ptr key, Linea::Util::const_char_ptr value) {
     this->setAttributeImpl(key.data(), (value.data() == nullptr || value.data()[0] == '\0') ? nullptr : value.data());
 }
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea

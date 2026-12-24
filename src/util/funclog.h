@@ -2,15 +2,15 @@
 /** \file FuncLog
  * A log of functions that can be appended to and played back later.
  */
-#ifndef INKSCAPE_UTIL_FUNCLOG_H
-#define INKSCAPE_UTIL_FUNCLOG_H
+#ifndef LINEA_UTIL_FUNCLOG_H
+#define LINEA_UTIL_FUNCLOG_H
 
 #include <exception>
 #include <utility>
 
 #include "util/pool.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 /**
@@ -121,6 +121,6 @@ private:
 };
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UTIL_FUNCLOG_H
+#endif // LINEA_UTIL_FUNCLOG_H

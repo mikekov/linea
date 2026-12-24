@@ -46,7 +46,7 @@ Of course this formula needs some minor adaptations (as is it depends on the abs
 little translation is needed first) but I think we can first forget about them.
 */
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace WPAP {
@@ -299,7 +299,7 @@ void LPEPatternAlongPath::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std:
 void LPEPatternAlongPath::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knotholder = knotholder;
     KnotHolderEntity* knot_entity = new WPAP::KnotHolderEntityWidthPatternAlongPath(this);
-    knot_entity->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PatternAlongPath",
+    knot_entity->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PatternAlongPath",
                         _("Change the width"));
     _knotholder->add(knot_entity);
     if (hide_knot) {
@@ -343,7 +343,7 @@ void KnotHolderEntityWidthPatternAlongPath::knot_set(const Geom::Point& p, const
         if (!_effect->original_height) {
             _effect->prop_scale.param_set_value(0);
         }
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         prefs->setDouble("/live_effects/skeletal/width", _effect->prop_scale);
     }
     sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), false, true);
@@ -385,4 +385,4 @@ Geom::Point KnotHolderEntityWidthPatternAlongPath::knot_get() const {
 }
 } // namespace WPAP
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

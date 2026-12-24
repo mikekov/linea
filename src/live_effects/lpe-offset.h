@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_OFFSET_H
-#define INKSCAPE_LPE_OFFSET_H
+#ifndef LINEA_LPE_OFFSET_H
+#define LINEA_LPE_OFFSET_H
 
 /** \file
  * LPE <offset> implementation, see lpe-offset.cpp.
@@ -25,7 +25,7 @@
 // this is only to flatten nonzero fillrule
 #include "livarot/LivarotDefs.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 class Scalar;
@@ -74,7 +74,7 @@ private:
     KnotHolder* _knotholder;
     Geom::PathVector mix_pathv_all;
     Geom::PathVector helper_path;
-    Inkscape::UI::Widget::Scalar* offset_widget;
+    Linea::UI::Widget::Scalar* offset_widget;
     FillRule fillrule;
     bool liveknot;
     void modified(SPObject* /*obj*/, guint flags);
@@ -84,6 +84,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

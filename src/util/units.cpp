@@ -28,10 +28,10 @@
 #include "streq.h"
 #include "util-string/ustring-format.h"
 
-using Inkscape::Util::UNIT_TYPE_DIMENSIONLESS;
-using Inkscape::Util::UNIT_TYPE_FONT_HEIGHT;
-using Inkscape::Util::UNIT_TYPE_LINEAR;
-using Inkscape::Util::UNIT_TYPE_RADIAL;
+using Linea::Util::UNIT_TYPE_DIMENSIONLESS;
+using Linea::Util::UNIT_TYPE_FONT_HEIGHT;
+using Linea::Util::UNIT_TYPE_LINEAR;
+using Linea::Util::UNIT_TYPE_RADIAL;
 
 namespace {
 
@@ -80,7 +80,7 @@ UnitCodeLookup make_unit_code_lookup() {
 
 const UnitCodeLookup unit_code_lookup = make_unit_code_lookup();
 
-typedef std::unordered_map<Glib::ustring, Inkscape::Util::UnitType> TypeMap;
+typedef std::unordered_map<Glib::ustring, Linea::Util::UnitType> TypeMap;
 
 /** A std::map that gives the data type value for the string version.
  * @todo consider hiding map behind hasFoo() and getFoo() type functions. */
@@ -99,7 +99,7 @@ const TypeMap type_map = make_type_map();
 
 } // namespace
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 class UnitParser : public Glib::Markup::Parser {
@@ -511,7 +511,7 @@ double Quantity::value(const char* u) const {
 }
 
 Glib::ustring Quantity::string(const Unit* u) const {
-    return Inkscape::ustring::format_classic(std::fixed, std::setprecision(2), value(u)) + " " + u->abbr;
+    return Linea::ustring::format_classic(std::fixed, std::setprecision(2), value(u)) + " " + u->abbr;
 }
 Glib::ustring Quantity::string(const Glib::ustring& u) const {
     return string(UnitTable::get().getUnit(u.c_str()));
@@ -555,4 +555,4 @@ bool Quantity::operator == (const Quantity& other) const {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea

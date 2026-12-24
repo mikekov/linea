@@ -14,7 +14,7 @@
 
 #include "object/sp-page.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 /**
  * Get the transformation for the given page.
@@ -81,4 +81,4 @@ void PageContext::annotate(CapyPDF_AnnotationId aid) {
     _ctx.annotate(aid);
 }
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder

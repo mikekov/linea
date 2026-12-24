@@ -15,8 +15,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_TEXT_TOOL_H
-#define INKSCAPE_UI_TOOLS_TEXT_TOOL_H
+#ifndef LINEA_UI_TOOLS_TEXT_TOOL_H
+#define LINEA_UI_TOOLS_TEXT_TOOL_H
 
 #include <optional>
 
@@ -33,16 +33,16 @@
 
 class SPShape;
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemCtrl;
 class CanvasItemCurve; // Cursor
 class CanvasItemQuad;  // Highlighted text
 class CanvasItemRect;  // Indicator, Frame
 class CanvasItemBpath;
 class Selection;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class TextTool : public ToolBase {
 public:
@@ -170,13 +170,13 @@ Glib::ustring get_selected_text(const TextTool& tool);
 SPCSSAttr* get_style_at_cursor(const TextTool& tool);
 const Text::Layout::iterator* get_cursor_position(const TextTool& tool, const SPObject* text);
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-inline auto SP_TEXT_CONTEXT(Inkscape::UI::Tools::ToolBase* tool) {
-    return dynamic_cast<Inkscape::UI::Tools::TextTool*>(tool);
+inline auto SP_TEXT_CONTEXT(Linea::UI::Tools::ToolBase* tool) {
+    return dynamic_cast<Linea::UI::Tools::TextTool*>(tool);
 }
-inline auto SP_TEXT_CONTEXT(const Inkscape::UI::Tools::ToolBase* tool) {
-    return dynamic_cast<const Inkscape::UI::Tools::TextTool*>(tool);
+inline auto SP_TEXT_CONTEXT(const Linea::UI::Tools::ToolBase* tool) {
+    return dynamic_cast<const Linea::UI::Tools::TextTool*>(tool);
 }
 
-#endif // INKSCAPE_UI_TOOLS_TEXT_TOOL_H
+#endif // LINEA_UI_TOOLS_TEXT_TOOL_H

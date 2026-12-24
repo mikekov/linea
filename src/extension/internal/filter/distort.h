@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_DISTORT_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_DISTORT_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_DISTORT_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_DISTORT_H__
 /* Change the 'DISTORT' above to be your file name */
 
 /*
@@ -21,7 +21,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -53,9 +53,9 @@ namespace Filter {
     * Intensity (0.0->100., default 30) -> displacement (scale)
 */
 
-class FeltFeather : public Inkscape::Extension::Internal::Filter::Filter {
+class FeltFeather : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     FeltFeather()
@@ -67,7 +67,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Felt Feather") "</name>\n"
               "<id>org.inkscape.effect.filter.FeltFeather</id>\n"
@@ -108,7 +108,7 @@ public:
     };
 };
 
-const gchar* FeltFeather::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* FeltFeather::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream hblur;
@@ -180,9 +180,9 @@ const gchar* FeltFeather::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Intensity (0.0->50., default 6.6) -> displacement (scale)
 */
 
-class Roughen : public Inkscape::Extension::Internal::Filter::Filter {
+class Roughen : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Roughen()
@@ -194,7 +194,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Roughen") "</name>\n"
               "<id>org.inkscape.effect.filter.Roughen</id>\n"
@@ -221,7 +221,7 @@ public:
     };
 };
 
-const gchar* Roughen::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Roughen::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream type;
@@ -252,7 +252,7 @@ const gchar* Roughen::get_filter_text(Inkscape::Extension::Extension* ext) {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'DISTORT' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_DISTORT_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_DISTORT_H__ */

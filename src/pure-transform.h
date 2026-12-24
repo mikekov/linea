@@ -21,7 +21,7 @@
 
 class SnapManager;
 
-namespace Inkscape {
+namespace Linea {
 
 class PureTransform {
 protected:
@@ -39,7 +39,7 @@ public:
 
     // Snap a group of points
     SnappedPoint best_snapped_point;
-    void snap(::SnapManager* sm, const std::vector<Inkscape::SnapCandidatePoint>& points, const Geom::Point& pointer);
+    void snap(::SnapManager* sm, const std::vector<Linea::SnapCandidatePoint>& points, const Geom::Point& pointer);
 };
 
 // **************************************************************************************************************
@@ -233,6 +233,6 @@ public:
     //    PureRotate * clone () const {return new PureRotate(*this);}
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // !SEEN_PURE_TRANSFORM_H

@@ -38,9 +38,9 @@
 #include "ui/icon-names.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Tools {
 
@@ -62,13 +62,13 @@ MeshTool::MeshTool(SPDesktop* desktop)
     // TODO: This value is overwritten in the root handler
     this->tolerance = 6;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/mesh/selcue", true)) {
         this->enableSelectionCue();
     }
 
     this->enableGrDrag();
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     this->selcon = new sigc::connection(selection->connectChanged(sigc::mem_fun(*this, &MeshTool::selection_changed)));
 
@@ -97,8 +97,8 @@ const gchar* ms_handle_descr[] = {
     N_("Radial gradient <b>mid stop</b>"), N_("Radial gradient <b>mid stop</b>"), N_("Mesh gradient <b>corner</b>"),
     N_("Mesh gradient <b>handle</b>"),     N_("Mesh gradient <b>tensor</b>")};
 
-void MeshTool::selection_changed(Inkscape::Selection*) {
-    Inkscape::Selection* selection = _desktop->getSelection();
+void MeshTool::selection_changed(Linea::Selection*) {
+    Linea::Selection* selection = _desktop->getSelection();
 
     if (!selection) {
         return;
@@ -123,7 +123,7 @@ void MeshTool::selection_changed(Inkscape::Selection*) {
                 // TRANSLATORS: Mind the space in front. This is part of a compound message
                 ngettext(" out of %d mesh handle", " out of %d mesh handles", n_tot),
                 ngettext(" on %d selected object", " on %d selected objects", n_obj), nullptr);
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE, message,
+            this->message_context->setF(Linea::NORMAL_MESSAGE, message,
                                         _(ms_handle_descr[_grdrag->singleSelectedDraggerSingleDraggableType()]), n_tot,
                                         n_obj);
         } else {
@@ -135,7 +135,7 @@ void MeshTool::selection_changed(Inkscape::Selection*) {
                          _grdrag->singleSelectedDraggerNumDraggables()),
                 ngettext(" out of %d mesh handle", " out of %d mesh handles", n_tot),
                 ngettext(" on %d selected object", " on %d selected objects", n_obj), nullptr);
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE, message,
+            this->message_context->setF(Linea::NORMAL_MESSAGE, message,
                                         _grdrag->singleSelectedDraggerNumDraggables(), n_tot, n_obj);
         }
     } else if (n_sel > 1) {
@@ -146,9 +146,9 @@ void MeshTool::selection_changed(Inkscape::Selection*) {
             // TRANSLATORS: Mind the space in front. (Refers to gradient handles selected). This is part of a compound
             // message
             ngettext(" on %d selected object", " on %d selected objects", n_obj), nullptr);
-        this->message_context->setF(Inkscape::NORMAL_MESSAGE, message, n_sel, n_tot, n_obj);
+        this->message_context->setF(Linea::NORMAL_MESSAGE, message, n_sel, n_tot, n_obj);
     } else if (n_sel == 0) {
-        this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+        this->message_context->setF(Linea::NORMAL_MESSAGE,
                                     // TRANSLATORS: The plural refers to number of selected objects
                                     ngettext("<b>No</b> mesh handles selected out of %d on %d selected object",
                                              "<b>No</b> mesh handles selected out of %d on %d selected objects", n_obj),
@@ -160,7 +160,7 @@ void MeshTool::selection_changed(Inkscape::Selection*) {
     // Get gradient this drag belongs too..
 }
 
-void MeshTool::set(const Inkscape::Preferences::Entry& value) {
+void MeshTool::set(const Linea::Preferences::Entry& value) {
     Glib::ustring entry_name = value.getEntryName();
     if (entry_name == "show_handles") {
         this->show_handles = value.getBool(true);
@@ -231,7 +231,7 @@ void MeshTool::corner_operation(MeshCornerOperation operation) {
 
     std::map<SPMeshGradient*, std::vector<guint>> points;
     std::map<SPMeshGradient*, SPItem*> items;
-    std::map<SPMeshGradient*, Inkscape::PaintTarget> fill_or_stroke;
+    std::map<SPMeshGradient*, Linea::PaintTarget> fill_or_stroke;
 
     // Get list of selected draggers for each mesh.
     // For all selected draggers (a dragger may include draggerables from different meshes).
@@ -247,7 +247,7 @@ void MeshTool::corner_operation(MeshCornerOperation operation) {
             // Collect points together for same gradient
             points[gradient].push_back(d->point_i);
             items[gradient] = d->item;
-            fill_or_stroke[gradient] = d->fill_or_stroke ? Inkscape::FOR_FILL : Inkscape::FOR_STROKE;
+            fill_or_stroke[gradient] = d->fill_or_stroke ? Linea::FOR_FILL : Linea::FOR_STROKE;
         }
     }
 
@@ -347,7 +347,7 @@ void MeshTool::fit_mesh_in_bbox() {
     std::cout << "fit_mesh_in_bbox: entrance: Entrance" << std::endl;
 #endif
 
-    Inkscape::Selection* selection = _desktop->getSelection();
+    Linea::Selection* selection = _desktop->getSelection();
     if (selection == nullptr) {
         return;
     }
@@ -394,11 +394,11 @@ static bool has_mesh(SPItem* item) {
     }
 
     auto fill_or_stroke_pref =
-        static_cast<Inkscape::PaintTarget>(Inkscape::Preferences::get()->getInt("/tools/mesh/newfillorstroke"));
+        static_cast<Linea::PaintTarget>(Linea::Preferences::get()->getInt("/tools/mesh/newfillorstroke"));
 
     if (auto style = item->style) {
         auto server =
-            (fill_or_stroke_pref == Inkscape::FOR_FILL) ? style->getFillPaintServer() : style->getStrokePaintServer();
+            (fill_or_stroke_pref == Linea::FOR_FILL) ? style->getFillPaintServer() : style->getStrokePaintServer();
         if (is<SPMeshGradient>(server)) {
             return true;
         }
@@ -413,7 +413,7 @@ Note: node/handle events are take care of elsewhere.
 */
 bool MeshTool::root_handler(const CanvasEvent& event) {
     auto selection = _desktop->getSelection();
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
@@ -472,7 +472,7 @@ bool MeshTool::root_handler(const CanvasEvent& event) {
 
                 if (!over_curve.empty() && contains_mesh) {
                     for (auto it : over_curve) {
-                        Inkscape::PaintTarget fill_or_stroke = it->is_fill ? Inkscape::FOR_FILL : Inkscape::FOR_STROKE;
+                        Linea::PaintTarget fill_or_stroke = it->is_fill ? Linea::FOR_FILL : Linea::FOR_STROKE;
                         GrDragger* dragger0 =
                             _grdrag->getDraggerFor(it->item, POINT_MG_CORNER, it->corner0, fill_or_stroke);
                         GrDragger* dragger1 =
@@ -499,7 +499,7 @@ bool MeshTool::root_handler(const CanvasEvent& event) {
                     // Check if object already has mesh... if it does,
                     // don't create new mesh with click-drag.
                     if (contains_mesh && !mod_gradient_create->active(event.modifiers)) {
-                        Inkscape::Rubberband::get(_desktop)->start(_desktop, button_dt);
+                        Linea::Rubberband::get(_desktop)->start(_desktop, button_dt);
                     }
 
                     // remember clicked item, disregarding groups, honoring Alt; but do nothing
@@ -512,7 +512,7 @@ bool MeshTool::root_handler(const CanvasEvent& event) {
                     if (!selection->isEmpty()) {
                         SnapManager& m = _desktop->getNamedView()->snap_manager;
                         m.setup(_desktop);
-                        m.freeSnapReturnByRef(button_dt, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                        m.freeSnapReturnByRef(button_dt, Linea::SNAPSOURCE_NODE_HANDLE);
                         m.unSetup();
                     }
 
@@ -535,9 +535,9 @@ bool MeshTool::root_handler(const CanvasEvent& event) {
 
                 const Geom::Point motion_dt = _desktop->w2d(event.pos);
 
-                if (Inkscape::Rubberband::get(_desktop)->isStarted()) {
-                    Inkscape::Rubberband::get(_desktop)->move(motion_dt);
-                    this->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE,
+                if (Linea::Rubberband::get(_desktop)->isStarted()) {
+                    Linea::Rubberband::get(_desktop)->move(motion_dt);
+                    this->defaultMessageContext()->set(Linea::NORMAL_MESSAGE,
                                                        _("<b>Draw around</b> handles to select them"));
                 } else {
                     // Do nothing. For a linear/radial gradient we follow the drag, updating the
@@ -601,7 +601,7 @@ bool MeshTool::root_handler(const CanvasEvent& event) {
 
                     // Unless clicked with intent to create (Ctrl+doubleclick by default).
                     if (mod_gradient_create->active(event.modifiers) && !mod_select_add_to->active(event.modifiers)) {
-                        Inkscape::Rubberband::get(_desktop)->stop();
+                        Linea::Rubberband::get(_desktop)->stop();
                         ret = true;
                     } else {
                         if (!within_tolerance) {
@@ -612,7 +612,7 @@ bool MeshTool::root_handler(const CanvasEvent& event) {
                             } else {
                                 // we've been dragging, either create a new gradient
                                 // or rubberband-select if we have rubberband
-                                Inkscape::Rubberband* r = Inkscape::Rubberband::get(_desktop);
+                                Linea::Rubberband* r = Linea::Rubberband::get(_desktop);
 
                                 if (r->isStarted() && !this->within_tolerance) {
                                     // this was a rubberband drag
@@ -657,7 +657,7 @@ bool MeshTool::root_handler(const CanvasEvent& event) {
                         ret = true;
                     }
                 }
-                Inkscape::Rubberband::get(_desktop)->stop();
+                Linea::Rubberband::get(_desktop)->stop();
             }
         },
         [&](const KeyPressEvent& event) {
@@ -782,14 +782,14 @@ bool MeshTool::root_handler(const CanvasEvent& event) {
 
 // Creates a new mesh gradient.
 void MeshTool::new_default() {
-    Inkscape::Selection* selection = _desktop->getSelection();
+    Linea::Selection* selection = _desktop->getSelection();
     SPDocument* document = _desktop->getDocument();
 
     if (!selection->isEmpty()) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-        Inkscape::PaintTarget fill_or_stroke_pref =
-            static_cast<Inkscape::PaintTarget>(prefs->getInt("/tools/mesh/newfillorstroke"));
-        Inkscape::Preferences::Entry _show_handles_value = prefs->getEntry("/tools/mesh/show_handles");
+        Linea::Preferences* prefs = Linea::Preferences::get();
+        Linea::PaintTarget fill_or_stroke_pref =
+            static_cast<Linea::PaintTarget>(prefs->getInt("/tools/mesh/newfillorstroke"));
+        Linea::Preferences::Entry _show_handles_value = prefs->getEntry("/tools/mesh/show_handles");
 
         // Ensure that the preference show_handles is enable by default
         if (!_show_handles_value.isSet()) {
@@ -797,7 +797,7 @@ void MeshTool::new_default() {
         }
         // Ensure mesh is immediately editable.
         // Editing both fill and stroke at same time doesn't work well so avoid.
-        if (fill_or_stroke_pref == Inkscape::FOR_FILL) {
+        if (fill_or_stroke_pref == Linea::FOR_FILL) {
             prefs->setBool("/tools/mesh/edit_fill", true);
             prefs->setBool("/tools/mesh/edit_stroke", false);
         } else {
@@ -809,7 +809,7 @@ void MeshTool::new_default() {
         SPCSSAttr* css = sp_repr_css_attr_new();
         sp_repr_css_set_property(css, "fill-opacity", "1.0");
 
-        Inkscape::XML::Document* xml_doc = document->getReprDoc();
+        Linea::XML::Document* xml_doc = document->getReprDoc();
         SPDefs* defs = document->getDefs();
 
         auto items = selection->items();
@@ -818,22 +818,22 @@ void MeshTool::new_default() {
             sp_repr_css_change_recursive(item->getRepr(), css, "style");
 
             // Create mesh element
-            Inkscape::XML::Node* repr = xml_doc->createElement("svg:meshgradient");
+            Linea::XML::Node* repr = xml_doc->createElement("svg:meshgradient");
 
             // privates are garbage-collectable
             repr->setAttribute("inkscape:collect", "always");
 
             // Attach to document
             defs->getRepr()->appendChild(repr);
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
 
             // Get corresponding object
             SPMeshGradient* mg = static_cast<SPMeshGradient*>(document->getObjectByRepr(repr));
             mg->array.create(
-                mg, item, (fill_or_stroke_pref == Inkscape::FOR_FILL) ? item->geometricBounds() : item->visualBounds());
+                mg, item, (fill_or_stroke_pref == Linea::FOR_FILL) ? item->geometricBounds() : item->visualBounds());
 
             bool isText = is<SPText>(item);
-            sp_style_set_property_url(item, ((fill_or_stroke_pref == Inkscape::FOR_FILL) ? "fill" : "stroke"), mg,
+            sp_style_set_property_url(item, ((fill_or_stroke_pref == Linea::FOR_FILL) ? "fill" : "stroke"), mg,
                                       isText);
 
             item->requestModified(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
@@ -849,16 +849,16 @@ void MeshTool::new_default() {
         // status text; we do not track coords because this branch is run once, not all the time
         // during drag
         int n_objects = std::ranges::distance(selection->items());
-        message_context->setF(Inkscape::NORMAL_MESSAGE,
+        message_context->setF(Linea::NORMAL_MESSAGE,
                               ngettext("<b>Gradient</b> for %d object; with <b>Ctrl</b> to snap angle",
                                        "<b>Gradient</b> for %d objects; with <b>Ctrl</b> to snap angle", n_objects),
                               n_objects);
     } else {
-        _desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        _desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                         _("Select <b>objects</b> on which to create gradient."));
     }
 }
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

@@ -27,7 +27,7 @@
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-types.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 const std::set<SPBlendMode> FilterBlend::_valid_modes{
@@ -150,4 +150,4 @@ void FilterBlend::set_mode(SPBlendMode mode) {
 }
 
 } /* namespace Filters */
-} /* namespace Inkscape */
+} /* namespace Linea */

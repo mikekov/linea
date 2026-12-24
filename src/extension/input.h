@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_INPUT_H__
-#define INKSCAPE_EXTENSION_INPUT_H__
+#ifndef LINEA_EXTENSION_INPUT_H__
+#define LINEA_EXTENSION_INPUT_H__
 
 #include <exception>
 #include <glib.h>
@@ -18,7 +18,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Input : public Extension {
@@ -41,7 +41,7 @@ public:
         const char* what() const noexcept override { return "Open was cancelled"; }
     };
 
-    Input(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
+    Input(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
     ~Input() override;
 
     bool check() override;
@@ -58,5 +58,5 @@ public:
 };
 
 } // namespace Extension
-} // namespace Inkscape
-#endif /* INKSCAPE_EXTENSION_INPUT_H__ */
+} // namespace Linea
+#endif /* LINEA_EXTENSION_INPUT_H__ */

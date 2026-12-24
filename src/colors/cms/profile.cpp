@@ -22,7 +22,7 @@
 
 #include "util-string/string-convert.h"
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 /**
  * Wrapper for lcms2 profile tag writing.
@@ -410,4 +410,4 @@ std::vector<unsigned char> Profile::dumpData(cmsHPROFILE profile) {
     return buf;
 }
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS

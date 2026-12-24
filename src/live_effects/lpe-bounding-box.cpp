@@ -11,7 +11,7 @@
 
 #include "object/sp-lpe-item.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEBoundingBox::LPEBoundingBox(LivePathEffectObject* lpeobject)
@@ -69,4 +69,4 @@ void LPEBoundingBox::doEffect(Geom::PathVector& curve) {
 }
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

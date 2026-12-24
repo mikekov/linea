@@ -142,7 +142,7 @@ std::unique_ptr<KnotHolder> make_lpe_knot_holder(SPLPEItem* item, SPDesktop* des
 }
 } // namespace
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 std::unique_ptr<KnotHolder> create_knot_holder(SPItem* item, SPDesktop* desktop, double edit_rotation,
@@ -202,7 +202,7 @@ std::unique_ptr<KnotHolder> create_LPE_knot_holder(SPItem* item, SPDesktop* desk
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 /* SPRect */
 
@@ -299,7 +299,7 @@ void RectKnotHolderEntityRX::knot_set(const Geom::Point& p, const Geom::Point& /
     // the radius then we should have a constrained snap. snap_knot_position() is unconstrained
     const Geom::Point s = snap_knot_position_constrained(
         p,
-        Inkscape::Snapper::SnapConstraint(Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed),
+        Linea::Snapper::SnapConstraint(Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed),
                                           Geom::Point(-1, 0)),
         state);
 
@@ -345,7 +345,7 @@ void RectKnotHolderEntityRY::knot_set(const Geom::Point& p, const Geom::Point& /
     // the radius then we should have a constrained snap. snap_knot_position() is unconstrained
     const Geom::Point s = snap_knot_position_constrained(
         p,
-        Inkscape::Snapper::SnapConstraint(Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed),
+        Linea::Snapper::SnapConstraint(Geom::Point(rect->x.computed + rect->width.computed, rect->y.computed),
                                           Geom::Point(0, 1)),
         state);
 
@@ -429,14 +429,14 @@ void RectKnotHolderEntityWH::set_internal(const Geom::Point& p, const Geom::Poin
             if (preserve_ratio || (minx != 0 && fabs(miny / minx) > 0.5 * 1 / ratio && (SGN(minx) == SGN(miny)))) {
                 // closer to the diagonal and in same-sign quarters, change both using ratio
                 s = snap_knot_position_constrained(
-                    p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
+                    p, Linea::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
                 minx = s[Geom::X] - origin[Geom::X];
                 // Dead assignment: Value stored to 'miny' is never read
                 // miny = s[Geom::Y] - origin[Geom::Y];
                 oppositeY += h_orig + minx / ratio;
             } else {
                 // closer to the horizontal, change only width, height is h_orig
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-1, 0)),
+                s = snap_knot_position_constrained(p, Linea::Snapper::SnapConstraint(p_handle, Geom::Point(-1, 0)),
                                                    state);
                 minx = s[Geom::X] - origin[Geom::X];
                 // Dead assignment: Value stored to 'miny' is never read
@@ -450,14 +450,14 @@ void RectKnotHolderEntityWH::set_internal(const Geom::Point& p, const Geom::Poin
             if (preserve_ratio || (miny != 0 && fabs(minx / miny) > 0.5 * ratio && (SGN(minx) == SGN(miny)))) {
                 // closer to the diagonal and in same-sign quarters, change both using ratio
                 s = snap_knot_position_constrained(
-                    p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
+                    p, Linea::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
                 // Dead assignment: Value stored to 'minx' is never read
                 // minx = s[Geom::X] - origin[Geom::X];
                 miny = s[Geom::Y] - origin[Geom::Y];
                 oppositeX += w_orig + miny * ratio;
             } else {
                 // closer to the vertical, change only height, width is w_orig
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(0, -1)),
+                s = snap_knot_position_constrained(p, Linea::Snapper::SnapConstraint(p_handle, Geom::Point(0, -1)),
                                                    state);
                 // Dead assignment: Value stored to 'minx' is never read
                 // minx = s[Geom::X] - origin[Geom::X];
@@ -560,14 +560,14 @@ void RectKnotHolderEntityXY::knot_set(const Geom::Point& p, const Geom::Point& o
             if (preserve_ratio || (minx != 0 && fabs(miny / minx) > 0.5 * 1 / ratio && (SGN(minx) == SGN(miny)))) {
                 // closer to the diagonal and in same-sign quarters, change both using ratio
                 s = snap_knot_position_constrained(
-                    p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
+                    p, Linea::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
                 minx = s[Geom::X] - origin[Geom::X];
                 // Dead assignment: Value stored to 'miny' is never read
                 // miny = s[Geom::Y] - origin[Geom::Y];
                 opposite_of_opposite_Y = origin[Geom::Y] + minx / ratio;
             } else {
                 // closer to the horizontal, change only width, height is h_orig
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-1, 0)),
+                s = snap_knot_position_constrained(p, Linea::Snapper::SnapConstraint(p_handle, Geom::Point(-1, 0)),
                                                    state);
                 minx = s[Geom::X] - origin[Geom::X];
                 // Dead assignment: Value stored to 'miny' is never read
@@ -580,14 +580,14 @@ void RectKnotHolderEntityXY::knot_set(const Geom::Point& p, const Geom::Point& o
             if (preserve_ratio || (miny != 0 && fabs(minx / miny) > 0.5 * ratio && (SGN(minx) == SGN(miny)))) {
                 // closer to the diagonal and in same-sign quarters, change both using ratio
                 s = snap_knot_position_constrained(
-                    p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
+                    p, Linea::Snapper::SnapConstraint(p_handle, Geom::Point(-ratio, -1)), state);
                 // Dead assignment: Value stored to 'minx' is never read
                 // minx = s[Geom::X] - origin[Geom::X];
                 miny = s[Geom::Y] - origin[Geom::Y];
                 opposite_of_opposite_X = origin[Geom::X] + miny * ratio;
             } else {
                 // closer to the vertical, change only height, width is w_orig
-                s = snap_knot_position_constrained(p, Inkscape::Snapper::SnapConstraint(p_handle, Geom::Point(0, -1)),
+                s = snap_knot_position_constrained(p, Linea::Snapper::SnapConstraint(p_handle, Geom::Point(0, -1)),
                                                    state);
                 // Dead assignment: Value stored to 'minx' is never read
                 // minx = s[Geom::X] - origin[Geom::X];
@@ -651,23 +651,23 @@ RectKnotHolder::RectKnotHolder(SPDesktop* desktop, SPItem* item)
     RectKnotHolderEntityXY* entity_xy = new RectKnotHolderEntityXY();
     RectKnotHolderEntityCenter* entity_center = new RectKnotHolderEntityCenter();
 
-    entity_rx->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Rect:rx",
+    entity_rx->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Rect:rx",
                       _("Adjust the <b>horizontal rounding</b> radius; with <b>Ctrl</b> "
                         "to make the vertical radius the same"));
 
-    entity_ry->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Rect:ry",
+    entity_ry->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Rect:ry",
                       _("Adjust the <b>vertical rounding</b> radius; with <b>Ctrl</b> "
                         "to make the horizontal radius the same"));
 
-    entity_wh->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Rect:wh",
+    entity_wh->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Rect:wh",
                       _("Adjust the <b>width and height</b> of the rectangle; with <b>Ctrl</b> "
                         "to lock ratio or stretch in one dimension only"));
 
-    entity_xy->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Rect:xy",
+    entity_xy->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Rect:xy",
                       _("Adjust the <b>width and height</b> of the rectangle; with <b>Ctrl</b> "
                         "to lock ratio or stretch in one dimension only"));
 
-    entity_center->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Rect:center",
+    entity_center->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Rect:center",
                           _("Drag to move the rectangle"));
 
     entity.push_back(entity_rx);
@@ -719,10 +719,10 @@ LineKnotHolder::LineKnotHolder(SPDesktop* desktop, SPItem* item)
     LineKnotHolderEntityP1* entity_p1 = new LineKnotHolderEntityP1();
     LineKnotHolderEntityP2* entity_p2 = new LineKnotHolderEntityP2();
 
-    entity_p1->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP, "Line:p1",
+    entity_p1->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP, "Line:p1",
                       _("Adjust the <b>start point</b> of the line"));
 
-    entity_p2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP, "Line:p2",
+    entity_p2->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP, "Line:p2",
                       _("Adjust the <b>end point</b> of the line"));
 
     entity.push_back(entity_p1);
@@ -931,39 +931,39 @@ Box3DKnotHolder::Box3DKnotHolder(SPDesktop* desktop, SPItem* item)
     Box3DKnotHolderEntity7* entity_corner7 = new Box3DKnotHolderEntity7();
     Box3DKnotHolderEntityCenter* entity_center = new Box3DKnotHolderEntityCenter();
 
-    entity_corner0->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner0",
+    entity_corner0->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner0",
                            _("Resize box in X/Y direction; with <b>Shift</b> along the Z axis; "
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
-    entity_corner1->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner1",
+    entity_corner1->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner1",
                            _("Resize box in X/Y direction; with <b>Shift</b> along the Z axis; "
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
-    entity_corner2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner2",
+    entity_corner2->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner2",
                            _("Resize box in X/Y direction; with <b>Shift</b> along the Z axis; "
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
-    entity_corner3->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner3",
+    entity_corner3->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner3",
                            _("Resize box in X/Y direction; with <b>Shift</b> along the Z axis; "
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
-    entity_corner4->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner4",
+    entity_corner4->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner4",
                            _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
-    entity_corner5->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner5",
+    entity_corner5->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner5",
                            _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
-    entity_corner6->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner6",
+    entity_corner6->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner6",
                            _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
-    entity_corner7->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner7",
+    entity_corner7->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Box3D:corner7",
                            _("Resize box along the Z axis; with <b>Shift</b> in X/Y direction; "
                              "with <b>Ctrl</b> to constrain to the directions of edges or diagonals"));
 
-    entity_center->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Box3D:center",
+    entity_center->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Box3D:center",
                           _("Move the box in perspective"));
 
     entity.push_back(entity_corner0);
@@ -1420,19 +1420,19 @@ MarkerKnotHolder::MarkerKnotHolder(SPDesktop* desktop, SPItem* item, double edit
     MarkerKnotHolderEntityScale3* entity_scale3 =
         new MarkerKnotHolderEntityScale3(edit_rotation, edit_marker_mode, -1, 1);
 
-    entity_reference->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Marker:reference",
+    entity_reference->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Marker:reference",
                              _("Drag to adjust the refX/refY position of the marker"));
 
-    entity_orient->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Marker:orient",
+    entity_orient->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Marker:orient",
                           _("Adjust marker orientation through rotation"));
 
-    entity_scale->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
+    entity_scale->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
                          _("Adjust the <b>size</b> of the marker"));
 
-    entity_scale2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
+    entity_scale2->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
                           _("Adjust the <b>size</b> of the marker"));
 
-    entity_scale3->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
+    entity_scale3->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Marker:scale",
                           _("Adjust the <b>size</b> of the marker"));
 
     entity.push_back(entity_reference);
@@ -1464,10 +1464,10 @@ private:
     double& get_other_extremity() const;
 
     bool is_start_knot;
-    Inkscape::Modifiers::Modifier* mod_move_increment =
-        Inkscape::Modifiers::Modifier::get(Inkscape::Modifiers::Type::MOVE_INCREMENT);
-    Inkscape::Modifiers::Modifier* mod_maintain_gap =
-        Inkscape::Modifiers::Modifier::get(Inkscape::Modifiers::Type::ARC_MAINTAIN_GAP);
+    Linea::Modifiers::Modifier* mod_move_increment =
+        Linea::Modifiers::Modifier::get(Linea::Modifiers::Type::MOVE_INCREMENT);
+    Linea::Modifiers::Modifier* mod_maintain_gap =
+        Linea::Modifiers::Modifier::get(Linea::Modifiers::Type::ARC_MAINTAIN_GAP);
 };
 
 class ArcKnotHolderEntityRX : public KnotHolderEntity {
@@ -1514,7 +1514,7 @@ static gint sp_genericellipse_side(SPGenericEllipse* ellipse, const Geom::Point&
 
 void ArcKnotHolderEntityExtremity::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     double snaps =
-        Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+        Linea::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     auto arc = cast<SPGenericEllipse>(item);
     g_assert(arc != nullptr);
@@ -1666,13 +1666,13 @@ ArcKnotHolder::ArcKnotHolder(SPDesktop* desktop, SPItem* item)
     ArcKnotHolderEntityExtremity* entity_end = new ArcKnotHolderEntityExtremity(false);
     ArcKnotHolderEntityCenter* entity_center = new ArcKnotHolderEntityCenter();
 
-    entity_rx->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Arc:rx",
+    entity_rx->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Arc:rx",
                       _("Adjust ellipse <b>width</b>, with <b>Ctrl</b> to make circle"));
 
-    entity_ry->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Arc:ry",
+    entity_ry->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Arc:ry",
                       _("Adjust ellipse <b>height</b>, with <b>Ctrl</b> to make circle"));
 
-    entity_start->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Arc:start",
+    entity_start->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Arc:start",
                          _(("Position the <b>start point</b> of the arc or segment; with <b>" +
                             entity_start->get_mod_maintaingap_label() +
                             "</b> to move "
@@ -1683,7 +1683,7 @@ ArcKnotHolder::ArcKnotHolder(SPDesktop* desktop, SPItem* item)
                                .c_str()));
 
     entity_end->create(
-        desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Arc:end",
+        desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Arc:end",
         _(("Position the <b>end point</b> of the arc or segment; with <b>" + entity_end->get_mod_maintaingap_label() +
            "</b> to move "
            "with <b>start point</b>; with <b>" +
@@ -1692,7 +1692,7 @@ ArcKnotHolder::ArcKnotHolder(SPDesktop* desktop, SPItem* item)
            "ellipse for arc, <b>outside</b> for segment")
               .c_str()));
 
-    entity_center->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Arc:center",
+    entity_center->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Arc:center",
                           _("Drag to move the ellipse"));
 
     entity.push_back(entity_rx);
@@ -1872,7 +1872,7 @@ StarKnotHolder::StarKnotHolder(SPDesktop* desktop, SPItem* item)
     g_assert(item != nullptr);
 
     StarKnotHolderEntity1* entity1 = new StarKnotHolderEntity1();
-    entity1->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Star:entity1",
+    entity1->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Star:entity1",
                     _("Adjust the <b>tip radius</b> of the star or polygon; "
                       "with <b>Shift</b> to round; with <b>Alt</b> to randomize"));
 
@@ -1880,14 +1880,14 @@ StarKnotHolder::StarKnotHolder(SPDesktop* desktop, SPItem* item)
 
     if (star->flatsided == false) {
         StarKnotHolderEntity2* entity2 = new StarKnotHolderEntity2();
-        entity2->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Star:entity2",
+        entity2->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Star:entity2",
                         _("Adjust the <b>base radius</b> of the star; with <b>Ctrl</b> to keep star rays "
                           "radial (no skew); with <b>Shift</b> to round; with <b>Alt</b> to randomize"));
         entity.push_back(entity2);
     }
 
     StarKnotHolderEntityCenter* entity_center = new StarKnotHolderEntityCenter();
-    entity_center->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Star:center",
+    entity_center->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Star:center",
                           _("Drag to move the star"));
     entity.push_back(entity_center);
 
@@ -1927,7 +1927,7 @@ public:
  */
 void SpiralKnotHolderEntityInner::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned int state) {
     double snaps =
-        Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+        Linea::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     auto spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
@@ -1973,7 +1973,7 @@ void SpiralKnotHolderEntityInner::knot_set(const Geom::Point& p, const Geom::Poi
  */
 void SpiralKnotHolderEntityOuter::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned int state) {
     const auto snaps =
-        Inkscape::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
+        Linea::Preferences::get()->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
     const auto spiral = cast<SPSpiral>(item);
     g_assert(spiral != nullptr);
 
@@ -2106,14 +2106,14 @@ SpiralKnotHolder::SpiralKnotHolder(SPDesktop* desktop, SPItem* item)
     //
     // So, create entity_inner AFTER entity_center; this ensures that
     // entity_inner gets rendered ON TOP.
-    entity_center->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Spiral:center",
+    entity_center->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Spiral:center",
                           _("Drag to move the spiral"));
 
-    entity_inner->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Spiral:inner",
+    entity_inner->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Spiral:inner",
                          _("Roll/unroll the spiral from <b>inside</b>; with <b>Ctrl</b> to snap angle; "
                            "with <b>Alt</b> to converge/diverge"));
 
-    entity_outer->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Spiral:outer",
+    entity_outer->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Spiral:outer",
                          _("Roll/unroll the spiral from <b>outside</b>; with <b>Ctrl</b> to snap angle; "
                            "with <b>Shift</b> to scale/rotate; with <b>Alt</b> to lock radius"));
 
@@ -2159,7 +2159,7 @@ Geom::Point OffsetKnotHolderEntity::knot_get() const {
 OffsetKnotHolder::OffsetKnotHolder(SPDesktop* desktop, SPItem* item)
     : KnotHolder(desktop, item) {
     OffsetKnotHolderEntity* entity_offset = new OffsetKnotHolderEntity();
-    entity_offset->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Offset:entity",
+    entity_offset->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Offset:entity",
                           _("Adjust the <b>offset distance</b>"));
     entity.push_back(entity_offset);
 
@@ -2427,7 +2427,7 @@ void TextPathKnotHolderEntityOffset::knot_set(const Geom::Point& p, const Geom::
 
     // Set 'startOffset'.
     _textpath->setStartOffset(_offset_val);
-    Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), "textpath:startOffset",
+    Linea::DocumentUndo::maybeDone(_desktop->getDocument(), "textpath:startOffset",
                                       RC_("Undo", "Modify textpath startOffset"), "");
     _text->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     _text->updateRepr();
@@ -2447,7 +2447,7 @@ void TextPathKnotHolderEntityOffset::knot_ungrabbed(const Geom::Point& /*p*/, co
     if (_placement == Placement::MIDDLE && (_initial_side != _textpath->side)) {
         _initial_side = _textpath->side;
         const auto icon = _textpath->side ? "text-path-right" : "text-path-left";
-        Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Change textpath side"), INKSCAPE_ICON(icon));
+        Linea::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Change textpath side"), INKSCAPE_ICON(icon));
     }
 
     for (const auto ent : parent_holder->entity) {
@@ -2466,7 +2466,7 @@ void TextPathKnotHolderEntityOffset::knot_ungrabbed(const Geom::Point& /*p*/, co
 // Conversion from SVG 2 'inline-offset' to Inkscape's SVG 1.1.
 void TextPathKnotHolderEntityOffset::knot_click(unsigned int state) {
     /* QT TODO
-    auto const popover = Gtk::make_managed<Inkscape::UI::Widget::TextpathPopover>(_text, _textpath, _desktop,
+    auto const popover = Gtk::make_managed<Linea::UI::Widget::TextpathPopover>(_text, _textpath, _desktop,
     _offset_val); popover->signal_closed().connect([this] { for (auto const ent : parent_holder->entity) { if (auto
     const textpath_ent = dynamic_cast<TextPathKnotHolderEntityOffset *>(ent)) { textpath_ent->set_initial_position();
                 textpath_ent->update_knot();
@@ -2698,7 +2698,7 @@ void TextKnotHolderEntityShapePadding::knot_set(const Geom::Point& p, const Geom
 
             // Padding can only be a positive value according to the CSS/text-padding spec
             if (padding >= 0.0) {
-                Inkscape::CSSOStringStream os;
+                Linea::CSSOStringStream os;
                 os << padding;
                 text->style->shape_padding.read(os.str().c_str());
 
@@ -2749,7 +2749,7 @@ void TextKnotHolderEntityShapeMargin::knot_set(const Geom::Point& p, const Geom:
 
         // Margins can only be `non-negative` according to the CSS/shape-margin spec
         if (margin >= 0.0) {
-            Inkscape::CSSOStringStream os;
+            Linea::CSSOStringStream os;
             os << margin;
             linked_shape->style->shape_margin.read(os.str().c_str());
 
@@ -2791,7 +2791,7 @@ void TextKnotHolderEntityShapeInside::knot_set(const Geom::Point& p, const Geom:
 
     const Geom::Point s = snap_knot_position(p, state);
 
-    Inkscape::XML::Node* rectangle = text->get_first_rectangle();
+    Linea::XML::Node* rectangle = text->get_first_rectangle();
     if (!rectangle) {
         return;
     }
@@ -2816,14 +2816,14 @@ TextKnotHolder::TextKnotHolder(SPDesktop* desktop, SPItem* item)
 
         if (text->get_first_rectangle()) {
             auto entity_shapeinside = new TextKnotHolderEntityShapeInside();
-            entity_shapeinside->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Text:shapeinside",
+            entity_shapeinside->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Text:shapeinside",
                                        _("Adjust the <b>rectangular</b> region of the text."));
             entity.push_back(entity_shapeinside);
         }
 
         if (text->get_first_shape_dependency()) {
             auto entity_shapepadding = new TextKnotHolderEntityShapePadding();
-            entity_shapepadding->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Text:shapepadding",
+            entity_shapepadding->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Text:shapepadding",
                                         _("Adjust the text <b>shape padding</b>."));
             entity.push_back(entity_shapepadding);
         }
@@ -2833,7 +2833,7 @@ TextKnotHolder::TextKnotHolder(SPDesktop* desktop, SPItem* item)
             for (auto* href : text->style->shape_subtract.hrefs) {
                 if (auto shape = href->getObject()) {
                     auto entity_shapemargin = new TextKnotHolderEntityShapeMargin();
-                    entity_shapemargin->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER,
+                    entity_shapemargin->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER,
                                                "Text:shapemargin", _("Adjust the shape's <b>text margin</b>."));
                     entity_shapemargin->set_shape(shape);
                     entity_shapemargin->update_knot();
@@ -2846,7 +2846,7 @@ TextKnotHolder::TextKnotHolder(SPDesktop* desktop, SPItem* item)
         // 'inline-size' or normal text
         TextKnotHolderEntityInlineSize* entity_inlinesize = new TextKnotHolderEntityInlineSize();
 
-        entity_inlinesize->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Text:inlinesize",
+        entity_inlinesize->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "Text:inlinesize",
                                   _("Adjust the <b>inline size</b> (line length) of the text."));
         entity.push_back(entity_inlinesize);
     }
@@ -2871,14 +2871,14 @@ TextPathKnotHolder::TextPathKnotHolder(SPDesktop* desktop, SPText* text)
     auto tip = _("<b>Drag</b> to adjust the <b>start offset</b>. <b>Click</b> to open on-canvas textPath controls.");
     const auto entity_start_offset =
         new TextPathKnotHolderEntityOffset(desktop, textpath, TextPathKnotHolderEntityOffset::Placement::START);
-    entity_start_offset->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MOVE, "TextPath:startOffset", tip);
+    entity_start_offset->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MOVE, "TextPath:startOffset", tip);
     entity_start_offset->set_initial_position();
     entity.push_back(entity_start_offset);
 
     tip = _("<b>Drag</b> to adjust the <b>textpath side</b>. <b>Click</b> to open on-canvas textPath controls.");
     const auto entity_side_knot =
         new TextPathKnotHolderEntityOffset(desktop, textpath, TextPathKnotHolderEntityOffset::Placement::MIDDLE);
-    entity_side_knot->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_POINTER, "TextPath:startOffset", tip);
+    entity_side_knot->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_POINTER, "TextPath:startOffset", tip);
     entity_side_knot->set_initial_position();
     entity.push_back(entity_side_knot);
 }
@@ -2908,7 +2908,7 @@ FlowtextKnotHolder::FlowtextKnotHolder(SPDesktop* desktop, SPItem* item)
     g_assert(item != nullptr);
 
     FlowtextKnotHolderEntity* entity_flowtext = new FlowtextKnotHolderEntity();
-    entity_flowtext->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "FlowText:entity",
+    entity_flowtext->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "FlowText:entity",
                             _("Drag to resize the <b>flowed text frame</b>"));
     entity.push_back(entity_flowtext);
 }

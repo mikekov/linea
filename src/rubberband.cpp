@@ -29,17 +29,17 @@
 #include "preferences.h"
 #include "ui/widget/canvas.h" // autoscroll
 
-Inkscape::Rubberband::Rubberband(SPDesktop* dt)
+Linea::Rubberband::Rubberband(SPDesktop* dt)
     : _desktop(dt) {}
 
-Inkscape::Rubberband::~Rubberband() = default;
+Linea::Rubberband::~Rubberband() = default;
 
-void Inkscape::Rubberband::delete_canvas_items() {
+void Linea::Rubberband::delete_canvas_items() {
     _rect.reset();
     _touchpath.reset();
 }
 
-Geom::Path Inkscape::Rubberband::getPath() const {
+Geom::Path Linea::Rubberband::getPath() const {
     g_assert(_started);
     if (_mode == Rubberband::Mode::TOUCHPATH) {
         return _path * _desktop->w2d();
@@ -47,18 +47,18 @@ Geom::Path Inkscape::Rubberband::getPath() const {
     return Geom::Path(*getRectangle());
 }
 
-std::vector<Geom::Point> Inkscape::Rubberband::getPoints() const {
+std::vector<Geom::Point> Linea::Rubberband::getPoints() const {
     return _path.nodes();
 }
 
-void Inkscape::Rubberband::start(SPDesktop* d, const Geom::Point& p, bool tolerance) {
+void Linea::Rubberband::start(SPDesktop* d, const Geom::Point& p, bool tolerance) {
     _desktop = d;
 
     _start = p;
     _started = true;
     _moved = false;
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     _tolerance = tolerance ? prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100) : 0.0;
 
     _touchpath_curve.start(p);
@@ -68,7 +68,7 @@ void Inkscape::Rubberband::start(SPDesktop* d, const Geom::Point& p, bool tolera
     delete_canvas_items();
 }
 
-void Inkscape::Rubberband::stop() {
+void Linea::Rubberband::stop() {
     _started = false;
     _moved = false;
 
@@ -92,7 +92,7 @@ static Cairo::RefPtr<Cairo::Pattern> get_cached_pattern(uint32_t color) {
     return pat;
 }
 
-void Inkscape::Rubberband::move(const Geom::Point& p) {
+void Linea::Rubberband::move(const Geom::Point& p) {
     if (!_started) return;
 
     if (!_moved) {
@@ -134,12 +134,12 @@ void Inkscape::Rubberband::move(const Geom::Point& p) {
 
     // operation to add or remove objects
     switch (_operation) {
-        case Inkscape::Rubberband::Operation::INVERT:
+        case Linea::Rubberband::Operation::INVERT:
             fill_color = invert_style.getFill();
             stroke_color = invert_style.getStroke();
             radius = invert_style.radius();
             break;
-        case Inkscape::Rubberband::Operation::REMOVE:
+        case Linea::Rubberband::Operation::REMOVE:
             fill_color = deselect_style.getFill();
             stroke_color = deselect_style.getStroke();
             radius = deselect_style.radius();
@@ -149,7 +149,7 @@ void Inkscape::Rubberband::move(const Geom::Point& p) {
     }
 
     switch (_mode) {
-        case Inkscape::Rubberband::Mode::RECT:
+        case Linea::Rubberband::Mode::RECT:
             if (!_rect) {
                 _rect = make_canvasitem<CanvasItemRect>(_desktop->getCanvasControls());
                 _rect->set_stroke_width(style.stroke_width());
@@ -163,7 +163,7 @@ void Inkscape::Rubberband::move(const Geom::Point& p) {
             _rect->set_radius(radius);
             _rect->set_visible(true);
             break;
-        case Inkscape::Rubberband::Mode::TOUCHRECT:
+        case Linea::Rubberband::Mode::TOUCHRECT:
             if (!_rect) {
                 _rect = make_canvasitem<CanvasItemRect>(_desktop->getCanvasControls());
                 _rect->set_stroke_width(style.stroke_width());
@@ -177,7 +177,7 @@ void Inkscape::Rubberband::move(const Geom::Point& p) {
             _rect->set_radius(radius);
             _rect->set_visible(true);
             break;
-        case Inkscape::Rubberband::Mode::TOUCHPATH:
+        case Linea::Rubberband::Mode::TOUCHPATH:
             if (!_touchpath) {
                 _touchpath = make_canvasitem<CanvasItemBpath>(_desktop->getCanvasControls()); // Should be sketch?
                 _touchpath->set_stroke_width(style.stroke_width());
@@ -197,7 +197,7 @@ void Inkscape::Rubberband::move(const Geom::Point& p) {
 /**
  * @return Rectangle in desktop coordinates
  */
-Geom::OptRect Inkscape::Rubberband::getRectangle() const {
+Geom::OptRect Linea::Rubberband::getRectangle() const {
     if (!_started) {
         return Geom::OptRect();
     }
@@ -205,6 +205,6 @@ Geom::OptRect Inkscape::Rubberband::getRectangle() const {
     return Geom::Rect(_start, _end);
 }
 
-Inkscape::Rubberband* Inkscape::Rubberband::get(SPDesktop* desktop) {
+Linea::Rubberband* Linea::Rubberband::get(SPDesktop* desktop) {
     return desktop->getRubberband();
 }

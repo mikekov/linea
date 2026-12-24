@@ -24,14 +24,14 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
-void SPGaussianBlur::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPGaussianBlur::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
     readAttr(SPAttr::STDDEVIATION);
 }
@@ -48,8 +48,8 @@ void SPGaussianBlur::set(SPAttr key, const char* value) {
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPGaussianBlur::build_renderer(Inkscape::DrawingItem*) const {
-    auto blur = std::make_unique<Inkscape::Filters::FilterGaussian>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPGaussianBlur::build_renderer(Linea::DrawingItem*) const {
+    auto blur = std::make_unique<Linea::Filters::FilterGaussian>();
     build_renderer_common(blur.get());
 
     float num = stdDeviation.getNumber();
@@ -68,11 +68,11 @@ std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPGaussianBlur::build_render
 
 void SPGaussianBlur::set_deviation(const NumberOptNumber& stdDeviation) {
     double num = stdDeviation.getNumber();
-    std::string arg = Inkscape::Util::format_number(num);
+    std::string arg = Linea::Util::format_number(num);
 
     double optnum = stdDeviation.getOptNumber();
     if (optnum != num && optnum != -1) {
-        arg += " " + Inkscape::Util::format_number(optnum);
+        arg += " " + Linea::Util::format_number(optnum);
     }
     getRepr()->setAttribute("stdDeviation", arg);
 }

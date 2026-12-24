@@ -26,7 +26,7 @@ class TransformPanel;
 }
 QT_END_NAMESPACE
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
@@ -54,7 +54,7 @@ public:
     ~TransformPanel() override;
 
     void setDesktop(SPDesktop* desktop);
-    void updateUi(Inkscape::Selection& selection);
+    void updateUi(Linea::Selection& selection);
 
     // Select visible page (0 = transforms, 1 = matrix)
     void setPage(int page);

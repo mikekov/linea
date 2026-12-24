@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_OBJECT_WEAKPTR_H
-#define INKSCAPE_OBJECT_WEAKPTR_H
+#ifndef LINEA_OBJECT_WEAKPTR_H
+#define LINEA_OBJECT_WEAKPTR_H
 
 #include <sigc++/connection.h>
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * A weak pointer to an SPObject: it nulls itself upon the object's destruction.
@@ -59,6 +59,6 @@ private:
     }
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_OBJECT_WEAKPTR_H
+#endif // LINEA_OBJECT_WEAKPTR_H

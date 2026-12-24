@@ -2,14 +2,14 @@
 /** @file
  * Optional-like type with manual construction/destruction for low-level code.
  */
-#ifndef INKSCAPE_UTIL_UNSAFE_OPTIONAL_H
-#define INKSCAPE_UTIL_UNSAFE_OPTIONAL_H
+#ifndef LINEA_UTIL_UNSAFE_OPTIONAL_H
+#define LINEA_UTIL_UNSAFE_OPTIONAL_H
 
 #include <cstddef>
 #include <new>
 #include <utility>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 template <typename T>
 class alignas(alignof(T)) UnsafeOptional {
@@ -42,6 +42,6 @@ private:
     std::byte _storage[sizeof(T)];
 };
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_UNSAFE_OPTIONAL_H
+#endif // LINEA_UTIL_UNSAFE_OPTIONAL_H

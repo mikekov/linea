@@ -26,7 +26,7 @@ AboutWidget::AboutWidget(QWidget* parent)
     _ui->setupUi(this);
     connect(_ui->closeButton, &QAbstractButton::clicked, this, &QWidget::hide);
 
-    auto filename = Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS,
+    auto filename = Linea::IO::Resource::get_path_string(Linea::IO::Resource::SYSTEM, Linea::IO::Resource::UIS,
                                                             "about.svg");
     if (filename.empty()) {
         qWarning() << "About SVG not found";
@@ -49,7 +49,7 @@ AboutWidget::AboutWidget(QWidget* parent)
             return;
         }
 
-        Inkscape::svg_renderer renderer(*document);
+        Linea::svg_renderer renderer(*document);
         auto scale = devicePixelRatioF();
         auto image = renderer.render_qimage(scale);
         if (image.isNull()) {

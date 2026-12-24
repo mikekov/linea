@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_DASHED_STROKE_H
-#define INKSCAPE_LPE_DASHED_STROKE_H
+#ifndef LINEA_LPE_DASHED_STROKE_H
+#define LINEA_LPE_DASHED_STROKE_H
 
 /*
- * Inkscape::LPEDashedStroke
+ * Linea::LPEDashedStroke
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
@@ -11,7 +11,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/message.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEDashedStroke : public Effect {
@@ -33,5 +33,5 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 #endif

@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void GaussianBlur::applyEffect(Magick::Image* image) {
     image->gaussianBlur(_width, _sigma);
 }
 
-void GaussianBlur::refreshParameters(Inkscape::Extension::Effect* module) {
+void GaussianBlur::refreshParameters(Linea::Extension::Effect* module) {
     _width = module->get_param_float("width");
     _sigma = module->get_param_float("sigma");
 }
@@ -32,7 +32,7 @@ void GaussianBlur::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void GaussianBlur::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Gaussian Blur") "</name>\n"
             "<id>org.inkscape.effect.bitmap.gaussianBlur</id>\n"
@@ -52,4 +52,4 @@ void GaussianBlur::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

@@ -19,7 +19,7 @@
 #include "document-undo.h"
 #include "document.h"
 
-namespace Inkscape {
+namespace Linea {
 
 EventLog::EventLog(SPDocument* document, QObject* parent)
     : QAbstractItemModel{parent}
@@ -457,4 +457,4 @@ void EventLog::_checkForVirginity() {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

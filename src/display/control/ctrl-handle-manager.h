@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_MANAGER_H
-#define INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_MANAGER_H
+#ifndef LINEA_DISPLAY_CONTROL_CTRL_HANDLE_MANAGER_H
+#define LINEA_DISPLAY_CONTROL_CTRL_HANDLE_MANAGER_H
 /*
  * Authors:
  *   PBS <pbs3141@gmail.com>
@@ -16,7 +16,7 @@
 #include <sigc++/connection.h>
 #include <sigc++/slot.h>
 
-namespace Inkscape::Handles {
+namespace Linea::Handles {
 
 class Css;
 
@@ -46,6 +46,6 @@ protected:
     int current_theme = 0;
 };
 
-} // namespace Inkscape::Handles
+} // namespace Linea::Handles
 
-#endif // INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_MANAGER_H
+#endif // LINEA_DISPLAY_CONTROL_CTRL_HANDLE_MANAGER_H

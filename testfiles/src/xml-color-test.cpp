@@ -18,8 +18,8 @@
 #include "colors/spaces/cms.h"
 #include "preferences.h"
 
-using namespace Inkscape;
-using namespace Inkscape::Colors;
+using namespace Linea;
+using namespace Linea::Colors;
 
 static std::string icc_dir = INKSCAPE_TESTS_DIR "/data/colors/";
 static std::string cmyk_profile = INKSCAPE_TESTS_DIR "/data/colors/default_cmyk.icc";
@@ -35,7 +35,7 @@ class ColorXmlColor : public ::testing::Test
         cms->clearDirectoryPaths();
         cms->addDirectoryPath(icc_dir, false);
 
-        auto prefs = Inkscape::Preferences::get();
+        auto prefs = Linea::Preferences::get();
         prefs->setBool("/options/svgoutput/inlineattrs", false);
     }
 };

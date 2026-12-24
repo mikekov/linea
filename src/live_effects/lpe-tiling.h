@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_TILING_H
-#define INKSCAPE_LPE_TILING_H
+#ifndef LINEA_LPE_TILING_H
+#define LINEA_LPE_TILING_H
 
 #include <vector>
 
@@ -35,7 +35,7 @@ class Widget;
 
 class KnotHolder;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 namespace CoS {
 // we need a separate namespace to avoid clashes with other LPEs
@@ -66,7 +66,7 @@ public:
     Geom::PathVector doEffect_path_post(const Geom::PathVector& path_in, FillRuleBool fillrule);
     SPItem* toItem(size_t i, bool reset, bool& write);
     void cloneD(SPObject* orig, SPObject* dest);
-    Inkscape::XML::Node* createPathBase(SPObject* elemref);
+    Linea::XML::Node* createPathBase(SPObject* elemref);
     friend class CoS::KnotHolderEntityCopyGapX;
     friend class CoS::KnotHolderEntityCopyGapY;
     void addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) final;
@@ -145,6 +145,6 @@ private:
     LPETiling& operator = (const LPETiling&) = delete;
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LPE_TILING_H
+#endif // LINEA_LPE_TILING_H

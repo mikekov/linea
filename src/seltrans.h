@@ -34,7 +34,7 @@ class SPDesktop;
 struct SPCanvasItem;
 struct SPSelTransHandle;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemCtrl;
 class CanvasItemCurve;
@@ -117,12 +117,12 @@ private:
         SelTrans& _sel_trans;
     };
 
-    friend class Inkscape::SelTrans::BoundingBoxPrefsObserver;
+    friend class Linea::SelTrans::BoundingBoxPrefsObserver;
     void _clear_stamp();
     void _updateHandles();
     void _updateVolatileState();
-    void _selChanged(Inkscape::Selection* selection);
-    void _selModified(Inkscape::Selection* selection, unsigned int flags);
+    void _selChanged(Linea::Selection* selection);
+    void _selModified(Linea::Selection* selection, unsigned int flags);
     void _boundingBoxPrefsChanged(int prefs_bbox);
     void _makeHandles();
     void _showHandles(SPSelTransType type);
@@ -138,13 +138,13 @@ private:
     std::vector<Geom::Affine> _items_affines;
     std::vector<Geom::Point> _items_centers;
 
-    std::vector<Inkscape::SnapCandidatePoint> _snap_points;
-    std::vector<Inkscape::SnapCandidatePoint> _bbox_points;
-    std::vector<Inkscape::SnapCandidatePoint> _all_snap_sources_sorted;
-    std::vector<Inkscape::SnapCandidatePoint>::iterator _all_snap_sources_iter;
-    Inkscape::SelCue _selcue;
+    std::vector<Linea::SnapCandidatePoint> _snap_points;
+    std::vector<Linea::SnapCandidatePoint> _bbox_points;
+    std::vector<Linea::SnapCandidatePoint> _all_snap_sources_sorted;
+    std::vector<Linea::SnapCandidatePoint>::iterator _all_snap_sources_iter;
+    Linea::SelCue _selcue;
 
-    Inkscape::Selection* _selection;
+    Linea::Selection* _selection;
     State _state;
     Show _show;
 
@@ -190,12 +190,12 @@ private:
     Geom::Point _origin;     ///< position of origin for transforms
     Geom::Point _point;      ///< original position of the knot being used for the current transform
     Geom::Point _point_geom; ///< original position of the knot being used for the current transform
-    Inkscape::MessageContext _message_context;
+    Linea::MessageContext _message_context;
     sigc::connection _sel_changed_connection;
     sigc::connection _sel_modified_connection;
     BoundingBoxPrefsObserver _bounding_box_prefs_observer;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_SELTRANS_H

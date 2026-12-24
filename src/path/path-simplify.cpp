@@ -25,7 +25,7 @@
 #include "path-util.h"
 #include "preferences.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 // Return number of paths simplified (can be greater than one if group).
 int path_simplify(SPItem* item, float threshold, bool justCoalesce, double size) {
@@ -53,7 +53,7 @@ int path_simplify(SPItem* item, float threshold, bool justCoalesce, double size)
     int nodes_before_simplify = path->nodesInPath();
 
     // There is actually no option in the preferences dialog for this!
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool simplifyIndividualPaths = prefs->getBool("/options/simplifyindividualpaths/value");
     if (simplifyIndividualPaths) {
         Geom::OptRect itemBbox = item->documentVisualBounds();

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::GC::Anchored - base class for anchored GC-managed objects
+ * Linea::GC::Anchored - base class for anchored GC-managed objects
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -19,7 +19,7 @@
 #include "debug/simple-event.h"
 #include "util/format.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace GC {
 
@@ -79,4 +79,4 @@ void Anchored::release() const {
 
 } // namespace GC
 
-} // namespace Inkscape
+} // namespace Linea

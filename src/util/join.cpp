@@ -13,7 +13,7 @@
 #include <cassert>
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 /**
@@ -68,4 +68,4 @@ Glib::ustring join_with_separator(const std::set<Glib::ustring>& items) {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea

@@ -23,11 +23,11 @@
 #include "qt/ui/object-picker-button.h"
 #include "ui/clipboard.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 SatelliteParam::SatelliteParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                               Inkscape::UI::Widget::Registry* wr, Effect* effect)
+                               Linea::UI::Widget::Registry* wr, Effect* effect)
     : Parameter(label, tip, key, wr, effect)
     , lperef(std::make_shared<SatelliteReference>(param_effect->getLPEObj(), false))
     , last_transform(Geom::identity()) {}
@@ -82,14 +82,14 @@ bool SatelliteParam::param_readSVGValue(const char* strvalue) {
         }
         if (strvalue[0] == '#') {
             try {
-                lperef->attach(Inkscape::URI(strvalue));
+                lperef->attach(Linea::URI(strvalue));
                 // lp:1299948
                 SPObject* new_ref = lperef->getObject();
                 if (new_ref) {
                     linked_changed(old_ref, new_ref);
                     // linked_modified(new_ref, SP_OBJECT_STYLESHEET_MODIFIED_FLAG);
                 } // else: document still processing new events. Repr of the linked object not created yet.
-            } catch (Inkscape::BadURIException& e) {
+            } catch (Linea::BadURIException& e) {
                 g_warning("%s", e.what());
                 lperef->detach();
             }
@@ -223,7 +223,7 @@ void SatelliteParam::linked_transformed(const Geom::Affine* rel_transf, SPItem* 
 void SatelliteParam::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& hp_vec) {}
 
 void SatelliteParam::on_link_button_click() {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     // here prevent item is reseted transform on link
     if (effectType() == CLONE_ORIGINAL) {
         param_effect->is_load = false;
@@ -272,4 +272,4 @@ QWidget* SatelliteParam::param_newWidget() {
 }
 
 } /* namespace LivePathEffect */
-} /* namespace Inkscape */
+} /* namespace Linea */

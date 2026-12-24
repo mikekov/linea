@@ -7,8 +7,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_SP_TEXTPATH_H
-#define INKSCAPE_SP_TEXTPATH_H
+#ifndef LINEA_SP_TEXTPATH_H
+#define LINEA_SP_TEXTPATH_H
 
 #include "sp-text.h"
 
@@ -31,14 +31,14 @@ public:
     bool isUpdating;
     SPUsePath* sourcePath;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void setStartOffset(double offset);
     void setSide(TextPathSide side);
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 };
 
 inline bool SP_IS_TEXT_TEXTPATH(const SPObject* obj) {
@@ -49,4 +49,4 @@ SPItem* sp_textpath_get_path_item(const SPTextPath* tp);
 void sp_textpath_to_text(SPObject* tp);
 SPText* create_text_on_path(SPGroup* parent, SPCSSAttr* css, SPShape* path, double offset, int align, bool right_side);
 
-#endif /* !INKSCAPE_SP_TEXTPATH_H */
+#endif /* !LINEA_SP_TEXTPATH_H */

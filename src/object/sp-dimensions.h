@@ -15,9 +15,9 @@
 
 #include "svg/svg-length.h"
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 class SPItemCtx;
 
@@ -29,7 +29,7 @@ public:
     SVGLength height;
     void calcDimsFromParentViewport(const SPItemCtx* ictx, bool assign_to_set = false,
                                     const SPDimensions* use = nullptr);
-    void writeDimensions(Inkscape::XML::Node*) const;
+    void writeDimensions(Linea::XML::Node*) const;
 };
 
 #endif

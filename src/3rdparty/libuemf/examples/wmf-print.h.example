@@ -8,8 +8,8 @@
  *
  * Released under GNU GPL, read the file 'COPYING' for more information
  */
-#ifndef __INKSCAPE_EXTENSION_INTERNAL_PRINT_WMF_H__
-#define __INKSCAPE_EXTENSION_INTERNAL_PRINT_WMF_H__
+#ifndef __LINEA_EXTENSION_INTERNAL_PRINT_WMF_H__
+#define __LINEA_EXTENSION_INTERNAL_PRINT_WMF_H__
 
 
 #ifdef HAVE_CONFIG_H
@@ -28,11 +28,11 @@
 
 #include <stack>
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
-class PrintWmf : public Inkscape::Extension::Implementation::Implementation
+class PrintWmf : public Linea::Extension::Implementation::Implementation
 {
     double  _width;
     double  _height;
@@ -59,35 +59,35 @@ public:
     virtual ~PrintWmf (void);
 
     /* Print functions */
-    virtual unsigned int setup (Inkscape::Extension::Print * module);
+    virtual unsigned int setup (Linea::Extension::Print * module);
 
-    virtual unsigned int begin (Inkscape::Extension::Print * module, SPDocument *doc);
-    virtual unsigned int finish (Inkscape::Extension::Print * module);
+    virtual unsigned int begin (Linea::Extension::Print * module, SPDocument *doc);
+    virtual unsigned int finish (Linea::Extension::Print * module);
 
     /* Rendering methods */
-    virtual unsigned int bind(Inkscape::Extension::Print *module, Geom::Affine const &transform, float opacity);
-    virtual unsigned int release(Inkscape::Extension::Print *module);
-    virtual unsigned int fill (Inkscape::Extension::Print *module,
+    virtual unsigned int bind(Linea::Extension::Print *module, Geom::Affine const &transform, float opacity);
+    virtual unsigned int release(Linea::Extension::Print *module);
+    virtual unsigned int fill (Linea::Extension::Print *module,
                                Geom::PathVector const &pathv,
                                Geom::Affine const &ctm, SPStyle const *style,
                                Geom::OptRect const &pbox, Geom::OptRect const &dbox,
                                Geom::OptRect const &bbox);
-    virtual unsigned int stroke (Inkscape::Extension::Print * module,
+    virtual unsigned int stroke (Linea::Extension::Print * module,
                                  Geom::PathVector const &pathv,
                                  Geom::Affine const &ctm, SPStyle const *style,
                                  Geom::OptRect const &pbox, Geom::OptRect const &dbox,
                                  Geom::OptRect const &bbox);
-    virtual unsigned int image(Inkscape::Extension::Print *module,
+    virtual unsigned int image(Linea::Extension::Print *module,
                            unsigned char *px,
                            unsigned int w,
                            unsigned int h,
                            unsigned int rs,
                            Geom::Affine const &transform,
                            SPStyle const *style);
-    virtual unsigned int comment(Inkscape::Extension::Print *module, const char * comment);
-    virtual unsigned int text(Inkscape::Extension::Print *module, char const *text,
+    virtual unsigned int comment(Linea::Extension::Print *module, const char * comment);
+    virtual unsigned int text(Linea::Extension::Print *module, char const *text,
                               Geom::Point const &p, SPStyle const *style);
-    bool textToPath (Inkscape::Extension::Print * ext);
+    bool textToPath (Linea::Extension::Print * ext);
 
     static void init (void);
 protected:
@@ -129,10 +129,10 @@ protected:
 
 }  /* namespace Internal */
 }  /* namespace Extension */
-}  /* namespace Inkscape */
+}  /* namespace Linea */
 
 
-#endif /* __INKSCAPE_EXTENSION_INTERNAL_PRINT_WMF_H__ */
+#endif /* __LINEA_EXTENSION_INTERNAL_PRINT_WMF_H__ */
 
 /*
   Local Variables:

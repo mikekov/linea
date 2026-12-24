@@ -26,7 +26,7 @@ ConsolePanel::ConsolePanel(QWidget* parent)
     // plain QWidget subclasses don't paint stylesheet backgrounds without this
     setAttribute(Qt::WA_StyledBackground);
 
-    Inkscape::UI::add_drop_shadow(this);
+    Linea::UI::add_drop_shadow(this);
 
     connect(_ui->console, &ConsoleWidget::commandEntered, this, &ConsolePanel::commandEntered);
     connect(_ui->console, &ConsoleWidget::escapePressed, this, &ConsolePanel::closeRequested);

@@ -15,7 +15,7 @@
 #include <vector>
 #include <lcms2.h> // cmsHPROFILE
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 class Profile {
 public:
@@ -85,6 +85,6 @@ private:
     std::string _msg;
 };
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS
 
 #endif // SEEN_COLORS_CMS_PROFILE_H

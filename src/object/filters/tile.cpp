@@ -15,15 +15,15 @@
 
 #include "display/nr-filter-tile.h" // for FilterTile
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeTile::build_renderer(Inkscape::DrawingItem*) const {
-    auto tile = std::make_unique<Inkscape::Filters::FilterTile>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeTile::build_renderer(Linea::DrawingItem*) const {
+    auto tile = std::make_unique<Linea::Filters::FilterTile>();
     build_renderer_common(tile.get());
     return tile;
 }

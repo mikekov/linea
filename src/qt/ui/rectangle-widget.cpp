@@ -53,7 +53,7 @@ void RectangleWidget::bind(Props::Binder& binder) {
             for (auto item : desktop->getSelection()->items()) {
                 auto lpeitem = cast<SPLPEItem>(item);
                 if (!lpeitem) continue;
-                if (auto lpe = lpeitem->getFirstPathEffectOfType(Inkscape::LivePathEffect::FILLET_CHAMFER)) {
+                if (auto lpe = lpeitem->getFirstPathEffectOfType(Linea::LivePathEffect::FILLET_CHAMFER)) {
                     lpeitem->removePathEffect(lpe, false);
                 }
             }
@@ -68,7 +68,7 @@ void RectangleWidget::bind(Props::Binder& binder) {
         auto doc = desktop->getDocument();
         for (auto item : desktop->getSelection()->items()) {
             auto lpeitem = cast<SPLPEItem>(item);
-            if (!lpeitem || lpeitem->hasPathEffectOfType(Inkscape::LivePathEffect::FILLET_CHAMFER)) {
+            if (!lpeitem || lpeitem->hasPathEffectOfType(Linea::LivePathEffect::FILLET_CHAMFER)) {
                 continue;
             }
 
@@ -84,9 +84,9 @@ void RectangleWidget::bind(Props::Binder& binder) {
                 double ry = rect->ry ? rect->ry.computed : rect->rx.computed;
                 radius = std::min(rx, ry);
             }
-            Inkscape::LivePathEffect::Effect::createAndApply(Inkscape::LivePathEffect::FILLET_CHAMFER, doc, item);
+            Linea::LivePathEffect::Effect::createAndApply(Linea::LivePathEffect::FILLET_CHAMFER, doc, item);
             if (auto lpe = lpeitem->getCurrentLPE()) {
-                Inkscape::SVGOStringStream os;
+                Linea::SVGOStringStream os;
                 os << radius;
                 lpe->getRepr()->setAttribute("radius", os.str());
                 lpe->getRepr()->setAttribute("method", "arc");
@@ -97,7 +97,7 @@ void RectangleWidget::bind(Props::Binder& binder) {
                 rect->setRy(true, 0);
             }
         }
-        Inkscape::DocumentUndo::done(doc, RC_("Undo", "Make corners independent"), "");
+        Linea::DocumentUndo::done(doc, RC_("Undo", "Make corners independent"), "");
     });
     _ui->cornersMenuButton->setMenu(menu);
 

@@ -38,8 +38,8 @@ QSize thumbnail_size(int index) {
 
 QImage render_preview(const QModelIndex& index, const QSize& size, qreal devicePixelRatio, SPDocument* document) {
     auto id = index.data(Qt::UserRole).toString();
-    auto ext = Inkscape::Extension::db.get(id.toUtf8().constData());
-    auto effect = dynamic_cast<Inkscape::Extension::Effect*>(ext);
+    auto ext = Linea::Extension::db.get(id.toUtf8().constData());
+    auto effect = dynamic_cast<Linea::Extension::Effect*>(ext);
     auto pixelRatio = std::max<qreal>(1.0, devicePixelRatio);
     auto fallback = [&]() {
         auto image = QImage(
@@ -52,7 +52,7 @@ QImage render_preview(const QModelIndex& index, const QSize& size, qreal deviceP
     if (!effect || !document) return fallback();
 
     try {
-        Inkscape::svg_renderer renderer(*document);
+        Linea::svg_renderer renderer(*document);
         // renderer.set_style("*", "enable-background", "new");
         if (auto item = cast<SPItem>(document->getObjectById("test-object"))) {
             remove_filter(item, false);
@@ -83,16 +83,16 @@ FilterGallery::FilterGallery(QWidget* parent)
     _ui->setupUi(this);
 
     // example object to apply filters to
-    auto example = Inkscape::IO::Resource::get_path_string(
-        Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS, "resources", "filter-test.svg");
+    auto example = Linea::IO::Resource::get_path_string(
+        Linea::IO::Resource::SYSTEM, Linea::IO::Resource::UIS, "resources", "filter-test.svg");
     _document = ink_file_open(Gio::File::create_for_path(example)).first;
     if (_document) {
-        Inkscape::svg_renderer renderer(*_document);
+        Linea::svg_renderer renderer(*_document);
         renderer.set_style("*", "enable-background", "new");
     }
 
-    auto effects = Inkscape::Extension::db.get_effect_list();
-    std::vector<Inkscape::Extension::Effect*> filtered;
+    auto effects = Linea::Extension::db.get_effect_list();
+    std::vector<Linea::Extension::Effect*> filtered;
     std::copy_if(effects.begin(), effects.end(), std::back_inserter(filtered), [](auto effect) {
         return effect && !effect->hidden_from_menu() && effect->is_filter_effect() && !effect->deactivated();
     });

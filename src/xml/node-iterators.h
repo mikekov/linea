@@ -10,12 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_SP_REPR_ITERATORS_H
-#define SEEN_INKSCAPE_XML_SP_REPR_ITERATORS_H
+#ifndef SEEN_LINEA_XML_SP_REPR_ITERATORS_H
+#define SEEN_LINEA_XML_SP_REPR_ITERATORS_H
 
 #include "util/forward-pointer-iterator.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 class Node;
@@ -28,15 +28,15 @@ struct NodeParentIteratorStrategy {
     static const Node* next(const Node* node);
 };
 
-typedef Inkscape::Util::ForwardPointerIterator<Node, NodeSiblingIteratorStrategy> NodeSiblingIterator;
+typedef Linea::Util::ForwardPointerIterator<Node, NodeSiblingIteratorStrategy> NodeSiblingIterator;
 
-typedef Inkscape::Util::ForwardPointerIterator<const Node, NodeSiblingIteratorStrategy> NodeConstSiblingIterator;
+typedef Linea::Util::ForwardPointerIterator<const Node, NodeSiblingIteratorStrategy> NodeConstSiblingIterator;
 
-typedef Inkscape::Util::ForwardPointerIterator<Node, NodeParentIteratorStrategy> NodeParentIterator;
+typedef Linea::Util::ForwardPointerIterator<Node, NodeParentIteratorStrategy> NodeParentIterator;
 
-typedef Inkscape::Util::ForwardPointerIterator<const Node, NodeParentIteratorStrategy> NodeConstParentIterator;
+typedef Linea::Util::ForwardPointerIterator<const Node, NodeParentIteratorStrategy> NodeConstParentIterator;
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

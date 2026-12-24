@@ -13,7 +13,7 @@
 
 #include "util/funclog.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 /**
@@ -85,6 +85,6 @@ private:
 };
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // LINEA_UTIL_SNAPSHOT_CONTEXT_H

@@ -10,14 +10,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_EXTRUDE_H
-#define INKSCAPE_LPE_EXTRUDE_H
+#ifndef LINEA_LPE_EXTRUDE_H
+#define LINEA_LPE_EXTRUDE_H
 
 #include "live_effects/effect.h"
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/vector.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEExtrude : public Effect {
@@ -38,6 +38,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

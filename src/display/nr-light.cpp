@@ -20,7 +20,7 @@
 #include "object/filters/pointlight.h"
 #include "object/filters/spotlight.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 DistantLight::DistantLight(const DistantLightData& light, guint32 lighting_color) {
@@ -107,4 +107,4 @@ void SpotLight::light_components(NR::Fvector& lc, const NR::Fvector& L) {
 }
 
 } /* namespace Filters */
-} /* namespace Inkscape */
+} /* namespace Linea */

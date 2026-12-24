@@ -37,9 +37,9 @@
 #include "ui/tools/pencil-tool.h" // TODO: Remove in the future
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 /**
  * Flushes white curve(s) and additional curve into object.
@@ -124,19 +124,19 @@ std::optional<Geom::Point> FreehandBase::red_curve_get_last_point() const {
 }
 
 static void spdc_paste_curve_as_freehand_shape(const Geom::PathVector& newpath, FreehandBase* dc, SPItem* item) {
-    using namespace Inkscape::LivePathEffect;
+    using namespace Linea::LivePathEffect;
 
     // TODO: Don't paste path if nothing is on the clipboard
     SPDocument* document = dc->getDesktop()->doc();
     Effect::createAndApply(PATTERN_ALONG_PATH, document, item);
     Effect* lpe = cast<SPLPEItem>(item)->getCurrentLPE();
     static_cast<LPEPatternAlongPath*>(lpe)->pattern.set_new_value(newpath, true);
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double scale = prefs->getDouble("/live_effects/skeletal/width", 1);
     if (!scale) {
         scale = 1;
     }
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << scale;
     lpe->getRepr()->setAttribute("prop_scale", os.str());
 }
@@ -172,7 +172,7 @@ void spdc_apply_style(SPObject* obj) {
 }
 
 static void spdc_apply_powerstroke_shape(const std::vector<Geom::Point>& points, FreehandBase* dc, SPItem* item) {
-    using namespace Inkscape::LivePathEffect;
+    using namespace Linea::LivePathEffect;
     SPDesktop* desktop = dc->getDesktop();
     SPDocument* document = desktop->getDocument();
     if (!document || !desktop) {
@@ -218,7 +218,7 @@ static void spdc_apply_powerstroke_shape(const std::vector<Geom::Point>& points,
 }
 
 static void spdc_apply_bend_shape(const gchar* svgd, FreehandBase* dc, SPItem* item) {
-    using namespace Inkscape::LivePathEffect;
+    using namespace Linea::LivePathEffect;
     if (is<SPUse>(item)) {
         return;
     }
@@ -242,7 +242,7 @@ static void spdc_apply_bend_shape(const gchar* svgd, FreehandBase* dc, SPItem* i
     if (!scale) {
         scale = 1;
     }
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << scale;
     lpe->getRepr()->setAttribute("prop_scale", os.str());
     lpe->getRepr()->setAttribute("scale_y_rel", "false");
@@ -256,7 +256,7 @@ static void spdc_apply_simplify(double threshold, FreehandBase* dc, SPItem* item
     if (!document || !desktop) {
         return;
     }
-    using namespace Inkscape::LivePathEffect;
+    using namespace Linea::LivePathEffect;
 
     Effect::createAndApply(SIMPLIFY, document, item);
     Effect* lpe = cast<SPLPEItem>(item)->getCurrentLPE();
@@ -273,7 +273,7 @@ static ShapeType previous_shape_type = NONE;
 
 static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item, const Geom::PathVector* curve,
                                                  bool is_bend) {
-    using namespace Inkscape::LivePathEffect;
+    using namespace Linea::LivePathEffect;
     auto prefs = Preferences::get();
 
     auto desktop = dc->getDesktop();
@@ -302,7 +302,7 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item,
                 shape = LAST_APPLIED;
             }
         }
-        Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+        Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
         if (is_bend && (shape == BEND_CLIPBOARD || (shape == LAST_APPLIED && previous_shape_type != CLIPBOARD)) &&
             cm->paste(desktop, true)) {
             bend_item = dc->selection->singleItem();
@@ -325,7 +325,7 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item,
 
         bool shape_applied = false;
         bool simplify = prefs->getInt(dc->getPrefsPath() + "/simplify", 0);
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         guint mode = prefs->getInt("/tools/freehand/pencil/freehand-mode", 0);
         if (simplify && mode != 2) {
             double tol = prefs->getDoubleLimited("/tools/freehand/pencil/tolerance", 10.0, 1.0, 100.0);
@@ -403,12 +403,12 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item,
             }
             case CLIPBOARD: {
                 // take shape from clipboard;
-                Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+                Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
                 if (cm->paste(desktop, true)) {
                     dc->selection->toCurves(true);
                     if (auto pasted_clipboard = dc->selection->singleItem()) {
-                        Inkscape::XML::Node* pasted_clipboard_root = pasted_clipboard->getRepr();
-                        Inkscape::XML::Node* path =
+                        Linea::XML::Node* pasted_clipboard_root = pasted_clipboard->getRepr();
+                        Linea::XML::Node* path =
                             sp_repr_lookup_name(pasted_clipboard_root, "svg:path", -1); // unlimited search depth
                         if (path != nullptr) {
                             const gchar* svgd = path->attribute("d").data();
@@ -437,7 +437,7 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item,
                     // If item is a SPRect, convert it to path first:
                     if (is<SPRect>(bend_item)) {
                         if (desktop) {
-                            Inkscape::Selection* sel = desktop->getSelection();
+                            Linea::Selection* sel = desktop->getSelection();
                             if (sel && !sel->isEmpty()) {
                                 sel->clear();
                                 sel->add(bend_item);
@@ -593,8 +593,8 @@ void spdc_endpoint_snap_rotation(ToolBase* tool, Geom::Point& p, const Geom::Poi
         m.snapprefs.setSnapEnabledGlobally(false);
     }
 
-    Inkscape::SnappedPoint dummy = m.constrainedAngularSnap(
-        Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE), std::optional<Geom::Point>(), o, snaps);
+    Linea::SnappedPoint dummy = m.constrainedAngularSnap(
+        Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_NODE_HANDLE), std::optional<Geom::Point>(), o, snaps);
     p = dummy.getPoint();
 
     if (snap_user_disabled) {
@@ -607,19 +607,19 @@ void spdc_endpoint_snap_rotation(ToolBase* tool, Geom::Point& p, const Geom::Poi
 void spdc_endpoint_snap_free(ToolBase* tool, Geom::Point& p, std::optional<Geom::Point>& start_of_line) {
     const SPDesktop* dt = tool->getDesktop();
     SnapManager& m = dt->getNamedView()->snap_manager;
-    Inkscape::Selection* selection = dt->getSelection();
+    Linea::Selection* selection = dt->getSelection();
 
     // selection->singleItem() is the item that is currently being drawn. This item will not be snapped to (to avoid
     // self-snapping)
     // TODO: Allow snapping to the stationary parts of the item, and only ignore the last segment
 
     m.setup(dt, true, selection->singleItem());
-    Inkscape::SnapCandidatePoint scp(p, Inkscape::SNAPSOURCE_NODE_HANDLE);
+    Linea::SnapCandidatePoint scp(p, Linea::SNAPSOURCE_NODE_HANDLE);
     if (start_of_line) {
         scp.addOrigin(*start_of_line);
     }
 
-    Inkscape::SnappedPoint sp = m.freeSnap(scp);
+    Linea::SnappedPoint sp = m.freeSnap(scp);
     p = sp.getPoint();
 
     m.unSetup();
@@ -627,7 +627,7 @@ void spdc_endpoint_snap_free(ToolBase* tool, Geom::Point& p, std::optional<Geom:
 
 void spdc_concat_colors_and_flush(FreehandBase* dc, bool forceclosed) {
     // Concat RBG
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     // Green
     auto c = std::make_shared<Geom::PathVector>();
@@ -654,7 +654,7 @@ void spdc_concat_colors_and_flush(FreehandBase* dc, bool forceclosed) {
     if ((forceclosed && (!dc->sa || (dc->sa && dc->sa->curve->empty()))) ||
         (dc->green_anchor && dc->green_anchor->active)) {
         // We hit green anchor, closing Green-Blue-Red
-        dc->getDesktop()->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Path is closed."));
+        dc->getDesktop()->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Path is closed."));
         closepath_current(c->back());
         // Closed path, just flush
         spdc_flush_white(dc, std::move(c));
@@ -664,7 +664,7 @@ void spdc_concat_colors_and_flush(FreehandBase* dc, bool forceclosed) {
     // Step B - both start and end anchored to same curve
     if (dc->sa && dc->ea && dc->sa->curve == dc->ea->curve && (dc->sa != dc->ea || is_closed(*dc->sa->curve))) {
         // We hit bot start and end of single curve, closing paths
-        dc->getDesktop()->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Closing path."));
+        dc->getDesktop()->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Closing path."));
         pathvector_append_continuous(*dc->sa_overwrited, *c);
         closepath_current(dc->sa_overwrited->back());
         if (!dc->white_curves.empty()) {
@@ -709,7 +709,7 @@ void spdc_concat_colors_and_flush(FreehandBase* dc, bool forceclosed) {
             pathvector_append_continuous(*c, *e);
         }
     if (forceclosed) {
-        dc->getDesktop()->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Path is closed."));
+        dc->getDesktop()->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Path is closed."));
         closepath_current(c->back());
     }
     spdc_flush_white(dc, std::move(c));
@@ -738,7 +738,7 @@ static void spdc_flush_white(FreehandBase* dc, std::shared_ptr<Geom::PathVector>
 
     SPDesktop* desktop = dc->getDesktop();
     SPDocument* doc = desktop->getDocument();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // Now we have to go back to item coordinates at last
     *c *= dc->white_item ? dc->white_item->dt2i_affine() : desktop->dt2doc();
@@ -747,7 +747,7 @@ static void spdc_flush_white(FreehandBase* dc, std::shared_ptr<Geom::PathVector>
         // We actually have something to write
 
         bool has_lpe = false;
-        Inkscape::XML::Node* repr;
+        Linea::XML::Node* repr;
 
         if (dc->white_item) {
             repr = dc->white_item->getRepr();
@@ -768,14 +768,14 @@ static void spdc_flush_white(FreehandBase* dc, std::shared_ptr<Geom::PathVector>
         if (SP_IS_PENCIL_CONTEXT(dc) && dc->tablet_enabled) {
             if (!dc->white_item) {
                 dc->white_item = cast<SPItem>(layer->appendChildRepr(repr));
-                Inkscape::GC::release(repr);
+                Linea::GC::release(repr);
             }
             spdc_check_for_and_apply_waiting_LPE(dc, dc->white_item, c.get(), false);
         }
         if (!dc->white_item) {
             // Attach repr
             auto item = cast<SPItem>(layer->appendChildRepr(repr));
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
             dc->white_item = item;
             // Apply bend and non-bend affects separately, since they need different transforms
             spdc_check_for_and_apply_waiting_LPE(dc, item, c.get(), true);
@@ -854,13 +854,13 @@ void spdc_create_single_dot(ToolBase* tool, const Geom::Point& pt, const char* p
     Glib::ustring tool_path = path;
 
     SPDesktop* desktop = tool->getDesktop();
-    Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
-    Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+    Linea::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+    Linea::XML::Node* repr = xml_doc->createElement("svg:path");
     repr->setAttribute("sodipodi:type", "arc");
     auto layer = tool->currentLayer();
     auto item = cast<SPItem>(layer->appendChildRepr(repr));
     item->transform = layer->i2doc_affine().inverse();
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     // apply the tool's current style
     desktop->applyCurrentOrToolStyle(repr, path, false);
@@ -924,8 +924,8 @@ void spdc_create_single_dot(ToolBase* tool, const Geom::Point& pt, const char* p
 
     desktop->getSelection()->set(item);
 
-    desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Creating single dot"));
+    desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Creating single dot"));
     DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Create single dot"), "");
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_DIALOG_H__
-#define INKSCAPE_EXTENSION_DIALOG_H__
+#ifndef LINEA_EXTENSION_DIALOG_H__
+#define LINEA_EXTENSION_DIALOG_H__
 
 #include <memory>
 #include <glibmm/ustring.h>
@@ -22,7 +22,7 @@ class QPushButton;
 class QCheckBox;
 class QTimer;
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 class Effect;
 class ExecutionEnv;
@@ -85,6 +85,6 @@ public:
     int run();
 };
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
-#endif /* INKSCAPE_EXTENSION_DIALOG_H__ */
+#endif /* LINEA_EXTENSION_DIALOG_H__ */

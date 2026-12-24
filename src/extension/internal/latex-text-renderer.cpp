@@ -44,7 +44,7 @@
 #include "text-editing.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -100,8 +100,8 @@ bool LaTeXTextRenderer::setTargetFile(const gchar* filename) {
         _filename = g_path_get_basename(filename);
 
         gchar* filename_ext = g_strdup_printf("%s_tex", filename);
-        Inkscape::IO::dump_fopen_call(filename_ext, "K");
-        FILE* osf = Inkscape::IO::fopen_utf8name(filename_ext, "w+");
+        Linea::IO::dump_fopen_call(filename_ext, "K");
+        FILE* osf = Linea::IO::fopen_utf8name(filename_ext, "w+");
         if (!osf) {
             fprintf(stderr, "inkscape: fopen(%s): %s\n", filename_ext, strerror(errno));
             g_free(filename_ext);
@@ -253,7 +253,7 @@ void LaTeXTextRenderer::sp_text_render(SPText* textobj) {
                   "report the issue.");
     }
 
-    Inkscape::Colors::Color color = Inkscape::Colors::Color::black(); // default to full opacity black
+    Linea::Colors::Color color = Linea::Colors::Color::black(); // default to full opacity black
     if (style->fill.set && style->fill.isColor()) {
         color = style->fill.getColor();
         color.addOpacity(style->fill_opacity.asDouble());
@@ -280,7 +280,7 @@ void LaTeXTextRenderer::sp_text_render(SPText* textobj) {
     }
 
     // write to LaTeX
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os.setf(std::ios::fixed); // don't use scientific notation
 
     os << "    \\put(" << anchor[Geom::X] << "," << anchor[Geom::Y] << "){";
@@ -301,9 +301,9 @@ void LaTeXTextRenderer::sp_text_render(SPText* textobj) {
 
     // Walk through all spans in the text object.
     // Write span strings to LaTeX, associated with font weight and style.
-    const Inkscape::Text::Layout& layout = *(te_get_layout(textobj));
-    for (Inkscape::Text::Layout::iterator li = layout.begin(), le = layout.end(); li != le; li.nextStartOfSpan()) {
-        Inkscape::Text::Layout::iterator ln = li;
+    const Linea::Text::Layout& layout = *(te_get_layout(textobj));
+    for (Linea::Text::Layout::iterator li = layout.begin(), le = layout.end(); li != le; li.nextStartOfSpan()) {
+        Linea::Text::Layout::iterator ln = li;
         ln.nextStartOfSpan();
         Glib::ustring uspanstr = sp_te_get_string_multiline(textobj, li, ln);
 
@@ -414,15 +414,15 @@ void LaTeXTextRenderer::sp_flowtext_render(SPFlowtext* flowtext) {
     const gchar* alignment = "[lt]";
     const gchar* justification = "";
     switch (flowtext->layout.paragraphAlignment(flowtext->layout.begin())) {
-        case Inkscape::Text::Layout::LEFT:
+        case Linea::Text::Layout::LEFT:
             justification = "\\raggedright ";
             break;
-        case Inkscape::Text::Layout::RIGHT:
+        case Linea::Text::Layout::RIGHT:
             justification = "\\raggedleft ";
             break;
-        case Inkscape::Text::Layout::CENTER:
+        case Linea::Text::Layout::CENTER:
             justification = "\\centering ";
-        case Inkscape::Text::Layout::FULL:
+        case Linea::Text::Layout::FULL:
         default:
             // no need to add LaTeX code for standard justified output :)
             break;
@@ -459,7 +459,7 @@ void LaTeXTextRenderer::sp_flowtext_render(SPFlowtext* flowtext) {
     bool has_rotation = !Geom::are_near(degrees, 0.);
 
     // write to LaTeX
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os.setf(std::ios::fixed); // don't use scientific notation
 
     os << "    \\put(" << pos[Geom::X] << "," << pos[Geom::Y] << "){";
@@ -480,8 +480,8 @@ void LaTeXTextRenderer::sp_flowtext_render(SPFlowtext* flowtext) {
 
     // Walk through all spans in the text object.
     // Write span strings to LaTeX, associated with font weight and style.
-    const Inkscape::Text::Layout& layout = *(te_get_layout(flowtext));
-    for (Inkscape::Text::Layout::iterator li = layout.begin(), le = layout.end(); li != le; li.nextStartOfSpan()) {
+    const Linea::Text::Layout& layout = *(te_get_layout(flowtext));
+    for (Linea::Text::Layout::iterator li = layout.begin(), le = layout.end(); li != le; li.nextStartOfSpan()) {
         const SPStyle& spanstyle = *(sp_te_style_at_position(flowtext, li));
         bool is_bold = false, is_italic = false, is_oblique = false, is_superscript = false, is_subscript = false;
 
@@ -513,7 +513,7 @@ void LaTeXTextRenderer::sp_flowtext_render(SPFlowtext* flowtext) {
             os << "\\textsubscript{";
         }
 
-        Inkscape::Text::Layout::iterator ln = li;
+        Linea::Text::Layout::iterator ln = li;
         ln.nextStartOfSpan();
         Glib::ustring uspanstr = sp_te_get_string_multiline(flowtext, li, ln);
         const gchar* spanstr = uspanstr.c_str();
@@ -601,7 +601,7 @@ void LaTeXTextRenderer::renderItem(SPItem* item) {
 }
 
 void LaTeXTextRenderer::writeGraphicPage() {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os.setf(std::ios::fixed); // no scientific notation
 
     // strip pathname, as it is probably desired. Having a specific path in the TeX file is not convenient.
@@ -628,12 +628,12 @@ bool LaTeXTextRenderer::setupDocument(SPDocument* doc, SPItem* base) {
     push_transform(Geom::Translate(-d.corner(3)) * Geom::Scale(scale, -scale));
 
     // write the info to LaTeX
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os.setf(std::ios::fixed); // no scientific notation
 
     // scaling of the image when including it in LaTeX
     os << "  \\ifx\\svgwidth\\undefined%\n";
-    os << "    \\setlength{\\unitlength}{" << Inkscape::Util::Quantity::convert(d.width(), "px", "pt")
+    os << "    \\setlength{\\unitlength}{" << Linea::Util::Quantity::convert(d.width(), "px", "pt")
        << "bp}%\n"; // note: 'bp' is the Postscript pt unit in LaTeX, see LP bug #792384
     os << "    \\ifx\\svgscale\\undefined%\n";
     os << "      \\relax%\n";
@@ -680,4 +680,4 @@ void LaTeXTextRenderer::pop_transform() {
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */

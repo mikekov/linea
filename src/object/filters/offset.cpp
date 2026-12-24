@@ -25,7 +25,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -33,9 +33,9 @@ class FilterPrimitive;
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeOffset::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeOffset::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::DX);
@@ -45,7 +45,7 @@ void SPFeOffset::build(SPDocument* document, Inkscape::XML::Node* repr) {
 void SPFeOffset::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::DX: {
-            double read_num = value ? Inkscape::Util::read_number(value) : 0.0;
+            double read_num = value ? Linea::Util::read_number(value) : 0.0;
             if (read_num != dx) {
                 dx = read_num;
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -53,7 +53,7 @@ void SPFeOffset::set(SPAttr key, const char* value) {
             break;
         }
         case SPAttr::DY: {
-            double read_num = value ? Inkscape::Util::read_number(value) : 0.0;
+            double read_num = value ? Linea::Util::read_number(value) : 0.0;
             if (read_num != dy) {
                 dy = read_num;
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -66,8 +66,8 @@ void SPFeOffset::set(SPAttr key, const char* value) {
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeOffset::build_renderer(Inkscape::DrawingItem*) const {
-    auto offset = std::make_unique<Inkscape::Filters::FilterOffset>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeOffset::build_renderer(Linea::DrawingItem*) const {
+    auto offset = std::make_unique<Linea::Filters::FilterOffset>();
     build_renderer_common(offset.get());
 
     offset->set_dx(dx);

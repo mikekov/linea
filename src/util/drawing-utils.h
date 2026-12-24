@@ -8,7 +8,7 @@
 #include <QPainterPath>
 #include <2geom/rect.h>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 // create a rectangular path with rounded corners
 Geom::Rect rounded_rectangle(const Cairo::RefPtr<Cairo::Context>& ctx, const Geom::Rect& rect, double radius);
@@ -44,4 +44,4 @@ std::optional<Gdk::RGBA> lookup_border_color(Glib::RefPtr<Gtk::StyleContext>& st
 // draw a circular marker indicating the selected point in a color wheel or similar location
 void draw_point_indicator(const Cairo::RefPtr<Cairo::Context>& ctx, const Geom::Point& point, double size = 8.0);
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

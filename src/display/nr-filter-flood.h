@@ -17,7 +17,7 @@
 
 #include "display/nr-filter-primitive.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterFlood : public FilterPrimitive {
@@ -39,6 +39,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_FLOOD_H

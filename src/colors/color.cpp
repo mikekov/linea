@@ -20,7 +20,7 @@
 #include "spaces/base.h"
 #include "spaces/components.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 namespace {
 
 template <typename T>
@@ -708,4 +708,4 @@ void Color::_color_mutate_inplace(const Color& other, unsigned int pin, Func fun
     }
 }
 
-}; // namespace Inkscape::Colors
+}; // namespace Linea::Colors

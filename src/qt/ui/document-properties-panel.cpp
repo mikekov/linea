@@ -324,7 +324,7 @@ void DocumentPropertiesPanel::onSelectionChanged() {
 
     // The first root-level <style> element is what the virtual Styles node
     // edits — selecting it shows the same panel.
-    if (auto obj = _selection->single(); obj && obj->getRepr() == Inkscape::Css::first_style_element(_document)) {
+    if (auto obj = _selection->single(); obj && obj->getRepr() == Linea::Css::first_style_element(_document)) {
         _desktop->setSelectedVirtualNode(Linea::UI::VirtualNodeType::Styles);
         showStyles(_document);
         return;

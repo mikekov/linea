@@ -19,8 +19,8 @@
 #include <src/object/sp-lpe-item.h>
 #include <testfiles/lpespaths-test.h>
 
-using namespace Inkscape;
-using namespace Inkscape::LivePathEffect;
+using namespace Linea;
+using namespace Linea::LivePathEffect;
 using namespace std::literals;
 
 class LPETest : public LPESPathsTest {

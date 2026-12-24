@@ -62,7 +62,7 @@
  */
 static cairo_user_data_key_t ink_color_interpolation_key;
 
-namespace Inkscape {
+namespace Linea {
 
 /* The class below implement the following hack:
  *
@@ -102,7 +102,7 @@ Pixbuf::Pixbuf(QImage image)
     : _image(image.convertToFormat(QImage::Format_RGBA8888))
     , _pixel_format(PF_RGBA8888) {}
 
-Pixbuf::Pixbuf(const Inkscape::Pixbuf& other)
+Pixbuf::Pixbuf(const Linea::Pixbuf& other)
     : _image(other._image.copy())
     , _mime_data(other._mime_data)
     , _mime_type(other._mime_type)
@@ -273,8 +273,8 @@ Pixbuf *Pixbuf::create_from_buffer(gchar *&&data, gsize len, double svgdpi, std:
                 }
 
                 // Get the size of the document
-                Inkscape::Util::Quantity svgWidth = svgDoc->getWidth();
-                Inkscape::Util::Quantity svgHeight = svgDoc->getHeight();
+                Linea::Util::Quantity svgWidth = svgDoc->getWidth();
+                Linea::Util::Quantity svgHeight = svgDoc->getHeight();
                 // Limit the size of the document to 100 inches square
                 const double svgWidth_px = std::min(svgWidth.value("px"), dpi * 100);
                 const double svgHeight_px = std::min(svgHeight.value("px"), dpi * 100);
@@ -600,7 +600,7 @@ void Pixbuf::ensure_pixbuf(GdkPixbuf *pb)
 }
 #endif
 
-} // namespace Inkscape
+} // namespace Linea
 
 /*
  * Can be called recursively.
@@ -879,7 +879,7 @@ void copy_cairo_surface_ci(cairo_surface_t* in, cairo_surface_t* out) {
                                 cairo_surface_get_user_data(in, &ink_color_interpolation_key), nullptr);
 }
 
-namespace Colors = Inkscape::Colors;
+namespace Colors = Linea::Colors;
 
 /**
  * Set the source color of the Cairo context.
@@ -1273,7 +1273,7 @@ static void convert_surface_channels_in_place(cairo_surface_t* surface, const Ch
     auto const base = cairo_image_surface_get_data(surface);
     const uint8_t* lookup = table.data();
 
-    const auto pool = Inkscape::get_global_dispatch_pool();
+    const auto pool = Linea::get_global_dispatch_pool();
     pool->dispatch_threshold(height, (width * height) > POOL_THRESHOLD, [&](int y, int) {
         auto row = reinterpret_cast<uint32_t*>(base + y * stride);
         for (int x = 0; x < width; ++x) {
@@ -1448,7 +1448,7 @@ Cairo::RefPtr<Cairo::Pattern> ink_cairo_pattern_create_checkerboard(guint32 rgba
     if (!use_alpha) {
         color_a.enableOpacity(false);
     }
-    auto color_b = Inkscape::Colors::make_contrasted_color(color_a, 1.0);
+    auto color_b = Linea::Colors::make_contrasted_color(color_a, 1.0);
     // Once the second color is generated, the original doesn't need alpha
     color_a.enableOpacity(false);
     return create_checkerboard_pattern(color_a.toRGBA(), color_b.toRGBA(), size);
@@ -1550,7 +1550,7 @@ void ink_cairo_draw_drop_shadow(const Cairo::RefPtr<Cairo::Context>& ctx, const 
  * without allocating extra memory.
  *
  * This function is intended mainly for creating previews displayed by GTK.
- * For loading images for display on the canvas, use the Inkscape::Pixbuf object.
+ * For loading images for display on the canvas, use the Linea::Pixbuf object.
  *
  * The returned GdkPixbuf takes ownership of the passed surface reference,
  * so it should NOT be freed after calling this function.

@@ -4,7 +4,7 @@
 
 #include <cassert>
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 Synchronizer::Synchronizer() {
     /* GTK-specific start
@@ -97,4 +97,4 @@ void Synchronizer::process_slots(std::unique_lock<std::mutex>& lock) const {
     }
 }
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

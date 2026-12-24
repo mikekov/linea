@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_ICON_NAMES_H
-#define SEEN_INKSCAPE_ICON_NAMES_H
+#ifndef SEEN_LINEA_ICON_NAMES_H
+#define SEEN_LINEA_ICON_NAMES_H
 
 /** @brief Icon name annotation.
  * Use this macro to mark strings which are used as icon names.
@@ -18,4 +18,4 @@
  * used by Inkscape. */
 #define INKSCAPE_ICON(icon) icon
 
-#endif /* ifdef SEEN_INKSCAPE_ICON_NAMES_H */
+#endif /* ifdef SEEN_LINEA_ICON_NAMES_H */

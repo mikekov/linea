@@ -19,7 +19,7 @@
 #include "object/sp-item.h"
 #include "object/sp-rect.h"
 
-class VisualBoundsTest : public Inkscape::TestWithSvgObjectPairs
+class VisualBoundsTest : public Linea::TestWithSvgObjectPairs
 {
 public:
     VisualBoundsTest()

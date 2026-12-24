@@ -38,7 +38,7 @@ SPFilterPrimitive::SPFilterPrimitive() {
 
 SPFilterPrimitive::~SPFilterPrimitive() = default;
 
-void SPFilterPrimitive::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFilterPrimitive::build(SPDocument* document, Linea::XML::Node* repr) {
     readAttr(SPAttr::STYLE); // struct not derived from SPItem, we need to do this ourselves.
     readAttr(SPAttr::IN_);
     readAttr(SPAttr::RESULT);
@@ -57,13 +57,13 @@ void SPFilterPrimitive::release() {
 void SPFilterPrimitive::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::IN_:
-            if (Inkscape::Util::assign(in_name, value)) {
+            if (Linea::Util::assign(in_name, value)) {
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
                 invalidate_parent_slots();
             }
             break;
         case SPAttr::RESULT:
-            if (Inkscape::Util::assign(out_name, value)) {
+            if (Linea::Util::assign(out_name, value)) {
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
                 invalidate_parent_slots();
             }
@@ -100,13 +100,13 @@ void SPFilterPrimitive::update(SPCtx* ctx, unsigned flags) {
     }
 }
 
-Inkscape::XML::Node* SPFilterPrimitive::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPFilterPrimitive::write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) {
     if (!repr) {
         repr = getRepr()->duplicate(doc);
     }
 
-    repr->setAttributeOrRemoveIfEmpty("in", Inkscape::Util::to_cstr(in_name));
-    repr->setAttributeOrRemoveIfEmpty("result", Inkscape::Util::to_cstr(out_name));
+    repr->setAttributeOrRemoveIfEmpty("in", Linea::Util::to_cstr(in_name));
+    repr->setAttributeOrRemoveIfEmpty("result", Linea::Util::to_cstr(out_name));
 
     // Do we need to add x, y, width, height?
     SPObject::write(doc, repr, flags);
@@ -126,7 +126,7 @@ void SPFilterPrimitive::resolve_slots(SlotResolver& resolver) {
 }
 
 // Common initialization for filter primitives
-void SPFilterPrimitive::build_renderer_common(Inkscape::Filters::FilterPrimitive* primitive) const {
+void SPFilterPrimitive::build_renderer_common(Linea::Filters::FilterPrimitive* primitive) const {
     g_assert(primitive);
 
     primitive->set_input(in_slot);

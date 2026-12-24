@@ -28,7 +28,7 @@ void start_object_pick(SPDesktop* desktop, std::function<void(SPObject*)> on_pic
         set_active_tool(desktop, "Picker");
     }
 
-    auto tool = dynamic_cast<Inkscape::UI::Tools::ObjectPickerTool*>(desktop->getTool());
+    auto tool = dynamic_cast<Linea::UI::Tools::ObjectPickerTool*>(desktop->getTool());
     if (!tool) return;
 
     // Connection pair lives until a pick completes or the tool switches away.
@@ -89,7 +89,7 @@ QPushButton* create_object_picker_button(std::function<void(SPObject*)> on_picke
             set_active_tool(desktop, "Picker");
         }
 
-        auto tool = dynamic_cast<Inkscape::UI::Tools::ObjectPickerTool*>(desktop->getTool());
+        auto tool = dynamic_cast<Linea::UI::Tools::ObjectPickerTool*>(desktop->getTool());
         if (!tool) {
             btn->setChecked(false);
             return;

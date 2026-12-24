@@ -21,21 +21,21 @@ class SPFeColorMatrix final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    Inkscape::Filters::FilterColorMatrixType get_type() const { return type; }
+    Linea::Filters::FilterColorMatrixType get_type() const { return type; }
     const std::vector<double>& get_values() const { return values; }
     double get_value() const { return value; }
 
 private:
-    Inkscape::Filters::FilterColorMatrixType type = Inkscape::Filters::COLORMATRIX_MATRIX;
+    Linea::Filters::FilterColorMatrixType type = Linea::Filters::COLORMATRIX_MATRIX;
     double value = 0.0;
     std::vector<double> values;
     bool value_set = false;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_FECOLORMATRIX_H_SEEN

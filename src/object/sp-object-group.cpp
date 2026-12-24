@@ -24,34 +24,34 @@ SPObjectGroup::SPObjectGroup()
 
 SPObjectGroup::~SPObjectGroup() = default;
 
-void SPObjectGroup::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPObjectGroup::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObject::child_added(child, ref);
 
     this->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPObjectGroup::remove_child(Inkscape::XML::Node* child) {
+void SPObjectGroup::remove_child(Linea::XML::Node* child) {
     SPObject::remove_child(child);
 
     this->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPObjectGroup::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref,
-                                  Inkscape::XML::Node* new_ref) {
+void SPObjectGroup::order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref,
+                                  Linea::XML::Node* new_ref) {
     SPObject::order_changed(child, old_ref, new_ref);
 
     this->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-Inkscape::XML::Node* SPObjectGroup::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPObjectGroup::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (!repr) {
             repr = xml_doc->createElement("svg:g");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
         for (auto& child : children) {
-            Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
+            Linea::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
 
             if (crepr) {
                 l.push_back(crepr);
@@ -59,7 +59,7 @@ Inkscape::XML::Node* SPObjectGroup::write(Inkscape::XML::Document* xml_doc, Inks
         }
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {

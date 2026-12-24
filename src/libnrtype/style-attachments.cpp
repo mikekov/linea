@@ -5,7 +5,7 @@
 #include "object/sp-filter.h"
 #include "object/sp-paint-server.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 void StyleAttachments::attachFilter(DrawingText* item, SPFilter* filter, size_t slot) {
@@ -79,4 +79,4 @@ void StyleAttachments::PatternEntry::_removeAllItems() {
 }
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea

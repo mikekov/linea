@@ -25,7 +25,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -33,9 +33,9 @@ class FilterPrimitive;
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeDropShadow::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeDropShadow::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::DX);
@@ -48,7 +48,7 @@ void SPFeDropShadow::build(SPDocument* document, Inkscape::XML::Node* repr) {
 void SPFeDropShadow::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::DX: {
-            double read_num = value ? Inkscape::Util::read_number(value) : 2.0;
+            double read_num = value ? Linea::Util::read_number(value) : 2.0;
             if (read_num != dx) {
                 dx = read_num;
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -56,7 +56,7 @@ void SPFeDropShadow::set(SPAttr key, const char* value) {
             break;
         }
         case SPAttr::DY: {
-            double read_num = value ? Inkscape::Util::read_number(value) : 2.0;
+            double read_num = value ? Linea::Util::read_number(value) : 2.0;
             if (read_num != dy) {
                 dy = read_num;
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -78,12 +78,12 @@ void SPFeDropShadow::set(SPAttr key, const char* value) {
             break;
         }
         case SPAttr::FLOOD_COLOR: {
-            flood_color = Inkscape::Colors::Color::parse(value);
+            flood_color = Linea::Colors::Color::parse(value);
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
         case SPAttr::FLOOD_OPACITY: {
-            double read_num = value ? Inkscape::Util::read_number(value) : 1.0;
+            double read_num = value ? Linea::Util::read_number(value) : 1.0;
             if (read_num != flood_opacity) {
                 flood_opacity = read_num;
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -118,8 +118,8 @@ Geom::Rect SPFeDropShadow::calculate_region(const Geom::Rect& region) const {
     return expanded_region;
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDropShadow::build_renderer(Inkscape::DrawingItem*) const {
-    auto dropshadow = std::make_unique<Inkscape::Filters::FilterDropShadow>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeDropShadow::build_renderer(Linea::DrawingItem*) const {
+    auto dropshadow = std::make_unique<Linea::Filters::FilterDropShadow>();
     build_renderer_common(dropshadow.get());
 
     dropshadow->set_dx(dx);

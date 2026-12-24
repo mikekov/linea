@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_CONSTRUCTGRID_H
-#define INKSCAPE_LPE_CONSTRUCTGRID_H
+#ifndef LINEA_LPE_CONSTRUCTGRID_H
+#define LINEA_LPE_CONSTRUCTGRID_H
 
 /** \file
  * Implementation of the construct grid LPE, see lpe-constructgrid.cpp
@@ -18,7 +18,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEConstructGrid : public Effect {
@@ -37,6 +37,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_LPE_CONSTRUCTGRID_H
+#endif // LINEA_LPE_CONSTRUCTGRID_H

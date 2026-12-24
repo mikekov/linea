@@ -12,12 +12,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_FILLCONVERSION_H
-#define INKSCAPE_LPE_FILLCONVERSION_H
+#ifndef LINEA_LPE_FILLCONVERSION_H
+#define LINEA_LPE_FILLCONVERSION_H
 
 class SPShape;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 /**
  * Prepares a SPShape's fill and stroke for use in a path effect by setting
@@ -35,6 +35,6 @@ void lpe_shape_convert_stroke_and_fill(SPShape* shape);
  */
 void lpe_shape_revert_stroke_and_fill(SPShape* shape, double width);
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LPE_FILLCONVERSION_H
+#endif // LINEA_LPE_FILLCONVERSION_H

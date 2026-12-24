@@ -30,9 +30,9 @@
 
 class LineaWindow;
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Gio {
 class File;
@@ -52,7 +52,7 @@ class Registry;
  *   - Windows:    unique_ptr in _windows vector.
  *
  * Delegates raw-pointer tracking (for legacy INKSCAPE macro consumers) to
- * Inkscape::Application via add_document / remove_document / add_desktop /
+ * Linea::Application via add_document / remove_document / add_desktop /
  * remove_desktop / activate_desktop.
  */
 class LineaApplication : public QObject {
@@ -78,10 +78,10 @@ public:
     SPDocument* get_active_document() const { return _active_document; }
     void set_active_document(SPDocument* document) { _active_document = document; }
 
-    Inkscape::Selection* get_active_selection() const {
+    Linea::Selection* get_active_selection() const {
         return _active_desktop ? _active_desktop->getSelection() : nullptr;
     }
-    // void set_active_selection(Inkscape::Selection* sel) { _active_selection = sel; }
+    // void set_active_selection(Linea::Selection* sel) { _active_selection = sel; }
 
     SPDesktop* get_active_desktop() const { return _active_desktop; }
     void set_active_desktop(SPDesktop* desktop);
@@ -210,7 +210,7 @@ private:
     LineaWindow* _active_window = nullptr;
 };
 
-/// Convenience macro — analogous to INKSCAPE for Inkscape::Application.
+/// Convenience macro — analogous to INKSCAPE for Linea::Application.
 #define LINEA_APP (LineaApplication::instance())
 
 #endif // LINEA_APPLICATION_H

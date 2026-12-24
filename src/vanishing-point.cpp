@@ -31,7 +31,7 @@
 #include "ui/shape-editor.h"
 #include "ui/tools/tool-base.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 namespace Box3D {
 
@@ -41,14 +41,14 @@ namespace Box3D {
 // absolute distance between gradient points for them to become a single dragger when the drag is created:
 #define MERGE_DIST 0.1
 
-static void vp_drag_sel_changed(Inkscape::Selection* /*selection*/, gpointer data) {
+static void vp_drag_sel_changed(Linea::Selection* /*selection*/, gpointer data) {
     VPDrag* drag = (VPDrag*)data;
     drag->updateDraggers();
     drag->updateLines();
     drag->updateBoxReprs();
 }
 
-static void vp_drag_sel_modified(Inkscape::Selection* /*selection*/, guint /*flags*/, gpointer data) {
+static void vp_drag_sel_modified(Linea::Selection* /*selection*/, guint /*flags*/, gpointer data) {
     VPDrag* drag = (VPDrag*)data;
     drag->updateLines();
     // drag->updateBoxReprs();
@@ -167,7 +167,7 @@ static void vp_knot_moved_handler(SPKnot* knot, const Geom::Point& ppointer, gui
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     auto& m = desktop->getNamedView()->snap_manager;
     m.setup(desktop);
-    Inkscape::SnappedPoint s = m.freeSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_OTHER_HANDLE));
+    Linea::SnappedPoint s = m.freeSnap(Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_OTHER_HANDLE));
     m.unSetup();
     if (s.getSnapped()) {
         p = s.getPoint();
@@ -229,7 +229,7 @@ void VanishingPoint::set_pos(const Proj::Pt2& pt) {
     _persp->perspective_impl->tmat.set_image_pt(_axis, pt);
 }
 
-std::unordered_set<SPBox3D*> VanishingPoint::selectedBoxes(Inkscape::Selection* sel) {
+std::unordered_set<SPBox3D*> VanishingPoint::selectedBoxes(Linea::Selection* sel) {
     std::unordered_set<SPBox3D*> sel_boxes;
     auto itemlist = sel->items();
     for (auto item : itemlist) {
@@ -250,7 +250,7 @@ VPDragger::VPDragger(VPDrag* parent, Geom::Point p, VanishingPoint& vp)
     , vps() {
     if (vp.is_finite()) {
         // create the knot
-        this->knot = new SPKnot(SP_ACTIVE_DESKTOP, "", Inkscape::CANVAS_ITEM_CTRL_TYPE_VP, "CanvasItemCtrl:VPDragger");
+        this->knot = new SPKnot(SP_ACTIVE_DESKTOP, "", Linea::CANVAS_ITEM_CTRL_TYPE_VP, "CanvasItemCtrl:VPDragger");
         this->knot->updateCtrl();
 
         // move knot to the given point
@@ -356,7 +356,7 @@ std::set<VanishingPoint*> VPDragger::VPsOfSelectedBoxes() {
     std::set<VanishingPoint*> sel_vps;
     VanishingPoint* vp;
     // FIXME: Should we take the selection from the parent VPDrag? I guess it shouldn't make a difference.
-    Inkscape::Selection* sel = SP_ACTIVE_DESKTOP->getSelection();
+    Linea::Selection* sel = SP_ACTIVE_DESKTOP->getSelection();
     auto itemlist = sel->items();
     for (auto item : itemlist) {
         auto box = cast<SPBox3D>(item);
@@ -581,17 +581,17 @@ void VPDrag::updateBoxDisplays() {
 void VPDrag::drawLinesForFace(const SPBox3D* box,
                               Proj::Axis axis) //, guint corner1, guint corner2, guint corner3, guint corner4)
 {
-    Inkscape::CanvasItemColor type = Inkscape::CANVAS_ITEM_PRIMARY;
+    Linea::CanvasItemColor type = Linea::CANVAS_ITEM_PRIMARY;
     switch (axis) {
         // TODO: Make color selectable by user
         case Proj::X:
-            type = Inkscape::CANVAS_ITEM_SECONDARY;
+            type = Linea::CANVAS_ITEM_SECONDARY;
             break;
         case Proj::Y:
-            type = Inkscape::CANVAS_ITEM_PRIMARY;
+            type = Linea::CANVAS_ITEM_PRIMARY;
             break;
         case Proj::Z:
-            type = Inkscape::CANVAS_ITEM_TERTIARY;
+            type = Linea::CANVAS_ITEM_TERTIARY;
             ;
             break;
         default:
@@ -679,8 +679,8 @@ void VPDrag::swap_perspectives_of_VPs(Persp3D* persp2, Persp3D* persp1) {
     }
 }
 
-void VPDrag::addCurve(const Geom::Point& p1, const Geom::Point& p2, Inkscape::CanvasItemColor color) {
-    auto item_curve = new Inkscape::CanvasItemCurve(SP_ACTIVE_DESKTOP->getCanvasControls(), p1, p2);
+void VPDrag::addCurve(const Geom::Point& p1, const Geom::Point& p2, Linea::CanvasItemColor color) {
+    auto item_curve = new Linea::CanvasItemCurve(SP_ACTIVE_DESKTOP->getCanvasControls(), p1, p2);
     item_curve->set_name("3DBoxCurve");
     item_curve->set_stroke(color);
     item_curves.emplace_back(item_curve);

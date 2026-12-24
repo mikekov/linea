@@ -24,9 +24,9 @@
 #include "extension/internal/rvng-import-dialog.h"
 #include "extension/system.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-std::unique_ptr<SPDocument> VsdInput::open(Inkscape::Extension::Input*, const char* uri, bool) {
+std::unique_ptr<SPDocument> VsdInput::open(Linea::Extension::Input*, const char* uri, bool) {
     return rvng_open(uri, libvisio::VisioDocument::isSupported, libvisio::VisioDocument::parse);
 }
 
@@ -35,7 +35,7 @@ std::unique_ptr<SPDocument> VsdInput::open(Inkscape::Extension::Input*, const ch
 void VsdInput::init() {
     // clang-format off
     /* VSD */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("VSD Input") "</name>\n"
             "<id>org.inkscape.input.vsd</id>\n"
@@ -47,7 +47,7 @@ void VsdInput::init() {
             "</input>\n"
         "</inkscape-extension>", std::make_unique<VsdInput>());
     /* VDX */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("VDX Input") "</name>\n"
             "<id>org.inkscape.input.vdx</id>\n"
@@ -59,7 +59,7 @@ void VsdInput::init() {
             "</input>\n"
         "</inkscape-extension>", std::make_unique<VsdInput>());
     /* VSDM */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("VSDM Input") "</name>\n"
             "<id>org.inkscape.input.vsdm</id>\n"
@@ -71,7 +71,7 @@ void VsdInput::init() {
             "</input>\n"
         "</inkscape-extension>", std::make_unique<VsdInput>());
     /* VSDX */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("VSDX Input") "</name>\n"
             "<id>org.inkscape.input.vsdx</id>\n"
@@ -85,4 +85,4 @@ void VsdInput::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

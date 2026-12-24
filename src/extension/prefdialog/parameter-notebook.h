@@ -22,7 +22,7 @@
 
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Extension;
@@ -40,7 +40,7 @@ private:
         friend class ParamNotebook;
 
     public:
-        ParamNotebookPage(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+        ParamNotebookPage(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
 
         QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
@@ -49,7 +49,7 @@ private:
     }; /* class ParamNotebookPage */
 
 public:
-    ParamNotebook(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    ParamNotebook(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
 
     QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
@@ -62,6 +62,6 @@ public:
 }; /* class ParamNotebook */
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* INK_EXTENSION_PARAMNOTEBOOK_H_SEEN */

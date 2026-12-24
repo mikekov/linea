@@ -20,7 +20,7 @@
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterDropShadow : public FilterPrimitive {
@@ -60,6 +60,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_DROPSHADOW_H

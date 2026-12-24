@@ -29,7 +29,7 @@ class SPMask;
 class SPHatchPath;
 class SPPage;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -73,6 +73,6 @@ void calculatePreserveAspectRatio(unsigned int aspect_align, unsigned int aspect
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 #endif /* !EXTENSION_INTERNAL_CAIRO_RENDERER_H_SEEN */

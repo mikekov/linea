@@ -2,8 +2,8 @@
 /** @file
  * Hand-rolled LLVM-style RTTI system for class hierarchies where dynamic_cast isn't fast enough.
  */
-#ifndef INKSCAPE_UTIL_CAST_H
-#define INKSCAPE_UTIL_CAST_H
+#ifndef LINEA_UTIL_CAST_H
+#define LINEA_UTIL_CAST_H
 
 #include <type_traits>
 
@@ -95,4 +95,4 @@ inline constexpr auto cast = []<typename S>(S* s) {
     }
 };
 
-#endif // INKSCAPE_UTIL_CAST_H
+#endif // LINEA_UTIL_CAST_H

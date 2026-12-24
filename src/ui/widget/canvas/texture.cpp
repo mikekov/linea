@@ -2,7 +2,7 @@
 
 #include "texture.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 static bool have_gltexstorage() {
     static const bool result = epoxy_gl_version() >= 42 || epoxy_has_gl_extension("GL_ARB_texture_storage");
@@ -41,4 +41,4 @@ void Texture::invalidate() {
     }
 }
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

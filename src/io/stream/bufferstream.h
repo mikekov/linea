@@ -23,7 +23,7 @@
 
 #include "inkscapestream.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace IO {
 
 // #########################################################################
@@ -75,6 +75,6 @@ private:
 }; // class BufferOutputStream
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_BUFFERSTREAM_H

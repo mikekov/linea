@@ -17,7 +17,7 @@
 #include "display/nr-filter-types.h"
 #include "display/nr-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 struct Displace {
@@ -144,4 +144,4 @@ double FilterDisplacementMap::complexity(const Geom::Affine&) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

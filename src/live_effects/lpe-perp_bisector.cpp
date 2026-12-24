@@ -23,7 +23,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 namespace PB {
 
@@ -143,19 +143,19 @@ LPEPerpBisector::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pw
 
 void LPEPerpBisector::addKnotHolderEntities(KnotHolder* knotholder, SPDesktop* desktop,
                                             SPItem* item){{KnotHolderEntity* e = new PB::KnotHolderEntityLeftEnd(this);
-e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PerpBisectorLeftEnd",
+e->create(desktop, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PerpBisectorLeftEnd",
           _("Adjust the \"left\" end of the bisector"));
 knotholder->add(e);
 } // namespace LivePathEffect
 {
     KnotHolderEntity* e = new PB::KnotHolderEntityRightEnd(this);
-    e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PerpBisectorRightEnd",
+    e->create(desktop, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PerpBisectorRightEnd",
               _("Adjust the \"right\" end of the bisector"));
     knotholder->add(e);
 }
-}; // namespace Inkscape
+}; // namespace Linea
 
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

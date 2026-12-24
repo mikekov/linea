@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LayerManager
+ * Linea::LayerManager
  *
  * Owned by the Desktop, this manager tracks layer objects as
  * distinct entities from groups, providing a comprehensive set
@@ -37,12 +37,12 @@
 #include "util-string/ustring-format.h"
 #include "xml/node-observer.h"
 
-namespace Inkscape {
+namespace Linea {
 
 LayerManager::LayerManager(SPDesktop* desktop)
     : _desktop(desktop)
     , _document(nullptr) {
-    _layer_hierarchy = std::make_unique<Inkscape::ObjectHierarchy>(nullptr);
+    _layer_hierarchy = std::make_unique<Linea::ObjectHierarchy>(nullptr);
     _activate_connection = _layer_hierarchy->connectAdded(sigc::mem_fun(*this, &LayerManager::_layer_activated));
     _deactivate_connection = _layer_hierarchy->connectRemoved(sigc::mem_fun(*this, &LayerManager::_layer_deactivated));
     _layer_connection = _layer_hierarchy->connectChanged(sigc::mem_fun(*this, &LayerManager::_selectedLayerChanged));
@@ -145,7 +145,7 @@ Glib::ustring LayerManager::getNextLayerName(SPObject* obj, const gchar* label) 
     // Intentionally unsigned
     guint endNum = startNum + 3000;
     for (guint i = startNum; (i < endNum) && (currentNames.find(result) != currentNames.end()); i++) {
-        result = Inkscape::ustring::format_classic(base, split, i);
+        result = Linea::ustring::format_classic(base, split, i);
     }
 
     return result;
@@ -176,7 +176,7 @@ void LayerManager::setCurrentLayer(SPObject* object, bool clear) {
         // Reset cache in document for collections of layers
         _desktop->clearNodeCache();
 
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         if (clear && prefs->getBool("/options/selection/layerdeselect", true)) {
             _desktop->getSelection()->clear();
         }
@@ -185,8 +185,8 @@ void LayerManager::setCurrentLayer(SPObject* object, bool clear) {
 
 std::list<SPItem*> LayerManager::getAllLayers() {
     std::list<SPItem*> layers;
-    for (SPObject* obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj;
-         obj = Inkscape::previous_layer(currentRoot(), obj)) {
+    for (SPObject* obj = Linea::previous_layer(currentRoot(), currentRoot()); obj;
+         obj = Linea::previous_layer(currentRoot(), obj)) {
         auto item = cast<SPItem>(obj);
         layers.push_back(item);
     }
@@ -194,14 +194,14 @@ std::list<SPItem*> LayerManager::getAllLayers() {
 }
 
 void LayerManager::toggleHideAllLayers(bool hide) {
-    for (SPObject* obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj;
-         obj = Inkscape::previous_layer(currentRoot(), obj)) {
+    for (SPObject* obj = Linea::previous_layer(currentRoot(), currentRoot()); obj;
+         obj = Linea::previous_layer(currentRoot(), obj)) {
         cast<SPItem>(obj)->setHidden(hide);
     }
 }
 void LayerManager::toggleLockAllLayers(bool lock) {
-    for (SPObject* obj = Inkscape::previous_layer(currentRoot(), currentRoot()); obj;
-         obj = Inkscape::previous_layer(currentRoot(), obj)) {
+    for (SPObject* obj = Linea::previous_layer(currentRoot(), currentRoot()); obj;
+         obj = Linea::previous_layer(currentRoot(), obj)) {
         cast<SPItem>(obj)->setLocked(lock);
     }
 }
@@ -269,7 +269,7 @@ void LayerManager::_rebuild() {
             while (higher && (higher->parent != root)) {
                 higher = higher->parent;
             }
-            const Inkscape::XML::Node* node = higher ? higher->getRepr() : nullptr;
+            const Linea::XML::Node* node = higher ? higher->getRepr() : nullptr;
             if (node && node->parent()) {
                 _addOne(layer);
             }
@@ -413,15 +413,15 @@ SPObject* create_layer(SPObject* root, SPObject* layer, LayerRelativePosition po
         id = g_strdup_printf("layer%d", layer_suffix++);
     } while (document->getObjectById(id));
 
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
-    Inkscape::XML::Node* repr = xml_doc->createElement("svg:g");
+    Linea::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Node* repr = xml_doc->createElement("svg:g");
     repr->setAttribute("inkscape:groupmode", "layer");
     repr->setAttribute("id", id);
     g_free(id);
 
     if (LPOS_CHILD == position) {
         root = layer;
-        SPObject* child_layer = Inkscape::last_child_layer(layer);
+        SPObject* child_layer = Linea::last_child_layer(layer);
         if (nullptr != child_layer) {
             layer = child_layer;
         }
@@ -430,7 +430,7 @@ SPObject* create_layer(SPObject* root, SPObject* layer, LayerRelativePosition po
     if (root == layer) {
         root->getRepr()->appendChild(repr);
     } else {
-        Inkscape::XML::Node* layer_repr = layer->getRepr();
+        Linea::XML::Node* layer_repr = layer->getRepr();
         layer_repr->parent()->addChild(repr, layer_repr);
 
         if (LPOS_BELOW == position) {
@@ -549,4 +549,4 @@ SPGroup* LayerManager::asLayer(SPObject* object) {
     return nullptr;
 }
 
-} // namespace Inkscape
+} // namespace Linea

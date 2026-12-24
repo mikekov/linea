@@ -30,7 +30,7 @@
 
 using namespace Geom;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 enum DeformationType { DEFORMATION_PERSPECTIVE, DEFORMATION_ENVELOPE };
 
@@ -497,4 +497,4 @@ void LPEPerspectiveEnvelope::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, s
     hp_vec.emplace_back(std::move(c));
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

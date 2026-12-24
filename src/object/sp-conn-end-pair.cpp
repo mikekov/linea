@@ -140,16 +140,16 @@ void SPConnEndPair::setAttr(const SPAttr key, const gchar* const value) {
     }
 }
 
-void SPConnEndPair::writeRepr(Inkscape::XML::Node* const repr) const {
+void SPConnEndPair::writeRepr(Linea::XML::Node* const repr) const {
     const char* const attrs[] = {"inkscape:connection-start", "inkscape:connection-end"};
     const char* const point_attrs[] = {"inkscape:connection-start-point", "inkscape:connection-end-point"};
     for (unsigned handle_ix = 0; handle_ix < 2; ++handle_ix) {
-        const Inkscape::URI* U = this->_connEnd[handle_ix]->ref.getURI();
+        const Linea::URI* U = this->_connEnd[handle_ix]->ref.getURI();
         if (U) {
             auto str = U->str();
             repr->setAttribute(attrs[handle_ix], str);
         }
-        const Inkscape::URI* P = this->_connEnd[handle_ix]->sub_ref.getURI();
+        const Linea::URI* P = this->_connEnd[handle_ix]->sub_ref.getURI();
         if (P) {
             auto str = P->str();
             repr->setAttribute(point_attrs[handle_ix], str);

@@ -16,11 +16,11 @@
 #include "number-edit.h"
 #include "util/signal-blocker.h"
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 namespace Linea::UI {
 
-ColorPage::ColorPage(std::shared_ptr<Inkscape::Colors::Space::AnySpace> space,
+ColorPage::ColorPage(std::shared_ptr<Linea::Colors::Space::AnySpace> space,
                      std::shared_ptr<ColorHolder> selected_color, QWidget* parent, ChannelLayout channels,
                      bool all_sliders)
     : QWidget(parent)
@@ -77,9 +77,9 @@ ColorPage::ColorPage(std::shared_ptr<Inkscape::Colors::Space::AnySpace> space,
         }
 
         // Set suffix based on unit (removed, there's no space)
-        if (component.unit == Inkscape::Colors::Space::Unit::Degree) {
+        if (component.unit == Linea::Colors::Space::Unit::Degree) {
             // edit->setSuffix("°");
-        } else if (component.unit == Inkscape::Colors::Space::Unit::Percent) {
+        } else if (component.unit == Linea::Colors::Space::Unit::Percent) {
             // edit->setSuffix("%");
         }
 
@@ -205,7 +205,7 @@ void ColorPage::setSpaceMenu(QMenu* menu) {
     }
 }
 
-ColorPlate* ColorPage::createColorPlate(Inkscape::Colors::Space::Type type, ColorPlateType plateType,
+ColorPlate* ColorPage::createColorPlate(Linea::Colors::Space::Type type, ColorPlateType plateType,
                                         const PlateGamut& gamut) {
     if (!ColorPlate::supports(type)) return nullptr;
 
@@ -233,7 +233,7 @@ ColorPlate* ColorPage::createColorPlate(Inkscape::Colors::Space::Type type, Colo
             _color_plate->setColor(*color);
         }
     });
-    _color_plate_updated = plate->connectColorChanged([this](const Inkscape::Colors::Color& color) {
+    _color_plate_updated = plate->connectColorChanged([this](const Linea::Colors::Color& color) {
         auto scoped = SignalBlocker{_color_plate_changed};
         auto opacity = _space_color->get() ? _space_color->get()->getOpacity() : 1.0;
         auto updated = color;
@@ -307,11 +307,11 @@ ColorPageChannel::ColorPageChannel(std::shared_ptr<ColorHolder> color, ColorSlid
     : ColorPageChannel(std::move(color), slider.getComponent(), &slider, edit) {}
 
 ColorPageChannel::ColorPageChannel(std::shared_ptr<ColorHolder> color,
-                                   const Inkscape::Colors::Space::Component& component, NumberEdit& edit)
+                                   const Linea::Colors::Space::Component& component, NumberEdit& edit)
     : ColorPageChannel(std::move(color), component, nullptr, edit) {}
 
 ColorPageChannel::ColorPageChannel(std::shared_ptr<ColorHolder> color,
-                                   const Inkscape::Colors::Space::Component& component, ColorSlider* slider,
+                                   const Linea::Colors::Space::Component& component, ColorSlider* slider,
                                    NumberEdit& edit)
     : _slider(slider)
     , _edit(edit)

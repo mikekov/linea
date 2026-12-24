@@ -21,7 +21,7 @@
 #ifndef SEEN_LPE_ELLIPSE_5PTS_H
 #define SEEN_LPE_ELLIPSE_5PTS_H
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 class LPEEllipse5Pts final : public Effect {
 public:
@@ -43,6 +43,6 @@ private:
     const Geom::PathVector _unit_circle;
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
 #endif // SEEN_LPE_ELLIPSE_5PTS_H

@@ -21,7 +21,7 @@
 #include "preferences.h"
 #include "style.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<unsigned> JoinTypeData[] = {
@@ -87,7 +87,7 @@ void LPEJoinType::doOnApply(const SPLPEItem* lpeitem) {
         return;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     auto lpeitem_mutable = const_cast<SPLPEItem*>(lpeitem);
     auto item = cast<SPShape>(lpeitem_mutable);
     double width = (lpeitem && lpeitem->style) ? lpeitem->style->stroke_width.computed : 1.;
@@ -108,7 +108,7 @@ void LPEJoinType::doOnApply(const SPLPEItem* lpeitem) {
 }
 
 void LPEJoinType::transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool transform_stroke = prefs ? prefs->getBool("/options/transform/stroke", true) : true;
     if (transform_stroke) {
         line_width.param_transform_multiply(postmul, false);
@@ -128,7 +128,7 @@ void LPEJoinType::doOnRemove(const SPLPEItem* lpeitem) {
 Geom::PathVector LPEJoinType::doEffect_path(const Geom::PathVector& path_in) {
     Geom::PathVector ret;
     for (const auto& i : path_in) {
-        Geom::PathVector tmp = Inkscape::outline(
+        Geom::PathVector tmp = Linea::outline(
             i, line_width, (attempt_force_join ? std::numeric_limits<double>::max() : miter_limit),
             static_cast<LineJoinType>(linejoin_type.get_value()), static_cast<LineCapType>(linecap_type.get_value()));
         ret.insert(ret.begin(), tmp.begin(), tmp.end());
@@ -138,4 +138,4 @@ Geom::PathVector LPEJoinType::doEffect_path(const Geom::PathVector& path_in) {
 }
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

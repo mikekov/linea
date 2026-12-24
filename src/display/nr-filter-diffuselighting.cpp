@@ -27,7 +27,7 @@
 #include "display/nr-filter-utils.h"
 #include "display/nr-light.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterDiffuseLighting::FilterDiffuseLighting()
@@ -189,4 +189,4 @@ double FilterDiffuseLighting::complexity(const Geom::Affine&) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

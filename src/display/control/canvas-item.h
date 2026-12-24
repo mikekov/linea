@@ -41,7 +41,7 @@
 
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 
 inline constexpr uint32_t CANVAS_ITEM_COLORS[] = {0x0000ff7f, 0xff00007f, 0xffff007f};
 
@@ -87,7 +87,7 @@ public:
     void ungrab();
 
     // Display
-    void render(Inkscape::CanvasItemBuffer& buf) const;
+    void render(Linea::CanvasItemBuffer& buf) const;
     bool is_visible() const { return _visible; }
     virtual void set_visible(bool visible);
     void request_redraw(); // queue redraw request
@@ -151,7 +151,7 @@ protected:
     // net-visible yet, so its first computed bounds trigger request_redraw()
     // via the "reappearing" path.
     bool _net_visible = false;
-    virtual void _render(Inkscape::CanvasItemBuffer& buf) const = 0;
+    virtual void _render(Linea::CanvasItemBuffer& buf) const = 0;
 
     // Selection
     bool _pickable = false; // Most items are just for display and are not pickable!
@@ -175,6 +175,6 @@ protected:
     }
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_H

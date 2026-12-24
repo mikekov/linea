@@ -22,14 +22,14 @@
 
 #include "extension/implementation/implementation.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-class VsdInput : public Inkscape::Extension::Implementation::Implementation {
+class VsdInput : public Linea::Extension::Implementation::Implementation {
 public:
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) override;
+    std::unique_ptr<SPDocument> open(Linea::Extension::Input* mod, const char* uri, bool is_importing) override;
     static void init();
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* SEEN_EXTENSION_INTERNAL_VSDINPUT_H */

@@ -22,15 +22,15 @@
 /**
  * Creates an anchor object and initializes it.
  */
-SPDrawAnchor::SPDrawAnchor(Inkscape::UI::Tools::FreehandBase* dc, std::shared_ptr<Geom::PathVector> curve, bool start,
+SPDrawAnchor::SPDrawAnchor(Linea::UI::Tools::FreehandBase* dc, std::shared_ptr<Geom::PathVector> curve, bool start,
                            Geom::Point delta)
     : dc(dc)
     , curve(std::move(curve))
     , start(start)
     , active(FALSE)
     , dp(delta)
-    , ctrl(make_canvasitem<Inkscape::CanvasItemCtrl>(dc->getDesktop()->getCanvasControls(),
-                                                     Inkscape::CANVAS_ITEM_CTRL_TYPE_ANCHOR)) {
+    , ctrl(make_canvasitem<Linea::CanvasItemCtrl>(dc->getDesktop()->getCanvasControls(),
+                                                     Linea::CANVAS_ITEM_CTRL_TYPE_ANCHOR)) {
     ctrl->set_name("CanvasItemCtrl:DrawAnchor");
     ctrl->set_position(delta);
     ctrl->set_pickable(false); // We do our own checking. (TODO: Should be fixed!)
@@ -54,7 +54,7 @@ SPDrawAnchor* SPDrawAnchor::anchorTest(Geom::Point w, bool activate) {
     if (activate && ctrl->contains(w)) {
         if (!active) {
             ctrl->set_hover();
-            ctrl->set_size(Inkscape::HandleSize::LARGE);
+            ctrl->set_size(Linea::HandleSize::LARGE);
             active = TRUE;
         }
         return this;
@@ -62,7 +62,7 @@ SPDrawAnchor* SPDrawAnchor::anchorTest(Geom::Point w, bool activate) {
 
     if (active) {
         ctrl->set_normal();
-        ctrl->set_size(Inkscape::HandleSize::NORMAL);
+        ctrl->set_size(Linea::HandleSize::NORMAL);
         active = FALSE;
     }
 

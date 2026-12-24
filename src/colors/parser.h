@@ -15,7 +15,7 @@
 #include "channels.h"
 #include "spaces/enum.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 class Parser {
 public:
@@ -123,6 +123,6 @@ private:
     std::map<std::string, std::vector<std::shared_ptr<Parser>>> _parsers;
 };
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_PARSING_H

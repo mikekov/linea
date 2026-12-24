@@ -13,7 +13,7 @@
 #include "sp-gradient.h"
 #include "uri-references.h"
 
-class SPGradientReference : public Inkscape::URIReference {
+class SPGradientReference : public Linea::URIReference {
 public:
     SPGradientReference(SPGradient* grad)
         : URIReference(grad) {}

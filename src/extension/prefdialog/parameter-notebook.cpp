@@ -23,14 +23,14 @@
 #include "preferences.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
-ParamNotebook::ParamNotebookPage::ParamNotebookPage(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamNotebook::ParamNotebookPage::ParamNotebookPage(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // Read XML tree of page and parse parameters
     if (xml) {
-        Inkscape::XML::Node* child_repr = xml->firstChild();
+        Linea::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
             const char* chname = child_repr->name();
             if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
@@ -94,11 +94,11 @@ QWidget* ParamNotebook::ParamNotebookPage::get_widget(sigc::signal<void()>* chan
 
 /** ParamNotebook **/
 
-ParamNotebook::ParamNotebook(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamNotebook::ParamNotebook(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // Read XML tree to add pages (allow _page for backwards compatibility)
     if (xml) {
-        Inkscape::XML::Node* child_repr = xml->firstChild();
+        Linea::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
             const char* chname = child_repr->name();
             if (chname &&
@@ -135,7 +135,7 @@ ParamNotebook::ParamNotebook(Inkscape::XML::Node* xml, Inkscape::Extension::Exte
     }
 
     // get value (initialize with value of first page if pref is empty)
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _value = prefs->getString(pref_name());
 
     if (_value.empty()) {
@@ -161,7 +161,7 @@ const Glib::ustring& ParamNotebook::set(const int in) {
     if (page) {
         _value = page->_name;
 
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         prefs->setString(pref_name(), _value);
     }
 
@@ -224,4 +224,4 @@ QWidget* ParamNotebook::get_widget(sigc::signal<void()>* changeSignal) {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

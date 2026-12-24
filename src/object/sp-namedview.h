@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_SP_NAMEDVIEW_H
-#define INKSCAPE_SP_NAMEDVIEW_H
+#ifndef LINEA_SP_NAMEDVIEW_H
+#define LINEA_SP_NAMEDVIEW_H
 
 /*
  * <sodipodi:namedview> implementation
@@ -24,7 +24,7 @@
 #include "sp-object-group.h"
 #include "svg/svg-bool.h"
 
-namespace Inkscape {
+namespace Linea {
 class CanvasPage;
 namespace Util {
 class Unit;
@@ -32,7 +32,7 @@ class Unit;
 namespace Colors {
 class Color;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 class SPGrid;
 
@@ -62,9 +62,9 @@ public:
     int window_y = 0;
     int window_maximized = 0;
     SnapManager snap_manager;
-    const Inkscape::Util::Unit* display_units =
+    const Linea::Util::Unit* display_units =
         nullptr; // Units used for the UI (*not* the same as units of SVG coordinates)
-    // Inkscape::Util::Unit const *page_size_units; // Only used in "Custom size" part of Document Properties dialog
+    // Linea::Util::Unit const *page_size_units; // Only used in "Custom size" part of Document Properties dialog
     GQuark default_layer_id = 0;
     double connector_spacing;
     std::vector<SPGuide*> guides;
@@ -78,9 +78,9 @@ public:
     void activateGuides(void* desktop, bool active);
     const char* getName() const;
     const std::vector<SPDesktop*> getViewList() const;
-    const Inkscape::Util::Unit* getDisplayUnit() const;
+    const Linea::Util::Unit* getDisplayUnit() const;
     void setDisplayUnit(std::string unit);
-    void setDisplayUnit(const Inkscape::Util::Unit* unit);
+    void setDisplayUnit(const Linea::Util::Unit* unit);
 
     void translateGuides(const Geom::Translate& translation);
     void translateGrids(const Geom::Translate& translation);
@@ -104,9 +104,9 @@ public:
     bool desk_checkerboard() const;
 
     // page border, desk colors
-    void change_color(SPAttr color_key, SPAttr opacity_key, const Inkscape::Colors::Color& color);
+    void change_color(SPAttr color_key, SPAttr opacity_key, const Linea::Colors::Color& color);
     // page background color
-    void change_color(SPAttr color_key, const Inkscape::Colors::Color& color);
+    void change_color(SPAttr color_key, const Linea::Colors::Color& color);
     // show border, border on top, anti-aliasing, ...
     void change_bool_setting(SPAttr key, bool value);
     // sync desk colors
@@ -127,9 +127,9 @@ public:
     SPGrid* getFirstEnabledGrid();
 
     CanvasTheme getCanvasTheme() const { return _canvas_theme; }
-    Inkscape::Colors::Color getDeskColor() const;
-    Inkscape::Colors::Color getGuideColor() const;
-    Inkscape::Colors::Color getGuideHiColor() const;
+    Linea::Colors::Color getDeskColor() const;
+    Linea::Colors::Color getGuideColor() const;
+    Linea::Colors::Color getGuideHiColor() const;
 
 private:
     void updateGuides();
@@ -140,10 +140,10 @@ private:
     friend class SPDocument;
 
     CanvasTheme _canvas_theme = CanvasTheme::Light;
-    std::unique_ptr<Inkscape::CanvasPage> _viewport;
-    std::optional<Inkscape::Colors::Color> _desk_color;
-    std::optional<Inkscape::Colors::Color> _guide_color;
-    std::optional<Inkscape::Colors::Color> _guide_hi_color;
+    std::unique_ptr<Linea::CanvasPage> _viewport;
+    std::optional<Linea::Colors::Color> _desk_color;
+    std::optional<Linea::Colors::Color> _guide_color;
+    std::optional<Linea::Colors::Color> _guide_hi_color;
     double _guide_opacity = 0.6;
     double _guide_hi_opacity = 0.5;
     // if true, move coordinate system origin to the current page; if false - keep origin on front page
@@ -153,18 +153,18 @@ private:
     sigc::scoped_connection _page_added;
 
 protected:
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void modified(unsigned int flags) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
-    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr,
-                       Inkscape::XML::Node* new_repr) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
+    void order_changed(Linea::XML::Node* child, Linea::XML::Node* old_repr,
+                       Linea::XML::Node* new_repr) override;
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 };
 
@@ -173,6 +173,6 @@ void sp_namedview_zoom_and_view_from_document(SPDesktop* desktop);
 void sp_namedview_document_from_window(SPDesktop* desktop);
 void sp_namedview_update_layers_from_document(SPDesktop* desktop);
 
-const Inkscape::Util::Unit* sp_parse_document_units(const char* unit);
+const Linea::Util::Unit* sp_parse_document_units(const char* unit);
 
-#endif /* !INKSCAPE_SP_NAMEDVIEW_H */
+#endif /* !LINEA_SP_NAMEDVIEW_H */

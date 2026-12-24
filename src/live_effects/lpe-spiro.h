@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_SPIRO_H
-#define INKSCAPE_LPE_SPIRO_H
+#ifndef LINEA_LPE_SPIRO_H
+#define LINEA_LPE_SPIRO_H
 
 /*
- * Inkscape::LPESpiro
+ * Linea::LPESpiro
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
@@ -11,7 +11,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/message.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPESpiro : public Effect {
@@ -33,6 +33,6 @@ private:
 void sp_spiro_do_effect(Geom::PathVector& curve);
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

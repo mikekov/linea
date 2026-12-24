@@ -12,12 +12,12 @@
 #include "ui/tool/control-point-selection.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 SelectableControlPoint::SelectableControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor,
-                                               Inkscape::CanvasItemCtrlType type, ControlPointSelection& sel,
-                                               Inkscape::CanvasItemGroup* group)
+                                               Linea::CanvasItemCtrlType type, ControlPointSelection& sel,
+                                               Linea::CanvasItemGroup* group)
     : ControlPoint(d, initial_pos, anchor, type, group)
     , _selection(sel) {
     _canvas_item_ctrl->set_name("CanvasItemCtrl:SelectableControlPoint");
@@ -106,4 +106,4 @@ void SelectableControlPoint::_setState(State state) {
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

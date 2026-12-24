@@ -44,12 +44,12 @@ SPObject* sp_copy_resource(const SPObject* source, SPDocument* dest_document) {
     // make a copy of the 'source' object
     auto src_doc = source->document;
     auto dest_defs = dest_document->getDefs();
-    Inkscape::XML::Document* xml_doc = dest_document->getReprDoc();
-    Inkscape::XML::Node* repr = source->getRepr()->duplicate(xml_doc);
+    Linea::XML::Document* xml_doc = dest_document->getReprDoc();
+    Linea::XML::Node* repr = source->getRepr()->duplicate(xml_doc);
     dest_defs->getRepr()->appendChild(repr);
     auto object = dest_document->getObjectByRepr(repr);
     g_assert(object != nullptr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     // if 'source' references another object, copy it too
     auto xhref = object->getAttribute("xlink:href");

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_GEARS_H
-#define INKSCAPE_LPE_GEARS_H
+#ifndef LINEA_LPE_GEARS_H
+#define LINEA_LPE_GEARS_H
 
 /*
- * Inkscape::LPEGears
+ * Linea::LPEGears
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
@@ -15,7 +15,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEGears : public Effect {
@@ -35,6 +35,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

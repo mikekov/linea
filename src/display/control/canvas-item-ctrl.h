@@ -27,7 +27,7 @@
 #include "display/initlock.h"
 #include "enums.h" // SP_ANCHOR_X
 
-namespace Inkscape {
+namespace Linea {
 
 // Handle sizes relative to the preferred size
 enum class HandleSize { XTINY = -4, TINY = -2, SMALL = -1, NORMAL = 0, LARGE = 1 };
@@ -107,6 +107,6 @@ private:
     void _dump();
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_CTRL_H

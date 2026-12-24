@@ -25,7 +25,7 @@
 #include "style-helpers.h"
 #include "style.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace {
 
@@ -599,7 +599,7 @@ ObjectColorSet collect_colours(const std::vector<SPObject*>& objects, ObjectStyl
     return result;
 }
 
-ObjectColorSet collect_selection_colors(Inkscape::Selection* selection) {
+ObjectColorSet collect_selection_colors(Linea::Selection* selection) {
     if (!selection) {
         return {};
     }
@@ -700,4 +700,4 @@ void reset_recolors(SPDocument* document, ObjectColorSet& set, unsigned tag) {
     DocumentUndo::done(document, RC_("Undo", "Reset colors"), "object-recolor-art", tag);
 }
 
-} // namespace Inkscape
+} // namespace Linea

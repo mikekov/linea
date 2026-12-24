@@ -29,10 +29,10 @@ private:
     NumberOptNumber stdDeviation;
 
 protected:
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_GAUSSIANBLUR_H_SEEN

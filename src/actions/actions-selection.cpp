@@ -27,7 +27,7 @@ namespace {
 
 void select_clear(Glib::ustring /*param*/, LineaApplication* app) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -36,7 +36,7 @@ void select_clear(Glib::ustring /*param*/, LineaApplication* app) {
 
 void select_by_id(Glib::ustring ids, LineaApplication* app) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -54,7 +54,7 @@ void select_by_id(Glib::ustring ids, LineaApplication* app) {
 
 void unselect_by_id(Glib::ustring ids, LineaApplication* app) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -72,7 +72,7 @@ void unselect_by_id(Glib::ustring ids, LineaApplication* app) {
 
 void select_by_class(Glib::ustring klass, LineaApplication* app) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -83,7 +83,7 @@ void select_by_class(Glib::ustring klass, LineaApplication* app) {
 
 void select_by_element(Glib::ustring element, LineaApplication* app) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -93,7 +93,7 @@ void select_by_element(Glib::ustring element, LineaApplication* app) {
 
 void select_by_selector(Glib::ustring selector, LineaApplication* app) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -154,7 +154,7 @@ void select_all(Glib::ustring condition, LineaApplication* app) {
     }
 
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -173,7 +173,7 @@ void select_invert(Glib::ustring condition, LineaApplication* app) {
     }
 
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -197,7 +197,7 @@ void select_invert(Glib::ustring condition, LineaApplication* app) {
 // Debug... print selected items
 void select_list(Glib::ustring /*param*/, LineaApplication* app) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }

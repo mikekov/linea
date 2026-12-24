@@ -38,19 +38,19 @@
 
 #define MIN_OFFSET 0.01
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 void sp_selected_path_do_offset(SPDesktop* desktop, bool expand, double prefOffset);
 void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool updating);
 
 void sp_selected_path_offset(SPDesktop* desktop) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double prefOffset = prefs->getDouble("/options/defaultoffsetwidth/value", 1.0, "px");
 
     sp_selected_path_do_offset(desktop, true, prefOffset);
 }
 void sp_selected_path_inset(SPDesktop* desktop) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double prefOffset = prefs->getDouble("/options/defaultoffsetwidth/value", 1.0, "px");
 
     sp_selected_path_do_offset(desktop, false, prefOffset);
@@ -88,14 +88,14 @@ void sp_selected_path_create_updating_inset(SPDesktop* desktop) {
 }
 
 void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool updating) {
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
     SPItem* item = selection->singleItem();
 
     if (auto shape = cast<SPShape>(item)) {
         if (!shape->curve()) return;
     } else if (is<SPText>(item)) {
     } else {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE,
                                        _("Selected object is <b>not a path</b>, cannot inset/outset."));
         return;
     }
@@ -109,11 +109,11 @@ void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool 
     gint pos = item->getRepr()->position();
 
     // remember parent
-    Inkscape::XML::Node* parent = item->getRepr()->parent();
+    Linea::XML::Node* parent = item->getRepr()->parent();
 
     float o_width = 0;
     {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         o_width = prefs->getDouble("/options/defaultoffsetwidth/value", 1.0, "px");
         o_width /= scaling_factor;
         if (scaling_factor == 0 || o_width < MIN_OFFSET) {
@@ -166,11 +166,11 @@ void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool 
     }
 
     {
-        Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+        Linea::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+        Linea::XML::Node* repr = xml_doc->createElement("svg:path");
 
         if (!updating) {
-            Inkscape::copy_object_properties(repr, item->getRepr());
+            Linea::copy_object_properties(repr, item->getRepr());
         } else {
             const gchar* style = item->getRepr()->attribute("style").data();
             repr->setAttribute("style", style);
@@ -209,7 +209,7 @@ void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool 
         // We need to invoke its write which will update its real repr (in particular adding d=)
         nitem->updateRepr();
 
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
 
         selection->set(nitem);
     }
@@ -228,10 +228,10 @@ void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool 
  * @param prefOffset Size of offset in pixels
  */
 void sp_selected_path_do_offset(SPDesktop* desktop, bool expand, double prefOffset) {
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     if (selection->isEmpty()) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>path(s)</b> to inset/outset."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>path(s)</b> to inset/outset."));
         return;
     }
 
@@ -355,17 +355,17 @@ void sp_selected_path_do_offset(SPDesktop* desktop, bool expand, double prefOffs
         // remember the position of the item
         gint pos = item->getRepr()->position();
         // remember parent
-        Inkscape::XML::Node* parent = item->getRepr()->parent();
+        Linea::XML::Node* parent = item->getRepr()->parent();
 
         selection->remove(item);
 
-        Inkscape::XML::Node* repr = nullptr;
+        Linea::XML::Node* repr = nullptr;
 
         if (res->descr_cmd.size() > 1) { // if there's 0 or 1 node left, drop this path altogether
-            Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+            Linea::XML::Document* xml_doc = desktop->doc()->getReprDoc();
             repr = xml_doc->createElement("svg:path");
 
-            Inkscape::copy_object_properties(repr, item->getRepr());
+            Linea::copy_object_properties(repr, item->getRepr());
         }
 
         // propagate delete notification, so observers can update their state
@@ -385,7 +385,7 @@ void sp_selected_path_do_offset(SPDesktop* desktop, bool expand, double prefOffs
 
             selection->add(repr);
 
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
         }
 
         delete res;
@@ -395,7 +395,7 @@ void sp_selected_path_do_offset(SPDesktop* desktop, bool expand, double prefOffs
         DocumentUndo::done(desktop->getDocument(), (expand ? RC_("Undo", "Outset path") : RC_("Undo", "Inset path")),
                            (expand ? INKSCAPE_ICON("path-outset") : INKSCAPE_ICON("path-inset")));
     } else {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("<b>No paths</b> to inset/outset in the selection."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("<b>No paths</b> to inset/outset in the selection."));
         return;
     }
 }

@@ -7,8 +7,8 @@
  * Copyright (C) 2010 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_MEDIA_H
-#define INKSCAPE_MEDIA_H
+#ifndef LINEA_MEDIA_H
+#define LINEA_MEDIA_H
 
 class Media {
 public:
@@ -19,4 +19,4 @@ public:
 void media_clear_all(Media&);
 void media_set_all(Media&);
 
-#endif /* !INKSCAPE_MEDIA_H */
+#endif /* !LINEA_MEDIA_H */

@@ -169,8 +169,8 @@ void SPObject::modified(unsigned int /*flags*/) {
 
 namespace {
 
-namespace Debug = Inkscape::Debug;
-namespace Util = Inkscape::Util;
+namespace Debug = Linea::Debug;
+namespace Util = Linea::Util;
 
 typedef Debug::SimpleEvent<Debug::Event::REFCOUNT> BaseRefCountEvent;
 
@@ -234,18 +234,18 @@ const char* SPObject::getLanguage() const {
     return "";
 }
 
-Inkscape::XML::Node* SPObject::getRepr() {
+Linea::XML::Node* SPObject::getRepr() {
     return repr;
 }
 
-const Inkscape::XML::Node* SPObject::getRepr() const {
+const Linea::XML::Node* SPObject::getRepr() const {
     return repr;
 }
 
 SPObject* sp_object_ref(SPObject* object, SPObject* owner) {
     g_return_val_if_fail(object != nullptr, NULL);
 
-    Inkscape::Debug::EventTracker<RefEvent> tracker(object);
+    Linea::Debug::EventTracker<RefEvent> tracker(object);
 
     object->refCount++;
 
@@ -255,7 +255,7 @@ SPObject* sp_object_ref(SPObject* object, SPObject* owner) {
 SPObject* sp_object_unref(SPObject* object, SPObject* owner) {
     g_return_val_if_fail(object != nullptr, NULL);
 
-    Inkscape::Debug::EventTracker<UnrefEvent> tracker(object);
+    Linea::Debug::EventTracker<UnrefEvent> tracker(object);
 
     object->refCount--;
 
@@ -329,7 +329,7 @@ bool SPObject::isAncestorOf(const SPObject* object) const {
 const SPObject* SPObject::nearestCommonAncestor(const SPObject* object) const {
     g_return_val_if_fail(object != nullptr, NULL);
 
-    using Inkscape::Algorithms::nearest_common_ancestor;
+    using Linea::Algorithms::nearest_common_ancestor;
     return nearest_common_ancestor<SPObject::ConstParentIterator>(this, object, nullptr);
 }
 
@@ -373,7 +373,7 @@ bool sp_object_compare_position_bool(const SPObject* first, const SPObject* seco
     return sp_object_compare_position(first, second) < 0;
 }
 
-SPObject* SPObject::appendChildRepr(Inkscape::XML::Node* repr) {
+SPObject* SPObject::appendChildRepr(Linea::XML::Node* repr) {
     if (!cloned) {
         getRepr()->appendChild(repr);
         return document->getObjectByRepr(repr);
@@ -452,7 +452,7 @@ void SPObject::setLabel(const gchar* label) {
 
 void SPObject::requestOrphanCollection() {
     g_return_if_fail(document != nullptr);
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     // do not remove style or script elements (Bug #276244)
     if (is<SPStyleElem>(this)) {
@@ -464,7 +464,7 @@ void SPObject::requestOrphanCollection() {
     } else if (!prefs->getBool("/options/cleanupswatches/value", false) && is<SPPaintServer>(this) &&
                static_cast<SPPaintServer*>(this)->isSwatch()) {
         // leave it
-    } else if (is<Inkscape::ColorProfile>(this)) {
+    } else if (is<Linea::ColorProfile>(this)) {
         // leave it
     } else if (is<SPPage>(this)) {
         // leave it
@@ -506,7 +506,7 @@ void SPObject::deleteObject(bool propagate, bool propagate_descendants) {
         this->_sendDeleteSignalRecursive();
     }
 
-    Inkscape::XML::Node* repr = getRepr();
+    Linea::XML::Node* repr = getRepr();
     if (repr && repr->parent()) {
         sp_repr_unparent(repr);
     }
@@ -655,7 +655,7 @@ void SPObject::detach(SPObject* object) {
     sp_object_unref(object, this);
 }
 
-SPObject* SPObject::get_child_by_repr(Inkscape::XML::Node* repr) {
+SPObject* SPObject::get_child_by_repr(Linea::XML::Node* repr) {
     g_return_val_if_fail(repr != nullptr, NULL);
     SPObject* result = nullptr;
 
@@ -680,7 +680,7 @@ SPObject* SPObject::get_child_by_repr(Inkscape::XML::Node* repr) {
  * @param ref Reference node, may be NULL
  * @return Child, or NULL if not found
  */
-static SPObject* get_closest_child_by_repr(SPObject& obj, Inkscape::XML::Node* ref) {
+static SPObject* get_closest_child_by_repr(SPObject& obj, Linea::XML::Node* ref) {
     for (; ref; ref = ref->prev()) {
         // The most likely situation is that `ref` is indeed a child of `obj`,
         // so try that first, before checking getObjectByRepr.
@@ -697,7 +697,7 @@ static SPObject* get_closest_child_by_repr(SPObject& obj, Inkscape::XML::Node* r
     return nullptr;
 }
 
-void SPObject::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPObject::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObject* object = this;
 
     const std::string type_string = NodeTraits::get_type_string(*child);
@@ -736,7 +736,7 @@ void SPObject::release() {
     }
 }
 
-void SPObject::remove_child(Inkscape::XML::Node* child) {
+void SPObject::remove_child(Linea::XML::Node* child) {
     debug("id=%p, typename=%s", this, g_type_name_from_instance((GTypeInstance*)this));
 
     SPObject* ochild = this->get_child_by_repr(child);
@@ -747,8 +747,8 @@ void SPObject::remove_child(Inkscape::XML::Node* child) {
     }
 }
 
-void SPObject::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* /*old_ref*/,
-                             Inkscape::XML::Node* new_ref) {
+void SPObject::order_changed(Linea::XML::Node* child, Linea::XML::Node* /*old_ref*/,
+                             Linea::XML::Node* new_ref) {
     SPObject* object = this;
 
     SPObject* ochild = object->get_child_by_repr(child);
@@ -769,7 +769,7 @@ void SPObject::tag_name_changed(const gchar* oldname, const gchar* newname) {
     g_warning("XML Element renamed from %s to %s!", oldname, newname);
 }
 
-void SPObject::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPObject::build(SPDocument* document, Linea::XML::Node* repr) {
 #ifdef OBJECT_TRACE
     objectTrace("SPObject::build");
 #endif
@@ -789,7 +789,7 @@ void SPObject::build(SPDocument* document, Inkscape::XML::Node* repr) {
                                                    // or when importing stuff externally modified to have no id.
         object->clone_original = document->getObjectById(repr->attribute("id").data());
 
-    for (Inkscape::XML::Node* rchild = repr->firstChild(); rchild != nullptr; rchild = rchild->next()) {
+    for (Linea::XML::Node* rchild = repr->firstChild(); rchild != nullptr; rchild = rchild->next()) {
         const std::string typeString = NodeTraits::get_type_string(*rchild);
 
         SPObject* child = SPFactory::createObject(typeString);
@@ -811,7 +811,7 @@ void SPObject::build(SPDocument* document, Inkscape::XML::Node* repr) {
 #endif
 }
 
-void SPObject::invoke_build(SPDocument* document, Inkscape::XML::Node* repr, unsigned int cloned) {
+void SPObject::invoke_build(SPDocument* document, Linea::XML::Node* repr, unsigned int cloned) {
 #ifdef OBJECT_TRACE
     objectTrace("SPObject::invoke_build");
 #endif
@@ -829,7 +829,7 @@ void SPObject::invoke_build(SPDocument* document, Inkscape::XML::Node* repr, uns
     this->document = document;
     this->repr = repr;
     if (!cloned) {
-        Inkscape::GC::anchor(repr);
+        Linea::GC::anchor(repr);
     }
     this->cloned = cloned;
 
@@ -839,7 +839,7 @@ void SPObject::invoke_build(SPDocument* document, Inkscape::XML::Node* repr, uns
     if (!cloned) {
         this->document->bindObjectToRepr(this->repr, this);
 
-        if (Inkscape::XML::id_permitted(this->repr)) {
+        if (Linea::XML::id_permitted(this->repr)) {
             /* If we are not cloned, and not seeking, force unique id */
             const gchar* id = this->repr->attribute("id").data();
             if (!document->isSeeking()) {
@@ -884,7 +884,7 @@ unsigned SPObject::getPosition() {
     return repr->position();
 }
 
-void SPObject::appendChild(Inkscape::XML::Node* child) {
+void SPObject::appendChild(Linea::XML::Node* child) {
     g_assert(this->repr);
 
     repr->appendChild(child);
@@ -905,7 +905,7 @@ SPObject* SPObject::nthChild(unsigned index) {
     return nullptr;
 }
 
-void SPObject::addChild(Inkscape::XML::Node* child, Inkscape::XML::Node* prev) {
+void SPObject::addChild(Linea::XML::Node* child, Linea::XML::Node* prev) {
     g_assert(this->repr);
 
     repr->addChild(child, prev);
@@ -937,7 +937,7 @@ void SPObject::releaseReferences() {
 
         this->document->bindObjectToRepr(this->repr, nullptr);
 
-        Inkscape::GC::release(this->repr);
+        Linea::GC::release(this->repr);
     } else {
         g_assert(!this->id);
     }
@@ -962,20 +962,20 @@ SPObject* SPObject::getNext() {
     return next;
 }
 
-void SPObject::notifyChildAdded(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node* ref) {
+void SPObject::notifyChildAdded(Linea::XML::Node& node, Linea::XML::Node& child, Linea::XML::Node* ref) {
     child_added(&child, ref);
 }
 
-void SPObject::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
+void SPObject::notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) {
     remove_child(&child);
 }
 
-void SPObject::notifyChildOrderChanged(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node* old_prev,
-                                       Inkscape::XML::Node* new_prev) {
+void SPObject::notifyChildOrderChanged(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node* old_prev,
+                                       Linea::XML::Node* new_prev) {
     order_changed(&child, old_prev, new_prev);
 }
 
-void SPObject::notifyElementNameChanged(Inkscape::XML::Node& node, GQuark old_name, GQuark new_name) {
+void SPObject::notifyElementNameChanged(Linea::XML::Node& node, GQuark old_name, GQuark new_name) {
     const auto oldname = g_quark_to_string(old_name);
     const auto newname = g_quark_to_string(new_name);
 
@@ -997,7 +997,7 @@ void SPObject::set(SPAttr key, const gchar* value) {
         case SPAttr::ID:
 
             // XML Tree being used here.
-            if (!object->cloned && object->getRepr()->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+            if (!object->cloned && object->getRepr()->type() == Linea::XML::NodeType::ELEMENT_NODE) {
                 SPDocument* document = object->document;
                 SPObject* conflict = nullptr;
 
@@ -1106,7 +1106,7 @@ void SPObject::setKeyValue(SPAttr key, const gchar* value) {
 
 void SPObject::readAttr(SPAttr keyid) {
     if (keyid == SPAttr::XLINK_HREF) {
-        auto value = Inkscape::getHrefAttribute(*getRepr()).second;
+        auto value = Linea::getHrefAttribute(*getRepr()).second;
         setKeyValue(keyid, value);
         return;
     }
@@ -1136,12 +1136,12 @@ void SPObject::readAttr(const gchar* key) {
     }
 }
 
-void SPObject::notifyAttributeChanged(Inkscape::XML::Node&, GQuark key_, Util::ptr_shared, Util::ptr_shared) {
+void SPObject::notifyAttributeChanged(Linea::XML::Node&, GQuark key_, Util::ptr_shared, Util::ptr_shared) {
     const auto key = g_quark_to_string(key_);
     readAttr(key);
 }
 
-void SPObject::notifyContentChanged(Inkscape::XML::Node&, Util::ptr_shared, Util::ptr_shared) {
+void SPObject::notifyContentChanged(Linea::XML::Node&, Util::ptr_shared, Util::ptr_shared) {
     read_content();
 }
 
@@ -1159,7 +1159,7 @@ static const gchar* sp_xml_get_space_string(unsigned int space) {
     }
 }
 
-Inkscape::XML::Node* SPObject::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPObject::write(Linea::XML::Document* doc, Linea::XML::Node* repr, guint flags) {
 #ifdef OBJECT_TRACE
     objectTrace("SPObject::write");
 #endif
@@ -1223,10 +1223,10 @@ Inkscape::XML::Node* SPObject::write(Inkscape::XML::Document* doc, Inkscape::XML
 
             // Check for valid attributes. This may be time consuming.
             // It is useful, though, for debugging Inkscape code.
-            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            Linea::Preferences* prefs = Linea::Preferences::get();
             if (prefs->getBool("/options/svgoutput/check_on_editing")) {
                 // Check styles only if it is an element node
-                if (repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+                if (repr->type() == Linea::XML::NodeType::ELEMENT_NODE) {
                     unsigned int flags = sp_attribute_clean_get_prefs();
                     style_prop = sp_attribute_clean_style(repr, style_prop.c_str(), flags);
                 }
@@ -1325,13 +1325,13 @@ const SPObject* SPObject::getTopAncestorNonLayer() const {
     }
 };
 
-Inkscape::XML::Node* SPObject::updateRepr(unsigned int flags) {
+Linea::XML::Node* SPObject::updateRepr(unsigned int flags) {
 #ifdef OBJECT_TRACE
     objectTrace("SPObject::updateRepr 1");
 #endif
 
     if (!cloned) {
-        Inkscape::XML::Node* repr = getRepr();
+        Linea::XML::Node* repr = getRepr();
         if (repr) {
 #ifdef OBJECT_TRACE
             objectTrace("SPObject::updateRepr 1", false);
@@ -1353,7 +1353,7 @@ Inkscape::XML::Node* SPObject::updateRepr(unsigned int flags) {
     }
 }
 
-Inkscape::XML::Node* SPObject::updateRepr(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) {
+Linea::XML::Node* SPObject::updateRepr(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) {
 #ifdef OBJECT_TRACE
     objectTrace("SPObject::updateRepr 2");
 #endif
@@ -1373,7 +1373,7 @@ Inkscape::XML::Node* SPObject::updateRepr(Inkscape::XML::Document* doc, Inkscape
     }
 
 #ifdef OBJECT_TRACE
-    Inkscape::XML::Node* node = write(doc, repr, flags);
+    Linea::XML::Node* node = write(doc, repr, flags);
     objectTrace("SPObject::updateRepr 2", false);
     return node;
 #else
@@ -1567,7 +1567,7 @@ Linea::Util::NullableString SPObject::getAttribute(const gchar* key) const {
     return getRepr()->attribute(key);
 }
 
-void SPObject::setAttribute(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value) {
+void SPObject::setAttribute(Linea::Util::const_char_ptr key, Linea::Util::const_char_ptr value) {
     g_assert(this->repr != nullptr);
 
     /// \todo fixme: Exception if object is NULL? */
@@ -1575,12 +1575,12 @@ void SPObject::setAttribute(Inkscape::Util::const_char_ptr key, Inkscape::Util::
     getRepr()->setAttribute(key, value);
 }
 
-void SPObject::setAttributeDouble(Inkscape::Util::const_char_ptr key, double value) {
-    Inkscape::CSSOStringStream os;
+void SPObject::setAttributeDouble(Linea::Util::const_char_ptr key, double value) {
+    Linea::CSSOStringStream os;
     os << value;
     setAttribute(key, os.str());
 }
-double SPObject::getAttributeDouble(Inkscape::Util::const_char_ptr key, double def) {
+double SPObject::getAttributeDouble(Linea::Util::const_char_ptr key, double def) {
     return getRepr()->getAttributeDouble(key, def);
 }
 
@@ -1593,7 +1593,7 @@ void SPObject::removeAttribute(const gchar* key) {
 bool SPObject::storeAsDouble(const gchar* key, double* val) const {
     g_assert(this->getRepr() != nullptr);
     double nan = std::numeric_limits<double>::quiet_NaN();
-    double temp_val = ((Inkscape::XML::Node*)(this->getRepr()))->getAttributeDouble(key, nan);
+    double temp_val = ((Linea::XML::Node*)(this->getRepr()))->getAttributeDouble(key, nan);
     if (std::isnan(temp_val)) {
         return false;
     }
@@ -1617,7 +1617,7 @@ std::string SPObject::generate_unique_id(const char* default_id) const {
     return document->generate_unique_id(name);
 }
 
-void SPObject::_requireSVGVersion(Inkscape::Version version) {
+void SPObject::_requireSVGVersion(Linea::Version version) {
     for (SPObject::ParentIterator iter = this; iter; ++iter) {
         if (auto root = cast<SPRoot>(static_cast<SPObject*>(iter))) {
             if (root->svg_version < version) {
@@ -1713,15 +1713,15 @@ bool SPObject::setTitleOrDesc(const gchar* value, const gchar* svg_tagname, bool
         return true;
     }
 
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
 
     if (!elem) {
         // create a new 'title' or 'desc' element, putting it at the
         // beginning (in accordance with the spec's recommendations)
-        Inkscape::XML::Node* xml_elem = xml_doc->createElement(svg_tagname);
+        Linea::XML::Node* xml_elem = xml_doc->createElement(svg_tagname);
         repr->addChild(xml_elem, nullptr);
         elem = document->getObjectByRepr(xml_elem);
-        Inkscape::GC::release(xml_elem);
+        Linea::GC::release(xml_elem);
     } else {
         // remove the current content of the 'text' or 'desc' element
         auto tmp = elem->children | std::views::transform([](SPObject& obj) { return &obj; });
@@ -1738,7 +1738,7 @@ bool SPObject::setTitleOrDesc(const gchar* value, const gchar* svg_tagname, bool
 
 SPObject* SPObject::findFirstChild(const gchar* tagname) const {
     for (auto& child : const_cast<SPObject*>(this)->children) {
-        if (child.repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE && !std::strcmp(child.repr->name(), tagname)) {
+        if (child.repr->type() == Linea::XML::NodeType::ELEMENT_NODE && !std::strcmp(child.repr->name(), tagname)) {
             return &child;
         }
     }
@@ -1749,11 +1749,11 @@ Glib::ustring SPObject::textualContent() const {
     Glib::ustring text;
 
     for (auto& child : children) {
-        Inkscape::XML::NodeType child_type = child.repr->type();
+        Linea::XML::NodeType child_type = child.repr->type();
 
-        if (child_type == Inkscape::XML::NodeType::ELEMENT_NODE) {
+        if (child_type == Linea::XML::NodeType::ELEMENT_NODE) {
             text += child.textualContent();
-        } else if (child_type == Inkscape::XML::NodeType::TEXT_NODE) {
+        } else if (child_type == Linea::XML::NodeType::TEXT_NODE) {
             text += child.repr->content();
         }
     }
@@ -1772,7 +1772,7 @@ void SPObject::setExportFilename(Glib::ustring filename) {
     const char* doc_filename = document->getDocumentFilename();
     std::string base = Glib::path_get_dirname(doc_filename ? doc_filename : filename.c_str());
 
-    filename = Inkscape::optimizePath(filename, base);
+    filename = Linea::optimizePath(filename, base);
     repr->setAttributeOrRemoveIfEmpty("inkscape:export-filename", filename.c_str());
 }
 

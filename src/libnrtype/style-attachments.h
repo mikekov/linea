@@ -24,8 +24,8 @@
  * most once on it. Then just before the DrawingText is destroyed, unattachAll() or the destructor is called.
  */
 
-#ifndef INKSCAPE_TEXT_STYLEATTACHMENTS_H
-#define INKSCAPE_TEXT_STYLEATTACHMENTS_H
+#ifndef LINEA_TEXT_STYLEATTACHMENTS_H
+#define LINEA_TEXT_STYLEATTACHMENTS_H
 
 #include <map>
 #include <unordered_map>
@@ -37,7 +37,7 @@
 class SPFilter;
 class SPPaintServer;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingText;
 class DrawingPattern;
 
@@ -58,12 +58,12 @@ private:
         const FilterEntry& operator = (const FilterEntry&) = delete;
         ~FilterEntry();
 
-        void addItem(Inkscape::DrawingText* item, size_t slot);
+        void addItem(Linea::DrawingText* item, size_t slot);
 
     private:
         SPFilter* _filter;
         sigc::connection _conn;
-        std::vector<std::pair<Inkscape::DrawingText*, size_t>> _items;
+        std::vector<std::pair<Linea::DrawingText*, size_t>> _items;
 
         void _removeAllItems();
     };
@@ -75,8 +75,8 @@ private:
         const PatternEntry& operator = (const PatternEntry&) = delete;
         ~PatternEntry();
 
-        void addFill(Inkscape::DrawingText* item, const Geom::OptRect& bbox);
-        void addStroke(Inkscape::DrawingText* item, const Geom::OptRect& bbox);
+        void addFill(Linea::DrawingText* item, const Geom::OptRect& bbox);
+        void addStroke(Linea::DrawingText* item, const Geom::OptRect& bbox);
 
     private:
         SPPaintServer* _paintserver;
@@ -93,6 +93,6 @@ private:
 };
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TEXT_STYLEATTACHMENTS_H
+#endif // LINEA_TEXT_STYLEATTACHMENTS_H

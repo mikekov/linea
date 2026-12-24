@@ -15,8 +15,8 @@
 #include "colors/cms/transform.h"
 #include "colors/spaces/enum.h"
 
-using namespace Inkscape::Colors;
-using namespace Inkscape::Colors::CMS;
+using namespace Linea::Colors;
+using namespace Linea::Colors::CMS;
 
 static auto rgb = Profile::create_srgb();
 static auto grb = Profile::create_from_uri(INKSCAPE_TESTS_DIR "/data/colors/SwappedRedAndGreen.icc");

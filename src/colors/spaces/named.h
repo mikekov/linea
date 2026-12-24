@@ -13,7 +13,7 @@
 
 #include "rgb.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * A named color is still a purely RGB color, it's just formatted so it
@@ -30,7 +30,7 @@ public:
     static std::string getNameFor(unsigned int rgba);
 
 protected:
-    friend class Inkscape::Colors::Color;
+    friend class Linea::Colors::Color;
 
     std::string toString(std::span<const double> values, bool opacity = true) const override;
 
@@ -45,6 +45,6 @@ public:
     };
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_NAMED_H

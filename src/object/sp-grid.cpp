@@ -38,11 +38,11 @@
 #include "util/numeric/converters.h"
 #include "util/units.h"
 
-using Inkscape::Util::UnitTable;
+using Linea::Util::UnitTable;
 
 // default colors
-static const auto GRID_DEFAULT_MAJOR_COLOR = Inkscape::Colors::Color::rgba(0x6aabcb, 0.36);
-static const auto GRID_DEFAULT_MINOR_COLOR = Inkscape::Colors::Color::rgba(0x6aabcb, 0.18);
+static const auto GRID_DEFAULT_MAJOR_COLOR = Linea::Colors::Color::rgba(0x6aabcb, 0.36);
+static const auto GRID_DEFAULT_MINOR_COLOR = Linea::Colors::Color::rgba(0x6aabcb, 0.18);
 
 SPGrid::SPGrid()
     : _visible(true)
@@ -58,7 +58,7 @@ SPGrid::SPGrid()
     , _pixel(true)
     , _grid_type(GridType::RECTANGULAR) {}
 
-void SPGrid::create_new(SPDocument* document, Inkscape::XML::Node* parent, GridType type) {
+void SPGrid::create_new(SPDocument* document, Linea::XML::Node* parent, GridType type) {
     auto new_node = document->getReprDoc()->createElement("inkscape:grid");
     if (type == GridType::PERSPECTIVE) {
         new_node->setAttribute("type", "perspective");
@@ -77,12 +77,12 @@ void SPGrid::create_new(SPDocument* document, Inkscape::XML::Node* parent, GridT
 
     new_grid->setEnabled(true);
     new_grid->setVisible(true);
-    Inkscape::GC::release(new_node);
+    Linea::GC::release(new_node);
 }
 
 SPGrid::~SPGrid() = default;
 
-void SPGrid::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPGrid::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPObject::build(doc, repr);
 
     readAttr(SPAttr::TYPE);
@@ -165,12 +165,12 @@ void SPGrid::set(SPAttr key, const gchar* value) {
         case SPAttr::PERSPECTIVE_ANGLE:
         case SPAttr::PERSPECTIVE_DENSITY:
         case SPAttr::PERSPECTIVE_RADIUS: {
-            const auto defaults = Inkscape::PerspectiveGrid();
+            const auto defaults = Linea::PerspectiveGrid();
             char* end = nullptr;
             auto number = value ? g_ascii_strtod(value, &end) : Geom::infinity();
             const auto finite = std::isfinite(number) && end != value && end && *end == '\0';
             if (key == SPAttr::PERSPECTIVE_VPS) {
-                const auto coordinates = Inkscape::Util::read_vector(value ? value : "");
+                const auto coordinates = Linea::Util::read_vector(value ? value : "");
                 _perspective.vanishing_points = defaults.vanishing_points;
                 if (coordinates.size() == 6 && std::all_of(coordinates.begin(), coordinates.end(), [](double v) {
                         return std::isfinite(v) && std::abs(v) <= 1e9;
@@ -247,14 +247,14 @@ void SPGrid::set(SPAttr key, const gchar* value) {
             break;
         case SPAttr::COLOR: {
             const auto old_opacity = _minor_color.getOpacity();
-            _minor_color = Inkscape::Colors::Color::parse(value).value_or(GRID_DEFAULT_MINOR_COLOR);
+            _minor_color = Linea::Colors::Color::parse(value).value_or(GRID_DEFAULT_MINOR_COLOR);
             _minor_color.setOpacity(old_opacity);
             requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
         case SPAttr::EMPCOLOR: {
             const auto old_opacity = _major_color.getOpacity();
-            _major_color = Inkscape::Colors::Color::parse(value).value_or(GRID_DEFAULT_MAJOR_COLOR);
+            _major_color = Linea::Colors::Color::parse(value).value_or(GRID_DEFAULT_MAJOR_COLOR);
             _major_color.setOpacity(old_opacity);
             requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
@@ -308,7 +308,7 @@ void SPGrid::set(SPAttr key, const gchar* value) {
  * checks for old grid attriubte keys from version 0.46 to
  * determine if there needs to be legacy attribute conversion
  */
-void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPGrid::_checkOldGrid(SPDocument* doc, Linea::XML::Node* repr) {
     // the old defaults
     std::unordered_map<const char*, const char*> legacyattrs = {
         {"gridoriginx", "0px"},  {"gridoriginy", "0px"},     {"gridspacingx", "1px"},
@@ -327,8 +327,8 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
         // generate new xy grid with the correct settings
         // first create the child xml node, then hook it to repr. This order is important, to not set off listeners to
         // repr before the new node is complete.
-        Inkscape::XML::Document* xml_doc = document->getReprDoc();
-        Inkscape::XML::Node* newnode = xml_doc->createElement("inkscape:grid");
+        Linea::XML::Document* xml_doc = document->getReprDoc();
+        Linea::XML::Node* newnode = xml_doc->createElement("inkscape:grid");
         newnode->setAttribute("id", "GridFromPre046Settings");
         newnode->setAttribute("type", getSVGType());
         newnode->setAttribute("originx", legacyattrs["gridoriginx"]);
@@ -342,7 +342,7 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
         newnode->setAttribute("empspacing", legacyattrs["gridempspacing"]);
 
         repr->appendChild(newnode);
-        Inkscape::GC::release(newnode);
+        Linea::GC::release(newnode);
 
         // remove all old settings
         repr->removeAttribute("gridoriginx");
@@ -402,7 +402,7 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
                 break;
         }
 
-        auto prefs = Inkscape::Preferences::get();
+        auto prefs = Linea::Preferences::get();
         std::string prefpath = "/options/grids/" + std::string(getSVGType()) + "/units";
         Glib::ustring unit = prefs->getString(prefpath);
         if (unit.empty()) {
@@ -421,7 +421,7 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
  * update the attributes to the corresponding grid type.
  */
 void SPGrid::setPrefValues() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     std::string prefix;
     switch (getType()) {
@@ -456,7 +456,7 @@ void SPGrid::setPrefValues() {
     // Origin and Spacing are the only two properties that vary depending on selected units
     // SPGrid should only store values in document units, convert whatever preferences are set to "px"
     // and then scale "px" to the document unit.
-    using Inkscape::Util::Quantity;
+    using Linea::Util::Quantity;
     auto scale = document->getDocumentScale().inverse();
     setOrigin(Geom::Point(Quantity::convert(prefs->getDouble(prefix + "/origin_x"), _display_unit, "px"),
                           Quantity::convert(prefs->getDouble(prefix + "/origin_y"), _display_unit, "px")) *
@@ -464,7 +464,7 @@ void SPGrid::setPrefValues() {
 
     auto default_spacing = modular ? 100.0 : _grid_type == GridType::PERSPECTIVE ? 40.0 : 1.0;
     if (_grid_type == GridType::PERSPECTIVE) {
-        setPerspective(Inkscape::PerspectiveGrid());
+        setPerspective(Linea::PerspectiveGrid());
     }
     setSpacing(
         Geom::Point(Quantity::convert(prefs->getDouble(prefix + "/spacing_x", default_spacing), _display_unit, "px"),
@@ -506,19 +506,19 @@ void SPGrid::setPrefValues() {
     }
 }
 
-static CanvasItemPtr<Inkscape::CanvasItemGrid> create_view(GridType grid_type, Inkscape::CanvasItemGroup* canvasgrids) {
+static CanvasItemPtr<Linea::CanvasItemGrid> create_view(GridType grid_type, Linea::CanvasItemGroup* canvasgrids) {
     switch (grid_type) {
         case GridType::RECTANGULAR:
-            return make_canvasitem<Inkscape::CanvasItemGridXY>(canvasgrids);
+            return make_canvasitem<Linea::CanvasItemGridXY>(canvasgrids);
             break;
         case GridType::AXONOMETRIC:
-            return make_canvasitem<Inkscape::CanvasItemGridAxonom>(canvasgrids);
+            return make_canvasitem<Linea::CanvasItemGridAxonom>(canvasgrids);
             break;
         case GridType::MODULAR:
-            return make_canvasitem<Inkscape::CanvasItemGridTiles>(canvasgrids);
+            return make_canvasitem<Linea::CanvasItemGridTiles>(canvasgrids);
             break;
         case GridType::PERSPECTIVE:
-            return make_canvasitem<Inkscape::CanvasItemGridPerspective>(canvasgrids);
+            return make_canvasitem<Linea::CanvasItemGridPerspective>(canvasgrids);
         default:
             g_assert_not_reached();
             return {};
@@ -600,17 +600,17 @@ void SPGrid::update(SPCtx* ctx, unsigned int flags) {
             view->set_major_line_interval(_major_line_interval);
             view->set_page_rect(page_rect);
 
-            if (auto perspective = dynamic_cast<Inkscape::CanvasItemGridPerspective*>(view.get())) {
+            if (auto perspective = dynamic_cast<Linea::CanvasItemGridPerspective*>(view.get())) {
                 perspective->set_perspective(getEffectivePerspective());
             }
 
-            if (auto axonom = dynamic_cast<Inkscape::CanvasItemGridAxonom*>(view.get())) {
+            if (auto axonom = dynamic_cast<Linea::CanvasItemGridAxonom*>(view.get())) {
                 axonom->set_angle_x(_angle_x.computed);
                 axonom->set_angle_z(_angle_z.computed);
                 axonom->set_angle_y_vertical(_angle_y_vertical);
             }
 
-            if (auto modular = dynamic_cast<Inkscape::CanvasItemGridTiles*>(view.get())) {
+            if (auto modular = dynamic_cast<Linea::CanvasItemGridTiles*>(view.get())) {
                 const auto scale = document->getDocumentScale();
                 // "set_spacing" above sets block size; add gaps:
                 auto gap = Geom::Point(_gap_x.computed, _gap_y.computed) * scale;
@@ -663,19 +663,19 @@ void SPGrid::scale(const Geom::Scale& scale) {
     }
 }
 
-Inkscape::PerspectiveGrid SPGrid::getEffectivePerspective() const {
-    Inkscape::PerspectiveGrid perspective;
+Linea::PerspectiveGrid SPGrid::getEffectivePerspective() const {
+    Linea::PerspectiveGrid perspective;
     const auto transform = document->getDocumentScale() * document->getPageManager().getSelectedPageOriginAffine();
-    static_cast<Inkscape::PerspectiveGridDefinition&>(perspective) = _perspective.transformed(transform);
+    static_cast<Linea::PerspectiveGridDefinition&>(perspective) = _perspective.transformed(transform);
     const auto [origin, spacing] = getEffectiveOriginAndSpacing();
     perspective.origin = origin;
     perspective.spacing = spacing.x() > 0 ? spacing.x() : 40;
     return perspective;
 }
 
-void SPGrid::setPerspective(const Inkscape::PerspectiveGridDefinition& perspective) {
+void SPGrid::setPerspective(const Linea::PerspectiveGridDefinition& perspective) {
     auto repr = getRepr();
-    Inkscape::SVGOStringStream coordinates;
+    Linea::SVGOStringStream coordinates;
     for (const auto& point : perspective.vanishing_points) {
         coordinates << point.x() << ' ' << point.y() << ' ';
     }
@@ -686,8 +686,8 @@ void SPGrid::setPerspective(const Inkscape::PerspectiveGridDefinition& perspecti
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-double SPGrid::getPerspectiveParameter(Inkscape::PerspectiveGridParameter parameter) const {
-    using Parameter = Inkscape::PerspectiveGridParameter;
+double SPGrid::getPerspectiveParameter(Linea::PerspectiveGridParameter parameter) const {
+    using Parameter = Linea::PerspectiveGridParameter;
     const auto coordinate = static_cast<unsigned>(parameter);
     if (coordinate < 6) {
         const auto point = _perspective.vanishing_points[coordinate / 2] * document->getDocumentScale();
@@ -705,10 +705,10 @@ double SPGrid::getPerspectiveParameter(Inkscape::PerspectiveGridParameter parame
     }
 }
 
-Inkscape::Snapper* SPGrid::snapper() {
+Linea::Snapper* SPGrid::snapper() {
     if (!_snapper) {
         // lazily create
-        _snapper = std::make_unique<Inkscape::GridSnapper>(this, &document->getNamedView()->snap_manager, 0);
+        _snapper = std::make_unique<Linea::GridSnapper>(this, &document->getNamedView()->snap_manager, 0);
         _snapper->setEnabled(_enabled);
         _snapper->setSnapVisibleOnly(_snap_to_visible_only);
     }
@@ -813,7 +813,7 @@ void SPGrid::setSVGType(const char* svgtype) {
 }
 
 // finds the canvasitem active in the current active view
-Inkscape::CanvasItemGrid* SPGrid::getAssociatedView(const SPDesktop* desktop) {
+Linea::CanvasItemGrid* SPGrid::getAssociatedView(const SPDesktop* desktop) {
     for (auto& view : views) {
         if (desktop->getCanvasGrids() == view->get_parent() || desktop->getCanvasGridsBelow() == view->get_parent()) {
             return view.get();
@@ -849,20 +849,20 @@ Geom::Point SPGrid::getOrigin() const {
 }
 
 void SPGrid::setOrigin(const Geom::Point& new_origin) {
-    Inkscape::XML::Node* repr = getRepr();
+    Linea::XML::Node* repr = getRepr();
     repr->setAttributeSvgDouble("originx", new_origin[Geom::X]);
     repr->setAttributeSvgDouble("originy", new_origin[Geom::Y]);
 
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPGrid::setMajorColor(const Inkscape::Colors::Color& color) {
+void SPGrid::setMajorColor(const Linea::Colors::Color& color) {
     getRepr()->setAttribute("empcolor", color.toString(false));
     getRepr()->setAttributeSvgDouble("empopacity", color.getOpacity());
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPGrid::setMinorColor(const Inkscape::Colors::Color& color) {
+void SPGrid::setMinorColor(const Linea::Colors::Color& color) {
     getRepr()->setAttribute("color", color.toString(false));
     getRepr()->setAttributeSvgDouble("opacity", color.getOpacity());
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
@@ -874,7 +874,7 @@ Geom::Point SPGrid::getSpacing() const {
 }
 
 void SPGrid::setSpacing(const Geom::Point& spacing) {
-    Inkscape::XML::Node* repr = getRepr();
+    Linea::XML::Node* repr = getRepr();
     repr->setAttributeSvgDouble("spacingx", spacing[Geom::X]);
     repr->setAttributeSvgDouble("spacingy", spacing[Geom::Y]);
 
@@ -946,7 +946,7 @@ const char* SPGrid::typeName() const {
     }
 }
 
-const Inkscape::Util::Unit* SPGrid::getUnit() const {
+const Linea::Util::Unit* SPGrid::getUnit() const {
     return _display_unit;
 }
 

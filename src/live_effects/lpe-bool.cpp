@@ -39,7 +39,7 @@
 #include "svg/svg.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 // Define an extended boolean operation type
@@ -368,7 +368,7 @@ static FillRule GetFillTyp(SPItem* item) {
 void LPEBool::add_filter() {
     auto operand = cast<SPItem>(operand_item.getObject());
     if (operand) {
-        Inkscape::XML::Node* repr = operand->getRepr();
+        Linea::XML::Node* repr = operand->getRepr();
         if (!repr) {
             return;
         }
@@ -394,7 +394,7 @@ void LPEBool::add_filter() {
 
 void LPEBool::remove_filter(SPObject* operand) {
     if (operand) {
-        Inkscape::XML::Node* repr = operand->getRepr();
+        Linea::XML::Node* repr = operand->getRepr();
         if (!repr) {
             return;
         }
@@ -447,9 +447,9 @@ void LPEBool::doBeforeEffect(const SPLPEItem* lpeitem) {
     }
 
     _hp.clear();
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
     SPObject* elemref = nullptr;
-    Inkscape::XML::Node* boolfilter = nullptr;
+    Linea::XML::Node* boolfilter = nullptr;
     if (!(elemref = document->getObjectById("selectable_hidder_filter"))) {
         boolfilter = xml_doc->createElement("svg:filter");
         boolfilter->setAttribute("id", "selectable_hidder_filter");
@@ -460,17 +460,17 @@ void LPEBool::doBeforeEffect(const SPLPEItem* lpeitem) {
         boolfilter->setAttribute("style", "color-interpolation-filters:sRGB;");
         boolfilter->setAttribute("inkscape:label", "LPE boolean visibility");
         /* Create <path> */
-        Inkscape::XML::Node* primitive = xml_doc->createElement("svg:feComposite");
+        Linea::XML::Node* primitive = xml_doc->createElement("svg:feComposite");
         primitive->setAttribute("id", "boolops_hidder_primitive");
         primitive->setAttribute("result", "composite1");
         primitive->setAttribute("operator", "arithmetic");
         primitive->setAttribute("in2", "SourceGraphic");
         primitive->setAttribute("in", "BackgroundImage");
-        Inkscape::XML::Node* defs = document->getDefs()->getRepr();
+        Linea::XML::Node* defs = document->getDefs()->getRepr();
         defs->addChild(boolfilter, nullptr);
-        Inkscape::GC::release(boolfilter);
+        Linea::GC::release(boolfilter);
         boolfilter->addChild(primitive, nullptr);
-        Inkscape::GC::release(primitive);
+        Linea::GC::release(primitive);
     } else {
         for (auto obj : elemref->childList(false)) {
             if (obj && strcmp(obj->getId(), "boolops_hidder_primitive") != 0) {
@@ -523,9 +523,9 @@ void LPEBool::doBeforeEffect(const SPLPEItem* lpeitem) {
     auto operandlpe = cast<SPLPEItem>(operand_item.getObject());
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop) {
-        Inkscape::Selection* selection = desktop->getSelection();
+        Linea::Selection* selection = desktop->getSelection();
         if (selection && operand && sp_lpe_item && selection->includes(operand) && selection->includes(sp_lpe_item)) {
-            if (operandlpe && operandlpe->hasPathEffectOfType(Inkscape::LivePathEffect::EffectType::BOOL_OP)) {
+            if (operandlpe && operandlpe->hasPathEffectOfType(Linea::LivePathEffect::EffectType::BOOL_OP)) {
                 sp_lpe_item_update_patheffect(operandlpe, false, false);
             }
         }
@@ -710,9 +710,9 @@ void LPEBool::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom
     hp_vec.push_back(_hp);
 }
 
-Inkscape::XML::Node* LPEBool::dupleNode(SPObject* origin, Glib::ustring element_type) {
-    Inkscape::XML::Document* xml_doc = getSPDoc()->getReprDoc();
-    Inkscape::XML::Node* dest = xml_doc->createElement(element_type.c_str());
+Linea::XML::Node* LPEBool::dupleNode(SPObject* origin, Glib::ustring element_type) {
+    Linea::XML::Document* xml_doc = getSPDoc()->getReprDoc();
+    Linea::XML::Node* dest = xml_doc->createElement(element_type.c_str());
     dest->setAttribute("transform", origin->getAttribute("transform"));
     dest->setAttribute("d", origin->getAttribute("d"));
     dest->setAttribute("style", origin->getAttribute("style"));
@@ -746,21 +746,21 @@ void LPEBool::fractureit(SPObject* operandit, Geom::PathVector unionpv) {
     // unionpv *= sp_lpe_item->transform;
     auto divisionit = cast<SPItem>(getSPDoc()->getObjectById(division_id));
     if (operandit_g) {
-        Inkscape::XML::Node* dest = dupleNode(operandit, "svg:g");
+        Linea::XML::Node* dest = dupleNode(operandit, "svg:g");
         dest->setAttribute("transform", nullptr);
         if (!division_other) {
             division_other = cast<SPGroup>(sp_lpe_item->parent->appendChildRepr(dest));
-            Inkscape::GC::release(dest);
+            Linea::GC::release(dest);
             division_other_id = division_other->getId();
             division_other->parent->reorder(division_other, divisionit);
         } else {
             division_other = cast<SPGroup>(division_other->appendChildRepr(dest));
         }
-        Inkscape::XML::Node* dest2 = dupleNode(operandit, "svg:g");
+        Linea::XML::Node* dest2 = dupleNode(operandit, "svg:g");
         dest2->setAttribute("transform", nullptr);
         if (!division_both) {
             division_both = cast<SPGroup>(sp_lpe_item->parent->appendChildRepr(dest2));
-            Inkscape::GC::release(dest2);
+            Linea::GC::release(dest2);
             division_both->parent->reorder(division_both, division_other);
         } else {
             division_both = cast<SPGroup>(division_both->appendChildRepr(dest2));
@@ -778,20 +778,20 @@ void LPEBool::fractureit(SPObject* operandit, Geom::PathVector unionpv) {
             auto curve = *c;
             curve *= i2anc_affine(operandit_shape, sp_lpe_item->parent);
             auto intesect = sp_pathvector_boolop(unionpv, curve, bool_op_inters, fill_a, fill_b);
-            Inkscape::XML::Node* dest = dupleNode(operandit_shape, "svg:path");
+            Linea::XML::Node* dest = dupleNode(operandit_shape, "svg:path");
             dest->setAttribute("d", sp_svg_write_path(intesect));
             dest->setAttribute("transform", nullptr);
             if (!division_other) {
                 division_other = cast<SPGroup>(sp_lpe_item->parent);
             }
             auto divisionitem = cast<SPItem>(division_other->appendChildRepr(dest));
-            Inkscape::GC::release(dest);
+            Linea::GC::release(dest);
             if (division_other_id.empty()) {
                 division_other->reorder(divisionitem, divisionit);
                 division_other_id = Glib::ustring(dest->attribute("id").c_str());
             }
             auto operandit_pathv = sp_pathvector_boolop(unionpv, curve, bool_op_diff, fill_a, fill_b);
-            Inkscape::XML::Node* dest2 = dupleNode(operandit_shape, "svg:path");
+            Linea::XML::Node* dest2 = dupleNode(operandit_shape, "svg:path");
             dest2->setAttribute("transform", nullptr);
             dest2->setAttribute("d", sp_svg_write_path(operandit_pathv));
             if (!division_both) {
@@ -801,7 +801,7 @@ void LPEBool::fractureit(SPObject* operandit, Geom::PathVector unionpv) {
             } else {
                 division_both->appendChildRepr(dest2);
             }
-            Inkscape::GC::release(dest2);
+            Linea::GC::release(dest2);
         }
     }
 }
@@ -816,11 +816,11 @@ void LPEBool::divisionit(SPObject* operand_a, SPObject* operand_b, Geom::PathVec
     FillRule fill_b =
         fill_type_operand.get_value() != fill_justDont ? fill_type_operand.get_value() : GetFillTyp(operand_b_item);
     if (operand_b_g) {
-        Inkscape::XML::Node* dest = dupleNode(operand_b, "svg:g");
+        Linea::XML::Node* dest = dupleNode(operand_b, "svg:g");
         dest->setAttribute("transform", nullptr);
         if (!division) {
             division = cast<SPGroup>(sp_lpe_item->parent->appendChildRepr(dest));
-            Inkscape::GC::release(dest);
+            Linea::GC::release(dest);
             division_id = division->getId();
             division->parent->reorder(division, sp_lpe_item);
         } else {
@@ -841,11 +841,11 @@ void LPEBool::divisionit(SPObject* operand_a, SPObject* operand_b, Geom::PathVec
             auto curve = *c;
             curve *= i2anc_affine(operand_b_shape, sp_lpe_item->parent);
             auto intesect = sp_pathvector_boolop(unionpv, curve, bool_op_inters, fill_a, fill_b);
-            Inkscape::XML::Node* dest = dupleNode(operand_b_shape, "svg:path");
+            Linea::XML::Node* dest = dupleNode(operand_b_shape, "svg:path");
             dest->setAttribute("d", sp_svg_write_path(intesect));
             dest->setAttribute("transform", nullptr);
             auto item = cast<SPItem>(division->appendChildRepr(dest));
-            Inkscape::GC::release(dest);
+            Linea::GC::release(dest);
             if (item && division_id.empty()) {
                 division_id = item->getId();
             }
@@ -907,4 +907,4 @@ void LPEBool::doOnVisibilityToggled(const SPLPEItem* /*lpeitem*/) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

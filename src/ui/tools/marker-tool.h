@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_MARKER_TOOl_H
-#define INKSCAPE_UI_TOOLS_MARKER_TOOl_H
+#ifndef LINEA_UI_TOOLS_MARKER_TOOl_H
+#define LINEA_UI_TOOLS_MARKER_TOOl_H
 
 /** @file
  * Marker edit mode - onCanvas marker editing of marker orientation, position, scale
@@ -16,18 +16,18 @@
 #include "ui/tool/shape-record.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class MarkerTool : public ToolBase {
 public:
     MarkerTool(SPDesktop* desktop);
     ~MarkerTool() override;
 
-    void selection_changed(Inkscape::Selection* selection);
+    void selection_changed(Linea::Selection* selection);
 
     bool root_handler(const CanvasEvent& event) override;
     std::map<SPItem*, std::unique_ptr<ShapeEditor>> _shape_editors;
@@ -41,6 +41,6 @@ private:
     ShapeRecord get_marker_transform(SPShape* shape, SPItem* parent_item, SPMarker* sp_marker, SPMarkerLoc marker_type);
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_MARKER_TOOl_H
+#endif // LINEA_UI_TOOLS_MARKER_TOOl_H

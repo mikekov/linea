@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#ifndef INKSCAPE_UI_WIDGET_OPTGLAREA_H
-#define INKSCAPE_UI_WIDGET_OPTGLAREA_H
+#ifndef LINEA_UI_WIDGET_OPTGLAREA_H
+#define LINEA_UI_WIDGET_OPTGLAREA_H
 
 // clang-format off
 #include <epoxy/gl.h>
@@ -21,7 +21,7 @@ namespace Cairo {
 class Context;
 }
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 /**
  * A widget that can dynamically switch between a QWidget and a QOpenGLWindow.
@@ -137,6 +137,6 @@ private:
     void uninit_opengl();
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_OPTGLAREA_H
+#endif // LINEA_UI_WIDGET_OPTGLAREA_H

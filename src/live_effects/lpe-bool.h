@@ -7,8 +7,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_BOOL_H
-#define INKSCAPE_LPE_BOOL_H
+#ifndef LINEA_LPE_BOOL_H
+#define LINEA_LPE_BOOL_H
 
 #include "livarot/LivarotDefs.h"
 #include "live_effects/effect.h"
@@ -18,7 +18,7 @@
 #include "live_effects/parameter/originalsatellite.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEBool : public Effect {
@@ -38,7 +38,7 @@ public:
     void fractureit(SPObject* operandit, Geom::PathVector unionpv);
     void divisionit(SPObject* operand_a, SPObject* operand_b, Geom::PathVector unionpv);
     Geom::PathVector get_union(SPObject* root, SPObject* object, bool prefear_original = false);
-    Inkscape::XML::Node* dupleNode(SPObject* origin, Glib::ustring element_type);
+    Linea::XML::Node* dupleNode(SPObject* origin, Glib::ustring element_type);
     void remove_filter(SPObject* object);
     enum bool_op_ex {
         bool_op_ex_union = bool_op_union,
@@ -84,6 +84,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

@@ -17,7 +17,7 @@
 
 class SPObject;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 
 class Node;
 
@@ -42,6 +42,6 @@ private:
     SPObject* _oldsel = nullptr;
 };
 
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 #endif // SEEN_XML_HELPER_OBSERVER

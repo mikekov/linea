@@ -104,7 +104,7 @@ SPPath::SPPath()
 
 SPPath::~SPPath() = default;
 
-void SPPath::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPPath::build(SPDocument* document, Linea::XML::Node* repr) {
     /* Are these calls actually necessary? */
     this->readAttr(SPAttr::MARKER);
     this->readAttr(SPAttr::MARKER_START);
@@ -231,7 +231,7 @@ void SPPath::set(SPAttr key, const gchar* value) {
     }
 }
 
-Inkscape::XML::Node* SPPath::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPPath::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:path");
     }

@@ -36,17 +36,17 @@ public:
     void sort_glyphs();
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
 
     void set(SPAttr key, const char* value) override;
 
     void update(SPCtx* ctx, unsigned int flags) override;
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 
 private:
     bool _block = false;

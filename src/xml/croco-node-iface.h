@@ -7,15 +7,15 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_SP_REPR_NODE_IFACE_H
-#define INKSCAPE_SP_REPR_NODE_IFACE_H
+#ifndef LINEA_SP_REPR_NODE_IFACE_H
+#define LINEA_SP_REPR_NODE_IFACE_H
 
 #include <3rdparty/libcroco/src/cr-node-iface.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 extern const CRNodeIface croco_node_iface;
 }
-} // namespace Inkscape
+} // namespace Linea
 
-#endif /* !INKSCAPE_SP_REPR_NODE_IFACE_H */
+#endif /* !LINEA_SP_REPR_NODE_IFACE_H */

@@ -31,7 +31,7 @@ class SPTitle;
 static std::unique_ptr<Shape> shape_union(std::unique_ptr<Shape> base_shape, std::unique_ptr<Shape> add_shape);
 static std::unique_ptr<Shape> extract_shape(SPItem* item);
 
-void SPFlowregion::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPFlowregion::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPItem::child_added(child, ref);
 
     this->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -39,7 +39,7 @@ void SPFlowregion::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* 
 
 /* fixme: hide (Lauris) */
 
-void SPFlowregion::remove_child(Inkscape::XML::Node* child) {
+void SPFlowregion::remove_child(Linea::XML::Node* child) {
     SPItem::remove_child(child);
 
     this->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -119,16 +119,16 @@ void SPFlowregion::modified(guint flags) {
     }
 }
 
-Inkscape::XML::Node* SPFlowregion::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPFlowregion::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (repr == nullptr) {
             repr = xml_doc->createElement("svg:flowRegion");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
         for (auto& child : children) {
             if (!is<SPTitle>(&child) && !is<SPDesc>(&child)) {
-                Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
+                Linea::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
 
                 if (crepr) {
                     l.push_back(crepr);
@@ -138,7 +138,7 @@ Inkscape::XML::Node* SPFlowregion::write(Inkscape::XML::Document* xml_doc, Inksc
 
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
 
         for (auto& child : children) {
@@ -164,7 +164,7 @@ const char* SPFlowregion::displayName() const {
     return _("Flow Region");
 }
 
-void SPFlowregionExclude::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPFlowregionExclude::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPItem::child_added(child, ref);
 
     this->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -172,7 +172,7 @@ void SPFlowregionExclude::child_added(Inkscape::XML::Node* child, Inkscape::XML:
 
 /* fixme: hide (Lauris) */
 
-void SPFlowregionExclude::remove_child(Inkscape::XML::Node* child) {
+void SPFlowregionExclude::remove_child(Linea::XML::Node* child) {
     SPItem::remove_child(child);
 
     this->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -252,17 +252,17 @@ void SPFlowregionExclude::modified(guint flags) {
     }
 }
 
-Inkscape::XML::Node* SPFlowregionExclude::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+Linea::XML::Node* SPFlowregionExclude::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                                 guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (repr == nullptr) {
             repr = xml_doc->createElement("svg:flowRegionExclude");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         for (auto& child : children) {
-            Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
+            Linea::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
 
             if (crepr) {
                 l.push_back(crepr);
@@ -271,7 +271,7 @@ Inkscape::XML::Node* SPFlowregionExclude::write(Inkscape::XML::Document* xml_doc
 
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
 
     } else {

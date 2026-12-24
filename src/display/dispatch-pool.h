@@ -5,8 +5,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DISPATCH_POOL_H
-#define INKSCAPE_DISPLAY_DISPATCH_POOL_H
+#ifndef LINEA_DISPLAY_DISPATCH_POOL_H
+#define LINEA_DISPLAY_DISPATCH_POOL_H
 
 #include <condition_variable>
 #include <functional>
@@ -15,7 +15,7 @@
 #include <thread>
 #include <vector>
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * General-purpose, parallel thread dispatch mechanism.
@@ -105,6 +105,6 @@ private:
     std::vector<std::jthread> _threads;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DISPATCH_POOL_H
+#endif // LINEA_DISPLAY_DISPATCH_POOL_H

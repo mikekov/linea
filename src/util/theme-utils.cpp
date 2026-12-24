@@ -6,7 +6,7 @@
 #include "colors/utils.h"
 #include "ui/util.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 bool is_current_theme_dark(Gtk::Widget& widget) {
     auto style = widget.get_style_context();
@@ -25,4 +25,4 @@ std::tuple<std::uint32_t, std::uint32_t> get_checkerboard_colors(Gtk::Widget& wi
     return argb ? std::make_tuple(a.toARGB(), b.toARGB()) : std::make_tuple(a.toRGBA(), b.toRGBA());
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

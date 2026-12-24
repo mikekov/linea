@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout - text layout engine output functions using iterators
+ * Linea::Text::Layout - text layout engine output functions using iterators
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -19,7 +19,7 @@
 #include "style.h"
 #include "svg/svg-length.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 // Comment 18 Sept 2019:
@@ -1141,4 +1141,4 @@ bool Layout::iterator::cursorRightWithControl() {
 }
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea

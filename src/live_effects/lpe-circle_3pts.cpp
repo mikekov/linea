@@ -21,7 +21,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPECircle3Pts::LPECircle3Pts(LivePathEffectObject* lpeobject)
@@ -71,4 +71,4 @@ Geom::PathVector LPECircle3Pts::doEffect_path(const Geom::PathVector& path_in) {
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

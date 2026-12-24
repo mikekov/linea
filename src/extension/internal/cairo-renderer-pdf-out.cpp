@@ -39,14 +39,14 @@
 #include "path/path-curve.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
-bool CairoRendererPdfOutput::check(Inkscape::Extension::Extension* /*module*/) {
+bool CairoRendererPdfOutput::check(Linea::Extension::Extension* /*module*/) {
     bool result = true;
 
-    if (nullptr == Inkscape::Extension::db.get("org.inkscape.output.pdf.cairorenderer")) {
+    if (nullptr == Linea::Extension::db.get("org.inkscape.output.pdf.cairorenderer")) {
         result = false;
     }
 
@@ -61,7 +61,7 @@ static bool pdf_render_document_to_file(SPDocument* doc, const gchar* filename, 
         // Cairo's text-to-path method has numerical precision and font matching
         // issues (https://gitlab.com/inkscape/inkscape/-/issues/1979).
         // We get better results by using Inkscape's Object-to-Path method.
-        Inkscape::convert_text_to_curves(doc);
+        Linea::convert_text_to_curves(doc);
     }
 
     doc->ensureUpToDate();
@@ -72,7 +72,7 @@ static bool pdf_render_document_to_file(SPDocument* doc, const gchar* filename, 
     }
 
     /* Create new drawing */
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     unsigned dkey = SPItem::display_key_new(1);
     drawing.setRoot(root->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY));
     drawing.setExact();
@@ -106,11 +106,11 @@ static bool pdf_render_document_to_file(SPDocument* doc, const gchar* filename, 
     an '>' on the front of the filename.  This is the syntax used to
     tell the printing system to save to file.
 */
-void CairoRendererPdfOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
-    Inkscape::Extension::Extension* ext;
+void CairoRendererPdfOutput::save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+    Linea::Extension::Extension* ext;
     unsigned int ret;
 
-    ext = Inkscape::Extension::db.get("org.inkscape.output.pdf.cairorenderer");
+    ext = Linea::Extension::db.get("org.inkscape.output.pdf.cairorenderer");
     if (ext == nullptr) return;
 
     int level = 0;
@@ -166,14 +166,14 @@ void CairoRendererPdfOutput::save(Inkscape::Extension::Output* mod, SPDocument* 
         ret = pdf_render_document_to_file(doc, final_name, level, flags, new_bitmapResolution);
         g_free(final_name);
 
-        if (!ret) throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Linea::Extension::Output::save_failed();
     }
 
     // Create LaTeX file (if requested)
     if (flags.text_to_latex) {
         ret = latex_render_document_text_to_file(doc, filename, true);
 
-        if (!ret) throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Linea::Extension::Output::save_failed();
     }
 }
 
@@ -188,7 +188,7 @@ void CairoRendererPdfOutput::save(Inkscape::Extension::Output* mod, SPDocument* 
 */
 void CairoRendererPdfOutput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>Portable Document Format</name>\n"
             "<id>org.inkscape.output.pdf.cairorenderer</id>\n"
@@ -229,6 +229,6 @@ void CairoRendererPdfOutput::init() {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* HAVE_CAIRO_PDF */

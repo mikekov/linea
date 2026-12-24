@@ -21,18 +21,18 @@ class SPFeMorphology final : public SPFilterPrimitive {
 public:
     int tag() const override { return tag_of<decltype(*this)>; }
     Geom::Rect calculate_region(const Geom::Rect& region) const override;
-    Inkscape::Filters::FilterMorphologyOperator get_operator() const { return Operator; }
+    Linea::Filters::FilterMorphologyOperator get_operator() const { return Operator; }
     const NumberOptNumber& get_radius() const { return radius; }
 
 private:
-    Inkscape::Filters::FilterMorphologyOperator Operator = Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE;
+    Linea::Filters::FilterMorphologyOperator Operator = Linea::Filters::MORPHOLOGY_OPERATOR_ERODE;
     NumberOptNumber radius = NumberOptNumber(0);
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_FEMORPHOLOGY_H_SEEN

@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DRAWING_PATTERN_H
-#define INKSCAPE_DISPLAY_DRAWING_PATTERN_H
+#ifndef LINEA_DISPLAY_DRAWING_PATTERN_H
+#define LINEA_DISPLAY_DRAWING_PATTERN_H
 
 #include <mutex>
 #include <cairomm/surface.h>
@@ -20,7 +20,7 @@
 
 using cairo_pattern_t = struct _cairo_pattern;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * @brief Drawing tree node used for rendering paints.
@@ -92,6 +92,6 @@ protected:
     mutable std::vector<Surface> surfaces;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_PATTERN_H
+#endif // LINEA_DISPLAY_DRAWING_PATTERN_H

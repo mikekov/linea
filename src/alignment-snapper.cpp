@@ -27,16 +27,16 @@
 #include "preferences.h"
 #include "snap-enums.h"
 
-Inkscape::AlignmentSnapper::AlignmentSnapper(SnapManager* sm, const Geom::Coord d)
+Linea::AlignmentSnapper::AlignmentSnapper(SnapManager* sm, const Geom::Coord d)
     : Snapper(sm, d) {
-    _points_to_snap_to = std::make_unique<std::vector<Inkscape::SnapCandidatePoint>>();
+    _points_to_snap_to = std::make_unique<std::vector<Linea::SnapCandidatePoint>>();
 }
 
-Inkscape::AlignmentSnapper::~AlignmentSnapper() {
+Linea::AlignmentSnapper::~AlignmentSnapper() {
     _points_to_snap_to->clear();
 }
 
-void Inkscape::AlignmentSnapper::_collectBBoxPoints(const bool& first_point) const {
+void Linea::AlignmentSnapper::_collectBBoxPoints(const bool& first_point) const {
     if (!first_point) return;
 
     _points_to_snap_to->clear();
@@ -101,14 +101,14 @@ void Inkscape::AlignmentSnapper::_collectBBoxPoints(const bool& first_point) con
     // std::cout<<point.getPoint().x()<<","<<point.getPoint().y()<<std::endl;
 }
 
-void Inkscape::AlignmentSnapper::_snapBBoxPoints(IntermSnapResults& isr, const SnapCandidatePoint& p,
+void Linea::AlignmentSnapper::_snapBBoxPoints(IntermSnapResults& isr, const SnapCandidatePoint& p,
                                                  std::vector<SnapCandidatePoint>* unselected_nodes,
                                                  const SnapConstraint& c,
                                                  const Geom::Point& p_proj_on_constraint) const {
     _collectBBoxPoints(p.getSourceNum() <= 0);
 
     if (unselected_nodes != nullptr && unselected_nodes->size() > 0 &&
-        _snapmanager->snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_ALIGNMENT_HANDLE)) {
+        _snapmanager->snapprefs.isTargetSnappable(Linea::SNAPTARGET_ALIGNMENT_HANDLE)) {
         g_assert(_points_to_snap_to != nullptr);
         _points_to_snap_to->insert(_points_to_snap_to->end(), unselected_nodes->begin(), unselected_nodes->end());
     }
@@ -189,7 +189,7 @@ void Inkscape::AlignmentSnapper::_snapBBoxPoints(IntermSnapResults& isr, const S
     }
 }
 
-bool Inkscape::AlignmentSnapper::_allowSourceToSnapToTarget(SnapSourceType source, SnapTargetType target,
+bool Linea::AlignmentSnapper::_allowSourceToSnapToTarget(SnapSourceType source, SnapTargetType target,
                                                             bool strict_snapping) const {
     if (strict_snapping && (source == SNAPSOURCE_PAGE_CENTER || source == SNAPSOURCE_PAGE_CORNER)) {
         // Restrict page alignment snapping to just other pages (no objects please!)
@@ -199,7 +199,7 @@ bool Inkscape::AlignmentSnapper::_allowSourceToSnapToTarget(SnapSourceType sourc
     return true;
 }
 
-void Inkscape::AlignmentSnapper::freeSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+void Linea::AlignmentSnapper::freeSnap(IntermSnapResults& isr, const Linea::SnapCandidatePoint& p,
                                           const Geom::OptRect& bbox_to_snap, const std::vector<const SPObject*>* it,
                                           std::vector<SnapCandidatePoint>* unselected_nodes) const {
     // toggle checks
@@ -222,7 +222,7 @@ void Inkscape::AlignmentSnapper::freeSnap(IntermSnapResults& isr, const Inkscape
     _snapBBoxPoints(isr, p, unselected_nodes);
 }
 
-void Inkscape::AlignmentSnapper::constrainedSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+void Linea::AlignmentSnapper::constrainedSnap(IntermSnapResults& isr, const Linea::SnapCandidatePoint& p,
                                                  const Geom::OptRect& bbox_to_snap, const SnapConstraint& c,
                                                  const std::vector<const SPObject*>* it,
                                                  std::vector<SnapCandidatePoint>* unselected_nodes) const {
@@ -249,19 +249,19 @@ void Inkscape::AlignmentSnapper::constrainedSnap(IntermSnapResults& isr, const I
     _snapBBoxPoints(isr, p, unselected_nodes, c, pp);
 }
 
-bool Inkscape::AlignmentSnapper::ThisSnapperMightSnap() const {
+bool Linea::AlignmentSnapper::ThisSnapperMightSnap() const {
     return true;
 }
 
-bool Inkscape::AlignmentSnapper::getSnapperAlwaysSnap(const SnapSourceType& /*source*/) const {
+bool Linea::AlignmentSnapper::getSnapperAlwaysSnap(const SnapSourceType& /*source*/) const {
     return Preferences::get()->getBool("/options/snap/alignment/always", false);
 }
 
-Geom::Coord Inkscape::AlignmentSnapper::getSnapperTolerance() const {
+Geom::Coord Linea::AlignmentSnapper::getSnapperTolerance() const {
     return _snapmanager->getSnapperTolerance(_snapmanager->snapprefs.getAlignmentTolerance());
 }
 
-Inkscape::SnapSourceType Inkscape::AlignmentSnapper::source2alignment(SnapSourceType s) const {
+Linea::SnapSourceType Linea::AlignmentSnapper::source2alignment(SnapSourceType s) const {
     switch (s) {
         case SNAPSOURCE_BBOX_CATEGORY:
             return SNAPSOURCE_ALIGNMENT_CATEGORY;

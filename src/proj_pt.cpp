@@ -54,7 +54,7 @@ Geom::Point Pt2::affine() {
 }
 
 char* Pt2::coord_string() {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << pt[0] << " : " << pt[1] << " : " << pt[2];
     return g_strdup(os.str().c_str());
 }
@@ -90,7 +90,7 @@ void Pt3::normalize() {
 }
 
 char* Pt3::coord_string() {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << pt[0] << " : " << pt[1] << " : " << pt[2] << " : " << pt[3];
     return g_strdup(os.str().c_str());
 }

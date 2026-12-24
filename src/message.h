@@ -10,12 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_MESSAGE_H
-#define SEEN_INKSCAPE_MESSAGE_H
+#ifndef SEEN_LINEA_MESSAGE_H
+#define SEEN_LINEA_MESSAGE_H
 
 #include <cstdint>
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * A hint about the meaning of a message; is it an ordinary message,
@@ -26,12 +26,12 @@ enum MessageType { NORMAL_MESSAGE, IMMEDIATE_MESSAGE, WARNING_MESSAGE, ERROR_MES
 
 /**
  * An integer ID which identifies a displayed message in a particular
- * Inkscape::MessageStack
+ * Linea::MessageStack
  *
- * @see Inkscape::MessageStack
+ * @see Linea::MessageStack
  */
 using MessageId = std::uint_least32_t;
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_MESSAGE_H
+#endif // SEEN_LINEA_MESSAGE_H

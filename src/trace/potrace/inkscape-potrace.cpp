@@ -39,12 +39,12 @@ struct potrace_bitmap_deleter {
 using potrace_bitmap_uniqptr = std::unique_ptr<potrace_bitmap_t, potrace_bitmap_deleter>;
 
 Glib::ustring twohex(int value) {
-    return Inkscape::ustring::format_classic(std::hex, std::setfill('0'), std::setw(2), value);
+    return Linea::ustring::format_classic(std::hex, std::setfill('0'), std::setw(2), value);
 }
 
 } // namespace
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 namespace Potrace {
 
@@ -433,4 +433,4 @@ TraceResult PotraceTracingEngine::trace(const BitmapView& bmp, Async::Progress<d
 
 } // namespace Potrace
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea

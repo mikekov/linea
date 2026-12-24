@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_TANGENT_TO_CURVE_H
-#define INKSCAPE_LPE_TANGENT_TO_CURVE_H
+#ifndef LINEA_LPE_TANGENT_TO_CURVE_H
+#define LINEA_LPE_TANGENT_TO_CURVE_H
 
 /** \file
  * LPE <tangent_to_curve> implementation, see lpe-tangent_to_curve.cpp.
@@ -21,7 +21,7 @@
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace TtC {
@@ -62,6 +62,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -24,16 +24,16 @@
 
 class SPDocument;
 
-using Inkscape::IO::Resource::UIS;
+using Linea::IO::Resource::UIS;
 
 void help_about() {
-    // QT TODO: Inkscape::UI::Dialog::show_about();
+    // QT TODO: Linea::UI::Dialog::show_about();
 }
 
 void help_open_tutorial(const Glib::ustring& name) {
     Glib::ustring filename = name + ".svg";
 
-    filename = Inkscape::IO::Resource::get_filename(Inkscape::IO::Resource::TUTORIALS, filename.c_str(), true);
+    filename = Linea::IO::Resource::get_filename(Linea::IO::Resource::TUTORIALS, filename.c_str(), true);
     if (!filename.empty()) {
         auto* app = InkscapeApplication::instance();
         SPDocument* doc = app->document_new(filename);

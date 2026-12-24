@@ -18,10 +18,10 @@
 #include "extension/extension.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
-WidgetBox::WidgetBox(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+WidgetBox::WidgetBox(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxWidget(xml, ext) {
     // Decide orientation based on tagname (hbox vs. vbox)
     const char* tagname = xml->name();
@@ -38,7 +38,7 @@ WidgetBox::WidgetBox(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* e
 
     // Read XML tree of box and parse child widgets
     if (xml) {
-        Inkscape::XML::Node* child_repr = xml->firstChild();
+        Linea::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
             const char* chname = child_repr->name();
             if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
@@ -102,4 +102,4 @@ QWidget* WidgetBox::get_widget(sigc::signal<void()>* changeSignal) {
 }
 
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_ZOOM_TOOL_H
-#define INKSCAPE_UI_TOOLS_ZOOM_TOOL_H
+#ifndef LINEA_UI_TOOLS_ZOOM_TOOL_H
+#define LINEA_UI_TOOLS_ZOOM_TOOL_H
 
 /*
  * Handy zooming tool
@@ -16,7 +16,7 @@
 
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class ZoomTool : public ToolBase {
 public:
@@ -31,6 +31,6 @@ private:
     Modifiers::Modifier* mod_canvas_zoom_invert;
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_ZOOM_TOOL_H
+#endif // LINEA_UI_TOOLS_ZOOM_TOOL_H

@@ -55,8 +55,8 @@ void SPUsePath::link(char* to) {
             g_free(sourceHref);
             sourceHref = g_strdup(to);
             try {
-                attach(Inkscape::URI(to));
-            } catch (Inkscape::BadURIException& e) {
+                attach(Linea::URI(to));
+            } catch (Linea::BadURIException& e) {
                 /* TODO: Proper error handling as per
                  * http://www.w3.org/TR/SVG11/implnote.html#ErrorProcessing.
                  */
@@ -106,7 +106,7 @@ static void sp_usepath_href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/, SP
 }
 
 static void sp_usepath_move_compensate(const Geom::Affine* mp, SPItem* original, SPUsePath* self) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     guint mode = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_PARALLEL);
     if (mode == SP_CLONE_COMPENSATION_NONE) {
         return;
@@ -147,7 +147,7 @@ static void sp_usepath_move_compensate(const Geom::Affine* mp, SPItem* original,
 }
 
 static void sp_usepath_delete_self(SPObject* /*deleted*/, SPUsePath* offset) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     const guint mode = prefs->getInt("/options/cloneorphans/value", SP_CLONE_ORPHANS_UNLINK);
 
     if (mode == SP_CLONE_ORPHANS_UNLINK) {

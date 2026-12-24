@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_METAFILE_INOUT_H
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_METAFILE_INOUT_H
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_METAFILE_INOUT_H
+#define SEEN_LINEA_EXTENSION_INTERNAL_METAFILE_INOUT_H
 
 #define PNG_SKIP_SETJMP_CHECK // else any further png.h include blows up in the compiler
 #include <cstdint>
@@ -39,7 +39,7 @@ constexpr uint32_t U_RGBA_COMPOSE(U_COLORREF c) {
 
 class SPObject;
 
-namespace Inkscape {
+namespace Linea {
 class Pixbuf;
 
 namespace Extension {
@@ -67,7 +67,7 @@ struct MEMPNG {
 };
 using PMEMPNG = MEMPNG*;
 
-class Metafile : public Inkscape::Extension::Implementation::Implementation {
+class Metafile : public Linea::Extension::Implementation::Implementation {
 public:
     Metafile() = default;
     ~Metafile() override;
@@ -86,6 +86,6 @@ private:
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_EXTENSION_INTERNAL_METAFILE_INOUT_H
+#endif // SEEN_LINEA_EXTENSION_INTERNAL_METAFILE_INOUT_H

@@ -22,7 +22,7 @@ SPDesc::~SPDesc() = default;
 /**
  * Writes it's settings to an incoming repr object, if any.
  */
-Inkscape::XML::Node* SPDesc::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPDesc::write(Linea::XML::Document* doc, Linea::XML::Node* repr, guint flags) {
     if (!repr) {
         repr = this->getRepr()->duplicate(doc);
     }

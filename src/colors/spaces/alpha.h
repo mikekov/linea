@@ -13,7 +13,7 @@
 
 #include "base.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * This space gives incorrect results for a regular color, because it's not meant to
@@ -33,6 +33,6 @@ public:
     std::string toString(std::span<const double> values, bool opacity) const override { return ""; }
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_ALPHA_H

@@ -32,9 +32,9 @@
 #include "ui/shape-editor.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 Box3dTool::Box3dTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/shapes/3dbox", "box.svg")
@@ -149,7 +149,7 @@ bool Box3dTool::root_handler(const CanvasEvent& event) {
 
             auto& m = _desktop->getNamedView()->snap_manager;
             m.setup(_desktop, true, box3d.get());
-            m.freeSnapReturnByRef(button_dt, Inkscape::SNAPSOURCE_NODE_HANDLE);
+            m.freeSnapReturnByRef(button_dt, Linea::SNAPSOURCE_NODE_HANDLE);
             m.unSetup();
             center = button_dt;
 
@@ -191,7 +191,7 @@ bool Box3dTool::root_handler(const CanvasEvent& event) {
 
                 auto& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop, true, box3d.get());
-                m.freeSnapReturnByRef(motion_dt, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                m.freeSnapReturnByRef(motion_dt, Linea::SNAPSOURCE_NODE_HANDLE);
 
                 two_dimension_dragged = box3d && mod_box3d_extrude_two->active(event.modifiers);
                 extruded = box3d && (mod_box3d_extrude_one->active(event.modifiers) ||
@@ -224,7 +224,7 @@ bool Box3dTool::root_handler(const CanvasEvent& event) {
                             cur_persp->perspective_impl->tmat.preimage(motion_dt, drag_ptB_proj[Proj::X], Proj::X);
                     }
 
-                    m.freeSnapReturnByRef(drag_ptC, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                    m.freeSnapReturnByRef(drag_ptC, Linea::SNAPSOURCE_NODE_HANDLE);
                 }
 
                 m.unSetup();
@@ -238,7 +238,7 @@ bool Box3dTool::root_handler(const CanvasEvent& event) {
 
                 const auto motion_w = event.pos;
                 auto motion_dt = _desktop->w2d(motion_w);
-                m.preSnap(Inkscape::SnapCandidatePoint(motion_dt, Inkscape::SNAPSOURCE_NODE_HANDLE));
+                m.preSnap(Linea::SnapCandidatePoint(motion_dt, Linea::SNAPSOURCE_NODE_HANDLE));
                 m.unSetup();
             }
         },
@@ -476,7 +476,7 @@ void Box3dTool::drag() {
     box3d->position_set();
 
     // status text
-    message_context->setF(Inkscape::NORMAL_MESSAGE, _("<b>3D Box</b>; with <b>%s</b> to extrude along the Z axis"),
+    message_context->setF(Linea::NORMAL_MESSAGE, _("<b>3D Box</b>; with <b>%s</b> to extrude along the Z axis"),
                           mod_box3d_extrude_one->get_label().c_str());
 }
 
@@ -528,4 +528,4 @@ void Box3dTool::cancel() {
     DocumentUndo::cancel(_desktop->getDocument());
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

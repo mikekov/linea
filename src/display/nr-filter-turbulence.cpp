@@ -28,7 +28,7 @@
 #include "display/nr-filter-utils.h"
 #include "display/nr-filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class TurbulenceGenerator {
@@ -414,4 +414,4 @@ double FilterTurbulence::complexity(const Geom::Affine&) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

@@ -22,11 +22,11 @@
 #include <sigc++/scoped_connection.h>
 #include <sigc++/signal.h>
 
-namespace Inkscape {
+namespace Linea {
 struct KeyEvent;
 }
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /**
  * \brief The ActionAccel class stores the keyboard shortcuts for a given action
@@ -41,7 +41,7 @@ namespace Inkscape::Util {
  *
  * Typical usage example:
  * \code{.cpp}
-    auto accel = Inkscape::Util::ActionAccel("doc.undo");
+    auto accel = Linea::Util::ActionAccel("doc.undo");
     KeyEvent const &key = get_from_somewhere();
     if (accel.isTriggeredBy(key)) {
         ... // do stuff
@@ -101,6 +101,6 @@ public:
     std::vector<std::string> getShortcutText() const;
 };
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
 #endif // ACTION_ACCEL_H_SEEN

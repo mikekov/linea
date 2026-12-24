@@ -7,8 +7,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef PRINT_H_INKSCAPE
-#define PRINT_H_INKSCAPE
+#ifndef PRINT_H_LINEA
+#define PRINT_H_LINEA
 
 /** \file
  * Frontend to printing
@@ -30,16 +30,16 @@ class SPDocument;
 class SPItem;
 class SPStyle;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Print;
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 struct SPPrintContext {
-    Inkscape::Extension::Print* module;
+    Linea::Extension::Print* module;
     SPItem* context_item = nullptr;
 
     unsigned int bind(const Geom::Affine& transform, float opacity);
@@ -61,4 +61,4 @@ struct SPPrintContext {
 void sp_print_document(Gtk::Window& parentWindow, SPDocument* doc);
 void sp_print_document_to_file(SPDocument* doc, const char* filename);
 
-#endif /* !PRINT_H_INKSCAPE */
+#endif /* !PRINT_H_LINEA */

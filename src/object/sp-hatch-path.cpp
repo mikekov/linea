@@ -32,7 +32,7 @@ SPHatchPath::SPHatchPath() = default;
 
 SPHatchPath::~SPHatchPath() = default;
 
-void SPHatchPath::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPHatchPath::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPObject::build(doc, repr);
 
     readAttr(SPAttr::D);
@@ -107,8 +107,8 @@ bool SPHatchPath::isValid() const {
     return !_curve || _repeatLength() > 0;
 }
 
-Inkscape::DrawingItem* SPHatchPath::show(Inkscape::Drawing& drawing, unsigned int key, Geom::OptInterval extents) {
-    views.emplace_back(make_drawingitem<Inkscape::DrawingShape>(drawing), extents, key);
+Linea::DrawingItem* SPHatchPath::show(Linea::Drawing& drawing, unsigned int key, Geom::OptInterval extents) {
+    views.emplace_back(make_drawingitem<Linea::DrawingShape>(drawing), extents, key);
     auto& v = views.back();
     auto s = v.drawingitem.get();
 
@@ -247,7 +247,7 @@ void SPHatchPath::_readHatchPathVector(const char* str, Geom::PathVector& pathv,
         }
 
         gdouble last_point_x = pathv.back().finalPoint().x();
-        Inkscape::CSSOStringStream stream;
+        Linea::CSSOStringStream stream;
         stream << last_point_x;
         Glib::ustring str3 = Glib::ustring::compose("M%1,0 %2", stream.str(), str);
         Geom::PathVector pathv3 = sp_svg_read_pathv(str3.c_str());
@@ -262,7 +262,7 @@ void SPHatchPath::_readHatchPathVector(const char* str, Geom::PathVector& pathv,
     }
 }
 
-SPHatchPath::View::View(DrawingItemPtr<Inkscape::DrawingShape> drawingitem, const Geom::OptInterval& extents,
+SPHatchPath::View::View(DrawingItemPtr<Linea::DrawingShape> drawingitem, const Geom::OptInterval& extents,
                         unsigned key)
     : drawingitem(std::move(drawingitem))
     , extents(extents)

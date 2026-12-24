@@ -19,7 +19,7 @@
 
 #include "object/sp-object.h"
 
-using namespace Inkscape::XML;
+using namespace Linea::XML;
 using namespace std::literals;
 
 #ifdef _WIN32

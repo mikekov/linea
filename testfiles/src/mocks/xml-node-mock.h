@@ -12,15 +12,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_TESTING_MOCKS_XML_NODE_H
-#define INKSCAPE_TESTING_MOCKS_XML_NODE_H
+#ifndef LINEA_TESTING_MOCKS_XML_NODE_H
+#define LINEA_TESTING_MOCKS_XML_NODE_H
 
 #include <gmock/gmock.h>
 
 #include "xml/attribute-record.h"
 #include "xml/node.h"
 
-namespace Inkscape::XML::Mock {
+namespace Linea::XML::Mock {
 
 struct Node : public XML::Node
 {
@@ -69,5 +69,5 @@ struct Node : public XML::Node
     MOCK_METHOD1(recursivePrintTree, void(unsigned));
     MOCK_METHOD2(setAttributeImpl, void(char const *, char const *));
 };
-} // namespace Inkscape::XML::Mock
-#endif // INKSCAPE_TESTING_MOCKS_XML_NODE_H
+} // namespace Linea::XML::Mock
+#endif // LINEA_TESTING_MOCKS_XML_NODE_H

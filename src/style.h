@@ -33,14 +33,14 @@ enum class SPAttr;
 // Define SPIBasePtr, a Pointer to a data member of SPStyle of type SPIBase;
 typedef SPIBase SPStyle::* SPIBasePtr;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
 namespace Colors {
 class Color;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 /// An SVG style object.
 class SPStyle {
@@ -50,7 +50,7 @@ public:
     const std::vector<SPIBase*>& properties() const { return _properties; }
     void clear();
     void clear(SPAttr id);
-    void read(SPObject* object, Inkscape::XML::Node* repr);
+    void read(SPObject* object, Linea::XML::Node* repr);
     void readFromObject(SPObject* object);
     void readFromPrefs(const Glib::ustring& path);
     bool isSet(SPAttr id);
@@ -341,7 +341,7 @@ public:
     /// The filter at the given slot in the filter list, or nullptr.
     SPFilter* getFilter(size_t slot) { return filter.filterAt(slot); }
     /// The URI referenced at the given slot, or nullptr.
-    const Inkscape::URI* getFilterURI(size_t slot = 0) const { return filter.uriAt(slot); }
+    const Linea::URI* getFilterURI(size_t slot = 0) const { return filter.uriAt(slot); }
     /// Number of filters in the filter list.
     size_t getFilterCount() const { return filter.size(); }
     /// The resolved filters in application order; dangling references are
@@ -357,11 +357,11 @@ public:
 
     SPPaintServer* getFillPaintServer() { return (fill.href) ? fill.href->getObject() : nullptr; }
     const SPPaintServer* getFillPaintServer() const { return (fill.href) ? fill.href->getObject() : nullptr; }
-    const Inkscape::URI* getFillURI() const { return (fill.href) ? fill.href->getURI() : nullptr; }
+    const Linea::URI* getFillURI() const { return (fill.href) ? fill.href->getURI() : nullptr; }
 
     SPPaintServer* getStrokePaintServer() { return (stroke.href) ? stroke.href->getObject() : nullptr; }
     const SPPaintServer* getStrokePaintServer() const { return (stroke.href) ? stroke.href->getObject() : nullptr; }
-    const Inkscape::URI* getStrokeURI() const { return (stroke.href) ? stroke.href->getURI() : nullptr; }
+    const Linea::URI* getStrokeURI() const { return (stroke.href) ? stroke.href->getURI() : nullptr; }
 
     /**
      * Return a font feature string useful for Pango.
@@ -389,7 +389,7 @@ struct FillStrokePaints {
 /// A helper for computing resulting paints to handle SVG2's context-fill and context-stroke values.
 FillStrokePaints resolve_effective_paints(const SPStyle& style, const FillStrokePaints& context_paints);
 
-void sp_style_set_to_uri(SPStyle* style, bool isfill, const Inkscape::URI* uri); // ?
+void sp_style_set_to_uri(SPStyle* style, bool isfill, const Linea::URI* uri); // ?
 
 const char* sp_style_get_css_unit_string(int unit); // No change?
 
@@ -408,13 +408,13 @@ SPCSSAttr* sp_css_attr_scale(SPCSSAttr* css, double ex);
 void sp_style_unset_property_attrs(SPObject* o);
 
 void sp_style_set_property_url(SPObject* item, const char* property, SPObject* linked, bool recursive);
-void sp_style_set_property_url_on_repr(Inkscape::XML::Node* node, const char* property, SPObject* linked,
+void sp_style_set_property_url_on_repr(Linea::XML::Node* node, const char* property, SPObject* linked,
                                        bool recursive);
 
 // Serialize a paint color honoring the /options/svgoutput/rgb_hex_colors
 // preference: hex output converts to sRGB so the result is #rrggbb;
 // otherwise the color keeps its own space (oklch(), hsl(), ...).
-std::string sp_color_to_css(Inkscape::Colors::Color color);
+std::string sp_color_to_css(Linea::Colors::Color color);
 
 void css_quote(Glib::ustring& val);             // Add quotes around CSS values
 void css_unquote(Glib::ustring& val);           // Remove quotes from CSS values (style-internal.cpp, xml/repr-css.cpp)

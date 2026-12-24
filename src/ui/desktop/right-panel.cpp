@@ -249,7 +249,7 @@ void RightPanel::updateZoom(double zoom) {
     } else if (percent < 100) {
         precision = 1;
     }
-    _zoomButton->setText(" " + Inkscape::Util::formatTrimmed(percent, precision) + "%");
+    _zoomButton->setText(" " + Linea::Util::formatTrimmed(percent, precision) + "%");
     if (_zoomEdit) {
         const QSignalBlocker blocker(_zoomEdit);
         _zoomEdit->setValue(zoom);

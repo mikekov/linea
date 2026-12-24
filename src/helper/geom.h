@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_HELPER_GEOM_H
-#define INKSCAPE_HELPER_GEOM_H
+#ifndef LINEA_HELPER_GEOM_H
+#define LINEA_HELPER_GEOM_H
 
 /**
  * @file
@@ -59,7 +59,7 @@ inline Geom::Coord triangle_area(const Geom::Point& p1, const Geom::Point& p2, c
 }
 
 inline auto round_down(const Geom::IntPoint& a, const Geom::IntPoint& b) {
-    using namespace Inkscape::Util;
+    using namespace Linea::Util;
     return Geom::IntPoint(round_down(a.x(), b.x()), round_down(a.y(), b.y()));
 }
 
@@ -134,4 +134,4 @@ inline double max_expansion(const Geom::Affine& affine) {
     return std::sqrt(t + std::sqrt(std::max(t - d, 0.0) * (t + d)));
 }
 
-#endif // INKSCAPE_HELPER_GEOM_H
+#endif // LINEA_HELPER_GEOM_H

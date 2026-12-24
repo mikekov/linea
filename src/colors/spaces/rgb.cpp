@@ -16,7 +16,7 @@
 #include "colors/color.h"
 #include "colors/utils.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Print the RGB color to a CSS Hex code of 6 or 8 digits.
@@ -52,4 +52,4 @@ bool RGB::Parser::parse(std::istringstream& ss, ChannelVector& output) const {
     return end;
 }
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space

@@ -22,12 +22,12 @@
 #include "display/drawing-context.h"
 #include "ui/pixel-alignment.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Preview {
 
-Cairo::RefPtr<Cairo::ImageSurface> render_preview(SPDocument* doc, std::shared_ptr<Inkscape::Drawing> drawing,
-                                                  uint32_t bg, Inkscape::DrawingItem* item, unsigned width_in,
+Cairo::RefPtr<Cairo::ImageSurface> render_preview(SPDocument* doc, std::shared_ptr<Linea::Drawing> drawing,
+                                                  uint32_t bg, Linea::DrawingItem* item, unsigned width_in,
                                                   unsigned height_in, const Geom::Rect& dboxIn) {
     if (!drawing->root()) return {};
 
@@ -80,7 +80,7 @@ Cairo::RefPtr<Cairo::ImageSurface> render_preview(SPDocument* doc, std::shared_p
         drawing->root()->setTransform(Geom::Scale(sf));
         drawing->update();
 
-        auto dc = Inkscape::DrawingContext(surface->cobj(), ua->min());
+        auto dc = Linea::DrawingContext(surface->cobj(), ua->min());
         if (item) {
             // Render just one item
             item->render(dc, *ua);
@@ -99,7 +99,7 @@ Cairo::RefPtr<Cairo::ImageSurface> render_preview(SPDocument* doc, std::shared_p
     return surface;
 }
 
-Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::shared_ptr<Inkscape::Drawing> drawing,
+Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::shared_ptr<Linea::Drawing> drawing,
                                                        const Geom::Rect& page_rect, uint32_t page_color,
                                                        uint32_t border_color, uint32_t shadow_color, bool draw_border,
                                                        bool draw_shadow, unsigned width_in, unsigned height_in,
@@ -126,7 +126,7 @@ Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::sha
     double ox = std::round((width_in - pw) / 2.0);
     double oy = std::round((height_in - ph) / 2.0);
     Geom::Rect pixel_rect(ox, oy, ox + pw, oy + ph);
-    pixel_rect = Inkscape::pixel_align(pixel_rect, Inkscape::RectLineAlignment::CenterInside, 0, 1);
+    pixel_rect = Linea::pixel_align(pixel_rect, Linea::RectLineAlignment::CenterInside, 0, 1);
 
     // shadow is drawn on the transparent background
     if (draw_shadow) {
@@ -154,7 +154,7 @@ Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::sha
 
     // page border drawn on the outside of the page, aligned to the pixel grid
     if (draw_border) {
-        auto border = Inkscape::pixel_align(pixel_rect, Inkscape::RectLineAlignment::Outside, 1, 1);
+        auto border = Linea::pixel_align(pixel_rect, Linea::RectLineAlignment::Outside, 1, 1);
         cr->rectangle(border.left(), border.top(), border.width(), border.height());
         cr->set_source_rgba(SP_RGBA32_R_F(border_color), SP_RGBA32_G_F(border_color), SP_RGBA32_B_F(border_color),
                             SP_RGBA32_A_F(border_color));
@@ -168,4 +168,4 @@ Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::sha
 
 } // namespace Preview
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

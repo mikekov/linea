@@ -381,7 +381,7 @@ protected:
         if (!_trimZeros || _sizing) {
             return QDoubleSpinBox::textFromValue(value);
         }
-        QString text = Inkscape::Util::formatTrimmed(value, decimals());
+        QString text = Linea::Util::formatTrimmed(value, decimals());
         // An unfocused field that can't show the full precision drops
         // fraction digits until the text fits — a faded tail still occupies
         // layout width and pushes visible digits off the field's edge.
@@ -628,7 +628,7 @@ NumberEdit::NumberEdit(QWidget* parent)
     setEvaluator([](const QString& text) {
         const QByteArray utf8 = text.toUtf8();
         // TODO: handle locale specific input
-        return Inkscape::Util::ExpressionEvaluator{utf8.constData()}.evaluate().value;
+        return Linea::Util::ExpressionEvaluator{utf8.constData()}.evaluate().value;
     });
 }
 

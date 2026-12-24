@@ -17,11 +17,11 @@
 #include "extension/extension.h"
 #include "extension/system.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 void TemplateScreen::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">"
             "<id>org.inkscape.template.digital</id>"
             "<name>" N_("Screen Sizes") "</name>"
@@ -51,4 +51,4 @@ void TemplateScreen::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

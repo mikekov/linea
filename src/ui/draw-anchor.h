@@ -18,7 +18,7 @@
 
 #include "display/control/canvas-item-ptr.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemCtrl;
 
@@ -29,7 +29,7 @@ class FreehandBase;
 
 }
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 /// The drawing anchor.
 /// \todo Make this a regular knot, this will allow setting statusbar tips.
@@ -38,14 +38,14 @@ class FreehandBase;
 
 class SPDrawAnchor {
 public:
-    Inkscape::UI::Tools::FreehandBase* dc;
+    Linea::UI::Tools::FreehandBase* dc;
     std::shared_ptr<Geom::PathVector> curve;
     bool start : 1;
     bool active : 1;
     Geom::Point dp;
-    CanvasItemPtr<Inkscape::CanvasItemCtrl> ctrl;
+    CanvasItemPtr<Linea::CanvasItemCtrl> ctrl;
 
-    SPDrawAnchor(Inkscape::UI::Tools::FreehandBase* dc, std::shared_ptr<Geom::PathVector> curve, bool start,
+    SPDrawAnchor(Linea::UI::Tools::FreehandBase* dc, std::shared_ptr<Geom::PathVector> curve, bool start,
                  Geom::Point delta);
 
     ~SPDrawAnchor();

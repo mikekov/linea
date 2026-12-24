@@ -14,14 +14,14 @@
  *
  */
 
-#ifndef INKSCAPE_UI_VIEW_SVG_VIEW_WIDGET_H
-#define INKSCAPE_UI_VIEW_SVG_VIEW_WIDGET_H
+#ifndef LINEA_UI_VIEW_SVG_VIEW_WIDGET_H
+#define LINEA_UI_VIEW_SVG_VIEW_WIDGET_H
 
 #include "ui/widget/generic/bin.h"
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemDrawing;
 class CanvasItemGroup;
@@ -75,6 +75,6 @@ private:
 
 } // namespace View
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_VIEW_SVG_VIEW_WIDGET_H
+#endif // LINEA_UI_VIEW_SVG_VIEW_WIDGET_H

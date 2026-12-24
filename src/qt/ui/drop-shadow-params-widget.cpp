@@ -44,7 +44,7 @@ DropShadowParamsWidget::DropShadowParamsWidget(QWidget* parent)
             }
         });
     });
-    connect(_ui->colorPicker, &ColorPicker::colorChanged, this, [this](const Inkscape::Colors::Color& color) {
+    connect(_ui->colorPicker, &ColorPicker::colorChanged, this, [this](const Linea::Colors::Color& color) {
         updateParams([color](auto& p) { p.color = color; });
     });
 }

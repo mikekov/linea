@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BUMPS_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BUMPS_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BUMPS_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BUMPS_H__
 /* Change the 'BUMPS' above to be your file name */
 
 /*
@@ -21,7 +21,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -67,9 +67,9 @@ namespace Filter {
       * Color bump (boolean, default false) -> composite2 (false: in="diffuselighting", true in="flood")
 */
 
-class Bump : public Inkscape::Extension::Internal::Filter::Filter {
+class Bump : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Bump()
@@ -81,7 +81,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Bump") "</name>\n"
               "<id>org.inkscape.effect.filter.Bump</id>\n"
@@ -155,7 +155,7 @@ public:
     };
 };
 
-const gchar* Bump::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Bump::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream simplifyImage;
@@ -289,9 +289,9 @@ const gchar* Bump::get_filter_text(Inkscape::Extension::Extension* ext) {
       * Revert bump (boolean, default false) -> composite1 (false: operator="out", true operator="in")
 */
 
-class WaxBump : public Inkscape::Extension::Internal::Filter::Filter {
+class WaxBump : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     WaxBump()
@@ -303,7 +303,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Wax Bump") "</name>\n"
               "<id>org.inkscape.effect.filter.WaxBump</id>\n"
@@ -368,7 +368,7 @@ public:
     };
 };
 
-const gchar* WaxBump::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* WaxBump::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream simplifyImage;
@@ -460,7 +460,7 @@ const gchar* WaxBump::get_filter_text(Inkscape::Extension::Extension* ext) {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'BUMPS' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BUMPS_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BUMPS_H__ */

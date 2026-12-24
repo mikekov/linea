@@ -8,16 +8,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_UNIT_H
-#define INKSCAPE_UI_WIDGET_UNIT_H
+#ifndef LINEA_UI_WIDGET_UNIT_H
+#define LINEA_UI_WIDGET_UNIT_H
 
 #include <QComboBox>
 
 #include "util/units.h"
 
-using namespace Inkscape::Util;
+using namespace Linea::Util;
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 /**
  * A drop down menu for choosing unit types.
@@ -134,6 +134,6 @@ private:
     UnitType _type;
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_UNIT_H
+#endif // LINEA_UI_WIDGET_UNIT_H

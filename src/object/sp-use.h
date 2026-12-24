@@ -46,10 +46,10 @@ public:
     // a sigc connection for transformed signal, used to do move compensation
     sigc::connection _transformed_connection;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
@@ -60,10 +60,10 @@ public:
     const char* displayName() const override;
     char* description() const override;
     void print(SPPrintContext* ctx) override;
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
     void hide(unsigned int key) override;
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
 
     SPItem* root();
     const SPItem* root() const;

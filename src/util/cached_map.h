@@ -10,15 +10,15 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_UTIL_CACHED_MAP_H
-#define INKSCAPE_UTIL_CACHED_MAP_H
+#ifndef LINEA_UTIL_CACHED_MAP_H
+#define LINEA_UTIL_CACHED_MAP_H
 
 #include <algorithm>
 #include <deque>
 #include <memory>
 #include <unordered_map>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 /**
@@ -132,6 +132,6 @@ private:
 };
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UTIL_CACHED_MAP_H
+#endif // LINEA_UTIL_CACHED_MAP_H

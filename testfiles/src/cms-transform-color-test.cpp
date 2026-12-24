@@ -15,7 +15,7 @@
 static std::string grb_profile = INKSCAPE_TESTS_DIR "/data/colors/SwappedRedAndGreen.icc";
 static std::string cmyk_profile = INKSCAPE_TESTS_DIR "/data/colors/default_cmyk.icc";
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 namespace {
 

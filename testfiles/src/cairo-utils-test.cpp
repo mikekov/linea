@@ -28,7 +28,7 @@ class PixbufTest : public ::testing::Test {
     void SetUp() override
     {
         // setup hidden dependency
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
     }
 };
 
@@ -39,7 +39,7 @@ TEST_F(PixbufTest, creatingFromSvgBufferWithoutViewboxOrWidthAndHeightReturnsNul
     double default_dpi = 96.0;
     std::string filename_with_svg_extension("malformed.svg");
 
-    ASSERT_EQ(Inkscape::Pixbuf::create_from_buffer(svg_buffer, default_dpi, filename_with_svg_extension), nullptr);
+    ASSERT_EQ(Linea::Pixbuf::create_from_buffer(svg_buffer, default_dpi, filename_with_svg_extension), nullptr);
 }
 
 TEST_F(PixbufTest, creatingFromSvgUriWithoutViewboxOrWidthAndHeightReturnsNull)
@@ -47,5 +47,5 @@ TEST_F(PixbufTest, creatingFromSvgUriWithoutViewboxOrWidthAndHeightReturnsNull)
     std::string uri_data = "image/svg+xml;base64," + base64of("<svg><path d=\"M 71.527648,186.14229 A 740.48715,740.48715 0 0 0 696.31258,625.8041 Z\"/></svg>");
     double default_dpi = 96.0;
 
-    ASSERT_EQ(Inkscape::Pixbuf::create_from_data_uri(uri_data.c_str(), default_dpi), nullptr);
+    ASSERT_EQ(Linea::Pixbuf::create_from_data_uri(uri_data.c_str(), default_dpi), nullptr);
 }

@@ -3,7 +3,7 @@ reminder list
 
 cleanup nodepath code that draws helper path
 
-ARCS !!!  see sp_arc_set_elliptical_path_attribute(SPArc *arc, Inkscape::XML::Node *repr)
+ARCS !!!  see sp_arc_set_elliptical_path_attribute(SPArc *arc, Linea::XML::Node *repr)
 
 make sp_nodepath_is_over_stroke perhaps
 

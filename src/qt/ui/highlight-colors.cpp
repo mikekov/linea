@@ -20,7 +20,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::Colors::Color;
+using Linea::Colors::Color;
 
 const std::vector<HighlightColorEntry>& highlightColorEntries() {
     // Same tags as macOS Finder: red, orange, yellow, green, blue, purple, gray.
@@ -132,10 +132,10 @@ void HighlightColorRow::pick(ItemHighlight tag) {
 
     if (_target->_highlight == tag) {
         _target->clearHighlight();
-        Inkscape::DocumentUndo::done(_document, RC_("Undo", "Clear highlight color"), "");
+        Linea::DocumentUndo::done(_document, RC_("Undo", "Clear highlight color"), "");
     } else {
         _target->setHighlight(tag);
-        Inkscape::DocumentUndo::done(_document, RC_("Undo", "Set highlight color"), "");
+        Linea::DocumentUndo::done(_document, RC_("Undo", "Set highlight color"), "");
     }
     refresh();
     if (_onPicked) _onPicked();
@@ -145,7 +145,7 @@ void HighlightColorRow::clear() {
     if (!_target || !_document || !_target->_highlight) return;
 
     _target->clearHighlight();
-    Inkscape::DocumentUndo::done(_document, RC_("Undo", "Clear highlight color"), "");
+    Linea::DocumentUndo::done(_document, RC_("Undo", "Clear highlight color"), "");
     refresh();
     if (_onPicked) _onPicked();
 }

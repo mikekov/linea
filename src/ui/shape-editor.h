@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::ShapeEditor
+ * Linea::ShapeEditor
  * This is a container class which contains a knotholder for shapes.
  * It is attached to a single item.
  *//*
@@ -22,7 +22,7 @@ class LivePathEffectObject;
 class SPDesktop;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
@@ -53,17 +53,17 @@ private:
     static bool _blockSetItem;
 
     SPDesktop* desktop;
-    Inkscape::XML::Node* knotholder_listener_attached_for{nullptr};
-    Inkscape::XML::Node* lpeknotholder_listener_attached_for{nullptr};
+    Linea::XML::Node* knotholder_listener_attached_for{nullptr};
+    Linea::XML::Node* lpeknotholder_listener_attached_for{nullptr};
     Geom::Affine _edit_transform;
     double _edit_rotation;
     int _edit_marker_mode;
 
-    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark key, Inkscape::Util::ptr_shared oldvalue,
-                                Inkscape::Util::ptr_shared newval) final;
+    void notifyAttributeChanged(Linea::XML::Node& node, GQuark key, Linea::Util::ptr_shared oldvalue,
+                                Linea::Util::ptr_shared newval) final;
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_SHAPE_EDITOR_H

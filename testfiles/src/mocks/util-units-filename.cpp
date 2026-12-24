@@ -2,11 +2,11 @@
 
 #include "util/units.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 std::string UnitTable::getUnitsFilename()
 {
     return INKSCAPE_SHARE_DIR "/ui/units.xml";
 }
  
-} // namespace Inkscape::Util
+} // namespace Linea::Util

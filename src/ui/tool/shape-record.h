@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_SHAPE_RECORD_H
-#define INKSCAPE_UI_TOOL_SHAPE_RECORD_H
+#ifndef LINEA_UI_TOOL_SHAPE_RECORD_H
+#define LINEA_UI_TOOL_SHAPE_RECORD_H
 
 #include <boost/operators.hpp>
 #include <glibmm/ustring.h>
@@ -19,7 +19,7 @@
 
 class SPItem;
 class SPObject;
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 /** Role of the shape in the drawing - affects outline display and color */
@@ -45,6 +45,6 @@ struct ShapeRecord : public boost::totally_ordered<ShapeRecord> {
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOL_SHAPE_RECORD_H
+#endif // LINEA_UI_TOOL_SHAPE_RECORD_H

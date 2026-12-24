@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_SP_REPR_ACTION_H
-#define SEEN_INKSCAPE_XML_SP_REPR_ACTION_H
+#ifndef SEEN_LINEA_XML_SP_REPR_ACTION_H
+#define SEEN_LINEA_XML_SP_REPR_ACTION_H
 
 typedef unsigned int GQuark;
 #include <iterator>
@@ -22,7 +22,7 @@ typedef unsigned int GQuark;
 #include "util/share.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 /**
@@ -48,7 +48,7 @@ namespace XML {
  * Event logs are built by appending to the front, so by walking the list one iterates over
  * the events in reverse chronological order.
  */
-class Event : public Inkscape::GC::Managed<Inkscape::GC::SCANNED, Inkscape::GC::MANUAL> {
+class Event : public Linea::GC::Managed<Linea::GC::SCANNED, Linea::GC::MANUAL> {
 public:
     virtual ~Event() = default;
 
@@ -76,8 +76,8 @@ public:
         static const Event* next(const Event* action) { return action->next; }
     };
 
-    typedef Inkscape::Util::ForwardPointerIterator<Event, IteratorStrategy> Iterator;
-    typedef Inkscape::Util::ForwardPointerIterator<const Event, IteratorStrategy> ConstIterator;
+    typedef Linea::Util::ForwardPointerIterator<Event, IteratorStrategy> Iterator;
+    typedef Linea::Util::ForwardPointerIterator<const Event, IteratorStrategy> ConstIterator;
 
     /**
      * @brief If possible, combine this event with the next to reduce memory use
@@ -159,7 +159,7 @@ private:
  */
 class EventChgAttr : public Event {
 public:
-    EventChgAttr(Node* repr, GQuark k, Inkscape::Util::ptr_shared ov, Inkscape::Util::ptr_shared nv, Event* next)
+    EventChgAttr(Node* repr, GQuark k, Linea::Util::ptr_shared ov, Linea::Util::ptr_shared nv, Event* next)
         : Event(repr, next)
         , key(k)
         , oldval(ov)
@@ -168,9 +168,9 @@ public:
     /// GQuark corresponding to the changed attribute's name
     GQuark key;
     /// Value of the attribute before the change
-    Inkscape::Util::ptr_shared oldval;
+    Linea::Util::ptr_shared oldval;
     /// Value of the attribute after the change
-    Inkscape::Util::ptr_shared newval;
+    Linea::Util::ptr_shared newval;
 
 private:
     Event* _optimizeOne() override;
@@ -183,15 +183,15 @@ private:
  */
 class EventChgContent : public Event {
 public:
-    EventChgContent(Node* repr, Inkscape::Util::ptr_shared ov, Inkscape::Util::ptr_shared nv, Event* next)
+    EventChgContent(Node* repr, Linea::Util::ptr_shared ov, Linea::Util::ptr_shared nv, Event* next)
         : Event(repr, next)
         , oldval(ov)
         , newval(nv) {}
 
     /// Content of the node before the change
-    Inkscape::Util::ptr_shared oldval;
+    Linea::Util::ptr_shared oldval;
     /// Content of the node after the change
-    Inkscape::Util::ptr_shared newval;
+    Linea::Util::ptr_shared newval;
 
 private:
     Event* _optimizeOne() override;
@@ -245,6 +245,6 @@ private:
 };
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

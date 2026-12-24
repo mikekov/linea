@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_POWERSTROKE_H
-#define INKSCAPE_LPE_POWERSTROKE_H
+#ifndef LINEA_LPE_POWERSTROKE_H
+#define LINEA_LPE_POWERSTROKE_H
 
 #include "live_effects/effect.h"
 #include "live_effects/parameter/bool.h"
@@ -20,7 +20,7 @@
 #include "live_effects/parameter/message.h"
 #include "live_effects/parameter/powerstrokepointarray.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum LineCapType { LINECAP_BUTT, LINECAP_SQUARE, LINECAP_ROUND, LINECAP_PEAK, LINECAP_ZERO_WIDTH };
@@ -70,6 +70,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

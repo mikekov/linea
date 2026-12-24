@@ -33,13 +33,13 @@ private:
 const char *TEST_OBJECT_PREFIX      = "test-object-";
 const char *REFERENCE_OBJECT_PREFIX = "reference-object-";
 
-namespace Inkscape {
+namespace Linea {
 
 TestWithSvgObjectPairs::TestWithSvgObjectPairs(char const *const svg_path, size_t num_tests)
     : _num_tests{num_tests}
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     _filename = std::string(INKSCAPE_TESTS_DIR) + '/' + std::string(svg_path);
 }
@@ -80,7 +80,7 @@ void TestWithSvgObjectPairs::SetUp()
 
 void TestWithSvgObjectPairs::TearDown() { _test_cases.clear(); }
 
-} // namespace Inkscape
+} // namespace Linea
 
 /*
   Local Variables:

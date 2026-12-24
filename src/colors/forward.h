@@ -12,7 +12,7 @@
 
 #include "spaces/enum.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 namespace CMS {
 class Profile;
 class System;
@@ -26,6 +26,6 @@ class AnySpace;
 class CMS;
 } // namespace Space
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_FORWARD_H

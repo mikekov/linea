@@ -52,8 +52,8 @@ void window_query_geometry(InkscapeApplication *app)
     if (auto window = app->get_active_window()) {
         if (auto desktop = window->get_desktop()) {
             auto const [w, h] = desktop->getWindowSize();
-            show_output(Glib::ustring("w:") + Inkscape::ustring::format_classic(w), false);
-            show_output(Glib::ustring("h:") + Inkscape::ustring::format_classic(h), false);
+            show_output(Glib::ustring("w:") + Linea::ustring::format_classic(w), false);
+            show_output(Glib::ustring("h:") + Linea::ustring::format_classic(h), false);
         }
     } else {
         show_output("this action needs active window, probably you need to add --active-window / -q");

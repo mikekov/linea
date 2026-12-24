@@ -9,7 +9,7 @@
 #include <algorithm>
 #include <cmath>
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 namespace {
@@ -193,4 +193,4 @@ float CieLab::diff(const CieLab& c1, const CieLab& c2) {
 }
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea

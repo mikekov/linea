@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -24,7 +24,7 @@ void Shade::applyEffect(Magick::Image* image) {
     // I don't know why, but I have to invert colorShading here
 }
 
-void Shade::refreshParameters(Inkscape::Extension::Effect* module) {
+void Shade::refreshParameters(Linea::Extension::Effect* module) {
     _azimuth = module->get_param_float("azimuth");
     _elevation = module->get_param_float("elevation");
     _colorShading = module->get_param_bool("colorShading");
@@ -34,7 +34,7 @@ void Shade::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Shade::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Shade") "</name>\n"
             "<id>org.inkscape.effect.bitmap.shade</id>\n"
@@ -55,4 +55,4 @@ void Shade::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

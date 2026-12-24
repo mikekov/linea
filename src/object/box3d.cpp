@@ -52,7 +52,7 @@ SPBox3D::SPBox3D()
 
 SPBox3D::~SPBox3D() = default;
 
-void SPBox3D::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPBox3D::build(SPDocument* document, Linea::XML::Node* repr) {
     SPGroup::build(document, repr);
 
     my_counter = counter++;
@@ -121,8 +121,8 @@ void SPBox3D::set(SPAttr key, const gchar* value) {
 
                     // Now do the attaching, which emits the changed signal.
                     try {
-                        box->persp_ref->attach(Inkscape::URI(value));
-                    } catch (Inkscape::BadURIException& e) {
+                        box->persp_ref->attach(Linea::URI(value));
+                    } catch (Linea::BadURIException& e) {
                         g_warning("%s", e.what());
                         box->persp_ref->detach();
                     }
@@ -183,7 +183,7 @@ void SPBox3D::update(SPCtx* ctx, guint flags) {
     SPGroup::update(ctx, flags);
 }
 
-Inkscape::XML::Node* SPBox3D::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPBox3D::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     SPBox3D* object = this;
     SPBox3D* box = object;
 
@@ -413,8 +413,8 @@ static Proj::Pt3 box3d_snap(SPBox3D* box, int id, const Proj::Pt3& pt_proj, cons
 
 SPBox3D* SPBox3D::createBox3D(SPItem* parent) {
     SPBox3D* box3d = nullptr;
-    Inkscape::XML::Document* xml_doc = parent->document->getReprDoc();
-    Inkscape::XML::Node* repr = xml_doc->createElement("svg:g");
+    Linea::XML::Document* xml_doc = parent->document->getReprDoc();
+    Linea::XML::Node* repr = xml_doc->createElement("svg:g");
     repr->setAttribute("sodipodi:type", "inkscape:box3d");
     box3d = reinterpret_cast<SPBox3D*>(parent->appendChildRepr(repr));
     return box3d;
@@ -1206,7 +1206,7 @@ void SPBox3D::switch_perspectives(Persp3D* old_persp, Persp3D* new_persp, bool r
    the original box and deletes the latter */
 SPGroup* SPBox3D::convert_to_group() {
     SPDocument* doc = this->document;
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // remember position of the box
     int pos = this->getPosition();
@@ -1218,12 +1218,12 @@ SPGroup* SPBox3D::convert_to_group() {
     const gchar* clip_path = this->getAttribute("clip-path").data();
 
     // create a new group and add the sides (converted to ordinary paths) as its children
-    Inkscape::XML::Node* grepr = xml_doc->createElement("svg:g");
+    Linea::XML::Node* grepr = xml_doc->createElement("svg:g");
 
     for (auto& obj : this->children) {
         auto side = cast<Box3DSide>(&obj);
         if (side) {
-            Inkscape::XML::Node* repr = side->convert_to_path();
+            Linea::XML::Node* repr = side->convert_to_path();
             grepr->appendChild(repr);
         } else {
             g_warning("Non-side item encountered as child of a 3D box.");
@@ -1262,7 +1262,7 @@ static inline void box3d_push_back_corner_pair(const SPBox3D* box, std::list<std
 }
 
 void SPBox3D::convert_to_guides() const {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     if (!prefs->getBool("/tools/shapes/3dbox/convertguides", true)) {
         this->convert_to_guides();

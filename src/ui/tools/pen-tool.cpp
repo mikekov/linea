@@ -52,7 +52,7 @@ static Geom::PathVector value_or_empty(const T& p) {
     }
 }
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Tools {
 
@@ -96,7 +96,7 @@ PenTool::PenTool(SPDesktop* desktop, std::string&& prefs_path, std::string&& cur
 
     this->setPolylineMode();
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/freehand/pen/selcue")) {
         this->enableSelectionCue();
     }
@@ -129,7 +129,7 @@ PenTool::~PenTool() {
 }
 
 void PenTool::setPolylineMode() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     guint mode = prefs->getInt("/tools/freehand/pen/freehand-mode", 0);
     // change the nodes to make space for bspline mode
     this->polylines_only = (mode == 3 || mode == 4);
@@ -151,14 +151,14 @@ void PenTool::_cancel() {
     cl0->set_visible(false);
     cl1->set_visible(false);
     this->message_context->clear();
-    this->message_context->flash(Inkscape::NORMAL_MESSAGE, _("Drawing cancelled"));
+    this->message_context->flash(Linea::NORMAL_MESSAGE, _("Drawing cancelled"));
     _redo_stack.clear();
 }
 
 /**
  * Callback that sets key to value in pen context.
  */
-void PenTool::set(const Inkscape::Preferences::Entry& val) {
+void PenTool::set(const Linea::Preferences::Entry& val) {
     Glib::ustring name = val.getEntryName();
 
     if (name == "mode") {
@@ -172,7 +172,7 @@ void PenTool::set(const Inkscape::Preferences::Entry& val) {
 
 bool PenTool::hasWaitingLPE() {
     // note: waiting_LPE_type is defined in SPDrawContext
-    return (this->waiting_LPE != nullptr || this->waiting_LPE_type != Inkscape::LivePathEffect::INVALID_LPE);
+    return (this->waiting_LPE != nullptr || this->waiting_LPE_type != Linea::LivePathEffect::INVALID_LPE);
 }
 
 /**
@@ -284,7 +284,7 @@ bool PenTool::_handleButtonPress(const ButtonPressEvent& event) {
     if (event.button == 1 && expecting_clicks_for_LPE != 1) { // Make sure this is not the last click for a waiting LPE
                                                               // (otherwise we want to finish the path)
 
-        if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
+        if (Linea::have_viable_layer(_desktop, defaultMessageContext()) == false) {
             return true;
         }
 
@@ -323,7 +323,7 @@ bool PenTool::_handleButtonPress(const ButtonPressEvent& event) {
                                 if (!mod_move_no_snapping->active(event.modifiers)) {
                                     auto& m = _desktop->getNamedView()->snap_manager;
                                     m.setup(_desktop);
-                                    m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                                    m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_NODE_HANDLE);
                                     m.unSetup();
                                 }
                                 spdc_create_single_dot(this, p, "/tools/freehand/pen", event.modifiers);
@@ -350,20 +350,20 @@ bool PenTool::_handleButtonPress(const ButtonPressEvent& event) {
                                 // Adjust point to anchor if needed; if we have a waiting LPE, we need
                                 // a fresh path to be created so don't continue an existing one
                                 p = anchor->dp;
-                                _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE,
+                                _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE,
                                                                 _("Continuing selected path"));
                             } else {
                                 // This is the first click of a new curve; deselect item so that
                                 // this curve is not combined with it (unless it is drawn from its
                                 // anchor, which is handled by the sibling branch above)
-                                Inkscape::Selection* const selection = _desktop->getSelection();
+                                Linea::Selection* const selection = _desktop->getSelection();
                                 if (!mod_select_add_to->active(event.modifiers) || hasWaitingLPE()) {
                                     // if we have a waiting LPE, we need a fresh path to be created
                                     // so don't append to an existing one
                                     selection->clear();
-                                    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Creating new path"));
+                                    _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Creating new path"));
                                 } else if (selection->singleItem() && is<SPPath>(selection->singleItem())) {
-                                    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE,
+                                    _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE,
                                                                     _("Appending to selected path"));
                                 }
 
@@ -472,7 +472,7 @@ bool PenTool::_handleMotionNotify(const MotionEvent& event) {
     const Geom::Point event_w(event.pos);
 
     // we take out the function the const "tolerance" because we need it later
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     const gint tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
     if (pen_within_tolerance) {
@@ -503,7 +503,7 @@ bool PenTool::_handleMotionNotify(const MotionEvent& event) {
                     } else if (!sp_event_context_knot_mouseover()) {
                         SnapManager& m = _desktop->getNamedView()->snap_manager;
                         m.setup(_desktop);
-                        m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE));
+                        m.preSnap(Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_NODE_HANDLE));
                         m.unSetup();
                     }
                     break;
@@ -518,7 +518,7 @@ bool PenTool::_handleMotionNotify(const MotionEvent& event) {
                     if (!sp_event_context_knot_mouseover()) {
                         SnapManager& m = _desktop->getNamedView()->snap_manager;
                         m.setup(_desktop);
-                        m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE));
+                        m.preSnap(Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_NODE_HANDLE));
                         m.unSetup();
                     }
                     break;
@@ -546,10 +546,10 @@ bool PenTool::_handleMotionNotify(const MotionEvent& event) {
                         if (anchor && !anchor_statusbar) {
                             if (!spiro && !bspline) {
                                 message_context->set(
-                                    Inkscape::NORMAL_MESSAGE,
+                                    Linea::NORMAL_MESSAGE,
                                     _("<b>Click</b> or <b>click and drag</b> to close and finish the path."));
                             } else {
-                                message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                message_context->setF(Linea::NORMAL_MESSAGE,
                                                       _("<b>Click</b> or <b>click and drag</b> to close and finish the "
                                                         "path. <b>%s+Click</b> make a cusp node"),
                                                       mod_pen_cusp_node->get_label().c_str());
@@ -565,10 +565,10 @@ bool PenTool::_handleMotionNotify(const MotionEvent& event) {
                         if (anchor && !anchor_statusbar) {
                             if (!spiro && !bspline) {
                                 message_context->set(
-                                    Inkscape::NORMAL_MESSAGE,
+                                    Linea::NORMAL_MESSAGE,
                                     _("<b>Click</b> or <b>click and drag</b> to continue the path from this point."));
                             } else {
-                                message_context->setF(Inkscape::NORMAL_MESSAGE,
+                                message_context->setF(Linea::NORMAL_MESSAGE,
                                                       _("<b>Click</b> or <b>click and drag</b> to continue the path "
                                                         "from this point. <b>%s+Click</b> make a cusp node"),
                                                       mod_pen_cusp_node->get_label().c_str());
@@ -581,7 +581,7 @@ bool PenTool::_handleMotionNotify(const MotionEvent& event) {
                         if (!sp_event_context_knot_mouseover()) {
                             SnapManager& m = _desktop->getNamedView()->snap_manager;
                             m.setup(_desktop);
-                            m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE));
+                            m.preSnap(Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_NODE_HANDLE));
                             m.unSetup();
                         }
                     }
@@ -609,7 +609,7 @@ bool PenTool::_handleMotionNotify(const MotionEvent& event) {
                     if (!sp_event_context_knot_mouseover()) {
                         SnapManager& m = _desktop->getNamedView()->snap_manager;
                         m.setup(_desktop);
-                        m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE));
+                        m.preSnap(Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_NODE_HANDLE));
                         m.unSetup();
                     }
                     break;
@@ -741,7 +741,7 @@ bool PenTool::_handleButtonRelease(const ButtonReleaseEvent& event) {
     if (expecting_clicks_for_LPE == 0 && hasWaitingLPE()) {
         setPolylineMode();
 
-        Inkscape::Selection* selection = _desktop->getSelection();
+        Linea::Selection* selection = _desktop->getSelection();
 
         if (waiting_LPE) {
             // we have an already created LPE waiting for a path
@@ -765,7 +765,7 @@ void PenTool::_redrawAll() {
 
         // one canvas bpath for all of green_curve
         auto canvas_shape =
-            new Inkscape::CanvasItemBpath(_desktop->getCanvasSketch(), value_or_empty(green_curve), true);
+            new Linea::CanvasItemBpath(_desktop->getCanvasSketch(), value_or_empty(green_curve), true);
         canvas_shape->set_stroke(green_color);
         canvas_shape->set_fill(0x0, SP_WIND_RULE_NONZERO);
         green_bpaths.emplace_back(canvas_shape);
@@ -826,7 +826,7 @@ void PenTool::_lastpointMove(double x, double y) {
     y *= -_desktop->yaxisdir();
     auto delta = Geom::Point(x, y);
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     const bool rotated = prefs->getBool("/options/moverotated/value", true);
     if (rotated) {
         delta *= _desktop->current_rotation().inverse();
@@ -1148,10 +1148,10 @@ void PenTool::_setAngleDistanceStatusMessage(const Geom::Point p, int pc_point_t
     g_assert((pc_point_to_compare == 0) || (pc_point_to_compare == 3)); // exclude control handles
 
     Geom::Point rel = p - p_array[pc_point_to_compare];
-    Inkscape::Util::Quantity q = Inkscape::Util::Quantity(Geom::L2(rel), "px");
+    Linea::Util::Quantity q = Linea::Util::Quantity(Geom::L2(rel), "px");
     Glib::ustring dist = q.string(_desktop->getNamedView()->display_units);
     double angle = atan2(rel[Geom::Y], rel[Geom::X]) * 180 / M_PI;
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/options/compassangledisplay/value", false) != 0) {
         angle = 90 - angle;
 
@@ -1164,13 +1164,13 @@ void PenTool::_setAngleDistanceStatusMessage(const Geom::Point p, int pc_point_t
         }
     }
 
-    this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE, message.c_str(), angle, dist.c_str());
+    this->message_context->setF(Linea::IMMEDIATE_MESSAGE, message.c_str(), angle, dist.c_str());
 }
 
 // this function changes the colors red, green and blue making them transparent or not, depending on if spiro is being
 // used.
 void PenTool::_bsplineSpiroColor() {
-    static Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    static Linea::Preferences* prefs = Linea::Preferences::get();
     auto other = prefs->getColor("/tools/nodes/highlight_color", "#ff0000ff");
     const auto layer_color = Linea::UI::effectiveHighlightColor(currentLayer(), other);
     if (this->spiro) {
@@ -1204,7 +1204,7 @@ void PenTool::_bsplineSpiroColor() {
 
         // one canvas bpath for all of green_curve
         auto canvas_shape =
-            new Inkscape::CanvasItemBpath(_desktop->getCanvasSketch(), value_or_empty(green_curve), true);
+            new Linea::CanvasItemBpath(_desktop->getCanvasSketch(), value_or_empty(green_curve), true);
         canvas_shape->set_stroke(green_color);
         canvas_shape->set_fill(0x0, SP_WIND_RULE_NONZERO);
         green_bpaths.emplace_back(canvas_shape);
@@ -1254,8 +1254,8 @@ void PenTool::_bsplineSpiroStartAnchor(bool cusp_node) {
     LivePathEffect::LPEBSpline* lpe_bsp = nullptr;
 
     if (is<SPLPEItem>(this->white_item) && cast<SPLPEItem>(this->white_item)->hasPathEffect()) {
-        Inkscape::LivePathEffect::Effect* thisEffect =
-            cast<SPLPEItem>(this->white_item)->getFirstPathEffectOfType(Inkscape::LivePathEffect::BSPLINE);
+        Linea::LivePathEffect::Effect* thisEffect =
+            cast<SPLPEItem>(this->white_item)->getFirstPathEffectOfType(Linea::LivePathEffect::BSPLINE);
         if (thisEffect) {
             lpe_bsp = dynamic_cast<LivePathEffect::LPEBSpline*>(thisEffect->getLPEObj()->get_lpe());
         }
@@ -1268,8 +1268,8 @@ void PenTool::_bsplineSpiroStartAnchor(bool cusp_node) {
     LivePathEffect::LPESpiro* lpe_spi = nullptr;
 
     if (is<SPLPEItem>(this->white_item) && cast<SPLPEItem>(this->white_item)->hasPathEffect()) {
-        Inkscape::LivePathEffect::Effect* thisEffect =
-            cast<SPLPEItem>(this->white_item)->getFirstPathEffectOfType(Inkscape::LivePathEffect::SPIRO);
+        Linea::LivePathEffect::Effect* thisEffect =
+            cast<SPLPEItem>(this->white_item)->getFirstPathEffectOfType(Linea::LivePathEffect::SPIRO);
         if (thisEffect) {
             lpe_spi = dynamic_cast<LivePathEffect::LPESpiro*>(thisEffect->getLPEObj()->get_lpe());
         }
@@ -1429,7 +1429,7 @@ void PenTool::_bsplineSpiroMotion(bool cusp_node, bool move_prev) {
     green_bpaths.clear();
 
     // one canvas bpath for all of green_curve
-    auto canvas_shape = new Inkscape::CanvasItemBpath(_desktop->getCanvasSketch(), value_or_empty(green_curve), true);
+    auto canvas_shape = new Linea::CanvasItemBpath(_desktop->getCanvasSketch(), value_or_empty(green_curve), true);
     canvas_shape->set_stroke(green_color);
     canvas_shape->set_fill(0x0, SP_WIND_RULE_NONZERO);
     green_bpaths.emplace_back(canvas_shape);
@@ -1563,12 +1563,12 @@ void PenTool::_bsplineSpiroBuild() {
         }
         // TODO: CALL TO CLONED FUNCTION SPIRO::doEffect IN lpe-spiro.cpp
         // For example
-        // using namespace Inkscape::LivePathEffect;
+        // using namespace Linea::LivePathEffect;
         // LivePathEffectObject *lpeobj = static_cast<LivePathEffectObject*> (curve);
         // Effect *spr = static_cast<Effect*> ( new LPEbspline(lpeobj) );
         // spr->doEffect(curve);
         if (bspline) {
-            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            Linea::Preferences* prefs = Linea::Preferences::get();
             Geom::PathVector hp;
             Glib::ustring pref_path = "/live_effects/bspline/uniform";
             bool uniform = prefs->getBool(pref_path, false);
@@ -1733,7 +1733,7 @@ void PenTool::_finishSegment(const Geom::Point q, const unsigned state) // use '
         auto curve = red_curve;
 
         /// \todo fixme:
-        auto canvas_shape = new Inkscape::CanvasItemBpath(_desktop->getCanvasSketch(), curve, true);
+        auto canvas_shape = new Linea::CanvasItemBpath(_desktop->getCanvasSketch(), curve, true);
         canvas_shape->set_stroke(green_color);
         canvas_shape->set_fill(0x0, SP_WIND_RULE_NONZERO);
         green_bpaths.emplace_back(canvas_shape);
@@ -1872,7 +1872,7 @@ void PenTool::_finish(const bool closed) {
 
     this->message_context->clear();
 
-    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Drawing finished"));
+    _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Drawing finished"));
 
     // cancel line without a created segment
     red_curve.clear();
@@ -1905,9 +1905,9 @@ void PenTool::_enableEvents() {
     this->events_disabled = false;
 }
 
-void PenTool::waitForLPEMouseClicks(Inkscape::LivePathEffect::EffectType effect_type, unsigned int num_clicks,
+void PenTool::waitForLPEMouseClicks(Linea::LivePathEffect::EffectType effect_type, unsigned int num_clicks,
                                     bool use_polylines) {
-    if (effect_type == Inkscape::LivePathEffect::INVALID_LPE) return;
+    if (effect_type == Linea::LivePathEffect::INVALID_LPE) return;
 
     this->waiting_LPE_type = effect_type;
     this->expecting_clicks_for_LPE = num_clicks;
@@ -1940,21 +1940,21 @@ void PenTool::_setToNearestHorizVert(Geom::Point& pt, const guint state) const {
     const Geom::Point target = switch_axis ? this->paraxial_angle : this->paraxial_angle.ccw();
 
     // Create a horizontal or vertical constraint line
-    Inkscape::Snapper::SnapConstraint cl(origin, target);
+    Linea::Snapper::SnapConstraint cl(origin, target);
 
     // Snap along the constraint line; if we didn't snap then still the constraint will be applied
     SnapManager& m = _desktop->getNamedView()->snap_manager;
 
-    Inkscape::Selection* selection = _desktop->getSelection();
+    Linea::Selection* selection = _desktop->getSelection();
     // selection->singleItem() is the item that is currently being drawn. This item will not be snapped to (to avoid
     // self-snapping)
     // TODO: Allow snapping to the stationary parts of the item, and only ignore the last segment
 
     m.setup(_desktop, true, selection->singleItem());
-    m.constrainedSnapReturnByRef(pt, Inkscape::SNAPSOURCE_NODE_HANDLE, cl);
+    m.constrainedSnapReturnByRef(pt, Linea::SNAPSOURCE_NODE_HANDLE, cl);
     m.unSetup();
 }
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

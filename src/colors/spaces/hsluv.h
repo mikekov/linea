@@ -16,7 +16,7 @@
 
 #include "luv.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 double max_chroma_for_lh(double l, double h);
 
@@ -122,6 +122,6 @@ public:
     static std::array<Geom::Line, 6> get_bounds(double l);
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_HSLUV_H

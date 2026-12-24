@@ -16,7 +16,7 @@
 #include <gtkmm/gesture.h>
 
 /// Utilities to more easily use Gtk::EventController & subclasses like Gesture.
-namespace Inkscape::UI::Controller {
+namespace Linea::UI::Controller {
 
 /// Helper to query if ModifierType state contains one or more of given flag(s).
 // This will be needed in GTK4 as enums are scoped there, so bitwise is tougher.
@@ -57,6 +57,6 @@ template <typename Slot, typename Controller>
     };
 }
 
-} // namespace Inkscape::UI::Controller
+} // namespace Linea::UI::Controller
 
 #endif // SEEN_UI_CONTROLLER_H

@@ -57,7 +57,7 @@
 #define U_PS_JOIN_MASK (U_PS_JOIN_BEVEL|U_PS_JOIN_MITER|U_PS_JOIN_ROUND)
 #endif
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -78,9 +78,9 @@ Emf::~Emf (void) //The destructor
 
 
 bool
-Emf::check (Inkscape::Extension::Extension * /*module*/)
+Emf::check (Linea::Extension::Extension * /*module*/)
 {
-    if (NULL == Inkscape::Extension::db.get(PRINT_EMF))
+    if (NULL == Linea::Extension::db.get(PRINT_EMF))
         return FALSE;
     return TRUE;
 }
@@ -89,7 +89,7 @@ Emf::check (Inkscape::Extension::Extension * /*module*/)
 void
 Emf::print_document_to_file(SPDocument *doc, const gchar *filename)
 {
-    Inkscape::Extension::Print *mod;
+    Linea::Extension::Print *mod;
     SPPrintContext context;
     const gchar *oldconst;
     gchar *oldoutput;
@@ -97,7 +97,7 @@ Emf::print_document_to_file(SPDocument *doc, const gchar *filename)
 
     doc->ensureUpToDate();
 
-    mod = Inkscape::Extension::get_print(PRINT_EMF);
+    mod = Linea::Extension::get_print(PRINT_EMF);
     oldconst = mod->get_param_string("destination");
     oldoutput = g_strdup(oldconst);
     mod->set_param_string("destination", filename);
@@ -107,7 +107,7 @@ Emf::print_document_to_file(SPDocument *doc, const gchar *filename)
     /* fixme: This has to go into module constructor somehow */
     /* Create new arena */
     mod->base = doc->getRoot();
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     mod->dkey = SPItem::display_key_new(1);
     mod->root = mod->base->invoke_show(drawing, mod->dkey, SP_ITEM_SHOW_DISPLAY);
     drawing.setRoot(mod->root);
@@ -115,7 +115,7 @@ Emf::print_document_to_file(SPDocument *doc, const gchar *filename)
     ret = mod->begin(doc);
     if (ret) {
         g_free(oldoutput);
-        throw Inkscape::Extension::Output::save_failed();
+        throw Linea::Extension::Output::save_failed();
     }
     mod->base->invoke_print(&context);
     (void) mod->finish();
@@ -133,11 +133,11 @@ Emf::print_document_to_file(SPDocument *doc, const gchar *filename)
 
 
 void
-Emf::save(Inkscape::Extension::Output *mod, SPDocument *doc, gchar const *filename)
+Emf::save(Linea::Extension::Output *mod, SPDocument *doc, gchar const *filename)
 {
-    Inkscape::Extension::Extension * ext;
+    Linea::Extension::Extension * ext;
 
-    ext = Inkscape::Extension::db.get(PRINT_EMF);
+    ext = Linea::Extension::db.get(PRINT_EMF);
     if (ext == NULL)
         return;
 
@@ -1810,7 +1810,7 @@ std::cout << "BEFORE DRAW"
             */
             if ((pEmr->szlMillimeters.cx + pEmr->szlMillimeters.cy) && ( pEmr->szlDevice.cx + pEmr->szlDevice.cy)){
                 d->E2IdirY = 1.0;  // assume MM_TEXT, if not, this will be changed later
-                d->D2PscaleX = d->D2PscaleY = Inkscape::Util::Quantity::convert(1, "mm", "px") *
+                d->D2PscaleX = d->D2PscaleY = Linea::Util::Quantity::convert(1, "mm", "px") *
                     (double)(pEmr->szlMillimeters.cx + pEmr->szlMillimeters.cy)/
                     (double)( pEmr->szlDevice.cx + pEmr->szlDevice.cy);
             }
@@ -1830,8 +1830,8 @@ std::cout << "BEFORE DRAW"
             d->MMX = d->MM100InX / 100.0;
             d->MMY = d->MM100InY / 100.0;
 
-            d->PixelsOutX = Inkscape::Util::Quantity::convert(d->MMX, "mm", "px");
-            d->PixelsOutY = Inkscape::Util::Quantity::convert(d->MMY, "mm", "px");
+            d->PixelsOutX = Linea::Util::Quantity::convert(d->MMX, "mm", "px");
+            d->PixelsOutY = Linea::Util::Quantity::convert(d->MMY, "mm", "px");
 
             // Upper left corner, from header rclBounds, in device units, usually both 0, but not always
             d->ulCornerInX = pEmr->rclBounds.left;
@@ -3501,7 +3501,7 @@ void Emf::free_emf_strings(EMF_STRINGS name){
 }
 
 SPDocument *
-Emf::open( Inkscape::Extension::Input * /*mod*/, const gchar *uri )
+Emf::open( Linea::Extension::Input * /*mod*/, const gchar *uri )
 {
     if (uri == NULL) {
         return NULL;
@@ -3579,7 +3579,7 @@ void
 Emf::init (void)
 {
     /* EMF in */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("EMF Input") "</name>\n"
             "<id>org.inkscape.input.emf</id>\n"
@@ -3593,7 +3593,7 @@ Emf::init (void)
         "</inkscape-extension>", new Emf());
 
     /* EMF out */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("EMF Output") "</name>\n"
             "<id>org.inkscape.output.emf</id>\n"
@@ -3620,7 +3620,7 @@ Emf::init (void)
 }
 
 
-} } }  /* namespace Inkscape, Extension, Implementation */
+} } }  /* namespace Linea, Extension, Implementation */
 
 /*
   Local Variables:

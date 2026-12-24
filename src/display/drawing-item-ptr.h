@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_DISPLAY_DRAWINGITEM_PTR_H
-#define INKSCAPE_DISPLAY_DRAWINGITEM_PTR_H
+#ifndef LINEA_DISPLAY_DRAWINGITEM_PTR_H
+#define LINEA_DISPLAY_DRAWINGITEM_PTR_H
 
 #include <memory>
 #include <type_traits>
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 }
 
@@ -15,7 +15,7 @@ class DrawingItem;
 struct UnlinkDeleter {
     template <typename T>
     void operator () (T* t) {
-        static_assert(std::is_base_of_v<Inkscape::DrawingItem, T>);
+        static_assert(std::is_base_of_v<Linea::DrawingItem, T>);
         t->unlink();
     }
 };
@@ -37,4 +37,4 @@ auto make_drawingitem(Args&&... args) {
     return DrawingItemPtr<T>(new T(std::forward<Args>(args)...));
 };
 
-#endif // INKSCAPE_DISPLAY_DRAWINGITEM_PTR_H
+#endif // LINEA_DISPLAY_DRAWINGITEM_PTR_H

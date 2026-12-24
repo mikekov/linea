@@ -40,7 +40,7 @@ SPString::SPString()
 
 SPString::~SPString() = default;
 
-void SPString::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPString::build(SPDocument* doc, Linea::XML::Node* repr) {
     read_content();
 
     SPObject::build(doc, repr);

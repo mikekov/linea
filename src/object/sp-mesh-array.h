@@ -87,7 +87,7 @@ public:
     Geom::Point p;
     unsigned draggable = -1; // index of on-screen node
     char path_type = 'u';
-    std::optional<Inkscape::Colors::Color> color;
+    std::optional<Linea::Colors::Color> color;
     SPStop* stop = nullptr; // Stop corresponding to node.
 };
 
@@ -112,8 +112,8 @@ public:
     bool tensorIsSet(unsigned i);
     Geom::Point coonsTensorPoint(unsigned i);
     void updateNodes();
-    std::optional<Inkscape::Colors::Color> getColor(unsigned i);
-    void setColor(unsigned i, const Inkscape::Colors::Color& c);
+    std::optional<Linea::Colors::Color> getColor(unsigned i);
+    void setColor(unsigned i, const Linea::Colors::Color& c);
     SPStop* getStopPtr(unsigned i);
     void setStopPtr(unsigned i, SPStop*);
 };

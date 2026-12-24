@@ -2,8 +2,8 @@
 /** @file
  * Static objects with destruction before main() exit.
  */
-#ifndef INKSCAPE_UTIL_STATICS_H
-#define INKSCAPE_UTIL_STATICS_H
+#ifndef LINEA_UTIL_STATICS_H
+#define LINEA_UTIL_STATICS_H
 
 #include <atomic>
 #include <cassert>
@@ -54,7 +54,7 @@
  *    so that the state of statics can be reset between tests.
  */
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /// Tag class used to represent a list of dependencies.
 template <typename... Ts>
@@ -200,6 +200,6 @@ private:
     friend class EnableSingleton; // to allow recursion of ensure_holder()
 };
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_STATICS_H
+#endif // LINEA_UTIL_STATICS_H

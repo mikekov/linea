@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Util::ptr_shared<T> - like T const *, but stronger.
+ * Linea::Util::ptr_shared<T> - like T const *, but stronger.
  * Used to hold c-style strings for objects that are managed by the gc.
  *
  * Authors:
@@ -15,7 +15,7 @@
 
 #include <glib.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 ptr_shared share_string(const char* string) {
@@ -32,4 +32,4 @@ ptr_shared share_string(const char* string, std::size_t length) {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea

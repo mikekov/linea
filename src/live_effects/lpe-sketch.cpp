@@ -24,7 +24,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPESketch::LPESketch(LivePathEffectObject* lpeobject)
@@ -416,4 +416,4 @@ void LPESketch::doBeforeEffect(const SPLPEItem* /*lpeitem*/) {
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

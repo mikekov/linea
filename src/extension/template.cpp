@@ -24,15 +24,15 @@
 #include "xml/attribute-record.h"
 #include "xml/repr.h"
 
-using namespace Inkscape::IO::Resource;
+using namespace Linea::IO::Resource;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 /**
  * Parse the inx xml node for preset information.
  */
-TemplatePreset::TemplatePreset(Template* mod, const Inkscape::XML::Node* repr, const TemplatePrefs prefs, int priority)
+TemplatePreset::TemplatePreset(Template* mod, const Linea::XML::Node* repr, const TemplatePrefs prefs, int priority)
     : _mod(mod)
     , _prefs(prefs)
     , _name("Unnamed")
@@ -172,10 +172,10 @@ bool TemplatePreset::match_size(double width, double height, const TemplatePrefs
 
 /**
     \brief    Builds a Template object from a XML description
-    \param    in_repr The XML description in a Inkscape::XML::Node tree
+    \param    in_repr The XML description in a Linea::XML::Node tree
     \param    implementation The implementation of the extension
 */
-Template::Template(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
+Template::Template(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
     : Extension(in_repr, std::move(implementation), base_directory) {
     if (!repr) {
         return;
@@ -332,8 +332,8 @@ std::shared_ptr<TemplatePreset> Template::get_preset(double width, double height
  * Return the template preset based on the key from any template class (static method).
  */
 std::shared_ptr<TemplatePreset> Template::get_any_preset(const std::string& key) {
-    Inkscape::Extension::DB::TemplateList extensions;
-    Inkscape::Extension::db.get_template_list(extensions);
+    Linea::Extension::DB::TemplateList extensions;
+    Linea::Extension::db.get_template_list(extensions);
     for (auto tmod : extensions) {
         if (auto preset = tmod->get_preset(key)) {
             return preset;
@@ -346,8 +346,8 @@ std::shared_ptr<TemplatePreset> Template::get_any_preset(const std::string& key)
  * Return the template preset based on the key from any template class (static method).
  */
 std::shared_ptr<TemplatePreset> Template::get_any_preset(double width, double height) {
-    Inkscape::Extension::DB::TemplateList extensions;
-    Inkscape::Extension::db.get_template_list(extensions);
+    Linea::Extension::DB::TemplateList extensions;
+    Linea::Extension::db.get_template_list(extensions);
     for (auto tmod : extensions) {
         if (!tmod->can_resize()) continue;
         if (auto preset = tmod->get_preset(width, height)) {
@@ -390,4 +390,4 @@ std::unique_ptr<SPDocument> Template::get_template_document() const {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

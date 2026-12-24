@@ -20,9 +20,9 @@
 #include "document.h"   // for SPDocument
 #include "xml/node.h"   // for Node
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 struct Document;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 SPFeDistantLight::SPFeDistantLight()
     : azimuth(0)
@@ -32,7 +32,7 @@ SPFeDistantLight::SPFeDistantLight()
 
 SPFeDistantLight::~SPFeDistantLight() = default;
 
-void SPFeDistantLight::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeDistantLight::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     readAttr(SPAttr::AZIMUTH);
@@ -78,7 +78,7 @@ void SPFeDistantLight::set(SPAttr key, const char* value) {
     }
 }
 
-Inkscape::XML::Node* SPFeDistantLight::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPFeDistantLight::write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) {
     if (!repr) {
         repr = getRepr()->duplicate(doc);
     }

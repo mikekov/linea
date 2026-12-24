@@ -50,7 +50,7 @@ public:
     static void SetUpTestSuite()
     {
         // SPDocument currently depends on this
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
 
         constexpr auto svg = R"""(<?xml version="1.0"?>
         <svg>
@@ -95,7 +95,7 @@ protected:
         ASSERT_NE(text, nullptr);
     }
 
-    Inkscape::Text::Layout &GetLayout() { return text->layout; }
+    Linea::Text::Layout &GetLayout() { return text->layout; }
 };
 
 std::unique_ptr<SPDocument> LayoutTNGComputeTestFixture::document;

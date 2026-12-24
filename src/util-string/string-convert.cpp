@@ -8,7 +8,7 @@
 #include <string>
 #include <glib.h>
 
-namespace Inkscape {
+namespace Linea {
 
 // std::wstring_convert is deprecated and will be removed in C++26,
 // but it doesn't have a replacement yet in std library.
@@ -33,4 +33,4 @@ std::string unicode_char_to_utf8(uint32_t unicode) {
     return result;
 }
 
-} // namespace Inkscape
+} // namespace Linea

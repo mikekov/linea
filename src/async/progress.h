@@ -2,12 +2,12 @@
 /** \file Progress
  * Interface for reporting progress and checking cancellation.
  */
-#ifndef INKSCAPE_ASYNC_PROGRESS_H
-#define INKSCAPE_ASYNC_PROGRESS_H
+#ifndef LINEA_ASYNC_PROGRESS_H
+#define LINEA_ASYNC_PROGRESS_H
 
 #include <chrono>
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 
 class CancelledException {};
@@ -146,6 +146,6 @@ private:
 };
 
 } // namespace Async
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_ASYNC_PROGRESS_H
+#endif // LINEA_ASYNC_PROGRESS_H

@@ -17,7 +17,7 @@ class PathOperationsSinglePopup;
 }
 QT_END_NAMESPACE
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
@@ -37,7 +37,7 @@ public:
     /// Enable/disable each tile for the given selection — the ops have
     /// different item requirements, and ops that would reproduce their
     /// input unchanged are disabled rather than silently no-oping.
-    void updateButtons(Inkscape::Selection* sel);
+    void updateButtons(Linea::Selection* sel);
 
 private:
     std::unique_ptr<Ui::PathOperationsSinglePopup> _ui;

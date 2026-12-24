@@ -33,8 +33,8 @@
 #include "xml/repr.h"
 #include "xml/sp-css-attr.h"
 
-using Inkscape::XML::AttributeRecord;
-using Inkscape::XML::Node;
+using Linea::XML::AttributeRecord;
+using Linea::XML::Node;
 
 static void sp_attribute_sort_recursive(Node& repr);
 static void sp_attribute_sort_element(Node& repr);
@@ -52,7 +52,7 @@ void sp_attribute_sort_tree(Node& repr) {
  * Sort recursively over all elements.
  */
 static void sp_attribute_sort_recursive(Node& repr) {
-    if (repr.type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (repr.type() == Linea::XML::NodeType::ELEMENT_NODE) {
         Glib::ustring element = repr.name();
 
         // Only sort elements in svg namespace
@@ -81,7 +81,7 @@ static bool cmp(const std::pair<Glib::ustring, Glib::ustring>& a, const std::pai
  * Sort attributes on an element
  */
 static void sp_attribute_sort_element(Node& repr) {
-    g_return_if_fail(repr.type() == Inkscape::XML::NodeType::ELEMENT_NODE);
+    g_return_if_fail(repr.type() == Linea::XML::NodeType::ELEMENT_NODE);
 
     sp_attribute_sort_style(repr);
 
@@ -118,7 +118,7 @@ static void sp_attribute_sort_element(Node& repr) {
  * Sort CSS style on an element.
  */
 static void sp_attribute_sort_style(Node& repr) {
-    g_return_if_fail(repr.type() == Inkscape::XML::NodeType::ELEMENT_NODE);
+    g_return_if_fail(repr.type() == Linea::XML::NodeType::ELEMENT_NODE);
 
     // Find element's style
     SPCSSAttr* css = sp_repr_css_attr(&repr, "style");

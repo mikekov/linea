@@ -13,7 +13,7 @@
 
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 void ModifierTracker::event(const CanvasEvent& event) {
     inspect_event(
@@ -65,4 +65,4 @@ void ModifierTracker::event(const CanvasEvent& event) {
         [&](const CanvasEvent& event) {});
 }
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI

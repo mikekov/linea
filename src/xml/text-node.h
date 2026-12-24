@@ -8,14 +8,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_TEXT_NODE_H
-#define SEEN_INKSCAPE_XML_TEXT_NODE_H
+#ifndef SEEN_LINEA_XML_TEXT_NODE_H
+#define SEEN_LINEA_XML_TEXT_NODE_H
 
 #include <glib.h>
 
 #include "xml/simple-node.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
@@ -38,7 +38,7 @@ struct TextNode : public SimpleNode {
         _is_CData = other._is_CData;
     }
 
-    Inkscape::XML::NodeType type() const override { return Inkscape::XML::NodeType::TEXT_NODE; }
+    Linea::XML::NodeType type() const override { return Linea::XML::NodeType::TEXT_NODE; }
     bool is_CData() const { return _is_CData; }
 
 protected:
@@ -48,6 +48,6 @@ protected:
 
 } // namespace XML
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

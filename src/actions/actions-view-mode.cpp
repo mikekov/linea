@@ -149,7 +149,7 @@ void canvas_interface_mode(LineaWindow* win) {
     bool state = canvas_toggle_state(win, "canvas-interface-mode");
 
     // Save to preferences
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     Glib::ustring pref_root = "/window/";
     auto desktop = win->get_desktop();
     if (desktop && desktop->is_focusMode()) {
@@ -226,7 +226,7 @@ bool get_command_palette_visible(LineaWindow* wnd) {
  * Needed when changing window mode (fullscreen, normal, focus).
  */
 void view_set_gui(LineaWindow* win) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     SPDesktop* desktop = win->get_desktop();
 
     if (!desktop) {
@@ -303,14 +303,14 @@ static auto action_defs = std::to_array<ActionSpec<LineaWindow*>>({
 });
 
 void add_actions_view_mode(LineaApplication* app) {
-    // auto prefs = Inkscape::Preferences::get();
+    // auto prefs = Linea::Preferences::get();
 
     // Glib::ustring const pref_root = "/window/";
 
     // Initial States of Actions
 
     // If interface_mode unset, use screen aspect ratio.
-    // Gdk::Rectangle monitor_geometry = Inkscape::UI::get_monitor_geometry_primary();
+    // Gdk::Rectangle monitor_geometry = Linea::UI::get_monitor_geometry_primary();
     // double const width  = monitor_geometry.get_width();
     // double const height = monitor_geometry.get_height();
     // bool widescreen = (height > 0 && width/height > 1.65);

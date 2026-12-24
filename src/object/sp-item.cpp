@@ -68,7 +68,7 @@
 
 // #define OBJECT_TRACE
 
-SPItemView::SPItemView(unsigned flags, unsigned key, DrawingItemPtr<Inkscape::DrawingItem> drawingitem)
+SPItemView::SPItemView(unsigned flags, unsigned key, DrawingItemPtr<Linea::DrawingItem> drawingitem)
     : flags(flags)
     , key(key)
     , drawingitem(std::move(drawingitem)) {}
@@ -449,7 +449,7 @@ void SPItem::raiseToTop() {
 bool SPItem::raiseOne() {
     auto next_higher = std::find_if(++parent->children.iterator_to(*this), parent->children.end(), is<SPItem>);
     if (next_higher != parent->children.end()) {
-        Inkscape::XML::Node* ref = next_higher->getRepr();
+        Linea::XML::Node* ref = next_higher->getRepr();
         getRepr()->parent()->changeOrder(getRepr(), ref);
         return true;
     }
@@ -478,7 +478,7 @@ bool SPItem::lowerOne() {
 void SPItem::lowerToBottom() {
     auto bottom = std::find_if(parent->children.begin(), parent->children.iterator_to(*this), is<SPItem>);
     if (bottom != parent->children.iterator_to(*this)) {
-        Inkscape::XML::Node* ref = nullptr;
+        Linea::XML::Node* ref = nullptr;
         if (bottom != parent->children.begin()) {
             bottom--;
             ref = bottom->getRepr();
@@ -495,8 +495,8 @@ SPGroup* SPItem::getParentGroup() const {
 }
 
 void SPItem::moveTo(SPItem* target, bool intoafter) {
-    Inkscape::XML::Node* target_ref = (target ? target->getRepr() : nullptr);
-    Inkscape::XML::Node* our_ref = getRepr();
+    Linea::XML::Node* target_ref = (target ? target->getRepr() : nullptr);
+    Linea::XML::Node* our_ref = getRepr();
 
     if (!target_ref) {
         // Assume move to the "first" in the top node, find the top node
@@ -527,7 +527,7 @@ void SPItem::moveTo(SPItem* target, bool intoafter) {
     }
 }
 
-void SPItem::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPItem::build(SPDocument* document, Linea::XML::Node* repr) {
 #ifdef OBJECT_TRACE
     objectTrace("SPItem::build");
 #endif
@@ -641,7 +641,7 @@ void SPItem::set(SPAttr key, const gchar* value) {
             object->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
         case SPAttr::INKSCAPE_PRESERVE_ASPECT_RATIO:
-            item->preserve_aspect_ratio = Inkscape::Util::read_bool(value, false);
+            item->preserve_aspect_ratio = Linea::Util::read_bool(value, false);
             break;
         case SPAttr::SYSTEM_LANGUAGE:
         case SPAttr::REQUIRED_FEATURES:
@@ -824,8 +824,8 @@ void SPItem::update(SPCtx* ctx, unsigned flags) {
             for (auto& v : views) {
                 v.drawingitem->setOpacity(style->opacity.asDouble());
                 v.drawingitem->setAntialiasing(style->shape_rendering.computed == SP_CSS_SHAPE_RENDERING_CRISPEDGES
-                                                   ? Inkscape::Antialiasing::None
-                                                   : Inkscape::Antialiasing::Good);
+                                                   ? Linea::Antialiasing::None
+                                                   : Linea::Antialiasing::Good);
                 v.drawingitem->setIsolation(style->isolation.value);
                 v.drawingitem->setBlendMode(style->mix_blend_mode.value);
                 v.drawingitem->setVisible(!isHidden());
@@ -855,17 +855,17 @@ void SPItem::modified(unsigned int /*flags*/) {
 #endif
 }
 
-Inkscape::XML::Node* SPItem::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPItem::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     SPItem* item = this;
     SPItem* object = item;
 
     // in the case of SP_OBJECT_WRITE_BUILD, the item should always be newly created,
     // so we need to add any children from the underlying object to the new repr
     if (flags & SP_OBJECT_WRITE_BUILD) {
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
         for (auto& child : object->children) {
             if (is<SPTitle>(&child) || is<SPDesc>(&child)) {
-                Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
+                Linea::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
                 if (crepr) {
                     l.push_back(crepr);
                 }
@@ -873,7 +873,7 @@ Inkscape::XML::Node* SPItem::write(Inkscape::XML::Document* xml_doc, Inkscape::X
         }
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : object->children) {
@@ -1025,7 +1025,7 @@ Geom::OptRect SPItem::bounds(BBoxType type, const Geom::Affine& transform) const
 }
 
 Geom::OptRect SPItem::documentPreferredBounds() const {
-    if (Inkscape::Preferences::get()->getInt("/tools/bounding_box") == 0) {
+    if (Linea::Preferences::get()->getInt("/tools/bounding_box") == 0) {
         return documentBounds(SPItem::VISUAL_BBOX);
     } else {
         return documentBounds(SPItem::GEOMETRIC_BBOX);
@@ -1072,7 +1072,7 @@ Geom::OptRect SPItem::desktopVisualBounds() const {
 }
 
 Geom::OptRect SPItem::desktopPreferredBounds() const {
-    if (Inkscape::Preferences::get()->getInt("/tools/bounding_box") == 0) {
+    if (Linea::Preferences::get()->getInt("/tools/bounding_box") == 0) {
         return desktopBounds(SPItem::VISUAL_BBOX);
     } else {
         return desktopBounds(SPItem::GEOMETRIC_BBOX);
@@ -1107,8 +1107,8 @@ unsigned int SPItem::pos_in_parent() const {
 }
 
 // CPPIFY: make pure virtual, see below!
-void SPItem::snappoints(std::vector<Inkscape::SnapCandidatePoint>& /*p*/,
-                        const Inkscape::SnapPreferences* /*snapprefs*/) const {
+void SPItem::snappoints(std::vector<Linea::SnapCandidatePoint>& /*p*/,
+                        const Linea::SnapPreferences* /*snapprefs*/) const {
     // throw;
 }
 /* This will only be called if the derived class doesn't override this.
@@ -1117,14 +1117,14 @@ void SPItem::snappoints(std::vector<Inkscape::SnapCandidatePoint>& /*p*/,
  * do nothing
  */
 
-void SPItem::getSnappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                           const Inkscape::SnapPreferences* snapprefs) const {
+void SPItem::getSnappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                           const Linea::SnapPreferences* snapprefs) const {
     // Get the snappoints of the item
     snappoints(p, snapprefs);
 
     // Get the snappoints at the item's center
-    if (snapprefs && snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_ROTATION_CENTER)) {
-        p.emplace_back(getCenter(), Inkscape::SNAPSOURCE_ROTATION_CENTER, Inkscape::SNAPTARGET_ROTATION_CENTER);
+    if (snapprefs && snapprefs->isTargetSnappable(Linea::SNAPTARGET_ROTATION_CENTER)) {
+        p.emplace_back(getCenter(), Linea::SNAPSOURCE_ROTATION_CENTER, Linea::SNAPTARGET_ROTATION_CENTER);
     }
 
     // Get the snappoints of clipping paths and mask, if any
@@ -1136,7 +1136,7 @@ void SPItem::getSnappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
         // obj is a group object, the children are the actual clippers
         for (auto& child : obj->children) {
             if (auto item = cast<SPItem>(&child)) {
-                std::vector<Inkscape::SnapCandidatePoint> p_clip_or_mask;
+                std::vector<Linea::SnapCandidatePoint> p_clip_or_mask;
                 // Please note the recursive call here!
                 item->getSnappoints(p_clip_or_mask, snapprefs);
                 // Take into account the transformation of the item being clipped or masked
@@ -1264,7 +1264,7 @@ unsigned SPItem::display_key_new(unsigned numkeys) {
     return dkey - numkeys;
 }
 
-unsigned SPItem::ensure_key(Inkscape::DrawingItem* di) {
+unsigned SPItem::ensure_key(Linea::DrawingItem* di) {
     if (!di->key()) {
         di->setKey(SPItem::display_key_new(ITEM_KEY_SIZE));
     }
@@ -1272,12 +1272,12 @@ unsigned SPItem::ensure_key(Inkscape::DrawingItem* di) {
 }
 
 // CPPIFY: make pure virtual
-Inkscape::DrawingItem* SPItem::show(Inkscape::Drawing& /*drawing*/, unsigned int /*key*/, unsigned int /*flags*/) {
+Linea::DrawingItem* SPItem::show(Linea::Drawing& /*drawing*/, unsigned int /*key*/, unsigned int /*flags*/) {
     // throw;
     return nullptr;
 }
 
-Inkscape::DrawingItem* SPItem::invoke_show(Inkscape::Drawing& drawing, unsigned key, unsigned flags) {
+Linea::DrawingItem* SPItem::invoke_show(Linea::Drawing& drawing, unsigned key, unsigned flags) {
     auto ai = show(drawing, key, flags);
     if (!ai) {
         return nullptr;
@@ -1293,7 +1293,7 @@ Inkscape::DrawingItem* SPItem::invoke_show(Inkscape::Drawing& drawing, unsigned 
     ai->setBlendMode(style->mix_blend_mode.value);
     ai->setVisible(!isHidden());
     ai->setSensitive(sensitive);
-    views.emplace_back(flags, key, DrawingItemPtr<Inkscape::DrawingItem>(ai));
+    views.emplace_back(flags, key, DrawingItemPtr<Linea::DrawingItem>(ai));
 
     if (auto clip = getClipObject()) {
         auto clip_key = SPItem::ensure_key(ai) + ITEM_KEY_CLIP;
@@ -1759,7 +1759,7 @@ void SPItem::previewTransform(const Geom::Affine& target, const TransformOptions
     for (auto& v : views) {
         auto ai = v.drawingitem.get();
         if (!ai) continue;
-        auto shape_view = cast<Inkscape::DrawingShape>(ai);
+        auto shape_view = cast<Linea::DrawingShape>(ai);
         auto shape = cast<SPShape>(this);
         // Non-shape views have no evaluated-geometry payload yet; fall back to
         // the retained-transform approximation until their previews exist.
@@ -1813,7 +1813,7 @@ void SPItem::clearTransformPreview() {
         if (!ai) continue;
         ai->setTransform(transform);
         ai->setStrokeTransform(std::nullopt);
-        if (auto shape_view = cast<Inkscape::DrawingShape>(ai)) {
+        if (auto shape_view = cast<Linea::DrawingShape>(ai)) {
             shape_view->setCurveTransform(std::nullopt);
             shape_view->setStrokeScale(1.0);
             shape_view->setPaintDelta(std::nullopt, std::nullopt);
@@ -1966,7 +1966,7 @@ void SPItem::doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine*
     updateRepr();
 
     if (lpeitem) {
-        if (!lpeitem->hasPathEffectOfType(Inkscape::LivePathEffect::SLICE)) {
+        if (!lpeitem->hasPathEffectOfType(Linea::LivePathEffect::SLICE)) {
             sp_lpe_item_update_patheffect(lpeitem, false, true);
         }
     }
@@ -2035,7 +2035,7 @@ Geom::Affine SPItem::dt2i_affine() const {
 }
 
 // Item views
-Inkscape::DrawingItem* SPItem::get_arenaitem(unsigned key) const {
+Linea::DrawingItem* SPItem::get_arenaitem(unsigned key) const {
     const auto view_it = std::find_if(views.begin(), views.end(), [key](const SPItemView& v) { return v.key == key; });
     return view_it == views.end() ? nullptr : view_it->drawingitem.get();
 }
@@ -2061,7 +2061,7 @@ SPItem* sp_item_first_item_child(SPObject* obj) {
 }
 
 void SPItem::convert_to_guides() const {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int prefs_bbox = prefs->getInt("/tools/bounding_box", 0);
 
     Geom::OptRect bbox = (prefs_bbox == 0) ? desktopVisualBounds() : desktopGeometricBounds();

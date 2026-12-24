@@ -14,7 +14,7 @@
 
 #include "colors/color.h" // SP_RGBA32_*_F
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 class CssColor {
 public:
@@ -226,4 +226,4 @@ std::string NamedColor::getNameFor(unsigned int rgba) {
     return "";
 }
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space

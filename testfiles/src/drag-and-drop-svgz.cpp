@@ -30,22 +30,22 @@ class SvgzImportTest : public DocPerCaseTest {
   public:
     void TestBody() override
     {
-        Inkscape::Extension::init();
+        Linea::Extension::init();
         ASSERT_TRUE(_doc != nullptr);
         ASSERT_TRUE(_doc->getRoot() != nullptr);
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Linea::Preferences *prefs = Linea::Preferences::get();
         prefs->setBool("/dialogs/import/ask_svg", true);
-        auto ext = Inkscape::Extension::Input::find_by_mime("image/svg+xml-compressed");
+        auto ext = Linea::Extension::Input::find_by_mime("image/svg+xml-compressed");
         if (!ext) {
             std::cerr << "SvgzImportTest: Failed to find mime type!" << std::endl;
         }
         ext->set_gui(true);
 
-        using namespace Inkscape::IO::Resource;
+        using namespace Linea::IO::Resource;
         auto fn = get_path_string(SYSTEM, EXAMPLES, "tiger.svgz");
 
-        auto imod = dynamic_cast<Inkscape::Extension::Input *>(ext);
-        auto svg_mod = (new Inkscape::Extension::Internal::Svg);
+        auto imod = dynamic_cast<Linea::Extension::Input *>(ext);
+        auto svg_mod = (new Linea::Extension::Internal::Svg);
         ASSERT_NE(svg_mod->open(imod, fn.c_str(), true), nullptr);
     }
 };

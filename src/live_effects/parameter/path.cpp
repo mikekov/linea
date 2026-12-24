@@ -42,11 +42,11 @@
 #include "ui/tool/shape-record.h"
 #include "ui/tools/node-tool.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 PathParam::PathParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                     Inkscape::UI::Widget::Registry* wr, Effect* effect, const gchar* default_value)
+                     Linea::UI::Widget::Registry* wr, Effect* effect, const gchar* default_value)
     : Parameter(label, tip, key, wr, effect)
     , changed(true)
     , _pathvector()
@@ -150,13 +150,13 @@ bool PathParam::param_readSVGValue(const gchar* strvalue) {
 
             // Now do the attaching, which emits the changed signal.
             try {
-                ref.attach(Inkscape::URI(href));
+                ref.attach(Linea::URI(href));
                 // lp:1299948
                 SPItem* i = ref.getObject();
                 if (i) {
                     linked_modified_callback(i, SP_OBJECT_MODIFIED_FLAG);
                 } // else: document still processing new events. Repr of the linked object not created yet.
-            } catch (Inkscape::BadURIException& e) {
+            } catch (Linea::BadURIException& e) {
                 g_warning("%s", e.what());
                 ref.detach();
                 _pathvector = sp_svg_read_pathv(defvalue);
@@ -239,12 +239,12 @@ QWidget* PathParam::param_newWidget() {
 void PathParam::param_editOncanvas(SPItem* item, SPDesktop* dt) {
     SPDocument* document = dt->getDocument();
     DocumentUndo::ScopedInsensitive _no_undo(document);
-    using namespace Inkscape::UI;
+    using namespace Linea::UI;
 
-    auto nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(dt->getTool());
+    auto nt = dynamic_cast<Linea::UI::Tools::NodeTool*>(dt->getTool());
     if (!nt) {
         set_active_tool(dt, "Node");
-        nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(dt->getTool());
+        nt = dynamic_cast<Linea::UI::Tools::NodeTool*>(dt->getTool());
     }
 
     std::set<ShapeRecord> shapes;
@@ -268,7 +268,7 @@ void PathParam::param_editOncanvas(SPItem* item, SPDesktop* dt) {
     nt->_multipath->setItems(shapes);
 }
 
-void PathParam::param_setup_nodepath(Inkscape::NodePath::Path*) {
+void PathParam::param_setup_nodepath(Linea::NodePath::Path*) {
     // TODO this method should not exist at all!
 }
 
@@ -486,14 +486,14 @@ void PathParam::paste_param_path(const char* svgd) {
 }
 
 void PathParam::on_paste_button_click() {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     Glib::ustring svgd = cm->getPathParameter(SP_ACTIVE_DESKTOP);
     paste_param_path(svgd.data());
     param_effect->makeUndoDone(RC_("Undo", "Paste path parameter"));
 }
 
 void PathParam::on_copy_button_click() {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     cm->copyPathParameter(this);
 }
 
@@ -517,11 +517,11 @@ void PathParam::linkitem(Glib::ustring pathid) {
 }
 
 void PathParam::on_link_button_click() {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     Glib::ustring pathid = cm->getShapeOrTextObjectId(SP_ACTIVE_DESKTOP);
 
     linkitem(pathid);
 }
 
 } /* namespace LivePathEffect */
-} /* namespace Inkscape */
+} /* namespace Linea */

@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_POWERSTROKE_INTERPOLATORS_H
-#define INKSCAPE_LPE_POWERSTROKE_INTERPOLATORS_H
+#ifndef LINEA_LPE_POWERSTROKE_INTERPOLATORS_H
+#define LINEA_LPE_POWERSTROKE_INTERPOLATORS_H
 
 #include <2geom/bezier-utils.h>
 #include <2geom/path.h>

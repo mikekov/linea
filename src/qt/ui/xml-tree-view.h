@@ -23,11 +23,11 @@ QT_END_NAMESPACE
 class SPDocument;
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Linea::UI::Syntax {
 class XMLStyles;
@@ -63,13 +63,13 @@ public:
     void buildTree(SPDocument* document);
 
     // Get the XML node for the current selection
-    Inkscape::XML::Node* selectedNode() const;
+    Linea::XML::Node* selectedNode() const;
 
     // Select a node in the tree
-    void selectNode(Inkscape::XML::Node* node, bool edit = false);
+    void selectNode(Linea::XML::Node* node, bool edit = false);
 
     // Get the XML node at a specific index
-    Inkscape::XML::Node* nodeAt(const QModelIndex& index) const;
+    Linea::XML::Node* nodeAt(const QModelIndex& index) const;
 
     // Use a monospaced font for the tree contents
     void setMonoFont(bool enabled);
@@ -81,7 +81,7 @@ public:
     XmlTreeModel* xmlModel() const;
 
 Q_SIGNALS:
-    void nodeSelected(Inkscape::XML::Node* node);
+    void nodeSelected(Linea::XML::Node* node);
 
 protected:
     // Drag and drop

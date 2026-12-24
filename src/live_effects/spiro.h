@@ -9,8 +9,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_SPIRO_H
-#define INKSCAPE_SPIRO_H
+#ifndef LINEA_SPIRO_H
+#define LINEA_SPIRO_H
 
 #include <2geom/path.h>
 
@@ -35,4 +35,4 @@ double get_knot_th(const spiro_seg* s, int i);
 
 } // namespace Spiro
 
-#endif // INKSCAPE_SPIRO_H
+#endif // LINEA_SPIRO_H

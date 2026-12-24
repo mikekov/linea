@@ -25,7 +25,7 @@ void create_new_grid(SPNamedView* namedview) {
     auto repr = namedview->getRepr();
     SPGrid::create_new(namedview->document, repr, GridType::RECTANGULAR);
 
-    Inkscape::DocumentUndo::done(namedview->document, RC_("Undo", "Create new grid"), "");
+    Linea::DocumentUndo::done(namedview->document, RC_("Undo", "Create new grid"), "");
 }
 
 } // namespace

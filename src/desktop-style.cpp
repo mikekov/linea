@@ -152,10 +152,10 @@ void sp_desktop_set_style(SPDesktop* desktop, SPCSSAttr* css, bool change, bool 
     return sp_desktop_set_style(desktop->getSelection(), desktop, css, change, write_current, switch_style);
 }
 
-void sp_desktop_set_style(Inkscape::ObjectSet* set, SPDesktop* desktop, SPCSSAttr* css, bool change, bool write_current,
+void sp_desktop_set_style(Linea::ObjectSet* set, SPDesktop* desktop, SPCSSAttr* css, bool change, bool write_current,
                           bool switch_style) {
     if (write_current) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         // 1. Set internal value
         sp_repr_css_merge(desktop->_current, css);
 
@@ -387,7 +387,7 @@ int objects_query_fillstroke(const std::vector<SPItem*>& objects, SPStyle* style
     paint_res->set = true;
 
     bool paintImpossible = true;
-    Inkscape::Colors::ColorSet colors;
+    Linea::Colors::ColorSet colors;
 
     for (auto obj : objects) {
         if (!obj) {
@@ -938,7 +938,7 @@ int objects_query_fontnumbers(const std::vector<SPItem*>& objects, SPStyle* styl
         double lineheight_current;
         int lineheight_unit_current;
         if (style->line_height.normal) {
-            lineheight_current = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL;
+            lineheight_current = Linea::Text::Layout::LINE_HEIGHT_NORMAL;
             lineheight_unit_current = SP_CSS_UNIT_NONE;
             if (!different_lineheight && (lineheight_prev == 0 || lineheight_prev == lineheight_current))
                 lineheight_normal = true;
@@ -1019,8 +1019,8 @@ int objects_query_fontnumbers(const std::vector<SPItem*>& objects, SPStyle* styl
         }
         if (lineheight_unit_absolute && lineheight_unit_proportional) {
             // Mixed types of units, fallback to default
-            style_res->line_height.computed = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL * 100.0;
-            style_res->line_height.value = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL * 100.0;
+            style_res->line_height.computed = Linea::Text::Layout::LINE_HEIGHT_NORMAL * 100.0;
+            style_res->line_height.value = Linea::Text::Layout::LINE_HEIGHT_NORMAL * 100.0;
         }
     } else {
         // Same units.
@@ -1029,8 +1029,8 @@ int objects_query_fontnumbers(const std::vector<SPItem*>& objects, SPStyle* styl
         } else {
             // No text object... use default.
             style_res->line_height.unit = SP_CSS_UNIT_NONE;
-            style_res->line_height.computed = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL;
-            style_res->line_height.value = Inkscape::Text::Layout::LINE_HEIGHT_NORMAL;
+            style_res->line_height.computed = Linea::Text::Layout::LINE_HEIGHT_NORMAL;
+            style_res->line_height.value = Linea::Text::Layout::LINE_HEIGHT_NORMAL;
         }
     }
 
@@ -1712,9 +1712,9 @@ void sp_desktop_apply_color(SPDesktop* desktop, const Linea::FlatColor& paint, b
     auto attr_name = stroke ? "stroke" : "fill";
     auto css = new_css_attr();
 
-    std::optional<Inkscape::Util::Internal::ContextString> description;
+    std::optional<Linea::Util::Internal::ContextString> description;
 
-    if (const auto color = std::get_if<Inkscape::Colors::Color>(&paint)) {
+    if (const auto color = std::get_if<Linea::Colors::Color>(&paint)) {
         sp_repr_css_set_property_string(css.get(), attr_name, color->toString());
         description = stroke ? RC_("Undo", "Set stroke color from swatch") : RC_("Undo", "Set fill color from swatch");
     } else if (const auto swatch = std::get_if<Linea::Swatch>(&paint)) {
@@ -1734,7 +1734,7 @@ void sp_desktop_apply_color(SPDesktop* desktop, const Linea::FlatColor& paint, b
     } */
 
     if (tool) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         // Save the color to the style source this tool actually reads
         // (which may be the tool's own style, the desktop current style,
         // or a per-object-type style depending on usecurrent).
@@ -1747,7 +1747,7 @@ void sp_desktop_apply_color(SPDesktop* desktop, const Linea::FlatColor& paint, b
 
     DocumentUndo::done(desktop->getDocument(), *description, "");
 
-    if (const auto color = std::get_if<Inkscape::Colors::Color>(&paint)) {
+    if (const auto color = std::get_if<Linea::Colors::Color>(&paint)) {
         desktop->getDocument()->getRecentColors().noteColor(*color, nullptr);
     } else if (const auto swatch = std::get_if<Linea::Swatch>(&paint)) {
         desktop->getDocument()->getRecentColors().noteSwatch(*swatch, nullptr);

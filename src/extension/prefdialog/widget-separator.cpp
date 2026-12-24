@@ -17,10 +17,10 @@
 #include "extension/extension.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
-WidgetSeparator::WidgetSeparator(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+WidgetSeparator::WidgetSeparator(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxWidget(xml, ext) {}
 
 /** \brief  Create a label for the description */
@@ -36,4 +36,4 @@ QWidget* WidgetSeparator::get_widget(sigc::signal<void()>* changeSignal) {
 }
 
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */

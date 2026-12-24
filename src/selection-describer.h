@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::SelectionDescriber - shows messages describing selection
+ * Linea::SelectionDescriber - shows messages describing selection
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -10,24 +10,24 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_SELECTION_DESCRIBER_H
-#define INKSCAPE_SELECTION_DESCRIBER_H
+#ifndef LINEA_SELECTION_DESCRIBER_H
+#define LINEA_SELECTION_DESCRIBER_H
 
 #include <sigc++/scoped_connection.h>
 
 #include "message-context.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class MessageStack;
 class Selection;
 
 class SelectionDescriber : public sigc::trackable {
 public:
-    SelectionDescriber(Inkscape::Selection* selection, MessageStack& stack, char* when_selected, char* when_nothing);
+    SelectionDescriber(Linea::Selection* selection, MessageStack& stack, char* when_selected, char* when_nothing);
     ~SelectionDescriber();
 
-    void updateMessage(Inkscape::Selection* selection);
+    void updateMessage(Linea::Selection* selection);
 
 private:
     sigc::scoped_connection _selection_changed_connection;
@@ -38,6 +38,6 @@ private:
     char* _when_nothing;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_SELECTION_DESCRIBER_H
+#endif // LINEA_SELECTION_DESCRIBER_H

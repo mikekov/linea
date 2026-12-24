@@ -22,11 +22,11 @@
 #include "inkscape.h"
 #include "live_effects/effect.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 TextParam::TextParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                     Inkscape::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value)
+                     Linea::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value)
     : Parameter(label, tip, key, wr, effect)
     , value(default_value)
     , defvalue(default_value) {
@@ -130,4 +130,4 @@ void TextParam::param_setValue(Glib::ustring newvalue) {
 }
 
 } /* namespace LivePathEffect */
-} /* namespace Inkscape */
+} /* namespace Linea */

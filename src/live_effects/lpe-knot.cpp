@@ -30,7 +30,7 @@
 #include "ui/knot/knot-holder.h"
 #include "ui/modifier-masks.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class KnotHolderEntityCrossingSwitcher : public LPEKnotHolderEntity<LPEKnot> {
@@ -390,7 +390,7 @@ Geom::PathVector LPEKnot::doEffect_path(const Geom::PathVector& path_in) {
         // find the relevant path component in gpaths (required to allow groups!)
         // Q: do we always receive the group members in the same order? can we rest on that?
         unsigned i0 = 0;
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         gint precision = prefs->getInt("/options/svgoutput/numericprecision");
         prefs->setInt("/options/svgoutput/numericprecision", 4); // I think this is enough for minor differences
         for (i0 = 0; i0 < gpaths.size(); i0++) {
@@ -627,7 +627,7 @@ void LPEKnot::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom
 
 void LPEKnot::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     KnotHolderEntity* e = new KnotHolderEntityCrossingSwitcher(this);
-    e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:CrossingSwitcher",
+    e->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:CrossingSwitcher",
               _("Drag to select a crossing, click to flip it, Shift + click to change all crossings, Ctrl + click to "
                 "reset and change all crossings"));
     knotholder->add(e);
@@ -671,4 +671,4 @@ void KnotHolderEntityCrossingSwitcher::knot_click(guint state) {
 /* ######################## */
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

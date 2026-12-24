@@ -29,7 +29,7 @@
 #include "object/uri.h"
 #include "style.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 /**
  * Attempt to get an object's id, even if it's a clone.
@@ -251,7 +251,7 @@ std::vector<CapyPDF_AnnotationId> Document::get_anchors_for_page(const SPPage* p
         annot.set_rectangle(bbox->left(), bbox->bottom(), bbox->right(), bbox->top());
         annot.set_flags(CAPY_ANNOTATION_FLAG_HIDDEN);
 
-        auto safe_href = Inkscape::URI(a->href).str();
+        auto safe_href = Linea::URI(a->href).str();
         if (a->local_link) {
             auto obj = a->local_link->getObject();
             auto dest = capypdf::Destination();
@@ -287,4 +287,4 @@ std::optional<CapyPDF_ImageId> Document::get_image(const std::string& filename, 
     return raster_id;
 }
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder

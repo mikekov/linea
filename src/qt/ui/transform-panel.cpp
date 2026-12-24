@@ -32,8 +32,8 @@
 #include "util-string/context-string.h"
 #include "util/transform-objects.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::Preferences;
+using Linea::DocumentUndo;
+using Linea::Preferences;
 
 namespace Linea::UI {
 
@@ -105,7 +105,7 @@ void TransformPanel::setDesktop(SPDesktop* desktop) {
     _desktop = desktop;
 }
 
-void TransformPanel::updateUi(Inkscape::Selection& selection) {
+void TransformPanel::updateUi(Linea::Selection& selection) {
     const bool enable = !selection.isEmpty();
 
     if (enable && _ui->currentMatrix->isChecked()) {

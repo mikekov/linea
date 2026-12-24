@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_TEMPLATE_H__
-#define INKSCAPE_EXTENSION_TEMPLATE_H__
+#ifndef LINEA_EXTENSION_TEMPLATE_H__
+#define LINEA_EXTENSION_TEMPLATE_H__
 
 #include <exception>
 #include <map>
@@ -25,7 +25,7 @@
 class SPDocument;
 class SPPage;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 using TemplateShow = int;
@@ -47,7 +47,7 @@ typedef std::vector<std::shared_ptr<TemplatePreset>> TemplatePresets;
 
 class TemplatePreset {
 public:
-    TemplatePreset(Template* mod, const Inkscape::XML::Node* repr, TemplatePrefs prefs = {}, int priority = 0);
+    TemplatePreset(Template* mod, const Linea::XML::Node* repr, TemplatePrefs prefs = {}, int priority = 0);
     ~TemplatePreset() {};
 
     const std::string& get_key() const { return _key; }
@@ -98,7 +98,7 @@ public:
         const char* what() const noexcept override { return "Create was cancelled"; }
     };
 
-    Template(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
+    Template(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
     ~Template() override = default;
 
     bool check() override;
@@ -141,5 +141,5 @@ private:
 };
 
 } // namespace Extension
-} // namespace Inkscape
-#endif /* INKSCAPE_EXTENSION_TEMPLATE_H__ */
+} // namespace Linea
+#endif /* LINEA_EXTENSION_TEMPLATE_H__ */

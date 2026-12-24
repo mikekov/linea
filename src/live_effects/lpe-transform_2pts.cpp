@@ -25,7 +25,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 LPETransform2Pts::LPETransform2Pts(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
@@ -377,4 +377,4 @@ void LPETransform2Pts::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::ve
     hp_vec.push_back(pathv);
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

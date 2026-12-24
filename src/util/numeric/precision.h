@@ -7,15 +7,15 @@
  * Copyright (C) 2026 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_UTIL_NUMERIC_PRECISION_H
-#define INKSCAPE_UTIL_NUMERIC_PRECISION_H
+#ifndef LINEA_UTIL_NUMERIC_PRECISION_H
+#define LINEA_UTIL_NUMERIC_PRECISION_H
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 int get_default_numeric_precision();
 
 int get_opacity_default_precision();
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_NUMERIC_PRECISION_H
+#endif // LINEA_UTIL_NUMERIC_PRECISION_H

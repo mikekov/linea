@@ -24,7 +24,7 @@ protected:
         Glib::init();
     }
 
-    Inkscape::Util::Statics statics;
+    Linea::Util::Statics statics;
 };
 
 TEST_F(FontFactoryTest, getSingleton)

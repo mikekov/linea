@@ -71,10 +71,10 @@ void FontSelector::setupPopup() {
     _sortComboBox = new IconComboBox(controlStrip);
     _sortComboBox->setToolTip(tr("Sort fonts"));
     _sortComboBox->setHeaderType(IconComboBox::ImageOnly);
-    _sortComboBox->addRow("sort-by-family", "Sort by Family", static_cast<int>(Inkscape::FontOrder::ByFamily));
-    _sortComboBox->addRow("sort-by-weight", "Sort by Weight", static_cast<int>(Inkscape::FontOrder::ByWeight));
-    _sortComboBox->addRow("sort-by-width", "Sort by Width", static_cast<int>(Inkscape::FontOrder::ByWidth));
-    _sortComboBox->setActiveById(static_cast<int>(Inkscape::FontOrder::ByFamily));
+    _sortComboBox->addRow("sort-by-family", "Sort by Family", static_cast<int>(Linea::FontOrder::ByFamily));
+    _sortComboBox->addRow("sort-by-weight", "Sort by Weight", static_cast<int>(Linea::FontOrder::ByWeight));
+    _sortComboBox->addRow("sort-by-width", "Sort by Width", static_cast<int>(Linea::FontOrder::ByWidth));
+    _sortComboBox->setActiveById(static_cast<int>(Linea::FontOrder::ByFamily));
 
     // Search box
     _searchBox = new QLineEdit(controlStrip);
@@ -110,7 +110,7 @@ void FontSelector::setupPopup() {
 
     // Connect sorting
     connect(_sortComboBox, &IconComboBox::currentChanged, this,
-            [this](int id) { _fontList->setFontOrder(static_cast<Inkscape::FontOrder>(id)); });
+            [this](int id) { _fontList->setFontOrder(static_cast<Linea::FontOrder>(id)); });
 
     // Connect search
     connect(_searchBox, &QLineEdit::textChanged, this, [this](const QString& text) { _fontList->filterFonts(text); });

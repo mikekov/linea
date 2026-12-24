@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_SKETCH_H
-#define INKSCAPE_LPE_SKETCH_H
+#ifndef LINEA_LPE_SKETCH_H
+#define LINEA_LPE_SKETCH_H
 
 #include "live_effects/effect.h"
 #include "live_effects/parameter/parameter.h"
@@ -22,7 +22,7 @@
 #define LPE_SKETCH_USE_CONSTRUCTION_LINES
 // #define LPE_SKETCH_USE_CURVATURE
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPESketch : public Effect {
@@ -67,6 +67,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

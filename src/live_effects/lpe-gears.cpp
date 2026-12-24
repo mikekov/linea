@@ -193,7 +193,7 @@ Gear Gear::spawn(Geom::Point p) {
 
 // #################################################################
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEGears::LPEGears(LivePathEffectObject* lpeobject)
@@ -258,4 +258,4 @@ Geom::PathVector LPEGears::doEffect_path(const Geom::PathVector& path_in) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

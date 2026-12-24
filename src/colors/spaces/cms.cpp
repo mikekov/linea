@@ -17,7 +17,7 @@
 #include "colors/manager.h"
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 // When we support a color space that lcms2 does not, record here
 static cmsUInt32Number customSigOKLabData = 0x4f4b4c42; // 'OKLB';
@@ -31,7 +31,7 @@ static std::map<cmsUInt32Number, Space::Type> _lcmssig_to_space = {
     {cmsSigYCbCrData, Space::Type::YCbCr},    {cmsSigGrayData, Space::Type::Gray},
 };
 
-CMS::CMS(std::shared_ptr<Inkscape::Colors::CMS::Profile> profile, std::string name)
+CMS::CMS(std::shared_ptr<Linea::Colors::CMS::Profile> profile, std::string name)
     : ProfileSpace(Type::CMS, profile ? profile->getSize() : 3, name.empty() ? profile->getName(true) : name,
                    name.empty() ? profile->getName(true) : name, "color-selector-cms")
     , _profile_size(profile->getSize())
@@ -161,4 +161,4 @@ bool CMS::overInk(std::span<const double> input) const {
     return input[0] + input[1] + input[2] + input[3] > 3.2;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

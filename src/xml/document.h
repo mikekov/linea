@@ -10,12 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_SP_REPR_DOC_H
-#define SEEN_INKSCAPE_XML_SP_REPR_DOC_H
+#ifndef SEEN_LINEA_XML_SP_REPR_DOC_H
+#define SEEN_LINEA_XML_SP_REPR_DOC_H
 
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 class Event;
@@ -108,6 +108,6 @@ public:
 };
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

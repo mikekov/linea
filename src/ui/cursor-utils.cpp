@@ -31,10 +31,10 @@
 #include "ui/util.h"
 #include "util/units.h"
 
-using Inkscape::IO::Resource::ICONS;
-using Inkscape::IO::Resource::SYSTEM;
+using Linea::IO::Resource::ICONS;
+using Linea::IO::Resource::SYSTEM;
 
-namespace Inkscape {
+namespace Linea {
 namespace {
 
 // SVG cursor unique ID/key
@@ -78,7 +78,7 @@ CursorRenderResult render_svg_cursor(double scale, const CursorInputParams& in) 
     // std::vector<std::string> theme_names;
 
     // Set in preferences
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     // Glib::ustring theme_name = prefs->getString("/theme/iconTheme", prefs->getString("/theme/defaultIconTheme", ""));
     // if (!theme_name.empty()) {
     //     theme_names.push_back(std::move(theme_name));
@@ -130,7 +130,7 @@ CursorRenderResult render_svg_cursor(double scale, const CursorInputParams& in) 
         Glib::RefPtr<Gio::File> file;
         std::string full_file_path;
         bool file_exists = false;
-        auto icons_path = Inkscape::IO::Resource::get_path_string(IO::Resource::SYSTEM, IO::Resource::ICONS);
+        auto icons_path = Linea::IO::Resource::get_path_string(IO::Resource::SYSTEM, IO::Resource::ICONS);
         // for (auto const &theme_name : theme_names) {
         // for (auto const &theme_path : theme_paths) {
         full_file_path = Glib::build_filename(icons_path, in.theme_name, "cursors", in.file_name);
@@ -199,10 +199,10 @@ CursorRenderResult render_svg_cursor(double scale, const CursorInputParams& in) 
     int h = root->document->getHeight().value("px");
 
     Geom::Rect area(0, 0, w, h);
-    int dpi = Inkscape::Util::Quantity::convert(scale, "in", "px");
+    int dpi = Linea::Util::Quantity::convert(scale, "in", "px");
 
     // render document into internal bitmap; returns null on failure
-    auto ink_pixbuf = std::unique_ptr<Inkscape::Pixbuf>(sp_generate_internal_bitmap(root->document, area, dpi));
+    auto ink_pixbuf = std::unique_ptr<Linea::Pixbuf>(sp_generate_internal_bitmap(root->document, area, dpi));
     if (!ink_pixbuf) {
         std::cerr << "load_svg_cursor: failed to create pixbuf for: " << in.file_name << std::endl;
         return {};
@@ -274,7 +274,7 @@ set_svg_cursor(Gtk::Widget &widget,
 }
 #endif
 
-void set_svg_cursor(Inkscape::UI::Widget::Canvas& widget, const std::string& file_name,
+void set_svg_cursor(Linea::UI::Widget::Canvas& widget, const std::string& file_name,
                     std::optional<Colors::Color> fill, std::optional<Colors::Color> stroke) {
     auto cursor = load_svg_cursor_qt(file_name, widget.devicePixelRatio());
     widget.setCursor(cursor);
@@ -312,4 +312,4 @@ QCursor load_svg_cursor_qt(const std::string& file_name, double device_pixel_rat
     return QCursor(pixmap, hotspot_x, hotspot_y);
 }
 
-} // namespace Inkscape
+} // namespace Linea

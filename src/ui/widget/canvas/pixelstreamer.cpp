@@ -9,7 +9,7 @@
 
 #include "helper/mathfns.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 namespace {
@@ -484,4 +484,4 @@ std::unique_ptr<PixelStreamer> PixelStreamer::create_supported(Method method) {
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

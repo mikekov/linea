@@ -12,9 +12,9 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 std::string optimizePath(const std::string& path, const std::string& base, unsigned int parents = 2);
 bool fixBrokenLinks(SPDocument* doc);
 
-} // namespace Inkscape
+} // namespace Linea

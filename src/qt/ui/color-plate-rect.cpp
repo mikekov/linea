@@ -15,8 +15,8 @@
 
 namespace Linea::UI {
 
-using namespace Inkscape::Colors;
-using namespace Inkscape::Colors::Space;
+using namespace Linea::Colors;
+using namespace Linea::Colors::Space;
 
 namespace {
 

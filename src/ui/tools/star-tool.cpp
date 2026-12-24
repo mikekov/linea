@@ -32,9 +32,9 @@
 #include "ui/widget/events/canvas-event.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Tools {
 
@@ -57,13 +57,13 @@ StarTool::StarTool(SPDesktop* desktop, bool star)
         this->shape_editor->set_item(item);
     }
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     this->sel_changed_connection.disconnect();
 
     this->sel_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &StarTool::selection_changed));
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/shapes/selcue")) {
         this->enableSelectionCue();
     }
@@ -96,14 +96,14 @@ StarTool::~StarTool() {
  *
  * @param  selection Should not be NULL.
  */
-void StarTool::selection_changed(Inkscape::Selection* selection) {
+void StarTool::selection_changed(Linea::Selection* selection) {
     g_assert(selection != nullptr);
 
     this->shape_editor->unset_item();
     this->shape_editor->set_item(selection->singleItem());
 }
 
-void StarTool::set(const Inkscape::Preferences::Entry& val) {
+void StarTool::set(const Linea::Preferences::Entry& val) {
     Glib::ustring path = val.getEntryName();
 
     if (path == "magnitude") {
@@ -121,7 +121,7 @@ void StarTool::set(const Inkscape::Preferences::Entry& val) {
 
 bool StarTool::root_handler(const CanvasEvent& event) {
     auto selection = _desktop->getSelection();
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
@@ -252,26 +252,26 @@ bool StarTool::root_handler(const CanvasEvent& event) {
 }
 
 void StarTool::drag(Geom::Point p, unsigned state) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     const double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     if (!this->star) {
-        if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
+        if (Linea::have_viable_layer(_desktop, defaultMessageContext()) == false) {
             return;
         }
 
         _tr = currentLayer()->i2doc_affine().inverse();
 
         // Create object
-        Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+        Linea::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+        Linea::XML::Node* repr = xml_doc->createElement("svg:path");
         repr->setAttribute("sodipodi:type", "star");
 
         // Set style
         _desktop->applyCurrentOrToolStyle(repr, "/tools/shapes/star", false);
 
         this->star = cast<SPStar>(currentLayer()->appendChildRepr(repr));
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
         this->star->updateRepr();
 
         // Adjust stroke width to cope with parent's transform
@@ -283,7 +283,7 @@ void StarTool::drag(Geom::Point p, unsigned state) {
 
     m.setup(_desktop, true, star.get());
     Geom::Point pt2g = p;
-    m.freeSnapReturnByRef(pt2g, Inkscape::SNAPSOURCE_NODE_HANDLE);
+    m.freeSnapReturnByRef(pt2g, Linea::SNAPSOURCE_NODE_HANDLE);
     m.unSetup();
 
     const Geom::Point p0 = _desktop->dt2doc(this->center) * _tr;
@@ -304,9 +304,9 @@ void StarTool::drag(Geom::Point p, unsigned state) {
                          this->isflatsided, this->rounded, this->randomized);
 
     /* status text */
-    Inkscape::Util::Quantity q = Inkscape::Util::Quantity(r1, "px");
+    Linea::Util::Quantity q = Linea::Util::Quantity(r1, "px");
     Glib::ustring rads = q.string(_desktop->getNamedView()->display_units);
-    this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+    this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                 (this->isflatsided
                                      ? _("<b>Polygon</b>: radius %s, angle %.2f&#176;; with <b>%s</b> to snap angle")
                                      : _("<b>Star</b>: radius %s, angle %.2f&#176;; with <b>%s</b> to snap angle")),
@@ -356,4 +356,4 @@ void StarTool::cancel() {
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_HELPER_PATH_STROKE_H
-#define INKSCAPE_HELPER_PATH_STROKE_H
+#ifndef LINEA_HELPER_PATH_STROKE_H
+#define LINEA_HELPER_PATH_STROKE_H
 
 /* Authors:
  *   Liam P. White
@@ -18,7 +18,7 @@
 
 #include "livarot/LivarotDefs.h"
 
-namespace Inkscape {
+namespace Linea {
 
 enum LineJoinType {
     JOIN_BEVEL,
@@ -106,13 +106,13 @@ std::vector<Geom::PathVector> split_non_intersecting_paths(Geom::PathVector&& pa
  * Create a user spected offset from a pathvector
  */
 Geom::PathVector do_offset(const Geom::PathVector& path_in, double to_offset, double tolerance, double miter_limit,
-                           FillRule fillrule, Inkscape::LineJoinType join, Geom::Point point // knot on LPE
+                           FillRule fillrule, Linea::LineJoinType join, Geom::Point point // knot on LPE
                            ,
                            Geom::PathVector& helper_path, Geom::PathVector& mix_pathv_all);
 
 Geom::PathVector do_offset(const Geom::PathVector& path_in, double to_offset, double tolerance, double miter_limit,
-                           FillRule fillrule, Inkscape::LineJoinType join);
+                           FillRule fillrule, Linea::LineJoinType join);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_HELPER_PATH_STROKE_H
+#endif // LINEA_HELPER_PATH_STROKE_H

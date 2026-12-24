@@ -13,7 +13,7 @@
 
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
@@ -25,7 +25,7 @@ namespace Extension {
  */
 class ParamBool : public InxParameter {
 public:
-    ParamBool(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    ParamBool(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
 
     /**
      * Returns the current state/value.
@@ -60,6 +60,6 @@ private:
 };
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_INK_EXTENSION_PARAMBOOL_H

@@ -21,7 +21,7 @@
 #include "oklab.h"
 #include "oklch.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 #define CASE(name, func) \
     case Type::name:     \
@@ -72,4 +72,4 @@ auto profileToSpace(const std::shared_ptr<Space::ProfileSpace<false>>& space) {
     }
 }
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space

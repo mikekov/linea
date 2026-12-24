@@ -14,7 +14,7 @@
 #include "svg/strip-trailing-zeros.h"
 #include "util/numeric/precision.h"
 
-Inkscape::CSSOStringStream::CSSOStringStream() {
+Linea::CSSOStringStream::CSSOStringStream() {
     /* These two are probably unnecessary now that we provide our own operator<< for float and
      * double. */
     ostr.imbue(std::locale::classic());
@@ -26,7 +26,7 @@ Inkscape::CSSOStringStream::CSSOStringStream() {
     ostr.precision(Util::get_default_numeric_precision());
 }
 
-Inkscape::CSSOStringStream& Inkscape::CSSOStringStream::operator << (double d) {
+Linea::CSSOStringStream& Linea::CSSOStringStream::operator << (double d) {
     // Try as integer first
     const long n = long(d);
     if (d == n) {

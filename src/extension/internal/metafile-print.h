@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_METAFILE_PRINT_H
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_METAFILE_PRINT_H
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_METAFILE_PRINT_H
+#define SEEN_LINEA_EXTENSION_INTERNAL_METAFILE_PRINT_H
 
 #include <map>
 #include <stack>
@@ -27,7 +27,7 @@
 class SPGradient;
 class SPObject;
 
-namespace Inkscape {
+namespace Linea {
 class Pixbuf;
 
 namespace Extension {
@@ -42,14 +42,14 @@ struct FontfixParams {
     double f3; // Horizontal (nonrotating) offset factor (* font height)
 };
 
-class PrintMetafile : public Inkscape::Extension::Implementation::Implementation {
+class PrintMetafile : public Linea::Extension::Implementation::Implementation {
 public:
     PrintMetafile() = default;
     ~PrintMetafile() override;
 
-    bool textToPath(Inkscape::Extension::Print* ext) override;
-    unsigned int bind(Inkscape::Extension::Print* module, const Geom::Affine& transform, float opacity) override;
-    unsigned int release(Inkscape::Extension::Print* module) override;
+    bool textToPath(Linea::Extension::Print* ext) override;
+    unsigned int bind(Linea::Extension::Print* module, const Geom::Affine& transform, float opacity) override;
+    unsigned int release(Linea::Extension::Print* module) override;
 
 protected:
     struct GRADVALUES {
@@ -71,7 +71,7 @@ protected:
 
     uint32_t htextalignment;
     uint32_t hpolyfillmode;                                // used to minimize redundant records that set this
-    std::optional<Inkscape::Colors::Color> htextcolor_rgb; // used to minimize redundant records that set this
+    std::optional<Linea::Colors::Color> htextcolor_rgb; // used to minimize redundant records that set this
 
     std::stack<Geom::Affine> m_tr_stack;
     Geom::PathVector fill_pathv;
@@ -92,7 +92,7 @@ protected:
     U_COLORREF weight_colors(U_COLORREF c1, U_COLORREF c2, double t);
 
     void hatch_classify(char* name, int* hatchType, U_COLORREF* hatchColor, U_COLORREF* bkColor);
-    void brush_classify(SPObject* parent, int depth, const Inkscape::Pixbuf** epixbuf, int* hatchType,
+    void brush_classify(SPObject* parent, int depth, const Linea::Pixbuf** epixbuf, int* hatchType,
                         U_COLORREF* hatchColor, U_COLORREF* bkColor);
     static void swapRBinRGBA(char* px, int pixels);
 
@@ -113,6 +113,6 @@ protected:
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

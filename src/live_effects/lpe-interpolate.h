@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_INTERPOLATE_H
-#define INKSCAPE_LPE_INTERPOLATE_H
+#ifndef LINEA_LPE_INTERPOLATE_H
+#define LINEA_LPE_INTERPOLATE_H
 
 /** \file
  * LPE interpolate implementation, see lpe-interpolate.cpp.
@@ -20,7 +20,7 @@
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/path.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEInterpolate : public Effect {
@@ -46,6 +46,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_LPE_INTERPOLATE_H
+#endif // LINEA_LPE_INTERPOLATE_H

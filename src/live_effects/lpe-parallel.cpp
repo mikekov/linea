@@ -22,7 +22,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace Pl {
@@ -100,17 +100,17 @@ LPEParallel::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_i
 
 void LPEParallel::addKnotHolderEntities(KnotHolder* knotholder, SPDesktop* desktop,
                                         SPItem* item){{KnotHolderEntity* e = new Pl::KnotHolderEntityLeftEnd(this);
-e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:ParallelLeftEnd",
+e->create(desktop, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:ParallelLeftEnd",
           _("Adjust the \"left\" end of the parallel"));
 knotholder->add(e);
 } // namespace LivePathEffect
 {
     KnotHolderEntity* e = new Pl::KnotHolderEntityRightEnd(this);
-    e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:ParallelRightEnd",
+    e->create(desktop, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:ParallelRightEnd",
               _("Adjust the \"right\" end of the parallel"));
     knotholder->add(e);
 }
-}; // namespace Inkscape
+}; // namespace Linea
 
 namespace Pl {
 
@@ -149,4 +149,4 @@ Geom::Point KnotHolderEntityRightEnd::knot_get() const {
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

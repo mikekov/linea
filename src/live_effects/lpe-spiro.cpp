@@ -13,7 +13,7 @@
 #include "helper/geom-nodetype.h"
 #include "live_effects/spiro.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPESpiro::LPESpiro(LivePathEffectObject* lpeobject)
@@ -134,4 +134,4 @@ void sp_spiro_do_effect(Geom::PathVector& curve) {
 }
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

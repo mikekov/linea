@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::Heap - interface for gathering heap statistics
+ * Linea::Debug::Heap - interface for gathering heap statistics
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -16,7 +16,7 @@
 #include "debug/sysv-heap.h"
 #include "inkgc/gc-alloc.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Debug {
 
 namespace {
@@ -49,4 +49,4 @@ void register_extra_heap(Heap& heap) {
 }
 
 } // namespace Debug
-} // namespace Inkscape
+} // namespace Linea

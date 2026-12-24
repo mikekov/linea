@@ -25,7 +25,7 @@
 #include "canvas-item-ptr.h"
 #include "canvas-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemGuideHandle;
 
@@ -56,7 +56,7 @@ protected:
     ~CanvasItemGuideLine() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
 
     Geom::Point _origin;
     Geom::Point _normal = Geom::Point(0, 1);
@@ -86,6 +86,6 @@ protected:
     static constexpr float MINIMUM_SIZE = 7; // smallest handle size, must be an odd int
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_GUIDELINE_H

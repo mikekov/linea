@@ -27,10 +27,10 @@ class SPFilterPrimitive;
 class SPItem;
 class SPObject;
 
-SPFilterPrimitive* filter_add_primitive(SPFilter* filter, Inkscape::Filters::FilterPrimitiveType);
+SPFilterPrimitive* filter_add_primitive(SPFilter* filter, Linea::Filters::FilterPrimitiveType);
 // 'inkscape:uid' stamped on filters created by a built-in (non-extension)
 // effect of the given primitive type, e.g. the ad-hoc Gaussian blur
-std::string builtin_filter_uid(Inkscape::Filters::FilterPrimitiveType type);
+std::string builtin_filter_uid(Linea::Filters::FilterPrimitiveType type);
 SPFilter* new_filter(SPDocument* document);
 SPFilter* new_filter_gaussian_blur(SPDocument* document, double stdDeviation, double expansion);
 SPFilter* new_filter_simple_from_item(SPDocument* document, SPItem* item, const char* mode, double stdDeviation);

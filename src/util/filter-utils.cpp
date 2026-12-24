@@ -31,10 +31,10 @@ namespace Linea {
 /// For Gaussian blur, use the blur-specific helper that computes radius from
 /// a percentage of the bounding box; for all others, create a fresh filter
 /// with a single primitive.
-void add_filter_to_item(SPItem* item, Inkscape::Filters::FilterPrimitiveType type) {
+void add_filter_to_item(SPItem* item, Linea::Filters::FilterPrimitiveType type) {
     if (!item || !item->document) return;
 
-    if (type == Inkscape::Filters::NR_FILTER_GAUSSIANBLUR) {
+    if (type == Linea::Filters::NR_FILTER_GAUSSIANBLUR) {
         // Default to 10% blur, matching the GTK "add blur" button.
         modify_filter_gaussian_blur_amount(item, 10.0);
         return;
@@ -54,8 +54,8 @@ void add_filter_to_item(SPItem* item, Inkscape::Filters::FilterPrimitiveType typ
 bool apply_filter_effect_to_selection(SPDesktop* desktop, const char* effect_id) {
     if (!desktop || !effect_id || !*effect_id) return false;
 
-    auto ext = Inkscape::Extension::db.get(effect_id);
-    auto effect = dynamic_cast<Inkscape::Extension::Effect*>(ext);
+    auto ext = Linea::Extension::db.get(effect_id);
+    auto effect = dynamic_cast<Linea::Extension::Effect*>(ext);
     if (!effect) return false;
 
     if (effect->takes_input()) {

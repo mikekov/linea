@@ -68,7 +68,7 @@ static void (*bus_handler)(int) = SIG_DFL;
 
 static constexpr int SP_INDENT = 8;
 
-namespace Inkscape {
+namespace Linea {
 
 // Expose constructor to allow use with std::optional.
 struct Application::ConstructibleApplication : Application {
@@ -77,7 +77,7 @@ struct Application::ConstructibleApplication : Application {
 };
 
 /**
- *  Creates a new Inkscape::Application global object.
+ *  Creates a new Linea::Application global object.
  */
 void Application::create(bool use_gui) {
     if (!_get()) { // block multiple calls by test suite
@@ -86,14 +86,14 @@ void Application::create(bool use_gui) {
 }
 
 /**
- *  Checks whether the current Inkscape::Application global object exists.
+ *  Checks whether the current Linea::Application global object exists.
  */
 bool Application::exists() {
     return _get().has_value();
 }
 
 /**
- *  Returns the current Inkscape::Application global object.
+ *  Returns the current Linea::Application global object.
  *  \pre Application::exists()
  */
 Application& Application::instance() {
@@ -103,7 +103,7 @@ Application& Application::instance() {
 Application::Application(bool use_gui)
     : _use_gui(use_gui)
     , _pages("all") {
-    using namespace Inkscape::IO::Resource;
+    using namespace Linea::IO::Resource;
     /* fixme: load application defaults */
 
     // we need a app runing to know shared path
@@ -124,7 +124,7 @@ Application::Application(bool use_gui)
     bus_handler = signal(SIGBUS, Application::crash_handler);
 #endif
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     ErrorReporter* handler = new ErrorReporter(use_gui);
     prefs->setErrorHandler(handler);
     {
@@ -136,7 +136,7 @@ Application::Application(bool use_gui)
     }
 
     if (use_gui) {
-        using namespace Inkscape::IO::Resource;
+        using namespace Linea::IO::Resource;
 #if 0
         auto display = Gdk::Display::get_default();
         auto icon_theme = Gtk::IconTheme::get_for_display(display);
@@ -150,15 +150,15 @@ Application::Application(bool use_gui)
         }
         icon_theme->set_search_path(search_paths);
 
-        themecontext = new Inkscape::UI::ThemeContext();
+        themecontext = new Linea::UI::ThemeContext();
         themecontext->add_gtk_css(false);
         auto scale = prefs->getDoubleLimited(UI::ThemeContext::get_font_scale_pref_path(), 100, 50, 200);
         themecontext->adjustGlobalFontScale(scale / 100.0);
         themecontext->applyMonospacedFont(themecontext->getMonospacedFont());
-        Inkscape::UI::ThemeContext::initialize_source_syntax_styles();
+        Linea::UI::ThemeContext::initialize_source_syntax_styles();
 #endif
         // register custom widget types
-        // Inkscape::UI::Widget::register_all(); // QT TODO: GTK widget registry not available
+        // Linea::UI::Widget::register_all(); // QT TODO: GTK widget registry not available
     }
 
     /* set language for user interface according setting in preferences */
@@ -175,7 +175,7 @@ Application::Application(bool use_gui)
     }
 
     if (use_gui) {
-        Inkscape::UI::Tools::init_latin_keys_group();
+        Linea::UI::Tools::init_latin_keys_group();
 #if 0
         /* update highlight colors when theme changes */
         themecontext->getChangeThemeSignal().connect([this](){
@@ -221,13 +221,13 @@ Application::~Application() {
         g_critical("desktops still in list on application destruction!");
     }
 
-    Inkscape::Preferences::unload();
+    Linea::Preferences::unload();
 }
 
 void Application::crash_handler(int /*signum*/) {
-    using Inkscape::Debug::EventTracker;
-    using Inkscape::Debug::Logger;
-    using Inkscape::Debug::SimpleEvent;
+    using Linea::Debug::EventTracker;
+    using Linea::Debug::Logger;
+    using Linea::Debug::SimpleEvent;
 
     static bool recursion = false;
 
@@ -249,7 +249,7 @@ void Application::crash_handler(int /*signum*/) {
     }
     recursion = true;
 
-    EventTracker<SimpleEvent<Inkscape::Debug::Event::CORE>> tracker("crash");
+    EventTracker<SimpleEvent<Linea::Debug::Event::CORE>> tracker("crash");
     tracker.set<SimpleEvent<>>("emergency-save");
 
     fprintf(stderr, "\nEmergency save activated!\n");
@@ -264,7 +264,7 @@ void Application::crash_handler(int /*signum*/) {
     std::vector<gchar*> savednames;
     std::vector<gchar*> failednames;
     for (auto doc : INKSCAPE._document_set) {
-        Inkscape::XML::Node* repr;
+        Linea::XML::Node* repr;
         repr = doc->getReprRoot();
         if (doc->isModifiedSinceSave()) {
             const gchar* docname;
@@ -315,8 +315,8 @@ void Application::crash_handler(int /*signum*/) {
             for (auto& location : locations) {
                 if (!location) continue; // It seems to be okay, but just in case
                 gchar* filename = g_build_filename(location, c, nullptr);
-                Inkscape::IO::dump_fopen_call(filename, "E");
-                file = Inkscape::IO::fopen_utf8name(filename, "w");
+                Linea::IO::dump_fopen_call(filename, "E");
+                file = Linea::IO::fopen_utf8name(filename, "w");
                 if (file) {
                     g_snprintf(c, 1024, "%s",
                                filename); // we want the complete path to be stored in c (for reporting purposes)
@@ -343,7 +343,7 @@ void Application::crash_handler(int /*signum*/) {
         }
     }
     g_free(curdir);
-    Inkscape::Preferences::get()->save();
+    Linea::Preferences::get()->save();
 
     if (!savednames.empty()) {
         fprintf(stderr, "\nEmergency save document locations:\n");
@@ -585,11 +585,11 @@ SPDocument* Application::active_document() {
         return SP_ACTIVE_DESKTOP->getDocument();
     } else if (!_document_set.empty()) {
         // If called from the command line there will be no desktop
-        // So 'fall back' to take the first listed document in the Inkscape instance
+        // So 'fall back' to take the first listed document in the Linea instance
         return *_document_set.begin();
     }
 
     return nullptr;
 }
 
-} // namespace Inkscape
+} // namespace Linea

@@ -22,7 +22,7 @@
 #include "io/dir-util.h"
 #include "io/resource.h"
 
-namespace Inkscape {
+namespace Linea {
 
 inline const char* RECENTFONTS_FILENAME = "recently_used_fonts.log";
 

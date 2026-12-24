@@ -312,10 +312,10 @@ void AppearancePanel::setDesktop(SPDesktop* desktop, SPDocument* document, Props
     // });
 }
 
-Inkscape::UI::Tools::TextTool* AppearancePanel::getTextTool() {
+Linea::UI::Tools::TextTool* AppearancePanel::getTextTool() {
     if (!_desktop) return nullptr;
 
-    return dynamic_cast<Inkscape::UI::Tools::TextTool*>(_desktop->getTool());
+    return dynamic_cast<Linea::UI::Tools::TextTool*>(_desktop->getTool());
 }
 
 std::pair<std::vector<SPItem*>, bool> AppearancePanel::getSubselection(Selection* selection) {

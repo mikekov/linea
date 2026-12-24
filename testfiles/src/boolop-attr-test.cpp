@@ -16,7 +16,7 @@
 #include "doc-per-case-test.h"
 #include "object/object-set.h"
 
-using namespace Inkscape;
+using namespace Linea;
 using namespace std::literals;
 
 class BoolopAttrTest : public DocPerCaseTest

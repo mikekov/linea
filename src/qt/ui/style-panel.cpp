@@ -51,9 +51,9 @@
 #include "util/units.h"
 #include "widget-utils.h"
 
-using Inkscape::Colors::Color;
+using Linea::Colors::Color;
 // using Linea::UI::PaintMode;
-using Inkscape::Util::Quantity;
+using Linea::Util::Quantity;
 using Linea::Util::new_css_attr;
 using Linea::Util::PaintEditDelegate;
 
@@ -193,7 +193,7 @@ void StylePanel::PaintButton::setPreview(const Linea::mixed_property<Linea::Pain
         constexpr unsigned int BG_WHITE = 0xffffffff;
         int ph = _colorPreview->height();
         double dpr = _colorPreview->devicePixelRatioF();
-        auto image = Inkscape::PatternManager::get().get_preview(p.server, 200, ph, BG_WHITE, dpr);
+        auto image = Linea::PatternManager::get().get_preview(p.server, 200, ph, BG_WHITE, dpr);
         _colorPreview->setImage(std::move(image));
         _colorPreview->setIndicator(ColorPreview::None);
     } else if (p.mode == PaintMode::Mesh) {
@@ -218,7 +218,7 @@ bool StylePanel::PaintButton::event(QEvent* event) {
 
 // --- PaintStrip helpers ---
 
-void StylePanel::PaintStrip::setFlatColor(const Inkscape::Colors::Color& color) {
+void StylePanel::PaintStrip::setFlatColor(const Linea::Colors::Color& color) {
     if (paintBtn) paintBtn->setFlatColor(color);
 }
 
@@ -371,7 +371,7 @@ void StylePanel::setupPaintStrip(PaintStrip& strip, bool isFill) {
 
 void StylePanel::setupStrokeWidgets() {
     // Unit tracker
-    _unitTracker = new UnitTracker(Inkscape::Util::UNIT_TYPE_LINEAR, this);
+    _unitTracker = new UnitTracker(Linea::Util::UNIT_TYPE_LINEAR, this);
     _unitCombo = _unitTracker->createUnitCombo(_ui->unitPlaceholder);
     _unitCombo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     auto unitLayout = new QHBoxLayout(_ui->unitPlaceholder);
@@ -410,7 +410,7 @@ void StylePanel::setupStrokeWidgets() {
             [this]() { _ui->strokeOptionsBtn->setVisible(!_isStrokeOptionsExpanded()); });
 
     // Unit changed — convert displayed value to the new unit (no document write).
-    connect(_unitTracker, &UnitTracker::unitChanged, this, [this](const Inkscape::Util::Unit* newUnit) {
+    connect(_unitTracker, &UnitTracker::unitChanged, this, [this](const Linea::Util::Unit* newUnit) {
         if (newUnit == _currentUnit) return;
 
         auto width = _ui->strokeWidth->value();

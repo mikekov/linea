@@ -16,13 +16,13 @@
 #include "util-string/context-string.h"
 #include "util/paint-item-ops.h"
 
-using Inkscape::Colors::Color;
+using Linea::Colors::Color;
 using Linea::Util::new_css_attr;
 using Linea::Util::PaintEditDelegate;
 
 namespace Linea::UI {
 
-boost::intrusive_ptr<SPCSSAttr> makePaintCss(bool fill, const Inkscape::Colors::Color& color) {
+boost::intrusive_ptr<SPCSSAttr> makePaintCss(bool fill, const Linea::Colors::Color& color) {
     auto c = color;
     c.enableOpacity(false);
     auto css = new_css_attr();
@@ -109,7 +109,7 @@ std::vector<QMetaObject::Connection> bindPaintSelectorToEditor(PaintSelector* se
 
     conns.push_back(QObject::connect(
         selector, &PaintSelector::swatchChanged, context,
-        [editor, fill](SPGradient* swatch, Inkscape::UI::EditOperation op, SPGradient* replacement,
+        [editor, fill](SPGradient* swatch, Linea::UI::EditOperation op, SPGradient* replacement,
                        std::optional<Color> color, QString label) {
             editor->apply(PaintEditDelegate::SwatchOp{swatch, op, replacement, color, label.toStdString(), fill},
                           fill ? "fill-swatch-change" : "stroke-swatch-change",

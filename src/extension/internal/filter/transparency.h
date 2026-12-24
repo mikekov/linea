@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_TRANSPARENCY_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_TRANSPARENCY_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_TRANSPARENCY_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_TRANSPARENCY_H__
 /* Change the 'TRANSPARENCY' above to be your file name */
 
 /*
@@ -24,7 +24,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -39,9 +39,9 @@ namespace Filter {
     * Mode (enum, all blend modes, default Multiply) -> blend (mode)
 */
 
-class Blend : public Inkscape::Extension::Internal::Filter::Filter {
+class Blend : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Blend()
@@ -53,7 +53,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Blend") "</name>\n"
               "<id>org.inkscape.effect.filter.Blend</id>\n"
@@ -82,7 +82,7 @@ public:
     };
 };
 
-const gchar* Blend::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Blend::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream source;
@@ -121,9 +121,9 @@ const gchar* Blend::get_filter_text(Inkscape::Extension::Extension* ext) {
       0  0  1  0  0
       R  G  B  A  0
 */
-class ChannelTransparency : public Inkscape::Extension::Internal::Filter::Filter {
+class ChannelTransparency : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     ChannelTransparency()
@@ -135,7 +135,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Channel Transparency") "</name>\n"
               "<id>org.inkscape.effect.filter.ChannelTransparency</id>\n"
@@ -158,7 +158,7 @@ public:
     };
 };
 
-const gchar* ChannelTransparency::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* ChannelTransparency::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream red;
@@ -202,9 +202,9 @@ const gchar* ChannelTransparency::get_filter_text(Inkscape::Extension::Extension
     * Inverted (boolean, default false) -> colormatrix (values, true: first 3 values positive, 4th negative)
 
 */
-class LightEraser : public Inkscape::Extension::Internal::Filter::Filter {
+class LightEraser : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     LightEraser()
@@ -216,7 +216,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Light Eraser") "</name>\n"
               "<id>org.inkscape.effect.filter.LightEraser</id>\n"
@@ -238,7 +238,7 @@ public:
     };
 };
 
-const gchar* LightEraser::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* LightEraser::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream expand;
@@ -279,9 +279,9 @@ const gchar* LightEraser::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Global opacity (0.->1., default 1.) -> composite (k2)
 
 */
-class Opacity : public Inkscape::Extension::Internal::Filter::Filter {
+class Opacity : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Opacity()
@@ -293,7 +293,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Opacity") "</name>\n"
               "<id>org.inkscape.effect.filter.Opacity</id>\n"
@@ -314,7 +314,7 @@ public:
     };
 };
 
-const gchar* Opacity::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Opacity::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream matrix;
@@ -346,9 +346,9 @@ const gchar* Opacity::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Color (guint, default 0,0,0,255) -> flood (flood-color, flood-opacity)
 */
 
-class Silhouette : public Inkscape::Extension::Internal::Filter::Filter {
+class Silhouette : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Silhouette()
@@ -360,7 +360,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Silhouette") "</name>\n"
               "<id>org.inkscape.effect.filter.Silhouette</id>\n"
@@ -381,7 +381,7 @@ public:
     };
 };
 
-const gchar* Silhouette::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Silhouette::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream cutout;
@@ -409,7 +409,7 @@ const gchar* Silhouette::get_filter_text(Inkscape::Extension::Extension* ext) {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'TRANSPARENCY' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_TRANSPARENCY_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_TRANSPARENCY_H__ */

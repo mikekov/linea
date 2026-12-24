@@ -32,9 +32,9 @@
 #include "ui/widget/events/canvas-event.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 RectTool::RectTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/shapes/rect", "rect.svg")
@@ -58,7 +58,7 @@ RectTool::RectTool(SPDesktop* desktop)
     sp_event_context_read(this, "rx");
     sp_event_context_read(this, "ry");
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/shapes/selcue")) {
         this->enableSelectionCue();
     }
@@ -84,12 +84,12 @@ RectTool::~RectTool() {
  * Callback that processes the "changed" signal on the selection;
  * destroys old and creates new knotholder.
  */
-void RectTool::selection_changed(Inkscape::Selection* selection) {
+void RectTool::selection_changed(Linea::Selection* selection) {
     this->shape_editor->unset_item();
     this->shape_editor->set_item(selection->singleItem());
 }
 
-void RectTool::set(const Inkscape::Preferences::Entry& val) {
+void RectTool::set(const Linea::Preferences::Entry& val) {
     /* fixme: Proper error handling for non-numeric data.  Use a locale-independent function like
      * g_ascii_strtod (or a thin wrapper that does the right thing for invalid values inf/nan). */
     Glib::ustring name = val.getEntryName();
@@ -116,7 +116,7 @@ bool RectTool::item_handler(SPItem* item, const CanvasEvent& event) {
 
 bool RectTool::root_handler(const CanvasEvent& event) {
     auto selection = _desktop->getSelection();
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
@@ -267,25 +267,25 @@ bool RectTool::root_handler(const CanvasEvent& event) {
 
 void RectTool::drag(const Geom::Point pt, unsigned state) {
     if (!this->rect) {
-        if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
+        if (Linea::have_viable_layer(_desktop, defaultMessageContext()) == false) {
             return;
         }
 
         // Create object
-        Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:rect");
+        Linea::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+        Linea::XML::Node* repr = xml_doc->createElement("svg:rect");
 
         // Set style
         _desktop->applyCurrentOrToolStyle(repr, "/tools/shapes/rect", false);
 
         this->rect = cast<SPRect>(currentLayer()->appendChildRepr(repr));
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
 
         this->rect->transform = currentLayer()->i2doc_affine().inverse();
         this->rect->updateRepr();
     }
 
-    const Geom::Rect r = Inkscape::snap_rectangular_box(_desktop, rect.get(), pt, this->center, state);
+    const Geom::Rect r = Linea::snap_rectangular_box(_desktop, rect.get(), pt, this->center, state);
 
     this->rect->setPosition(r.min()[Geom::X], r.min()[Geom::Y], r.dimensions()[Geom::X], r.dimensions()[Geom::Y]);
 
@@ -305,8 +305,8 @@ void RectTool::drag(const Geom::Point pt, unsigned state) {
     double rdimx = r.dimensions()[Geom::X];
     double rdimy = r.dimensions()[Geom::Y];
 
-    Inkscape::Util::Quantity rdimx_q = Inkscape::Util::Quantity(rdimx, "px");
-    Inkscape::Util::Quantity rdimy_q = Inkscape::Util::Quantity(rdimy, "px");
+    Linea::Util::Quantity rdimx_q = Linea::Util::Quantity(rdimx, "px");
+    Linea::Util::Quantity rdimy_q = Linea::Util::Quantity(rdimy, "px");
     Glib::ustring xs = rdimx_q.string(_desktop->getNamedView()->display_units);
     Glib::ustring ys = rdimy_q.string(_desktop->getNamedView()->display_units);
 
@@ -331,26 +331,26 @@ void RectTool::drag(const Geom::Point pt, unsigned state) {
         }
 
         if (!is_golden_ratio) {
-            this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+            this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                         _("<b>Rectangle</b>: %s &#215; %s (constrained to ratio %d:%d); with <b>%s</b> "
                                           "to draw around the starting point"),
                                         xs.c_str(), ys.c_str(), ratio_x, ratio_y,
                                         mod_trans_off_center->get_label().c_str());
         } else {
             if (ratio_y == 1) {
-                this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+                this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                             _("<b>Rectangle</b>: %s &#215; %s (constrained to golden ratio 1.618 : 1); "
                                               "with <b>%s</b> to draw around the starting point"),
                                             xs.c_str(), ys.c_str(), mod_trans_off_center->get_label().c_str());
             } else {
-                this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+                this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                             _("<b>Rectangle</b>: %s &#215; %s (constrained to golden ratio 1 : 1.618); "
                                               "with <b>%s</b> to draw around the starting point"),
                                             xs.c_str(), ys.c_str(), mod_trans_off_center->get_label().c_str());
             }
         }
     } else {
-        this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+        this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                     _("<b>Rectangle</b>: %s &#215; %s; with <b>%s</b> to make square, integer-ratio, "
                                       "or golden-ratio rectangle; with <b>%s</b> to draw around the starting point"),
                                     xs.c_str(), ys.c_str(), mod_trans_confine->get_label().c_str(),
@@ -395,4 +395,4 @@ void RectTool::cancel() {
     DocumentUndo::cancel(_desktop->getDocument());
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

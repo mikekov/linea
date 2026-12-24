@@ -25,18 +25,18 @@
 #include "preferences.h"
 #include "ui/icon-names.h"
 
-using Inkscape::ObjectSet;
+using Linea::ObjectSet;
 
 bool ObjectSet::strokesToPaths(bool legacy, bool skip_undo) {
     if (desktop() && isEmpty()) {
-        desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                          _("Select <b>stroked path(s)</b> to convert stroke to path."));
         return false;
     }
 
     bool did = false;
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     if (prefs->getBool("/options/pathoperationsunlink/value", true)) {
         did = unlinkRecursive(true);
     }
@@ -48,7 +48,7 @@ bool ObjectSet::strokesToPaths(bool legacy, bool skip_undo) {
     for (auto item : items_vector()) {
         // Do not remove the object from the selection here
         // as we want to keep it selected if the whole operation fails
-        Inkscape::XML::Node* new_node = item_to_paths(item, legacy);
+        Linea::XML::Node* new_node = item_to_paths(item, legacy);
         if (new_node) {
             SPObject* new_item = document()->getObjectByRepr(new_node);
 
@@ -61,13 +61,13 @@ bool ObjectSet::strokesToPaths(bool legacy, bool skip_undo) {
     prefs->setBool("/options/transform/stroke", scale_stroke);
 
     if (desktop() && !did) {
-        desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("<b>No stroked paths</b> in the selection."));
+        desktop()->messageStack()->flash(Linea::ERROR_MESSAGE, _("<b>No stroked paths</b> in the selection."));
     }
 
     if (did && !skip_undo) {
-        Inkscape::DocumentUndo::done(document(), RC_("Undo", "Convert stroke to path"), "");
+        Linea::DocumentUndo::done(document(), RC_("Undo", "Convert stroke to path"), "");
     } else if (!did && !skip_undo) {
-        Inkscape::DocumentUndo::cancel(document());
+        Linea::DocumentUndo::cancel(document());
     }
 
     return did;
@@ -75,11 +75,11 @@ bool ObjectSet::strokesToPaths(bool legacy, bool skip_undo) {
 
 bool ObjectSet::simplifyPaths(bool skip_undo) {
     if (desktop() && isEmpty()) {
-        desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>path(s)</b> to simplify."));
+        desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>path(s)</b> to simplify."));
         return false;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double threshold = prefs->getDouble("/options/simplifythreshold/value", 0.003);
     bool justCoalesce = prefs->getBool("/options/simplifyjustcoalesce/value", false);
 
@@ -128,10 +128,10 @@ bool ObjectSet::simplifyPaths(bool skip_undo) {
     if (desktop()) {
         desktop()->clearWaitingCursor();
         if (pathsSimplified > 0) {
-            desktop()->messageStack()->flashF(Inkscape::NORMAL_MESSAGE, _("<b>%d</b> paths simplified."),
+            desktop()->messageStack()->flashF(Linea::NORMAL_MESSAGE, _("<b>%d</b> paths simplified."),
                                               pathsSimplified);
         } else {
-            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+            desktop()->messageStack()->flash(Linea::ERROR_MESSAGE,
                                              _("<b>No paths</b> to simplify in the selection."));
         }
     }

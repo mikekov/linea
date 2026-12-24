@@ -37,7 +37,7 @@
 #include "util/unicode.h"
 #include "widget-utils.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 namespace Linea::UI {
 
@@ -94,13 +94,13 @@ void CharacterViewer::setupUi() {
     ui->charGrid->setTooltipFunc([this](int index) -> QString {
         if (_font && index >= 0 && index < _characters.size()) {
             auto [unicode, glyph_index] = _characters.at(index);
-            return QString::fromStdString(Inkscape::Util::get_unicode_name(unicode));
+            return QString::fromStdString(Linea::Util::get_unicode_name(unicode));
         }
         return QString();
     });
 
     // Populate range selector
-    auto ranges = Inkscape::Util::get_unicode_ranges();
+    auto ranges = Linea::Util::get_unicode_ranges();
     for (size_t i = 0; i < ranges.size(); ++i) {
         static_cast<IconComboBox*>(ui->rangeSelector)->addRow("", QString::fromStdString(ranges[i].name), i);
     }
@@ -120,7 +120,7 @@ void CharacterViewer::setupUi() {
 void CharacterViewer::setFont(FontInstance* font, const QString& name) {
     _font = font;
     auto currentIndex = static_cast<IconComboBox*>(ui->rangeSelector)->getActiveRowId();
-    auto ranges = Inkscape::Util::get_unicode_ranges();
+    auto ranges = Linea::Util::get_unicode_ranges();
     if (currentIndex < 0 || currentIndex >= ranges.size()) {
         currentIndex = 0;
     }
@@ -136,7 +136,7 @@ void CharacterViewer::setFont(FontInstance* font, const QString& name) {
 
 void CharacterViewer::refresh() {
     auto currentIndex = static_cast<IconComboBox*>(ui->rangeSelector)->getActiveRowId();
-    auto ranges = Inkscape::Util::get_unicode_ranges();
+    auto ranges = Linea::Util::get_unicode_ranges();
     if (currentIndex < 0 || currentIndex >= ranges.size()) {
         currentIndex = 0;
     }
@@ -224,7 +224,7 @@ void CharacterViewer::updateSelectedChar(int index) {
     QString result = QString("<br>U+%1<br><br><span style=\"color: %2\">%3</span>")
                          .arg(QString::number(unicode, 16).toUpper().rightJustified(4, '0'))
                          .arg(dimmed.name(QColor::HexArgb))
-                         .arg(QString::fromStdString(Inkscape::Util::get_unicode_name(unicode)).toHtmlEscaped());
+                         .arg(QString::fromStdString(Linea::Util::get_unicode_name(unicode)).toHtmlEscaped());
     ui->charName->setText(result);
     ui->glyphPreview->update();
 }
@@ -250,7 +250,7 @@ void CharacterViewer::showCharacters(std::uint32_t from, std::uint32_t to, const
         QString filterUpper = filter.toUpper();
         std::copy_if(characters.begin(), characters.end(), std::back_inserter(_characters),
                      [&filterUpper](const FontInstance::CharInfo& info) {
-                         QString name = QString::fromStdString(Inkscape::Util::get_unicode_name(info.unicode));
+                         QString name = QString::fromStdString(Linea::Util::get_unicode_name(info.unicode));
                          return name.contains(filterUpper, Qt::CaseInsensitive);
                      });
     } else {

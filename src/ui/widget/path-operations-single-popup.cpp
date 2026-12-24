@@ -33,7 +33,7 @@ PathOperationsSinglePopup::~PathOperationsSinglePopup() = default;
 // Note: It would be better to have actions update themselves based on the selection,
 // but efficient update mechanism is not yet in place.
 // This function is called once before popup is opened.
-void PathOperationsSinglePopup::updateButtons(Inkscape::Selection* sel) {
+void PathOperationsSinglePopup::updateButtons(Linea::Selection* sel) {
     auto item = sel ? sel->singleItem() : nullptr;
     auto curve = item ? curve_for_item(item) : std::nullopt;
 
@@ -56,7 +56,7 @@ void PathOperationsSinglePopup::updateButtons(Inkscape::Selection* sel) {
         if (splitComponents < 0) {
             auto pathv = *curve;
             splitComponents =
-                Inkscape::split_non_intersecting_paths(std::move(pathv), to_livarot(item->style->fill_rule.computed))
+                Linea::split_non_intersecting_paths(std::move(pathv), to_livarot(item->style->fill_rule.computed))
                     .size();
         }
         return splitComponents;

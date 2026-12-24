@@ -59,8 +59,8 @@
 #include "ui_filter-editor.h"
 #include "xml/repr.h"
 
-using namespace Inkscape;
-using namespace Inkscape::Filters;
+using namespace Linea;
+using namespace Linea::Filters;
 
 namespace Linea::UI {
 
@@ -144,7 +144,7 @@ FilterEditor::FilterEditor(QWidget* parent)
     _lightSourceWidget->setVisible(false);
     _ui->editorSplitter->setStretchFactor(0, 1);
     _ui->editorSplitter->setStretchFactor(1, 0);
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     const auto graphHeight =
         prefs->getIntLimited("/dialogs/filters/handlePos", 440, 240, 9999);
     _ui->editorSplitter->setSizes({graphHeight, 250});
@@ -187,9 +187,9 @@ void FilterEditor::setDesktop(SPDesktop* desktop) {
     auto selection = desktop->getSelection();
     setSelection(selection);
     _selectionChanged = selection->connectChanged(
-        [this](Inkscape::Selection* current) { setSelection(current); });
+        [this](Linea::Selection* current) { setSelection(current); });
     _selectionModified = selection->connectModified(
-        [this](Inkscape::Selection* current, unsigned) { setSelection(current); });
+        [this](Linea::Selection* current, unsigned) { setSelection(current); });
 }
 
 void FilterEditor::setDocument(SPDocument* document) {
@@ -582,10 +582,10 @@ void FilterEditor::setupConnections() {
         _ui->showSourcesButton, &QPushButton::toggled, _ui->primitiveList,
         &FilterPrimitiveList::setShowAllSources);
     connect(_ui->showSourcesButton, &QPushButton::toggled, this, [](bool show) {
-        Inkscape::Preferences::get()->setBool("/dialogs/filters/showAllSources", show);
+        Linea::Preferences::get()->setBool("/dialogs/filters/showAllSources", show);
     });
     connect(_ui->editorSplitter, &QSplitter::splitterMoved, this, [](int pos, int) {
-        Inkscape::Preferences::get()->setInt("/dialogs/filters/handlePos", pos);
+        Linea::Preferences::get()->setInt("/dialogs/filters/handlePos", pos);
     });
     connect(
         _ui->duplicatePrimitiveButton, &QPushButton::clicked, this,

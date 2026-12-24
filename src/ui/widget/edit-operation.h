@@ -6,7 +6,7 @@
 #ifndef EDIT_OPERATION_H
 #define EDIT_OPERATION_H
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 // Common enum for basic editing operations
 
@@ -25,6 +25,6 @@ enum class EditOperation {
     Rename
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
 #endif // EDIT_OPERATION_H

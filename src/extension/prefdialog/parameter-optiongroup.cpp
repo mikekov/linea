@@ -30,16 +30,16 @@
 #include "preferences.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-ParamOptionGroup::ParamOptionGroup(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamOptionGroup::ParamOptionGroup(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // Read valid optiongroup choices from XML tree, i,e.
     //   - <option> elements
     //   - <item> elements (for backwards-compatibility with params of type enum)
     //   - underscored variants of both (for backwards-compatibility)
     if (xml) {
-        Inkscape::XML::Node* child_repr = xml->firstChild();
+        Linea::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
             const char* chname = child_repr->name();
             if (chname &&
@@ -80,7 +80,7 @@ ParamOptionGroup::ParamOptionGroup(Inkscape::XML::Node* xml, Inkscape::Extension
     }
 
     // get value (initialize with value of first choice if pref is empty)
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _value = prefs->getString(pref_name());
 
     if (_value.empty()) {
@@ -127,7 +127,7 @@ ParamOptionGroup::~ParamOptionGroup() {
 const Glib::ustring& ParamOptionGroup::set(const Glib::ustring& in) {
     if (contains(in)) {
         _value = in;
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         prefs->setString(pref_name(), _value.c_str());
     } else {
         g_warning("Could not set value ('%s') for parameter '%s' in extension '%s'. Not a valid choice.", in.c_str(),
@@ -244,9 +244,9 @@ QWidget* ParamOptionGroup::get_widget(sigc::signal<void()>* changeSignal) {
     return hbox;
 }
 
-ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Inkscape::XML::Node* xml,
-                                                                 Inkscape::Extension::Extension* ext,
-                                                                 const Inkscape::Extension::ParamOptionGroup* parent)
+ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Linea::XML::Node* xml,
+                                                                 Linea::Extension::Extension* ext,
+                                                                 const Linea::Extension::ParamOptionGroup* parent)
     : InxParameter(xml, ext) {
     // get content (=label) of option and translate it
     const char* text = nullptr;
@@ -285,4 +285,4 @@ ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Inkscape::XML::
     _is_default = xml->attribute("default") == "true";
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::GC::Alloc - GC-aware STL allocator
+ * Linea::GC::Alloc - GC-aware STL allocator
  *//*
  * Authors:
  * see git history
@@ -10,14 +10,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_GC_ALLOC_H
-#define SEEN_INKSCAPE_GC_ALLOC_H
+#ifndef SEEN_LINEA_GC_ALLOC_H
+#define SEEN_LINEA_GC_ALLOC_H
 
 #include <cstddef>
 
 #include "inkgc/gc-core.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace GC {
 
@@ -60,6 +60,6 @@ bool operator != (const Alloc<T1, scan1, collect1>&, const Alloc<T2, scan2, coll
 
 } // namespace GC
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

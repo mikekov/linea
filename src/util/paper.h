@@ -15,10 +15,10 @@
 
 #include "units.h"
 
-#ifndef INKSCAPE_UTIL_PAPER_H
-#define INKSCAPE_UTIL_PAPER_H
+#ifndef LINEA_UTIL_PAPER_H
+#define LINEA_UTIL_PAPER_H
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Data class used to store common paper dimensions from pages.csv
@@ -26,7 +26,7 @@ namespace Inkscape {
 class PaperSize {
 public:
     PaperSize();
-    PaperSize(std::string name, double width, double height, const Inkscape::Util::Unit* unit);
+    PaperSize(std::string name, double width, double height, const Linea::Util::Unit* unit);
     PaperSize(const PaperSize& other) { assign(other); }
     PaperSize& operator = (const PaperSize& other) {
         assign(other);
@@ -39,21 +39,21 @@ public:
     Geom::Point size;
     double width;
     double height;
-    const Inkscape::Util::Unit* unit; /// pointer to object in UnitTable, do not delete
+    const Linea::Util::Unit* unit; /// pointer to object in UnitTable, do not delete
 
     std::string getDescription(bool landscape) const;
     static std::string toDimsString(double x, double y, const Util::Unit* unit);
 
     static const std::vector<PaperSize>& getPageSizes();
-    static const PaperSize* findPaperSize(double width, double height, const Inkscape::Util::Unit* unit);
+    static const PaperSize* findPaperSize(double width, double height, const Linea::Util::Unit* unit);
 
-    static std::string toDescription(std::string name, double x, double y, const Inkscape::Util::Unit* unit);
+    static std::string toDescription(std::string name, double x, double y, const Linea::Util::Unit* unit);
 
 private:
     void assign(const PaperSize& other);
     static std::string formatNumber(double val);
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // define INKSCAPE_UTIL_UNITS_H
+#endif // define LINEA_UTIL_UNITS_H

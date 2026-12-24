@@ -24,12 +24,12 @@ class SPObject;
 class SPItem;
 class SPNamedView;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 class NodeObserver;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Linea::UI {
 
@@ -56,7 +56,7 @@ public:
     ObjectTreeItem& operator = (ObjectTreeItem&&) = delete;
 
     // Item properties
-    Inkscape::XML::Node* node() const { return _node; }
+    Linea::XML::Node* node() const { return _node; }
     SPObject* object() const;
     ObjectTreeItem* parent() const { return _parent; }
     const std::vector<std::unique_ptr<ObjectTreeItem>>& children() const { return _children; }
@@ -72,7 +72,7 @@ public:
     void insertChild(int row, std::unique_ptr<ObjectTreeItem> child);
     std::unique_ptr<ObjectTreeItem> removeChild(int row);
     void clearChildren();
-    ObjectTreeItem* findChild(Inkscape::XML::Node* node) const;
+    ObjectTreeItem* findChild(Linea::XML::Node* node) const;
 
     // Lazy loading support
     bool hasDummyChild() const { return _hasDummyChild; }
@@ -90,7 +90,7 @@ public:
 
 private:
     SPDocument* _document = nullptr;      // Null for virtual nodes
-    Inkscape::XML::Node* _node = nullptr; // XML node; anchored for lifetime of item
+    Linea::XML::Node* _node = nullptr; // XML node; anchored for lifetime of item
     ObjectTreeItem* _parent;
     std::vector<std::unique_ptr<ObjectTreeItem>> _children;
     VirtualNodeType _virtualType;
@@ -154,7 +154,7 @@ public:
 
     // Select object(s) in the tree (expand path, scroll to, select)
     void selectObject(QTreeView* view, SPObject* object, bool edit = false);
-    void selectObjects(QTreeView* view, const Inkscape::RandomAccessIndex& objects);
+    void selectObjects(QTreeView* view, const Linea::RandomAccessIndex& objects);
 
     /// Expand ancestors of \a object from root down, materializing collapsed
     /// groups via itemExpanded so the target's index becomes valid.
@@ -228,7 +228,7 @@ private:
     std::unique_ptr<ObjectNodeWatcher> _rootWatcher;
     std::unique_ptr<ObjectNodeWatcher> _defsWatcher;
     std::unique_ptr<NamedViewWatcher> _namedViewWatcher;
-    std::unordered_map<Inkscape::XML::Node*, ObjectTreeItem*> _nodeToItem;
+    std::unordered_map<Linea::XML::Node*, ObjectTreeItem*> _nodeToItem;
 
     // Whether the Document and Pages virtual nodes are expanded, persisted across rebuilds.
     bool _documentExpanded = true;

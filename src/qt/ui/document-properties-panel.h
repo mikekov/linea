@@ -45,7 +45,7 @@ class QScrollArea;
 class QStackedWidget;
 QT_END_NAMESPACE
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
@@ -87,7 +87,7 @@ public:
 
     // Selection management
     void setSelection(SPDesktop* desktop);
-    Inkscape::Selection* selection() const { return _selection; }
+    Linea::Selection* selection() const { return _selection; }
 
     void showProperties(Linea::UI::VirtualNodeType node);
 
@@ -119,7 +119,7 @@ public Q_SLOTS:
 
 private:
     // Data
-    Inkscape::Selection* _selection = nullptr;
+    Linea::Selection* _selection = nullptr;
     SPDesktop* _desktop = nullptr;
     SPDocument* _document = nullptr;
     OperationBlocker _updatingFromSelection;

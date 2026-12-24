@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::PageManager - Multi-Page management.
+ * Linea::PageManager - Multi-Page management.
  *
  * Copyright 2021 Martin Owens <doctormo@geek-2.com>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_PAGE_MANAGER_H
-#define SEEN_INKSCAPE_PAGE_MANAGER_H
+#ifndef SEEN_LINEA_PAGE_MANAGER_H
+#define SEEN_LINEA_PAGE_MANAGER_H
 
 #include <optional>
 #include <string>
@@ -21,7 +21,7 @@
 class SPDesktop;
 class SPPage;
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 class ObjectSet;
 class CanvasPage;
@@ -50,7 +50,7 @@ public:
     std::vector<SPPage*> getPages(std::set<unsigned int> indexes, bool inverse = false) const;
 
     void addPage(SPPage* page);
-    void removePage(Inkscape::XML::Node* child);
+    void removePage(Linea::XML::Node* child);
     void reorderPages();
 
     // Returns None if no page selected
@@ -166,7 +166,7 @@ public:
     std::string getLabelStyle() const { return label_style; }
 
 protected:
-    friend class Inkscape::UI::Dialog::DocumentProperties;
+    friend class Linea::UI::Dialog::DocumentProperties;
 
     // Default settings from sp-namedview
     SVGBool border_show;
@@ -198,6 +198,6 @@ private:
     Colors::Color border_color;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

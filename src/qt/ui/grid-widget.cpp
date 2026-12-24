@@ -48,7 +48,7 @@
 #include "widget-utils.h"
 #include "xml/node.h"
 
-using Inkscape::Util::Quantity;
+using Linea::Util::Quantity;
 
 namespace Linea::UI {
 
@@ -69,7 +69,7 @@ const GridTypeInfo grid_types[] = {
 
 } // namespace
 
-Inkscape::XML::Node* GridWidget::repr() {
+Linea::XML::Node* GridWidget::repr() {
     return _grid->getRepr();
 }
 
@@ -101,7 +101,7 @@ void GridWidget::connectSpin(NumberEdit* spin, const char* prop, bool unitless) 
             }
         }
         repr()->setAttributeCssDouble(prop, value_in_px);
-        Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid dimensions"), "");
+        Linea::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid dimensions"), "");
     });
 }
 
@@ -117,7 +117,7 @@ void GridWidget::setupWidgets() {
     for (int index = 0; index < static_cast<int>(perspectiveButtons.size()); ++index) {
         _ui->perspectiveModeGroup->setId(perspectiveButtons[index], index + 1);
     }
-    using Parameter = Inkscape::PerspectiveGridParameter;
+    using Parameter = Linea::PerspectiveGridParameter;
     _perspectiveControls = {
         {_ui->vp1X, Parameter::VP1_X, true},
         {_ui->vp1Y, Parameter::VP1_Y, true},
@@ -140,7 +140,7 @@ void GridWidget::setupWidgets() {
     }
 
     // --- Unit picker: push button that pops up a menu of units ---
-    _tracker = new UnitTracker(Inkscape::Util::UNIT_TYPE_LINEAR, this);
+    _tracker = new UnitTracker(Linea::Util::UNIT_TYPE_LINEAR, this);
     _tracker->attachPopup(_ui->unitButton);
 
     // --- Options popup (snap visible, dotted, clip to page) ---
@@ -174,17 +174,17 @@ void GridWidget::setupWidgets() {
         if (!_grid) return;
         try {
             auto text = _aspectRatioEntry->text();
-            auto result = Inkscape::Util::ExpressionEvaluator(text.toUtf8().constData()).evaluate().value;
+            auto result = Linea::Util::ExpressionEvaluator(text.toUtf8().constData()).evaluate().value;
             if (!std::isfinite(result) || result <= 0) return;
             auto ang = Geom::deg_from_rad(std::atan(1.0 / result));
             if (ang > 0.0 && ang < 90.0) {
                 _ui->angleX->setValue(ang);
                 _ui->angleZ->setValue(ang);
                 if (_grid->document) {
-                    Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid dimensions"), "");
+                    Linea::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid dimensions"), "");
                 }
             }
-        } catch (Inkscape::Util::EvaluatorException&) {
+        } catch (Linea::Util::EvaluatorException&) {
             // Ignore invalid expressions
             printf("Axonometrix grid angles: Invalid expression\n");
         }
@@ -256,13 +256,13 @@ void GridWidget::connectSignals() {
     // Grid type dropdown
     connect(_ui->gridTypeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [this](int index) {
         if (_update.pending() || !_grid || index < 0 || index >= _ui->gridTypeCombo->count()) return;
-        Inkscape::change_grid_type(_grid, static_cast<GridType>(_ui->gridTypeCombo->itemData(index).toInt()));
+        Linea::change_grid_type(_grid, static_cast<GridType>(_ui->gridTypeCombo->itemData(index).toInt()));
         update();
     });
 
     connect(_ui->perspectiveModeGroup, &QButtonGroup::idClicked, this, [this](int points) {
         if (_update.pending() || !_grid) return;
-        Inkscape::change_perspective_grid_parameter(_grid, Inkscape::PerspectiveGridParameter::POINTS, points);
+        Linea::change_perspective_grid_parameter(_grid, Linea::PerspectiveGridParameter::POINTS, points);
         update();
     });
     for (const auto& control : _perspectiveControls) {
@@ -272,7 +272,7 @@ void GridWidget::connectSignals() {
             if (control.linear && unit) {
                 value = Quantity::convert(value, unit, "px");
             }
-            Inkscape::change_perspective_grid_parameter(_grid, control.parameter, value);
+            Linea::change_perspective_grid_parameter(_grid, control.parameter, value);
         });
     }
 
@@ -287,7 +287,7 @@ void GridWidget::connectSignals() {
             if (!grid || !grid->document) return;
             auto doc = grid->document;
             grid->deleteObject();
-            Inkscape::DocumentUndo::done(doc, RC_("Undo", "Remove grid"), "");
+            Linea::DocumentUndo::done(doc, RC_("Undo", "Remove grid"), "");
         });
     });
 
@@ -298,7 +298,7 @@ void GridWidget::connectSignals() {
         repr()->setAttributeBoolean("enabled", enabled);
         updateSubordinateWidgets(enabled);
         if (_grid && _grid->document) {
-            Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid enabled state"), "");
+            Linea::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid enabled state"), "");
         }
     });
 
@@ -308,7 +308,7 @@ void GridWidget::connectSignals() {
 
         repr()->setAttributeBoolean("visible", visible);
         if (_grid && _grid->document) {
-            Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid visibility"), "");
+            Linea::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid visibility"), "");
         }
     });
 
@@ -327,7 +327,7 @@ void GridWidget::connectSignals() {
 
     // Color button
     _ui->colorButton->setTitle(tr("Grid lines"));
-    connect(_ui->colorButton, &ColorPicker::colorChanged, this, [this](const Inkscape::Colors::Color& inkColor) {
+    connect(_ui->colorButton, &ColorPicker::colorChanged, this, [this](const Linea::Colors::Color& inkColor) {
         if (!_grid) return;
 
         repr()->setAttribute("empcolor", inkColor.toString(false).c_str());
@@ -339,18 +339,18 @@ void GridWidget::connectSignals() {
         repr()->setAttributeCssDouble("opacity", colorWithOpacity.getOpacity());
 
         if (_grid->document) {
-            Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid color"), "");
+            Linea::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid color"), "");
         }
         update();
     });
 
     // Options checkboxes
-    auto connectCheck = [this](QCheckBox* check, const char* attr, Inkscape::Util::Internal::ContextString undoLabel) {
+    auto connectCheck = [this](QCheckBox* check, const char* attr, Linea::Util::Internal::ContextString undoLabel) {
         connect(check, &QCheckBox::toggled, this, [this, attr, undoLabel](bool active) {
             if (_update.pending()) return;
             repr()->setAttributeBoolean(attr, active);
             if (_grid && _grid->document) {
-                Inkscape::DocumentUndo::done(_grid->document, undoLabel, "");
+                Linea::DocumentUndo::done(_grid->document, undoLabel, "");
             }
         });
     };
@@ -384,7 +384,7 @@ void GridWidget::connectSignals() {
         _grid->setSpacing(Geom::Point(diag_size, diag_size));
 
         if (_grid->document) {
-            Inkscape::DocumentUndo::done(_grid->document, RC_("Undo", "Swap grid axes"), "");
+            Linea::DocumentUndo::done(_grid->document, RC_("Undo", "Swap grid axes"), "");
         }
         update();
     });
@@ -403,7 +403,7 @@ void GridWidget::connectSignals() {
     });
 
     // Unit changes — update() re-reads all values from the grid with proper conversion
-    connect(_tracker, &UnitTracker::unitChanged, this, [this](const Inkscape::Util::Unit* unit) {
+    connect(_tracker, &UnitTracker::unitChanged, this, [this](const Linea::Util::Unit* unit) {
         if (_update.pending()) return;
         if (_grid && unit) {
             _grid->setUnit(unit->abbr);

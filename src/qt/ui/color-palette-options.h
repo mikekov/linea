@@ -22,7 +22,7 @@ namespace Ui {
 class ColorPaletteOptions;
 }
 
-namespace Inkscape::UI::Dialog {
+namespace Linea::UI::Dialog {
 struct PaletteFileData;
 }
 

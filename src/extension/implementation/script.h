@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN
-#define INKSCAPE_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN
+#ifndef LINEA_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN
+#define LINEA_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN
 
 #include <QMessageBox>
 #include <list>
@@ -36,7 +36,7 @@ class MainLoop;
 
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -52,21 +52,21 @@ public:
     Script();
     ~Script() override;
 
-    bool load(Inkscape::Extension::Extension* module) override;
-    void unload(Inkscape::Extension::Extension* module) override;
-    bool check(Inkscape::Extension::Extension* module) override;
+    bool load(Linea::Extension::Extension* module) override;
+    void unload(Linea::Extension::Extension* module) override;
+    bool check(Linea::Extension::Extension* module) override;
 
-    std::unique_ptr<SPDocument> new_from_template(Inkscape::Extension::Template* module) override;
-    void resize_to_template(Inkscape::Extension::Template* tmod, SPDocument* doc, SPPage* page) override;
+    std::unique_ptr<SPDocument> new_from_template(Linea::Extension::Template* module) override;
+    void resize_to_template(Linea::Extension::Template* tmod, SPDocument* doc, SPPage* page) override;
 
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* module, const char* filename,
+    std::unique_ptr<SPDocument> open(Linea::Extension::Input* module, const char* filename,
                                      bool is_importing) override;
-    void save(Inkscape::Extension::Output* module, SPDocument* doc, const gchar* filename) override;
-    void export_raster(Inkscape::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
+    void save(Linea::Extension::Output* module, SPDocument* doc, const gchar* filename) override;
+    void export_raster(Linea::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
                        const gchar* filename) override;
-    void effect(Inkscape::Extension::Effect* module, ExecutionEnv* executionEnv, SPDesktop* desktop,
+    void effect(Linea::Extension::Effect* module, ExecutionEnv* executionEnv, SPDesktop* desktop,
                 ImplementationDocumentCache* docCache) override;
-    void effect(Inkscape::Extension::Effect* module, ExecutionEnv* executionEnv, SPDocument* document) override;
+    void effect(Linea::Extension::Effect* module, ExecutionEnv* executionEnv, SPDocument* document) override;
     bool cancelProcessing() override;
 
 private:
@@ -74,7 +74,7 @@ private:
     Glib::Pid _pid;
     Glib::RefPtr<Glib::MainLoop> _main_loop;
 
-    void _change_extension(Inkscape::Extension::Extension* mod, ExecutionEnv* executionEnv, SPDocument* doc,
+    void _change_extension(Linea::Extension::Extension* mod, ExecutionEnv* executionEnv, SPDocument* doc,
                            std::list<std::string>& params, bool ignore_stderr, bool pipe_diffs = false,
                            bool custom_ui = true);
 
@@ -126,7 +126,7 @@ private:
         void disconnect(SPDocument* document);
 
     private:
-        void selectionChanged(Inkscape::Selection* selection);
+        void selectionChanged(Linea::Selection* selection);
         void notifyUndoCommitEvent(Event* log) override;
         void notifyUndoEvent(Event* log) override;
         void notifyRedoEvent(Event* log) override;
@@ -134,7 +134,7 @@ private:
         void notifyClearRedoEvent() override;
         void notifyUndoExpired(Event* log) override;
         void createAndSendEvent(
-            const std::function<void(Inkscape::XML::Document* doc, Inkscape::XML::Node*)>& eventPopulator);
+            const std::function<void(Linea::XML::Document* doc, Linea::XML::Node*)>& eventPopulator);
 
         sigc::connection _select_changed;
         sigc::connection _reconstruction_start_connection;
@@ -160,6 +160,6 @@ private:
 
 } // namespace Extension::Implementation
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN
+#endif // LINEA_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN

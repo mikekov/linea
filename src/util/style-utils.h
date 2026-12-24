@@ -189,7 +189,7 @@ PresentationState query_style_properties(Range&& items, StyleQueryFlags flags = 
 }
 
 // Owning wrapper for SPCSSAttr that calls sp_repr_css_attr_unref on destruction.
-using CssPtr = std::unique_ptr<SPCSSAttr, ::Inkscape::Util::Deleter<sp_repr_css_attr_unref>>;
+using CssPtr = std::unique_ptr<SPCSSAttr, ::Linea::Util::Deleter<sp_repr_css_attr_unref>>;
 
 // Create an empty SPCSSAttr wrapped in a CssPtr.
 inline CssPtr make_css() {
@@ -206,7 +206,7 @@ std::vector<std::vector<double>> load_dash_patterns();
 
 void set_scaled_dash(SPCSSAttr* css, int ndash, const double* dash, double offset, double scale);
 
-double calc_scale_line_width(double width_typed, const SPItem* item, const ::Inkscape::Util::Unit* unit);
+double calc_scale_line_width(double width_typed, const SPItem* item, const ::Linea::Util::Unit* unit);
 
 } // namespace Linea
 

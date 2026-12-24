@@ -20,7 +20,7 @@
 #include "xml/document.h" // for Document
 #include "xml/node.h"     // for Node
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 typedef Implementation::Implementation* (*_getImplementation)();
@@ -40,10 +40,10 @@ bool Loader::load_dependency(Dependency* dep) {
  * @param doc The xml representation of the INX extension configuration.
  * @return The implementation of the extension loaded from the plugin.
  */
-Implementation::Implementation* Loader::load_implementation(Inkscape::XML::Document* doc) {
+Implementation::Implementation* Loader::load_implementation(Linea::XML::Document* doc) {
     try {
-        Inkscape::XML::Node* repr = doc->root();
-        Inkscape::XML::Node* child_repr = repr->firstChild();
+        Linea::XML::Node* repr = doc->root();
+        Linea::XML::Node* child_repr = repr->firstChild();
 
         // Iterate over the xml content
         while (child_repr != nullptr) {
@@ -104,11 +104,11 @@ Implementation::Implementation* Loader::load_implementation(Inkscape::XML::Docum
 
                     // Get version and test against this version
                     const gchar* version = GetInkscapeVersion();
-                    if (strcmp(version, version_string) != 0) {
+                    if (strcmp(version, Inkscape::version_string) != 0) {
                         // The versions are different, display warning.
                         g_warning("Plugin was built against Inkscape version %s, this is %s. The plugin might not be "
                                   "compatible.",
-                                  version, version_string);
+                                  version, Inkscape::version_string);
                     }
 
                     Implementation::Implementation* i = GetImplementation();
@@ -125,4 +125,4 @@ Implementation::Implementation* Loader::load_implementation(Inkscape::XML::Docum
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

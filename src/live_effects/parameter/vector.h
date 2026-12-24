@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_VECTOR_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_VECTOR_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_VECTOR_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_VECTOR_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2008 <j.b.c.engelen@utwente.nl>
  *
@@ -16,14 +16,14 @@
 #include "display/control/canvas-item-enums.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class VectorParam : public Parameter {
 public:
     VectorParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                Inkscape::UI::Widget::Registry* wr, Effect* effect, Geom::Point default_vector = Geom::Point(1, 0));
+                Linea::UI::Widget::Registry* wr, Effect* effect, Geom::Point default_vector = Geom::Point(1, 0));
     ~VectorParam() override;
 
     QWidget* param_newWidget() override;
@@ -66,9 +66,9 @@ private:
     Geom::Point vector;
 
     /// The looks of the vector and origin knots oncanvas
-    Inkscape::CanvasItemCtrlShape vec_knot_shape = Inkscape::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
+    Linea::CanvasItemCtrlShape vec_knot_shape = Linea::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
     uint32_t vec_knot_color = 0xffffb500;
-    Inkscape::CanvasItemCtrlShape ori_knot_shape = Inkscape::CANVAS_ITEM_CTRL_SHAPE_CIRCLE;
+    Linea::CanvasItemCtrlShape ori_knot_shape = Linea::CANVAS_ITEM_CTRL_SHAPE_CIRCLE;
     uint32_t ori_knot_color = 0xffffb500;
 
     friend class VectorParamKnotHolderEntity_Origin;
@@ -77,6 +77,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

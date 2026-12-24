@@ -23,11 +23,11 @@
 #include "uri-references.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
 class DrawingItem;
 class DrawingGroup;
-} // namespace Inkscape
+} // namespace Linea
 
 class SPMask final : public SPObjectGroup {
 public:
@@ -40,9 +40,9 @@ public:
     // Fixme: Hack used by cairo-renderer.
     Geom::OptRect get_last_bbox() const { return views.back().bbox; }
 
-    static const char* create(std::vector<Inkscape::XML::Node*>& reprs, SPDocument* document);
+    static const char* create(std::vector<Linea::XML::Node*>& reprs, SPDocument* document);
 
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox);
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned key, const Geom::OptRect& bbox);
     void hide(unsigned key);
     void setBBox(unsigned key, const Geom::OptRect& bbox);
 
@@ -50,14 +50,14 @@ public:
     Geom::OptRect visualBounds(const Geom::Affine& transform) const;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned flags) override;
     void modified(unsigned flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
 
 private:
     bool maskUnits_set : 1;
@@ -66,12 +66,12 @@ private:
     bool maskContentUnits_set : 1;
     bool maskContentUnits : 1;
 
-    using View = ObjectView<Inkscape::DrawingGroup>;
+    using View = ObjectView<Linea::DrawingGroup>;
     std::vector<View> views;
     void update_view(View& v);
 };
 
-class SPMaskReference : public Inkscape::URIReference {
+class SPMaskReference : public Linea::URIReference {
 public:
     SPMaskReference(SPObject* obj)
         : URIReference(obj) {}

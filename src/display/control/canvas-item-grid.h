@@ -20,7 +20,7 @@
 #include "helper/perspective-grid.h"
 #include "preferences.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemGrid : public CanvasItem {
 public:
@@ -49,7 +49,7 @@ protected:
     // in screen coordinates. Must be called after buf.cr has been translated to screen
     // space and before any grid drawing, while buf.cr is in a saved state so the caller
     // can undo the clip with a matching restore().
-    void _clip_to_page(const Inkscape::CanvasItemBuffer& buf) const;
+    void _clip_to_page(const Linea::CanvasItemBuffer& buf) const;
 
     bool _dotted;
 
@@ -151,6 +151,6 @@ private:
     PerspectiveGrid _perspective;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_GRID_H

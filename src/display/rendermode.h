@@ -13,10 +13,10 @@
  * Trivially public domain.
  */
 
-#ifndef SEEN_INKSCAPE_DISPLAY_RENDERMODE_H
-#define SEEN_INKSCAPE_DISPLAY_RENDERMODE_H
+#ifndef SEEN_LINEA_DISPLAY_RENDERMODE_H
+#define SEEN_LINEA_DISPLAY_RENDERMODE_H
 
-namespace Inkscape {
+namespace Linea {
 
 // How the drawing renders its primary content. Mutually exclusive.
 enum class RenderMode { NORMAL, OUTLINE };

@@ -29,7 +29,7 @@
 #include "svg/path-string.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -38,7 +38,7 @@ namespace Internal {
     \param  module  Unused
     \return Whether the load was successful
 */
-bool Grid::load(Inkscape::Extension::Extension* /*module*/) {
+bool Grid::load(Linea::Extension::Extension* /*module*/) {
     // std::cerr << "Hey, I'm Grid, I'm loading!" << std::endl;
     return TRUE;
 }
@@ -74,11 +74,11 @@ Glib::ustring build_lines(Geom::Rect bounding_area, const Geom::Point& offset, c
     \param  module   The effect that was called (unused)
     \param  document What should be edited.
 */
-void Grid::effect(Inkscape::Extension::Effect* module, ExecutionEnv*, SPDesktop* desktop,
-                  Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
+void Grid::effect(Linea::Extension::Effect* module, ExecutionEnv*, SPDesktop* desktop,
+                  Linea::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
     std::cerr << "Executing effect" << std::endl;
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     Geom::Rect bounding_area = Geom::Rect(Geom::Point(0, 0), Geom::Point(100, 100));
     if (selection->isEmpty()) {
@@ -109,11 +109,11 @@ void Grid::effect(Inkscape::Extension::Effect* module, ExecutionEnv*, SPDesktop*
     Glib::ustring path_data("");
 
     path_data = build_lines(bounding_area, offsets, spacings);
-    Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+    Linea::XML::Document* xml_doc = desktop->doc()->getReprDoc();
 
     // XML Tree being used directly here while it shouldn't be.
-    Inkscape::XML::Node* current_layer = desktop->layerManager().currentLayer()->getRepr();
-    Inkscape::XML::Node* path = xml_doc->createElement("svg:path");
+    Linea::XML::Node* current_layer = desktop->layerManager().currentLayer()->getRepr();
+    Linea::XML::Node* path = xml_doc->createElement("svg:path");
 
     path->setAttribute("d", path_data);
 
@@ -122,20 +122,20 @@ void Grid::effect(Inkscape::Extension::Effect* module, ExecutionEnv*, SPDesktop*
     path->setAttribute("style", stringstream.str());
 
     current_layer->appendChild(path);
-    Inkscape::GC::release(path);
+    Linea::GC::release(path);
 }
 
 /** \brief  A class to make an adjustment that uses Extension params */
 class PrefAdjustment : public Gtk::Adjustment {
     /** Extension that this relates to */
-    Inkscape::Extension::Extension* _ext;
+    Linea::Extension::Extension* _ext;
     /** The string which represents the parameter */
     char* _pref;
 
 public:
     /** \brief  Make the adjustment using an extension and the string
                 describing the parameter. */
-    PrefAdjustment(Inkscape::Extension::Extension* ext, char* pref)
+    PrefAdjustment(Linea::Extension::Extension* ext, char* pref)
         : Gtk::Adjustment(0.0, 0.0, 10.0, 0.1)
         , _ext(ext)
         , _pref(pref) {
@@ -165,12 +165,12 @@ void PrefAdjustment::val_changed() {
 
     Uses AutoGUI for creating the GUI.
 */
-QWidget* Grid::prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* desktop, sigc::signal<void()>* changeSignal,
-                            Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
+QWidget* Grid::prefs_effect(Linea::Extension::Effect* module, SPDesktop* desktop, sigc::signal<void()>* changeSignal,
+                            Linea::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
     auto current_document = desktop->doc();
     auto selected = desktop->getSelection()->items();
 
-    Inkscape::XML::Node* first_select = nullptr;
+    Linea::XML::Node* first_select = nullptr;
     if (!selected.empty()) {
         first_select = selected.front()->getRepr();
     }
@@ -180,4 +180,4 @@ QWidget* Grid::prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* desk
 
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

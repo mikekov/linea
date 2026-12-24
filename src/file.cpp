@@ -75,9 +75,9 @@
 #include "xml/rebase-hrefs.h"
 #include "xml/sp-css-attr.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::IO::Resource::TEMPLATES;
-using Inkscape::IO::Resource::USER;
+using Linea::DocumentUndo;
+using Linea::IO::Resource::TEMPLATES;
+using Linea::IO::Resource::USER;
 
 /*######################
 ## N E W
@@ -99,7 +99,7 @@ SPDesktop* sp_file_new(const std::string& templ) {
 }
 
 std::string sp_file_default_template_uri() {
-    return Inkscape::IO::Resource::get_filename(TEMPLATES, "default.svg", true);
+    return Linea::IO::Resource::get_filename(TEMPLATES, "default.svg", true);
 }
 
 SPDesktop* sp_file_new_default() {
@@ -119,12 +119,12 @@ void sp_file_revert_dialog() {
     SPDocument* doc = desktop->getDocument();
     g_assert(doc != nullptr);
 
-    Inkscape::XML::Node* repr = doc->getReprRoot();
+    Linea::XML::Node* repr = doc->getReprRoot();
     g_assert(repr != nullptr);
 
     const gchar* filename = doc->getDocumentFilename();
     if (!filename) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not saved yet.  Cannot revert."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not saved yet.  Cannot revert."));
         return;
     }
 
@@ -145,9 +145,9 @@ void sp_file_revert_dialog() {
     }
 
     if (reverted) {
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Document reverted."));
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Document reverted."));
     } else {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not reverted."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not reverted."));
     }
 }
 
@@ -162,8 +162,8 @@ void sp_file_revert_dialog() {
  *                     document; is true for normal save, false for temporary saves
  */
 static bool file_save(LineaWindow& parentWindow, SPDocument* doc, const Glib::RefPtr<Gio::File> file,
-                      Inkscape::Extension::Extension* key, bool checkoverwrite, bool official,
-                      Inkscape::Extension::FileSaveMethod save_method) {
+                      Linea::Extension::Extension* key, bool checkoverwrite, bool official,
+                      Linea::Extension::FileSaveMethod save_method) {
     if (!doc) { // Safety check
         return false;
     }
@@ -172,27 +172,27 @@ static bool file_save(LineaWindow& parentWindow, SPDocument* doc, const Glib::Re
     auto display_name = file->get_parse_name();
 
     try {
-        Inkscape::Extension::save(key, doc, file->get_path().c_str(), checkoverwrite, official, save_method);
-    } catch (Inkscape::Extension::Output::file_read_only& e) {
+        Linea::Extension::save(key, doc, file->get_path().c_str(), checkoverwrite, official, save_method);
+    } catch (Linea::Extension::Output::file_read_only& e) {
         const auto text = Glib::ustring::sprintf(
             _("File %s is write protected. Please remove write protection and try again."), display_name);
-        SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not saved."));
+        SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not saved."));
         sp_ui_error_dialog(text.c_str());
         return false;
-    } catch (Inkscape::Extension::Output::save_failed& e) {
+    } catch (Linea::Extension::Output::save_failed& e) {
         const auto text = Glib::ustring::sprintf(_("File %s could not be saved."), display_name);
-        SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not saved."));
+        SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not saved."));
         sp_ui_error_dialog(text.c_str());
         return false;
-    } catch (Inkscape::Extension::Output::save_cancelled& e) {
-        SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not saved."));
+    } catch (Linea::Extension::Output::save_cancelled& e) {
+        SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not saved."));
         return false;
-    } catch (Inkscape::Extension::Output::export_id_not_found& e) {
+    } catch (Linea::Extension::Output::export_id_not_found& e) {
         const auto text = Glib::ustring::sprintf(_("File could not be saved:\nNo object with ID '%s' found."), e.id);
-        SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not saved."));
+        SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not saved."));
         sp_ui_error_dialog(text.c_str());
         return false;
-    } catch (Inkscape::Extension::Output::no_overwrite& e) {
+    } catch (Linea::Extension::Output::no_overwrite& e) {
         return sp_file_save_dialog(parentWindow, doc, save_method);
     } catch (std::exception& e) {
         const auto text =
@@ -200,13 +200,13 @@ static bool file_save(LineaWindow& parentWindow, SPDocument* doc, const Glib::Re
                                      "The following additional information was returned by the output extension:\n"
                                      "'%s'"),
                                    display_name, e.what());
-        SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not saved."));
+        SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not saved."));
         sp_ui_error_dialog(text.c_str());
         return false;
     } catch (...) {
         g_critical("Extension '%s' threw an unspecified exception.", key ? key->get_id() : nullptr);
         const auto text = Glib::ustring::sprintf(_("File %s could not be saved."), display_name);
-        SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not saved."));
+        SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not saved."));
         sp_ui_error_dialog(text.c_str());
         return false;
     }
@@ -219,8 +219,8 @@ static bool file_save(LineaWindow& parentWindow, SPDocument* doc, const Glib::Re
         g_message("file_save: SP_ACTIVE_DESKTOP == NULL. please report to bug #967416");
     }
 
-    // auto font_lister = Inkscape::FontLister::get_instance();
-    // auto recently_used = Inkscape::RecentlyUsedFonts::get();
+    // auto font_lister = Linea::FontLister::get_instance();
+    // auto recently_used = Linea::RecentlyUsedFonts::get();
     // recently_used->prepend_to_list(font_lister->get_font_family());
     // recently_used->set_continuous_streak(false);
 
@@ -231,16 +231,16 @@ static bool file_save(LineaWindow& parentWindow, SPDocument* doc, const Glib::Re
     } else {
         msg = Glib::ustring::format(_("Document saved."), " ", doc->getDocumentFilename());
     }
-    SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::NORMAL_MESSAGE, msg.c_str());
+    SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::NORMAL_MESSAGE, msg.c_str());
     return true;
 }
 
 /**
  * Returns an output extension suitable for saving (i.e. not a raster extension).
  */
-Inkscape::Extension::Output* get_output_extension_for_save(std::string filename) {
-    Inkscape::Extension::DB::OutputList extension_list;
-    Inkscape::Extension::db.get_output_list(extension_list);
+Linea::Extension::Output* get_output_extension_for_save(std::string filename) {
+    Linea::Extension::DB::OutputList extension_list;
+    Linea::Extension::db.get_output_list(extension_list);
 
     for (auto omod : extension_list) {
         if (omod->can_save_filename(filename.c_str())) {
@@ -254,14 +254,14 @@ Inkscape::Extension::Output* get_output_extension_for_save(std::string filename)
 /**
  *  Display a SaveAs dialog.  Save the document if OK pressed.
  */
-bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::Extension::FileSaveMethod save_method) {
-    bool is_copy = save_method == Inkscape::Extension::FILE_SAVE_METHOD_SAVE_COPY ||
-                   save_method == Inkscape::Extension::FILE_SAVE_METHOD_EXPORT;
+bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Linea::Extension::FileSaveMethod save_method) {
+    bool is_copy = save_method == Linea::Extension::FILE_SAVE_METHOD_SAVE_COPY ||
+                   save_method == Linea::Extension::FILE_SAVE_METHOD_EXPORT;
 
     // Note: default_extension has the format "org.inkscape.output.svg.inkscape",
     //       whereas filename_extension only uses ".svg"
-    auto default_extension = Inkscape::Extension::get_file_save_extension(save_method);
-    auto extension = dynamic_cast<Inkscape::Extension::Output*>(Inkscape::Extension::db.get(default_extension.c_str()));
+    auto default_extension = Linea::Extension::get_file_save_extension(save_method);
+    auto extension = dynamic_cast<Linea::Extension::Output*>(Linea::Extension::db.get(default_extension.c_str()));
 
     std::string filename_extension = ".svg";
     if (extension) {
@@ -269,9 +269,9 @@ bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::E
     }
 
     std::string save_path =
-        Inkscape::Extension::get_file_save_path(doc, save_method); // Glib::ustring -> std::string FIXME
+        Linea::Extension::get_file_save_path(doc, save_method); // Glib::ustring -> std::string FIXME
 
-    if (!Inkscape::IO::file_test(save_path.c_str(), (GFileTest)(G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR))) {
+    if (!Linea::IO::file_test(save_path.c_str(), (GFileTest)(G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR))) {
         save_path.clear();
     }
 
@@ -285,11 +285,11 @@ bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::E
     int i = 1;
     if (!doc->getDocumentFilename()) {
         // We are saving for the first time; create a unique default filename
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         Glib::ustring default_filename = prefs->getString("/options/defaultfilename/value", _("drawing"));
         save_loc = save_loc + default_filename + filename_extension;
 
-        while (Inkscape::IO::file_test(save_loc.c_str(), G_FILE_TEST_EXISTS)) {
+        while (Linea::IO::file_test(save_loc.c_str(), G_FILE_TEST_EXISTS)) {
             save_loc = save_path;
             save_loc.append(G_DIR_SEPARATOR_S);
             save_loc = save_loc + default_filename + Glib::ustring::compose("-%1", i++) + filename_extension;
@@ -303,11 +303,11 @@ bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::E
         // try to save as a ".blarg" file.
         // So we'll swap out whatever the current file-ending is and prompt the user to save with
         // the correct target filename extension.
-        Inkscape::IO::swap_file_extension(save_loc, filename_extension);
+        Linea::IO::swap_file_extension(save_loc, filename_extension);
     }
 
     // Show the SaveAs dialog.
-    const Glib::ustring dialog_title = save_method == Inkscape::Extension::FILE_SAVE_METHOD_EXPORT
+    const Glib::ustring dialog_title = save_method == Linea::Extension::FILE_SAVE_METHOD_EXPORT
                                            ? _("Select file and export type")
                                        : is_copy ? _("Select file to save a copy to")
                                                  : _("Select file to save to");
@@ -317,15 +317,15 @@ bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::E
     std::string basename = Glib::path_get_basename(save_loc);
     // For export the format — and thus the extension — is chosen in the
     // dialog; present the file name without one.
-    if (save_method == Inkscape::Extension::FILE_SAVE_METHOD_EXPORT) {
+    if (save_method == Linea::Extension::FILE_SAVE_METHOD_EXPORT) {
         if (auto pos = basename.rfind('.'); pos != std::string::npos && pos > 0) {
             basename.erase(pos);
         }
     }
     std::string dirname = Glib::path_get_dirname(save_loc);
     // QT TODO: GTK file chooser not available in Qt port
-    auto file = Inkscape::choose_file_save(dialog_title, &parentWindow,
-                                           Inkscape::UI::Dialog::create_export_filters(true), basename, dirname);
+    auto file = Linea::choose_file_save(dialog_title, &parentWindow,
+                                           Linea::UI::Dialog::create_export_filters(true), basename, dirname);
     if (!file) {
         return false; // Cancelled
     }
@@ -344,10 +344,10 @@ bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::E
 
     if (!extension) {
         auto display_name = file->get_parse_name();
-        const auto text = Glib::ustring::sprintf(_("No Inkscape extension found to save document (%s).  This may have "
+        const auto text = Glib::ustring::sprintf(_("No Linea extension found to save document (%s).  This may have "
                                                    "been caused by an unknown or missing filename extension."),
                                                  display_name);
-        SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Document not saved."));
+        SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::ERROR_MESSAGE, _("Document not saved."));
         sp_ui_error_dialog(text.c_str());
         return false;
     }
@@ -358,7 +358,7 @@ bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::E
             Linea::IO::addInkscapeRecentSvg(file->get_path(), docname ? docname : "");
         }
         save_path = Glib::path_get_dirname(file->get_path());
-        Inkscape::Extension::store_save_path_in_prefs(save_path, save_method);
+        Linea::Extension::store_save_path_in_prefs(save_path, save_method);
 
         return true;
     }
@@ -375,7 +375,7 @@ bool sp_file_save_document(LineaWindow& parentWindow, SPDocument* doc) {
         // In which case, we'll fall back to the save-as dialog below.
         if (auto ext = get_output_extension_for_save(path)) {
             auto file = Gio::File::create_for_path(path);
-            if (file_save(parentWindow, doc, file, ext, false, true, Inkscape::Extension::FILE_SAVE_METHOD_SAVE_AS)) {
+            if (file_save(parentWindow, doc, file, ext, false, true, Linea::Extension::FILE_SAVE_METHOD_SAVE_AS)) {
                 auto docname = doc->getDocumentName();
                 Linea::IO::addInkscapeRecentSvg(path, docname ? docname : "");
                 return true;
@@ -387,7 +387,7 @@ bool sp_file_save_document(LineaWindow& parentWindow, SPDocument* doc) {
     // that indicates that the document is the firsttime saved,
     // so that .svg is selected as the default
     // and not the last one "Save as ..." extension used
-    return sp_file_save_dialog(parentWindow, doc, Inkscape::Extension::FILE_SAVE_METHOD_INKSCAPE_SVG);
+    return sp_file_save_dialog(parentWindow, doc, Linea::Extension::FILE_SAVE_METHOD_INKSCAPE_SVG);
 }
 
 /**
@@ -398,7 +398,7 @@ bool sp_file_save(LineaWindow& parentWindow, gpointer /*object*/, gpointer /*dat
         return false;
     }
 
-    SP_ACTIVE_DESKTOP->messageStack()->flash(Inkscape::IMMEDIATE_MESSAGE, _("Saving document..."));
+    SP_ACTIVE_DESKTOP->messageStack()->flash(Linea::IMMEDIATE_MESSAGE, _("Saving document..."));
 
     sp_namedview_document_from_window(SP_ACTIVE_DESKTOP);
     return sp_file_save_document(parentWindow, SP_ACTIVE_DOCUMENT);
@@ -413,7 +413,7 @@ bool sp_file_save_as(LineaWindow& parentWindow, gpointer /*object*/, gpointer /*
     }
 
     sp_namedview_document_from_window(SP_ACTIVE_DESKTOP);
-    return sp_file_save_dialog(parentWindow, SP_ACTIVE_DOCUMENT, Inkscape::Extension::FILE_SAVE_METHOD_SAVE_AS);
+    return sp_file_save_dialog(parentWindow, SP_ACTIVE_DOCUMENT, Linea::Extension::FILE_SAVE_METHOD_SAVE_AS);
 }
 
 bool sp_file_export(LineaWindow& parentWindow, SPDocument* document) {
@@ -421,7 +421,7 @@ bool sp_file_export(LineaWindow& parentWindow, SPDocument* document) {
         return false;
     }
 
-    return sp_file_save_dialog(parentWindow, document, Inkscape::Extension::FILE_SAVE_METHOD_EXPORT);
+    return sp_file_save_dialog(parentWindow, document, Linea::Extension::FILE_SAVE_METHOD_EXPORT);
 }
 
 /**
@@ -433,7 +433,7 @@ bool sp_file_save_a_copy(LineaWindow& parentWindow, gpointer /*object*/, gpointe
     }
 
     sp_namedview_document_from_window(SP_ACTIVE_DESKTOP);
-    return sp_file_save_dialog(parentWindow, SP_ACTIVE_DOCUMENT, Inkscape::Extension::FILE_SAVE_METHOD_SAVE_COPY);
+    return sp_file_save_dialog(parentWindow, SP_ACTIVE_DOCUMENT, Linea::Extension::FILE_SAVE_METHOD_SAVE_COPY);
 }
 
 /**
@@ -451,17 +451,17 @@ bool sp_file_save_template(LineaWindow& parentWindow, Glib::ustring name, Glib::
     auto xml_doc = document->getReprDoc();
 
     auto templateinfo_node = xml_doc->createElement("inkscape:templateinfo");
-    Inkscape::GC::release(templateinfo_node);
+    Linea::GC::release(templateinfo_node);
 
     auto element_node = xml_doc->createElement("inkscape:name");
-    Inkscape::GC::release(element_node);
+    Linea::GC::release(element_node);
 
     element_node->appendChild(xml_doc->createTextNode(name.c_str()));
     templateinfo_node->appendChild(element_node);
 
     if (author.length() != 0) {
         element_node = xml_doc->createElement("inkscape:author");
-        Inkscape::GC::release(element_node);
+        Linea::GC::release(element_node);
 
         element_node->appendChild(xml_doc->createTextNode(author.c_str()));
         templateinfo_node->appendChild(element_node);
@@ -469,21 +469,21 @@ bool sp_file_save_template(LineaWindow& parentWindow, Glib::ustring name, Glib::
 
     if (description.length() != 0) {
         element_node = xml_doc->createElement("inkscape:shortdesc");
-        Inkscape::GC::release(element_node);
+        Linea::GC::release(element_node);
 
         element_node->appendChild(xml_doc->createTextNode(description.c_str()));
         templateinfo_node->appendChild(element_node);
     }
 
     element_node = xml_doc->createElement("inkscape:date");
-    Inkscape::GC::release(element_node);
+    Linea::GC::release(element_node);
 
     element_node->appendChild(xml_doc->createTextNode(Glib::DateTime::create_now_local().format("%F").c_str()));
     templateinfo_node->appendChild(element_node);
 
     if (keywords.length() != 0) {
         element_node = xml_doc->createElement("inkscape:keywords");
-        Inkscape::GC::release(element_node);
+        Linea::GC::release(element_node);
 
         element_node->appendChild(xml_doc->createTextNode(keywords.c_str()));
         templateinfo_node->appendChild(element_node);
@@ -496,29 +496,29 @@ bool sp_file_save_template(LineaWindow& parentWindow, Glib::ustring name, Glib::
     auto encodedName = Glib::uri_escape_string(name, " ", true);
     encodedName.append(".svg");
 
-    auto path = Inkscape::IO::Resource::get_path_string(USER, TEMPLATES, encodedName.c_str());
+    auto path = Linea::IO::Resource::get_path_string(USER, TEMPLATES, encodedName.c_str());
 
     auto operation_confirmed = sp_ui_overwrite_file(path);
 
     auto file = Gio::File::create_for_path(path);
 
     if (operation_confirmed) {
-        file_save(parentWindow, document, file, Inkscape::Extension::db.get(".svg"), false, false,
-                  Inkscape::Extension::FILE_SAVE_METHOD_INKSCAPE_SVG);
+        file_save(parentWindow, document, file, Linea::Extension::db.get(".svg"), false, false,
+                  Linea::Extension::FILE_SAVE_METHOD_INKSCAPE_SVG);
 
         if (isDefault) {
             // save as "default.svg" by default (so it works independently of UI language), unless
             // a localized template like "default.de.svg" is already present (which overrides "default.svg")
             std::string default_svg_localized = std::string("default.") + _("en") + ".svg";
-            path = Inkscape::IO::Resource::get_path_string(USER, TEMPLATES, default_svg_localized.c_str());
+            path = Linea::IO::Resource::get_path_string(USER, TEMPLATES, default_svg_localized.c_str());
 
-            if (!Inkscape::IO::file_test(path.c_str(), G_FILE_TEST_EXISTS)) {
-                path = Inkscape::IO::Resource::get_path_string(USER, TEMPLATES, "default.svg");
+            if (!Linea::IO::file_test(path.c_str(), G_FILE_TEST_EXISTS)) {
+                path = Linea::IO::Resource::get_path_string(USER, TEMPLATES, "default.svg");
             }
 
             file = Gio::File::create_for_path(path);
-            file_save(parentWindow, document, file, Inkscape::Extension::db.get(".svg"), false, false,
-                      Inkscape::Extension::FILE_SAVE_METHOD_INKSCAPE_SVG);
+            file_save(parentWindow, document, file, Linea::Extension::db.get(".svg"), false, false,
+                      Linea::Extension::FILE_SAVE_METHOD_INKSCAPE_SVG);
         }
     }
 
@@ -540,17 +540,17 @@ bool sp_file_save_template(LineaWindow& parentWindow, Glib::ustring name, Glib::
  */
 void sp_import_document(SPDesktop* desktop, SPDocument* clipdoc, bool in_place, bool on_page) {
     SPDocument* target_document = desktop->getDocument();
-    Inkscape::XML::Node* root = clipdoc->getReprRoot();
+    Linea::XML::Node* root = clipdoc->getReprRoot();
     auto layer = desktop->layerManager().currentLayer();
-    Inkscape::XML::Node* target_parent = layer->getRepr();
+    Linea::XML::Node* target_parent = layer->getRepr();
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     // Get page manager for on_page pasting, this must be done before selection changes
-    Inkscape::PageManager& pm = target_document->getPageManager();
+    Linea::PageManager& pm = target_document->getPageManager();
     SPPage* to_page = pm.getSelected();
     Geom::OptRect from_page;
-    Inkscape::XML::Node* clipboard = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
+    Linea::XML::Node* clipboard = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
     if (clipboard && clipboard->attribute("page-min")) {
         from_page = Geom::OptRect(clipboard->getAttributePoint("page-min"), clipboard->getAttributePoint("page-max"));
     }
@@ -609,11 +609,11 @@ void sp_import_document(SPDesktop* desktop, SPDocument* clipdoc, bool in_place, 
     Geom::Affine transform = Geom::Translate(offset);
 
     // copy objects
-    std::vector<Inkscape::XML::Node*> pasted_objects;
+    std::vector<Linea::XML::Node*> pasted_objects;
     target_document->import(*clipdoc, layer->getRepr(), node_after, transform, &pasted_objects);
 
     target_document->ensureUpToDate();
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
     // Change the selection to the freshly pasted objects
     selection->setReprList(pasted_objects);
     target_document->emitReconstructionFinish();
@@ -623,27 +623,27 @@ void sp_import_document(SPDesktop* desktop, SPDocument* clipdoc, bool in_place, 
  *  Import a resource.  Called by document_import() and Drag and Drop.
  *  The only place 'key' is used non-null is in drag-and-drop of a GDK_TYPE_TEXTURE.
  */
-SPObject* file_import(SPDocument* in_doc, const std::string& path, Inkscape::Extension::Extension* key,
+SPObject* file_import(SPDocument* in_doc, const std::string& path, Linea::Extension::Extension* key,
                       std::optional<Geom::Point> drop_pos) {
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     bool cancelled = false;
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     // Store mouse pointer location before opening any dialogs, so we can drop the item where initially intended.
     auto pointer_location = drop_pos.value_or(desktop->point());
 
     // We need access to the module locally for our import logic
     if (!key) {
-        key = Inkscape::Extension::Input::find_by_filename(path.c_str());
+        key = Linea::Extension::Input::find_by_filename(path.c_str());
     }
 
     // DEBUG_MESSAGE( fileImport, "file_import( in_doc:%p uri:[%s], key:%p", in_doc, uri, key );
     std::unique_ptr<SPDocument> doc;
     try {
-        doc = Inkscape::Extension::open(key, path.c_str(), true);
-    } catch (const Inkscape::Extension::Input::no_extension_found&) {
-    } catch (const Inkscape::Extension::Input::open_failed&) {
-    } catch (const Inkscape::Extension::Input::open_cancelled&) {
+        doc = Linea::Extension::open(key, path.c_str(), true);
+    } catch (const Linea::Extension::Input::no_extension_found&) {
+    } catch (const Linea::Extension::Input::open_failed&) {
+    } catch (const Linea::Extension::Input::open_cancelled&) {
         cancelled = true;
     }
 
@@ -690,7 +690,7 @@ SPObject* file_import(SPDocument* in_doc, const std::string& path, Inkscape::Ext
         place_to_insert = in_doc->getRoot();
     }
 
-    std::vector<Inkscape::XML::Node*> result;
+    std::vector<Linea::XML::Node*> result;
 
     doc->ensureUpToDate();
     const auto bbox = doc->getRoot()->desktopPreferredBounds().value_or(Geom::Rect());
@@ -712,7 +712,7 @@ SPObject* file_import(SPDocument* in_doc, const std::string& path, Inkscape::Ext
         g_assert(result.size() == 1);
         import_root = in_doc->getObjectByRepr(result[0]);
     }
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
     selection->setReprList(result);
     in_doc->emitReconstructionFinish();
     DocumentUndo::done(in_doc, RC_("Undo", "Import"), INKSCAPE_ICON("document-import"));

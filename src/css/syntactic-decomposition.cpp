@@ -23,7 +23,7 @@
 #include "3rdparty/libcroco/src/cr-stylesheet.h"
 #include "attribute-rel-svg.h"
 
-namespace Inkscape::CSS {
+namespace Linea::CSS {
 
 namespace {
 
@@ -170,4 +170,4 @@ std::string selector_to_validated_string(const CRSelector& croco_selector) {
     GucharBuffer serialized{cr_selector_to_string(&croco_selector), &g_free};
     return serialized ? std::string{reinterpret_cast<const char*>(serialized.get())} : "";
 }
-} // namespace Inkscape::CSS
+} // namespace Linea::CSS

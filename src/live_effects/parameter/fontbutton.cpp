@@ -17,12 +17,12 @@
 #include "live_effects/effect.h"
 #include "svg/stringstream.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 FontButtonParam::FontButtonParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                                 Inkscape::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value)
+                                 Linea::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value)
     : Parameter(label, tip, key, wr, effect)
     , value(default_value)
     , defvalue(default_value) {}
@@ -36,7 +36,7 @@ void FontButtonParam::param_update_default(const gchar* default_value) {
 }
 
 bool FontButtonParam::param_readSVGValue(const gchar* strvalue) {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << strvalue;
     param_setValue((Glib::ustring)os.str());
     return true;
@@ -78,4 +78,4 @@ void FontButtonParam::param_setValue(const Glib::ustring newvalue) {
 
 } /* namespace LivePathEffect */
 
-} /* namespace Inkscape */
+} /* namespace Linea */

@@ -171,7 +171,7 @@ ObjectTreeItem::ObjectTreeItem(SPDocument* doc, SPObject* object, ObjectTreeItem
     , _node(object ? object->getRepr() : nullptr)
     , _virtualType(VirtualNodeType::None)
     , _label() {
-    if (_node) Inkscape::GC::anchor(_node);
+    if (_node) Linea::GC::anchor(_node);
 }
 
 ObjectTreeItem::ObjectTreeItem(VirtualNodeType virtualType, const QString& label, ObjectTreeItem* parent)
@@ -182,7 +182,7 @@ ObjectTreeItem::ObjectTreeItem(VirtualNodeType virtualType, const QString& label
     , _label(label) {}
 
 ObjectTreeItem::~ObjectTreeItem() {
-    if (_node) Inkscape::GC::release(_node);
+    if (_node) Linea::GC::release(_node);
 }
 
 SPObject* ObjectTreeItem::object() const {
@@ -226,7 +226,7 @@ void ObjectTreeItem::clearChildren() {
     _children.clear();
 }
 
-ObjectTreeItem* ObjectTreeItem::findChild(Inkscape::XML::Node* node) const {
+ObjectTreeItem* ObjectTreeItem::findChild(Linea::XML::Node* node) const {
     for (const auto& child : _children) {
         if (child->node() == node) {
             return child.get();
@@ -247,17 +247,17 @@ ObjectTreeItem* ObjectTreeItem::findChild(Inkscape::XML::Node* node) const {
 // targeted edit using only the sibling reference the notification itself
 // provides (prev/new_prev), the same way ObjectWatcher::addChild/moveChild/
 // notifyChildRemoved do — not a rescan of the whole parent's children.
-class ObjectNodeWatcher : public Inkscape::XML::NodeObserver {
+class ObjectNodeWatcher : public Linea::XML::NodeObserver {
 public:
     ObjectNodeWatcher() = delete;
     // Regular item watcher — observes item->node().
     ObjectNodeWatcher(ObjectTreeModel* model, ObjectTreeItem* item);
     // Root watcher — _item is the invisible _rootItem, but we observe node directly.
-    ObjectNodeWatcher(ObjectTreeModel* model, ObjectTreeItem* item, Inkscape::XML::Node* node);
+    ObjectNodeWatcher(ObjectTreeModel* model, ObjectTreeItem* item, Linea::XML::Node* node);
     ~ObjectNodeWatcher() override;
 
     // Find a direct child watcher by XML node.
-    ObjectNodeWatcher* findChild(Inkscape::XML::Node* node) const;
+    ObjectNodeWatcher* findChild(Linea::XML::Node* node) const;
 
     // Create child watchers for any child items that don't have one yet.
     void rebuildChildren();
@@ -267,13 +267,13 @@ public:
     // can re-run them for a single node on a groupmode (layer <-> group)
     // change, which can change whether that node passes the layers-only
     // filter.
-    void insertChildNode(Inkscape::XML::Node& childNode, Inkscape::XML::Node* prev);
-    void removeChildNode(Inkscape::XML::Node& childNode);
+    void insertChildNode(Linea::XML::Node& childNode, Linea::XML::Node* prev);
+    void removeChildNode(Linea::XML::Node& childNode);
 
-    std::unordered_map<Inkscape::XML::Node*, std::unique_ptr<ObjectNodeWatcher>> _childWatchers;
+    std::unordered_map<Linea::XML::Node*, std::unique_ptr<ObjectNodeWatcher>> _childWatchers;
 
 private:
-    SPObject* getObject(Inkscape::XML::Node* node) const;
+    SPObject* getObject(Linea::XML::Node* node) const;
     void updateRow();
     // Emit dataChanged for `item`'s row and, recursively, all materialized
     // descendants — a hidden/locked parent changes its children's
@@ -281,8 +281,8 @@ private:
     void updateSubtreeRows(ObjectTreeItem* item);
 
     // Insert a brand new child (with its own subtree/dummy/watcher) at `row`.
-    void insertChildAt(int row, Inkscape::XML::Node& childNode);
-    void moveChildNode(Inkscape::XML::Node& childNode, Inkscape::XML::Node* newPrev);
+    void insertChildAt(int row, Linea::XML::Node& childNode);
+    void moveChildNode(Linea::XML::Node& childNode, Linea::XML::Node* newPrev);
 
     // Walk `sibling`, then its XML prev-siblings, until one is found that is
     // currently a tracked (real, materialized) child of this watcher, and
@@ -292,24 +292,24 @@ private:
     // This mirrors ObjectWatcher::moveChild's "while (sibling && ...)
     // sibling = sibling->prev();" walk — bounded by how many untracked
     // siblings sit in between, not a scan of the whole children list.
-    int rowOfNearestTrackedSibling(Inkscape::XML::Node* sibling) const;
-    int targetRowAfter(Inkscape::XML::Node* prev) const;
+    int rowOfNearestTrackedSibling(Linea::XML::Node* sibling) const;
+    int targetRowAfter(Linea::XML::Node* prev) const;
 
-    void notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) override;
-    void notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) override;
-    void notifyChildOrderChanged(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*,
-                                 Inkscape::XML::Node* new_prev) override;
-    void notifyContentChanged(Inkscape::XML::Node&, Inkscape::Util::ptr_shared, Inkscape::Util::ptr_shared) override;
-    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark key, Inkscape::Util::ptr_shared,
-                                Inkscape::Util::ptr_shared) override;
-    void notifyElementNameChanged(Inkscape::XML::Node&, GQuark, GQuark) override;
+    void notifyChildAdded(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node* prev) override;
+    void notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) override;
+    void notifyChildOrderChanged(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*,
+                                 Linea::XML::Node* new_prev) override;
+    void notifyContentChanged(Linea::XML::Node&, Linea::Util::ptr_shared, Linea::Util::ptr_shared) override;
+    void notifyAttributeChanged(Linea::XML::Node& node, GQuark key, Linea::Util::ptr_shared,
+                                Linea::Util::ptr_shared) override;
+    void notifyElementNameChanged(Linea::XML::Node&, GQuark, GQuark) override;
 
     ObjectTreeModel* _model;
     ObjectTreeItem* _item;
-    Inkscape::XML::Node* _node = nullptr;
+    Linea::XML::Node* _node = nullptr;
 };
 
-SPObject* ObjectNodeWatcher::getObject(Inkscape::XML::Node* node) const {
+SPObject* ObjectNodeWatcher::getObject(Linea::XML::Node* node) const {
     if (!node || !_model->_document) return nullptr;
     return _model->_document->getObjectByRepr(node);
 }
@@ -326,7 +326,7 @@ ObjectNodeWatcher::ObjectNodeWatcher(ObjectTreeModel* model, ObjectTreeItem* ite
     updateRow();
 }
 
-ObjectNodeWatcher::ObjectNodeWatcher(ObjectTreeModel* model, ObjectTreeItem* item, Inkscape::XML::Node* node)
+ObjectNodeWatcher::ObjectNodeWatcher(ObjectTreeModel* model, ObjectTreeItem* item, Linea::XML::Node* node)
     : _model(model)
     , _item(item)
     , _node(node) {
@@ -348,7 +348,7 @@ ObjectNodeWatcher::~ObjectNodeWatcher() {
     _childWatchers.clear();
 }
 
-ObjectNodeWatcher* ObjectNodeWatcher::findChild(Inkscape::XML::Node* node) const {
+ObjectNodeWatcher* ObjectNodeWatcher::findChild(Linea::XML::Node* node) const {
     auto it = _childWatchers.find(node);
     return it != _childWatchers.end() ? it->second.get() : nullptr;
 }
@@ -388,7 +388,7 @@ void ObjectNodeWatcher::updateSubtreeRows(ObjectTreeItem* item) {
     }
 }
 
-void ObjectNodeWatcher::insertChildAt(int row, Inkscape::XML::Node& childNode) {
+void ObjectNodeWatcher::insertChildAt(int row, Linea::XML::Node& childNode) {
     auto child = getObject(&childNode);
 
     auto parentIndex = _model->indexForItem(_item);
@@ -420,14 +420,14 @@ void ObjectNodeWatcher::insertChildAt(int row, Inkscape::XML::Node& childNode) {
     _model->endInsertRows();
 }
 
-int ObjectNodeWatcher::rowOfNearestTrackedSibling(Inkscape::XML::Node* sibling) const {
+int ObjectNodeWatcher::rowOfNearestTrackedSibling(Linea::XML::Node* sibling) const {
     for (; sibling; sibling = sibling->prev()) {
         if (auto item = _item->findChild(sibling)) return item->row();
     }
     return -1;
 }
 
-int ObjectNodeWatcher::targetRowAfter(Inkscape::XML::Node* prev) const {
+int ObjectNodeWatcher::targetRowAfter(Linea::XML::Node* prev) const {
     int nearest = rowOfNearestTrackedSibling(prev);
     if (_item->reverseOrder()) {
         return nearest < 0 ? static_cast<int>(_item->children().size()) : nearest;
@@ -439,7 +439,7 @@ int ObjectNodeWatcher::targetRowAfter(Inkscape::XML::Node* prev) const {
 // ObjectWatcher::addChild + moveChild: no rescan of the other children,
 // just a row computed from the `prev` sibling the notification gave us
 // (walking back through untracked/filtered-out siblings if needed).
-void ObjectNodeWatcher::insertChildNode(Inkscape::XML::Node& childNode, Inkscape::XML::Node* prev) {
+void ObjectNodeWatcher::insertChildNode(Linea::XML::Node& childNode, Linea::XML::Node* prev) {
     auto child = getObject(&childNode);
     if (!child || !ObjectTreeModel::shouldShowObject(child)) return;
     if (!_model->passesFiltersRecursive(child)) return;
@@ -474,7 +474,7 @@ void ObjectNodeWatcher::insertChildNode(Inkscape::XML::Node& childNode, Inkscape
 // ObjectWatcher::notifyChildRemoved: if it was tracked, just erase its row;
 // otherwise, if the group is now completely empty, drop the dummy
 // placeholder so it no longer looks expandable.
-void ObjectNodeWatcher::removeChildNode(Inkscape::XML::Node& childNode) {
+void ObjectNodeWatcher::removeChildNode(Linea::XML::Node& childNode) {
     auto item = _item->findChild(&childNode);
     if (!item) {
         if (_item->hasDummyChild() && !_node->firstChild()) {
@@ -504,7 +504,7 @@ void ObjectNodeWatcher::removeChildNode(Inkscape::XML::Node& childNode) {
 
 // Reposition a single already-tracked child in response to
 // notifyChildOrderChanged, mirroring ObjectWatcher::moveChild.
-void ObjectNodeWatcher::moveChildNode(Inkscape::XML::Node& childNode, Inkscape::XML::Node* newPrev) {
+void ObjectNodeWatcher::moveChildNode(Linea::XML::Node& childNode, Linea::XML::Node* newPrev) {
     auto childItem = _item->findChild(&childNode);
     if (!childItem) return; // not shown/tracked, nothing to reposition
 
@@ -535,26 +535,26 @@ void ObjectNodeWatcher::moveChildNode(Inkscape::XML::Node& childNode, Inkscape::
     }
 }
 
-void ObjectNodeWatcher::notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) {
+void ObjectNodeWatcher::notifyChildAdded(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node* prev) {
     insertChildNode(child, prev);
 }
 
-void ObjectNodeWatcher::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
+void ObjectNodeWatcher::notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) {
     removeChildNode(child);
 }
 
-void ObjectNodeWatcher::notifyChildOrderChanged(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*,
-                                                Inkscape::XML::Node* new_prev) {
+void ObjectNodeWatcher::notifyChildOrderChanged(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*,
+                                                Linea::XML::Node* new_prev) {
     moveChildNode(child, new_prev);
 }
 
-void ObjectNodeWatcher::notifyContentChanged(Inkscape::XML::Node&, Inkscape::Util::ptr_shared,
-                                             Inkscape::Util::ptr_shared) {
+void ObjectNodeWatcher::notifyContentChanged(Linea::XML::Node&, Linea::Util::ptr_shared,
+                                             Linea::Util::ptr_shared) {
     updateRow();
 }
 
-void ObjectNodeWatcher::notifyAttributeChanged(Inkscape::XML::Node& node, GQuark key, Inkscape::Util::ptr_shared,
-                                               Inkscape::Util::ptr_shared) {
+void ObjectNodeWatcher::notifyAttributeChanged(Linea::XML::Node& node, GQuark key, Linea::Util::ptr_shared,
+                                               Linea::Util::ptr_shared) {
     static const GQuark q_id = g_quark_from_static_string("id");
     static const GQuark q_label = g_quark_from_static_string("inkscape:label");
     static const GQuark q_style = g_quark_from_static_string("style");
@@ -580,7 +580,7 @@ void ObjectNodeWatcher::notifyAttributeChanged(Inkscape::XML::Node& node, GQuark
     }
 }
 
-void ObjectNodeWatcher::notifyElementNameChanged(Inkscape::XML::Node&, GQuark, GQuark) {
+void ObjectNodeWatcher::notifyElementNameChanged(Linea::XML::Node&, GQuark, GQuark) {
     updateRow();
 }
 
@@ -591,27 +591,27 @@ void ObjectNodeWatcher::notifyElementNameChanged(Inkscape::XML::Node&, GQuark, G
 // Registered as a subtree observer so that changes to child grid reprs
 // (visible/enabled attributes, grid added/removed) are seen too — grid
 // visibility is derived from the grids themselves, not a namedview attribute.
-class NamedViewWatcher : public Inkscape::XML::NodeObserver {
+class NamedViewWatcher : public Linea::XML::NodeObserver {
 public:
     NamedViewWatcher() = delete;
-    NamedViewWatcher(ObjectTreeModel* model, Inkscape::XML::Node* node);
+    NamedViewWatcher(ObjectTreeModel* model, Linea::XML::Node* node);
     ~NamedViewWatcher() override;
 
 private:
     void emitVirtualDataChanged(VirtualNodeType type);
 
-    static bool isGridRepr(const Inkscape::XML::Node& node);
+    static bool isGridRepr(const Linea::XML::Node& node);
 
-    void notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) override;
-    void notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) override;
-    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark key, Inkscape::Util::ptr_shared,
-                                Inkscape::Util::ptr_shared) override;
+    void notifyChildAdded(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node* prev) override;
+    void notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node* prev) override;
+    void notifyAttributeChanged(Linea::XML::Node& node, GQuark key, Linea::Util::ptr_shared,
+                                Linea::Util::ptr_shared) override;
 
     ObjectTreeModel* _model;
-    Inkscape::XML::Node* _node;
+    Linea::XML::Node* _node;
 };
 
-NamedViewWatcher::NamedViewWatcher(ObjectTreeModel* model, Inkscape::XML::Node* node)
+NamedViewWatcher::NamedViewWatcher(ObjectTreeModel* model, Linea::XML::Node* node)
     : _model(model)
     , _node(node) {
     if (_node) _node->addSubtreeObserver(*this);
@@ -621,8 +621,8 @@ NamedViewWatcher::~NamedViewWatcher() {
     if (_node) _node->removeSubtreeObserver(*this);
 }
 
-bool NamedViewWatcher::isGridRepr(const Inkscape::XML::Node& node) {
-    return node.type() == Inkscape::XML::NodeType::ELEMENT_NODE && !std::strcmp(node.name(), "inkscape:grid");
+bool NamedViewWatcher::isGridRepr(const Linea::XML::Node& node) {
+    return node.type() == Linea::XML::NodeType::ELEMENT_NODE && !std::strcmp(node.name(), "inkscape:grid");
 }
 
 void NamedViewWatcher::emitVirtualDataChanged(VirtualNodeType type) {
@@ -634,20 +634,20 @@ void NamedViewWatcher::emitVirtualDataChanged(VirtualNodeType type) {
                                 static_cast<int>(ObjectTreeModel::IsLockedRole)});
 }
 
-void NamedViewWatcher::notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
+void NamedViewWatcher::notifyChildAdded(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) {
     if (isGridRepr(child)) {
         emitVirtualDataChanged(VirtualNodeType::Grids);
     }
 }
 
-void NamedViewWatcher::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
+void NamedViewWatcher::notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) {
     if (isGridRepr(child)) {
         emitVirtualDataChanged(VirtualNodeType::Grids);
     }
 }
 
-void NamedViewWatcher::notifyAttributeChanged(Inkscape::XML::Node& node, GQuark key, Inkscape::Util::ptr_shared,
-                                              Inkscape::Util::ptr_shared) {
+void NamedViewWatcher::notifyAttributeChanged(Linea::XML::Node& node, GQuark key, Linea::Util::ptr_shared,
+                                              Linea::Util::ptr_shared) {
     static const GQuark q_showguides = g_quark_from_static_string("showguides");
     static const GQuark q_lockguides = g_quark_from_static_string("inkscape:lockguides");
     static const GQuark q_visible = g_quark_from_static_string("visible");
@@ -836,7 +836,7 @@ bool ObjectTreeModel::shouldShowObject(SPObject* object) {
     if (is<SPTitle>(object)) return false;
 
     if (is<SPText>(object->parent)) {
-        if (node->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+        if (node->type() == Linea::XML::NodeType::ELEMENT_NODE) {
             auto name = std::string(node->name());
             if (name == "svg:tspan" || name == "tspan" || name == "svg:textPath" || name == "textPath") {
                 return false;
@@ -844,7 +844,7 @@ bool ObjectTreeModel::shouldShowObject(SPObject* object) {
         }
     }
 
-    if (node->type() != Inkscape::XML::NodeType::ELEMENT_NODE) return false;
+    if (node->type() != Linea::XML::NodeType::ELEMENT_NODE) return false;
 
     return isVisibleItemType(object);
 }
@@ -963,7 +963,7 @@ void ObjectTreeModel::expandToReveal(QTreeView* view, SPObject* object) {
     if (!view || !object) return;
 
     // Check the preference before doing any work.
-    if (!Inkscape::Preferences::get()->getBool("/dialogs/objects/expand_to_layer", true)) return;
+    if (!Linea::Preferences::get()->getBool("/dialogs/objects/expand_to_layer", true)) return;
 
     // Collect ancestors from root down to the target's parent.
     std::vector<SPObject*> ancestors;
@@ -1003,7 +1003,7 @@ void ObjectTreeModel::selectObject(QTreeView* view, SPObject* object, bool edit)
     if (edit) view->edit(index);
 }
 
-void ObjectTreeModel::selectObjects(QTreeView* view, const Inkscape::RandomAccessIndex& objects) {
+void ObjectTreeModel::selectObjects(QTreeView* view, const Linea::RandomAccessIndex& objects) {
     if (!view) return;
 
     view->selectionModel()->clearSelection();
@@ -1250,7 +1250,7 @@ bool ObjectTreeModel::dropMimeData(const QMimeData* data, Qt::DropAction action,
     // row is a model row index (visible items only).
     // Find the XML repr to insert after, based on the model child at `row`.
     const auto& modelChildren = dropItem->children();
-    Inkscape::XML::Node* insertAfter = nullptr;
+    Linea::XML::Node* insertAfter = nullptr;
     if (row >= 0 && static_cast<size_t>(row) < modelChildren.size()) {
         auto beforeObj = modelChildren[row]->object();
         insertAfter = beforeObj ? beforeObj->getRepr()->prev() : nullptr;
@@ -1262,7 +1262,7 @@ bool ObjectTreeModel::dropMimeData(const QMimeData* data, Qt::DropAction action,
     if (dropParentRepr == draggedParentRepr) {
         // Same parent: changeOrder keeps SPObject attached so watcher fires cleanly.
         // Skip draggedRepr itself when computing insertAfter.
-        Inkscape::XML::Node* sameParentInsertAfter = nullptr;
+        Linea::XML::Node* sameParentInsertAfter = nullptr;
         int seen = 0;
         for (const auto& c : modelChildren) {
             if (c->object() == draggedObj) continue;

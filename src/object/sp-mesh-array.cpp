@@ -445,7 +445,7 @@ void SPMeshPatchI::updateNodes() {
 /**
    Return color for corner of patch.
 */
-std::optional<Inkscape::Colors::Color> SPMeshPatchI::getColor(const unsigned i) {
+std::optional<Linea::Colors::Color> SPMeshPatchI::getColor(const unsigned i) {
     assert(i < 4);
 
     switch (i) {
@@ -464,7 +464,7 @@ std::optional<Inkscape::Colors::Color> SPMeshPatchI::getColor(const unsigned i) 
 /**
    Set color for corner of patch.
 */
-void SPMeshPatchI::setColor(const unsigned i, const Inkscape::Colors::Color& color) {
+void SPMeshPatchI::setColor(const unsigned i, const Linea::Colors::Color& color) {
     assert(i < 4);
 
     switch (i) {
@@ -856,8 +856,8 @@ void SPMeshNodeArray::write(SPMeshGradient* mg) {
     }
 
     // Now we build new reprs
-    Inkscape::XML::Node* mesh = mg->getRepr();
-    Inkscape::XML::Node* mesh_array = mg_array->getRepr();
+    Linea::XML::Node* mesh = mg->getRepr();
+    Linea::XML::Node* mesh_array = mg_array->getRepr();
 
     SPMeshNodeArray* array = &(mg_array->array);
     SPMeshPatchI patch0(&(array->nodes), 0, 0);
@@ -868,17 +868,17 @@ void SPMeshNodeArray::write(SPMeshGradient* mg) {
 
     Geom::Point current_p2(mg->x.computed, mg->y.computed);
 
-    Inkscape::XML::Document* xml_doc = mesh->document();
+    Linea::XML::Document* xml_doc = mesh->document();
     unsigned rows = array->patch_rows();
     for (unsigned i = 0; i < rows; ++i) {
         // Write row
-        Inkscape::XML::Node* row = xml_doc->createElement("svg:meshrow");
+        Linea::XML::Node* row = xml_doc->createElement("svg:meshrow");
         mesh_array->appendChild(row); // No attributes
 
         unsigned columns = array->patch_columns();
         for (unsigned j = 0; j < columns; ++j) {
             // Write patch
-            Inkscape::XML::Node* patch = xml_doc->createElement("svg:meshpatch");
+            Linea::XML::Node* patch = xml_doc->createElement("svg:meshpatch");
 
             SPMeshPatchI patchi(&(array->nodes), i, j);
 
@@ -907,7 +907,7 @@ void SPMeshNodeArray::write(SPMeshGradient* mg) {
                 // Only first column has left stop
                 if (k == 3 && j != 0) continue;
 
-                Inkscape::XML::Node* stop = xml_doc->createElement("svg:stop");
+                Linea::XML::Node* stop = xml_doc->createElement("svg:stop");
 
                 // Add path
                 std::stringstream is;
@@ -961,7 +961,7 @@ void SPMeshNodeArray::write(SPMeshGradient* mg) {
 /**
  * Find default color based on colors in existing fill.
  */
-static Inkscape::Colors::Color default_color(SPItem* item) {
+static Linea::Colors::Color default_color(SPItem* item) {
     if (item->style) {
         const SPIPaint& paint = (item->style->fill); // Could pick between style.fill/style.stroke
         if (paint.isColor()) {
@@ -979,7 +979,7 @@ static Inkscape::Colors::Color default_color(SPItem* item) {
     } else {
         std::cerr << " SPMeshNodeArray: default_color(): No style" << std::endl;
     }
-    return Inkscape::Colors::Color::rgba(0x800080, 1.0);
+    return Linea::Colors::Color::rgba(0x800080, 1.0);
 }
 
 /**
@@ -1014,21 +1014,21 @@ void SPMeshNodeArray::create(SPMeshGradient* mg, SPItem* item, Geom::OptRect bbo
     if (!nodes.empty()) return;
 
     // Set 'gradientUnits'. Our calculations assume "userSpaceOnUse".
-    Inkscape::XML::Node* repr = mg->getRepr();
+    Linea::XML::Node* repr = mg->getRepr();
     repr->setAttribute("gradientUnits", "userSpaceOnUse");
 
     // Get default color
-    Inkscape::Colors::Color color = default_color(item);
+    Linea::Colors::Color color = default_color(item);
 
     // Set some corners to white so we can see the mesh.
-    auto white = Inkscape::Colors::Color::white();
+    auto white = Linea::Colors::Color::white();
     if (color == white) {
         // If default color is white, set other color to black.
         white.set("black");
     }
 
     // Get preferences
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     unsigned prows = prefs->getInt("/tools/mesh/mesh_rows", 1);
     unsigned pcols = prefs->getInt("/tools/mesh/mesh_cols", 1);
 
@@ -1500,7 +1500,7 @@ void SPMeshNodeArray::bicubic(SPMeshNodeArray* const smooth, const SPMeshType ty
         d[i].resize(smooth->patch_columns() + 1);
         for (unsigned j = 0; j < d[i].size(); ++j) {
             // Note: Conversion to RGB happens here
-            auto rgb_color = this->nodes[i * 3][j * 3]->color->converted(Inkscape::Colors::Space::Type::RGB);
+            auto rgb_color = this->nodes[i * 3][j * 3]->color->converted(Linea::Colors::Space::Type::RGB);
             d[i][j].g[0][0] = rgb_color->get(0);
             d[i][j].g[1][0] = rgb_color->get(1);
             d[i][j].g[2][0] = rgb_color->get(2);
@@ -1650,7 +1650,7 @@ void SPMeshNodeArray::bicubic(SPMeshNodeArray* const smooth, const SPMeshType ty
                     auto op = smooth->nodes[(i * 8 + k) * 3][(j * 8 + l) * 3]->color->getOpacity();
                     // Every third node is a corner node
                     smooth->nodes[(i * 8 + k) * 3][(j * 8 + l) * 3]->color->set(
-                        Inkscape::Colors::Color::rgba(SP_RGBA32_F_COMPOSE(r[0][k][l], r[1][k][l], r[2][k][l], op)));
+                        Linea::Colors::Color::rgba(SP_RGBA32_F_COMPOSE(r[0][k][l], r[1][k][l], r[2][k][l], op)));
                 }
             }
         }
@@ -2094,7 +2094,7 @@ unsigned SPMeshNodeArray::color_pick(const std::vector<unsigned>& icorners, SPGr
     // Setup...
 
     // We need a copy of the drawing so we can hide the mesh.
-    Inkscape::Drawing* pick_drawing = new Inkscape::Drawing();
+    Linea::Drawing* pick_drawing = new Linea::Drawing();
     unsigned pick_visionkey = SPItem::display_key_new(1);
 
     SPDocument* pick_doc = item->document;
@@ -2177,7 +2177,7 @@ unsigned SPMeshNodeArray::color_pick(const std::vector<unsigned>& icorners, SPGr
 
         /* Find visible area */
         cairo_surface_t* s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, ibox.width(), ibox.height());
-        Inkscape::DrawingContext dc(s, ibox.min());
+        Linea::DrawingContext dc(s, ibox.min());
 
         /* Render copy and pick color */
         pick_drawing->render(dc, ibox);

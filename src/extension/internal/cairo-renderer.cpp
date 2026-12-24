@@ -78,7 +78,7 @@
 // #define TEST(_args) _args
 #define TEST(_args)
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -445,7 +445,7 @@ static void sp_asbitmap_render(const SPItem* item, CairoRenderContext* ctx, cons
      */
     double res = ctx->getBitmapResolution();
     if (res == 0) {
-        res = Inkscape::Util::Quantity::convert(1, "in", "px");
+        res = Linea::Util::Quantity::convert(1, "in", "px");
     }
     TRACE(("sp_asbitmap_render: resolution: %f\n", res));
 
@@ -460,8 +460,8 @@ static void sp_asbitmap_render(const SPItem* item, CairoRenderContext* ctx, cons
     }
 
     // The width and height of the bitmap in pixels
-    unsigned width = ceil(bbox->width() * Inkscape::Util::Quantity::convert(res, "px", "in"));
-    unsigned height = ceil(bbox->height() * Inkscape::Util::Quantity::convert(res, "px", "in"));
+    unsigned width = ceil(bbox->width() * Linea::Util::Quantity::convert(res, "px", "in"));
+    unsigned height = ceil(bbox->height() * Linea::Util::Quantity::convert(res, "px", "in"));
 
     if (width == 0 || height == 0) return;
 
@@ -474,7 +474,7 @@ static void sp_asbitmap_render(const SPItem* item, CairoRenderContext* ctx, cons
     double shift_y = bbox->top();
 
     // For default 96 dpi, snap bitmap to pixel grid
-    if (res == Inkscape::Util::Quantity::convert(1, "in", "px")) {
+    if (res == Linea::Util::Quantity::convert(1, "in", "px")) {
         shift_x = round(shift_x);
         shift_y = round(shift_y);
     }
@@ -489,7 +489,7 @@ static void sp_asbitmap_render(const SPItem* item, CairoRenderContext* ctx, cons
     Geom::Affine t = t_on_document * t_item.inverse();
 
     // Do the export
-    std::unique_ptr<Inkscape::Pixbuf> pb(sp_generate_internal_bitmap(item->document, *bbox, res, {item}, true));
+    std::unique_ptr<Linea::Pixbuf> pb(sp_generate_internal_bitmap(item->document, *bbox, res, {item}, true));
 
     if (pb) {
         // TEST(gdk_pixbuf_save( pb, "bitmap.png", "png", NULL, NULL ));
@@ -634,7 +634,7 @@ bool CairoRenderer::setupDocument(CairoRenderContext* ctx, SPDocument* doc, cons
     double px_to_ctx_units = 1.0;
     if (ctx->_vector_based_target) {
         // convert from px to pt
-        px_to_ctx_units = Inkscape::Util::Quantity::convert(1, "px", "pt");
+        px_to_ctx_units = Linea::Util::Quantity::convert(1, "px", "pt");
     }
 
     auto width = d.width() * px_to_ctx_units;
@@ -678,7 +678,7 @@ bool CairoRenderer::renderPages(CairoRenderContext* ctx, SPDocument* doc, bool s
 bool CairoRenderer::renderPage(CairoRenderContext* ctx, SPDocument* doc, const SPPage* page, bool stretch_to_fit) {
     // Calculate exact page rectangle in PostScript points:
     const auto scale = doc->getDocumentScale();
-    const auto unit_conversion = Geom::Scale(Inkscape::Util::Quantity::convert(1, "px", "pt"));
+    const auto unit_conversion = Geom::Scale(Linea::Util::Quantity::convert(1, "px", "pt"));
 
     const auto rect = page->getBleed();
     const auto exact_rect = rect * scale * unit_conversion;
@@ -858,6 +858,6 @@ void calculatePreserveAspectRatio(unsigned int aspect_align, unsigned int aspect
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 #undef TRACE

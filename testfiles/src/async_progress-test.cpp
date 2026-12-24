@@ -5,7 +5,7 @@
 #include <gtest/gtest.h>
 #include "async/progress.h"
 #include "async/progress-splitter.h"
-using namespace Inkscape::Async;
+using namespace Linea::Async;
 
 TEST(ProgressTest, subprogress)
 {

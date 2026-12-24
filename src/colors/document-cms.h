@@ -22,7 +22,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class ColorProfile;
 enum class ColorProfileStorage;
 
@@ -97,6 +97,6 @@ protected:
 };
 
 } // namespace Colors
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_COLORS_DOCUMENTCMS_H

@@ -48,9 +48,9 @@
 #include "util/numeric/converters.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 namespace {
 
 // Measure label colors (RGBA). Label backgrounds are all half-transparent.
@@ -435,7 +435,7 @@ Geom::Angle PathMeasure::getAngle(std::array<Geom::Point, 3> p) {
  *
  */
 void MeasureTool::createAngleDisplayCurve(const Geom::Point& center, const Geom::Point& end, const Geom::Point& anchor,
-                                          double angle, bool to_phantom, Inkscape::XML::Node* measure_repr) {
+                                          double angle, bool to_phantom, Linea::XML::Node* measure_repr) {
     // Given that we have a point on the arc's edge and the angle of the arc, we need to get the two endpoints.
 
     double textLen = std::abs((anchor - center).length());
@@ -495,9 +495,9 @@ void MeasureTool::createAngleDisplayCurve(const Geom::Point& center, const Geom:
         Geom::Point p2(xc + ax - (k2 * ay), yc + ay + (k2 * ax));
         Geom::Point p3(xc + bx + (k2 * by), yc + by - (k2 * bx));
 
-        auto* curve = new Inkscape::CanvasItemCurve(_desktop->getCanvasTemp(), p1, p2, p3, p4);
+        auto* curve = new Linea::CanvasItemCurve(_desktop->getCanvasTemp(), p1, p2, p3, p4);
         curve->set_name("CanvasItemCurve:MeasureToolCurve");
-        curve->set_stroke(Inkscape::CANVAS_ITEM_SECONDARY);
+        curve->set_stroke(Linea::CANVAS_ITEM_SECONDARY);
         curve->lower_to_bottom();
         curve->set_visible(true);
         if (to_phantom) {
@@ -538,7 +538,7 @@ MeasureTool::MeasureTool(SPDesktop* desktop)
     auto start_tip = Glib::ustring::compose(_("Measure start, <b>%1+Click</b> for position dialog"),
                                             mod_measure_knot_dialog->get_label());
     this->knot_start =
-        new SPKnot(desktop, start_tip.c_str(), Inkscape::CANVAS_ITEM_CTRL_TYPE_POINT, "CanvasItemCtrl:MeasureTool");
+        new SPKnot(desktop, start_tip.c_str(), Linea::CANVAS_ITEM_CTRL_TYPE_POINT, "CanvasItemCtrl:MeasureTool");
     this->knot_start->updateCtrl();
     this->knot_start->moveto(start_p);
     this->knot_start->show();
@@ -546,7 +546,7 @@ MeasureTool::MeasureTool(SPDesktop* desktop)
     auto end_tip = Glib::ustring::compose(_("Measure end, <b>%1+Click</b> for position dialog"),
                                           mod_measure_knot_dialog->get_label());
     this->knot_end =
-        new SPKnot(desktop, end_tip.c_str(), Inkscape::CANVAS_ITEM_CTRL_TYPE_POINT, "CanvasItemCtrl:MeasureTool");
+        new SPKnot(desktop, end_tip.c_str(), Linea::CANVAS_ITEM_CTRL_TYPE_POINT, "CanvasItemCtrl:MeasureTool");
     this->knot_end->updateCtrl();
     this->knot_end->moveto(end_p);
     this->knot_end->show();
@@ -618,9 +618,9 @@ void MeasureTool::knotStartMovedHandler(SPKnot* /*knot*/, const Geom::Point& ppo
     } else if (!mod_move_no_snapping->active(state)) {
         SnapManager& snap_manager = _desktop->getNamedView()->snap_manager;
         snap_manager.setup(_desktop);
-        Inkscape::SnapCandidatePoint scp(point, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+        Linea::SnapCandidatePoint scp(point, Linea::SNAPSOURCE_OTHER_HANDLE);
         scp.addOrigin(this->knot_end->position());
-        Inkscape::SnappedPoint sp = snap_manager.freeSnap(scp);
+        Linea::SnappedPoint sp = snap_manager.freeSnap(scp);
         point = sp.getPoint();
         snap_manager.unSetup();
     }
@@ -638,9 +638,9 @@ void MeasureTool::knotEndMovedHandler(SPKnot* /*knot*/, const Geom::Point& ppoin
     } else if (!mod_move_no_snapping->active(state)) {
         SnapManager& snap_manager = _desktop->getNamedView()->snap_manager;
         snap_manager.setup(_desktop);
-        Inkscape::SnapCandidatePoint scp(point, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+        Linea::SnapCandidatePoint scp(point, Linea::SNAPSOURCE_OTHER_HANDLE);
         scp.addOrigin(this->knot_start->position());
-        Inkscape::SnappedPoint sp = snap_manager.freeSnap(scp);
+        Linea::SnappedPoint sp = snap_manager.freeSnap(scp);
         point = sp.getPoint();
         snap_manager.unSetup();
     }
@@ -665,7 +665,7 @@ static void calculate_intersections(SPDesktop* desktop, SPItem* item, const Geom
     Geom::delete_duplicates(cs[0]);
 
     // Reconstruct and store the points of intersection
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool show_hidden = prefs->getBool("/tools/measure/show_hidden", true);
     for (const auto& m : cs[0]) {
         if (!show_hidden) {
@@ -851,8 +851,8 @@ void MeasureTool::setMarkers() {
 void MeasureTool::setMarker(bool isStart) {
     SPDocument* doc = _desktop->getDocument();
     SPDefs* defs = doc->getDefs();
-    Inkscape::XML::Node* rmarker;
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Node* rmarker;
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
     rmarker = xml_doc->createElement("svg:marker");
     rmarker->setAttribute("id", isStart ? "Arrow2Sstart" : "Arrow2Send");
     rmarker->setAttribute("inkscape:isstock", "true");
@@ -862,9 +862,9 @@ void MeasureTool::setMarker(bool isStart) {
     rmarker->setAttribute("refY", "0.0");
     rmarker->setAttribute("style", "overflow:visible;");
     auto marker = cast<SPItem>(defs->appendChildRepr(rmarker));
-    Inkscape::GC::release(rmarker);
+    Linea::GC::release(rmarker);
     marker->updateRepr();
-    Inkscape::XML::Node* rpath;
+    Linea::XML::Node* rpath;
     rpath = xml_doc->createElement("svg:path");
     rpath->setAttribute("d", "M 8.72,4.03 L -2.21,0.02 L 8.72,-4.00 C 6.97,-1.63 6.98,1.62 8.72,4.03 z");
     rpath->setAttribute("id", isStart ? "Arrow2SstartPath" : "Arrow2SendPath");
@@ -879,7 +879,7 @@ void MeasureTool::setMarker(bool isStart) {
     rpath->setAttribute("transform",
                         isStart ? "scale(0.3) translate(-2.3,0)" : "scale(0.3) rotate(180) translate(-2.3,0)");
     auto path = cast<SPItem>(marker->appendChildRepr(rpath));
-    Inkscape::GC::release(rpath);
+    Linea::GC::release(rpath);
     path->updateRepr();
 }
 
@@ -936,12 +936,12 @@ void MeasureTool::toItem() {
     SPDocument* doc = _desktop->getDocument();
     Geom::Ray ray(start_p, end_p);
     guint32 line_color_primary = 0x0000ff7f;
-    Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
-    Inkscape::XML::Node* rgroup = xml_doc->createElement("svg:g");
+    Linea::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+    Linea::XML::Node* rgroup = xml_doc->createElement("svg:g");
     showCanvasItems(false, true, false, rgroup);
     setLine(start_p, end_p, false, line_color_primary, rgroup);
     auto measure_item = cast<SPItem>(_desktop->layerManager().currentLayer()->appendChildRepr(rgroup));
-    Inkscape::GC::release(rgroup);
+    Linea::GC::release(rgroup);
     measure_item->updateRepr();
     doc->ensureUpToDate();
     DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Convert measure to items"), INKSCAPE_ICON("tool-measure"));
@@ -956,7 +956,7 @@ void MeasureTool::toMarkDimension() {
     setMarkers();
     Geom::Ray ray(start_p, end_p);
     Geom::Point start = start_p + Geom::Point::polar(ray.angle(), 5);
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     // Same units as showCanvasItems: pref is CSS px, applied in doc space, so
     // divide by zoom so the gap matches the overlay at the current zoom.
     dimension_offset = prefs->getDouble("/tools/measure/offset", 40.0) / _desktop->current_zoom();
@@ -973,12 +973,12 @@ void MeasureTool::toMarkDimension() {
 
     Geom::Point middle = Geom::middle_point(start, end);
     double totallengthval = (end_p - start_p).length();
-    totallengthval = Inkscape::Util::Quantity::convert(totallengthval, "px", unit_name);
+    totallengthval = Linea::Util::Quantity::convert(totallengthval, "px", unit_name);
     double scale = prefs->getDouble("/tools/measure/scale", 100.0) / 100.0;
 
     int precision = prefs->getInt("/tools/measure/precision", 2);
     Glib::ustring total =
-        Inkscape::ustring::format_classic(std::fixed, std::setprecision(precision), totallengthval * scale);
+        Linea::ustring::format_classic(std::fixed, std::setprecision(precision), totallengthval * scale);
     total += unit_name;
 
     double textangle = ray.angle();
@@ -1003,7 +1003,7 @@ void MeasureTool::toMarkDimension() {
 
 void MeasureTool::setGuide(Geom::Point origin, double angle, const char* label) {
     SPDocument* doc = _desktop->getDocument();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
     const SPRoot* root = doc->getRoot();
     Geom::Affine affine(Geom::identity());
     if (root) {
@@ -1022,7 +1022,7 @@ void MeasureTool::setGuide(Geom::Point origin, double angle, const char* label) 
 
     origin *= affine;
     // measure angle
-    Inkscape::XML::Node* guide;
+    Linea::XML::Node* guide;
     guide = xml_doc->createElement("sodipodi:guide");
     std::stringstream position;
     position.imbue(std::locale::classic());
@@ -1036,11 +1036,11 @@ void MeasureTool::setGuide(Geom::Point origin, double angle, const char* label) 
     angle_str << unit_vector[Geom::X] << "," << unit_vector[Geom::Y];
     guide->setAttribute("orientation", angle_str.str());
     namedview->appendChild(guide);
-    Inkscape::GC::release(guide);
+    Linea::GC::release(guide);
 }
 
 void MeasureTool::setLine(Geom::Point start_point, Geom::Point end_point, bool markers, guint32 color,
-                          Inkscape::XML::Node* measure_repr) {
+                          Linea::XML::Node* measure_repr) {
     if (!_desktop || !start_p.isFinite() || !end_p.isFinite()) {
         return;
     }
@@ -1055,7 +1055,7 @@ void MeasureTool::setLine(Geom::Point start_point, Geom::Point end_point, bool m
     }
 }
 
-void MeasureTool::setPoint(Geom::Point origin, Inkscape::XML::Node* measure_repr) {
+void MeasureTool::setPoint(Geom::Point origin, Linea::XML::Node* measure_repr) {
     if (!_desktop || !origin.isFinite()) {
         return;
     }
@@ -1075,11 +1075,11 @@ void MeasureTool::setPoint(Geom::Point origin, Inkscape::XML::Node* measure_repr
 }
 
 void MeasureTool::setLabelText(const Glib::ustring& value, Geom::Point pos, double fontsize, Geom::Coord angle,
-                               guint32 background, Inkscape::XML::Node* measure_repr) {
-    Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+                               guint32 background, Linea::XML::Node* measure_repr) {
+    Linea::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
     /* Create <text> */
     pos = _desktop->doc2dt(pos);
-    Inkscape::XML::Node* rtext = xml_doc->createElement("svg:text");
+    Linea::XML::Node* rtext = xml_doc->createElement("svg:text");
     rtext->setAttribute("xml:space", "preserve");
 
     /* Set style */
@@ -1093,7 +1093,7 @@ void MeasureTool::setLabelText(const Glib::ustring& value, Geom::Point pos, doub
     }
 
     /* Create <tspan> */
-    Inkscape::XML::Node* rtspan = xml_doc->createElement("svg:tspan");
+    Linea::XML::Node* rtspan = xml_doc->createElement("svg:tspan");
     rtspan->setAttribute("sodipodi:role", "line");
     SPCSSAttr* css = sp_repr_css_attr_new();
     std::stringstream font_size;
@@ -1123,14 +1123,14 @@ void MeasureTool::setLabelText(const Glib::ustring& value, Geom::Point pos, doub
     rtspan->setAttribute("style", css_str);
     sp_repr_css_attr_unref(css);
     rtext->addChild(rtspan, nullptr);
-    Inkscape::GC::release(rtspan);
+    Linea::GC::release(rtspan);
     /* Create TEXT */
-    Inkscape::XML::Node* rstring = xml_doc->createTextNode(value.c_str());
+    Linea::XML::Node* rstring = xml_doc->createTextNode(value.c_str());
     rtspan->addChild(rstring, nullptr);
-    Inkscape::GC::release(rstring);
+    Linea::GC::release(rstring);
     auto layer = _desktop->layerManager().currentLayer();
     auto text_item = cast<SPText>(layer->appendChildRepr(rtext));
-    Inkscape::GC::release(rtext);
+    Linea::GC::release(rtext);
     text_item->rebuildLayout();
     text_item->updateRepr();
     Geom::OptRect bbox = text_item->geometricBounds();
@@ -1141,11 +1141,11 @@ void MeasureTool::setLabelText(const Glib::ustring& value, Geom::Point pos, doub
     }
     if (measure_repr) {
         /* Create <group> */
-        Inkscape::XML::Node* rgroup = xml_doc->createElement("svg:g");
+        Linea::XML::Node* rgroup = xml_doc->createElement("svg:g");
         /* Create <rect> */
-        Inkscape::XML::Node* rrect = xml_doc->createElement("svg:rect");
+        Linea::XML::Node* rrect = xml_doc->createElement("svg:rect");
         SPCSSAttr* css = sp_repr_css_attr_new();
-        sp_repr_css_set_property_string(css, "fill", Inkscape::Colors::rgba_to_hex(background));
+        sp_repr_css_set_property_string(css, "fill", Linea::Colors::rgba_to_hex(background));
         sp_repr_css_set_property_double(css, "fill-opacity", 0.5);
         sp_repr_css_set_property(css, "stroke-width", "0");
         Glib::ustring css_str;
@@ -1161,12 +1161,12 @@ void MeasureTool::setLabelText(const Glib::ustring& value, Geom::Point pos, doub
         double radius = 0.3 * (std::min(bbox->width() + 6, bbox->height() + 6) / 2);
         rrect->setAttributeSvgDouble("rx", radius);
         rrect->setAttributeSvgDouble("ry", radius);
-        Inkscape::XML::Node* rtextitem = text_item->getRepr();
+        Linea::XML::Node* rtextitem = text_item->getRepr();
         text_item->deleteObject();
         rgroup->addChild(rtextitem, nullptr);
-        Inkscape::GC::release(rtextitem);
+        Linea::GC::release(rtextitem);
         rgroup->addChild(rrect, nullptr);
-        Inkscape::GC::release(rrect);
+        Linea::GC::release(rrect);
         auto text_item_box = cast<SPItem>(layer->appendChildRepr(rgroup));
         Geom::Scale scale = Geom::Scale(_desktop->current_zoom()).inverse();
         if (bbox) {
@@ -1178,10 +1178,10 @@ void MeasureTool::setLabelText(const Glib::ustring& value, Geom::Point pos, doub
         text_item_box->transform *= layer->i2doc_affine().inverse();
         text_item_box->updateRepr();
         text_item_box->doWriteTransform(text_item_box->transform, nullptr, true);
-        Inkscape::XML::Node* rlabel = text_item_box->getRepr();
+        Linea::XML::Node* rlabel = text_item_box->getRepr();
         text_item_box->deleteObject();
         measure_repr->addChild(rlabel, nullptr);
-        Inkscape::GC::release(rlabel);
+        Linea::GC::release(rlabel);
     } else {
         text_item->transform *= Geom::Rotate(angle);
         text_item->transform *= Geom::Translate(pos);
@@ -1199,15 +1199,15 @@ void MeasureTool::reset() {
 
 void MeasureTool::setMeasureCanvasText(bool is_angle, double precision, double amount, double fontsize,
                                        Glib::ustring unit_name, Geom::Point position, guint32 background, bool to_left,
-                                       bool to_item, bool to_phantom, Inkscape::XML::Node* measure_repr,
+                                       bool to_item, bool to_phantom, Linea::XML::Node* measure_repr,
                                        Glib::ustring label) {
-    Glib::ustring measure = Inkscape::ustring::format_classic(std::setprecision(precision), std::fixed, amount);
+    Glib::ustring measure = Linea::ustring::format_classic(std::setprecision(precision), std::fixed, amount);
     measure += " ";
     measure += (is_angle ? "°" : unit_name);
     if (!label.empty()) {
         measure = label + ": " + measure;
     }
-    auto canvas_tooltip = new Inkscape::CanvasItemText(_desktop->getCanvasTemp(), position, measure);
+    auto canvas_tooltip = new Linea::CanvasItemText(_desktop->getCanvasTemp(), position, measure);
     canvas_tooltip->set_fontsize(fontsize);
     canvas_tooltip->set_border(_tooltip_border_size);
     canvas_tooltip->set_fill(MeasureTextColor);
@@ -1240,7 +1240,7 @@ void MeasureTool::setMeasureCanvasItem(Geom::Point position, bool to_item, bool 
     }
 
     auto canvas_item =
-        new Inkscape::CanvasItemCtrl(_desktop->getCanvasTemp(), Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, position);
+        new Linea::CanvasItemCtrl(_desktop->getCanvasTemp(), Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, position);
     canvas_item->lower_to_bottom();
     canvas_item->set_pickable(false);
     canvas_item->set_visible(true);
@@ -1288,7 +1288,7 @@ void MeasureTool::addCanvasItemText(std::vector<CanvasItemPtr<CanvasItem>>& item
 }
 
 void MeasureTool::showInfoBox(Geom::Point cursor, bool into_groups) {
-    using Inkscape::Util::Quantity;
+    using Linea::Util::Quantity;
 
     measure_item.clear();
 
@@ -1489,7 +1489,7 @@ void MeasureTool::rebuildInfoLabels(Geom::Point cursor) {
     add_label(measurement("Width", item_width));
 }
 
-void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom, Inkscape::XML::Node* measure_repr) {
+void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom, Linea::XML::Node* measure_repr) {
     if (!_desktop || !start_p.isFinite() || !end_p.isFinite() || start_p == end_p) {
         return;
     }
@@ -1555,9 +1555,9 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
                 calculate_intersections(_desktop, item, lineseg, *shape->curve(), intersection_times);
             } else {
                 if (is<SPText>(item) || is<SPFlowtext>(item)) {
-                    Inkscape::Text::Layout::iterator iter = te_get_layout(item)->begin();
+                    Linea::Text::Layout::iterator iter = te_get_layout(item)->begin();
                     do {
-                        Inkscape::Text::Layout::iterator iter_next = iter;
+                        Linea::Text::Layout::iterator iter_next = iter;
                         iter_next.nextGlyph(); // iter_next is one glyph ahead from iter
                         if (iter == iter_next) {
                             break;
@@ -1637,7 +1637,7 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
     for (size_t idx = 1; idx < intersections.size(); ++idx) {
         LabelPlacement placement;
         placement.lengthVal = (intersections[idx] - intersections[idx - 1]).length();
-        placement.lengthVal = Inkscape::Util::Quantity::convert(placement.lengthVal, "px", unit_name);
+        placement.lengthVal = Linea::Util::Quantity::convert(placement.lengthVal, "px", unit_name);
         placement.offset = dimension_offset / 2;
         placement.start = _desktop->doc2dt((intersections[idx - 1] + intersections[idx]) / 2);
         placement.end = placement.start - (normal * placement.offset);
@@ -1675,7 +1675,7 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
                 placement.lengthVal = ((intersections[0] + normal * dimension_offset) -
                                        (intersections[intersections.size() - 1] + normal * dimension_offset))
                                           .length();
-                placement.lengthVal = Inkscape::Util::Quantity::convert(placement.lengthVal, "px", unit_name);
+                placement.lengthVal = Linea::Util::Quantity::convert(placement.lengthVal, "px", unit_name);
                 placement.offset = dimension_offset / 2;
                 placement.start =
                     _desktop->doc2dt(((intersections[0] + normal * dimension_offset) +
@@ -1692,8 +1692,8 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
                                               basePointinfo[1], true);
             dYTextPos = calcDeltaLabelTextPos(allPlacements, _desktop, dYmidpos, fontsize, unit_name, maxStrLength,
                                               basePointinfo[2], false);
-            dX = Inkscape::Util::Quantity::convert(dX, "px", unit_name);
-            dY = Inkscape::Util::Quantity::convert(dY, "px", unit_name);
+            dX = Linea::Util::Quantity::convert(dX, "px", unit_name);
+            dY = Linea::Util::Quantity::convert(dY, "px", unit_name);
             double dYscaled = dY * scale;
             int dYstrLen = std::to_string(dYscaled).length();
             if (show_deltas_label) {
@@ -1733,7 +1733,7 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
 
     {
         double totallengthval = (end_p - start_p).length();
-        totallengthval = Inkscape::Util::Quantity::convert(totallengthval, "px", unit_name);
+        totallengthval = Linea::Util::Quantity::convert(totallengthval, "px", unit_name);
         Geom::Point origin = end_p + _desktop->w2d(Geom::Point(3 * fontsize, -fontsize));
         setMeasureCanvasText(false, precision, totallengthval * scale, fontsize, unit_name, origin, MEASURE_LABEL_BG,
                              true, to_item, to_phantom, measure_repr);
@@ -1743,7 +1743,7 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
 
     if (placements.size() > 1) {
         double totallengthval = (intersections[intersections.size() - 1] - intersections[0]).length();
-        totallengthval = Inkscape::Util::Quantity::convert(totallengthval, "px", unit_name);
+        totallengthval = Linea::Util::Quantity::convert(totallengthval, "px", unit_name);
         Geom::Point origin = _desktop->doc2dt((intersections[0] + intersections[intersections.size() - 1]) / 2) +
                              normal * dimension_offset;
         setMeasureCanvasText(false, precision, totallengthval * scale, fontsize, unit_name, origin, MEASURE_BETWEEN_BG,
@@ -1779,7 +1779,7 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
 
     // draw main control line
     {
-        setMeasureCanvasControlLine(start_p, end_p, false, to_phantom, Inkscape::CANVAS_ITEM_PRIMARY, measure_repr);
+        setMeasureCanvasControlLine(start_p, end_p, false, to_phantom, Linea::CANVAS_ITEM_PRIMARY, measure_repr);
         if (showAngle) {
             double length = std::abs((end_p - start_p).length());
             Geom::Point anchorEnd = start_p;
@@ -1788,42 +1788,42 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
                 anchorEnd *= (Geom::Affine(Geom::Translate(-start_p)) * Geom::Affine(Geom::Rotate(baseAngle)) *
                               Geom::Affine(Geom::Translate(start_p)));
             }
-            setMeasureCanvasControlLine(start_p, anchorEnd, to_item, to_phantom, Inkscape::CANVAS_ITEM_SECONDARY,
+            setMeasureCanvasControlLine(start_p, anchorEnd, to_item, to_phantom, Linea::CANVAS_ITEM_SECONDARY,
                                         measure_repr);
             createAngleDisplayCurve(start_p, end_p, angleDisplayPt, angle, to_phantom, measure_repr);
         }
     }
 
     if ((showDeltas) && (!dX_is0) && (!dY_is0)) { // adding delta lines
-        setMeasureCanvasControlLine(start_p, deltasBasePoint, to_item, to_phantom, Inkscape::CANVAS_ITEM_SECONDARY,
+        setMeasureCanvasControlLine(start_p, deltasBasePoint, to_item, to_phantom, Linea::CANVAS_ITEM_SECONDARY,
                                     measure_repr);
-        setMeasureCanvasControlLine(end_p, deltasBasePoint, to_item, to_phantom, Inkscape::CANVAS_ITEM_SECONDARY,
+        setMeasureCanvasControlLine(end_p, deltasBasePoint, to_item, to_phantom, Linea::CANVAS_ITEM_SECONDARY,
                                     measure_repr);
-        setMeasureCanvasControlLine(dXmidpos, dXTextPos, to_item, to_phantom, Inkscape::CANVAS_ITEM_SECONDARY,
+        setMeasureCanvasControlLine(dXmidpos, dXTextPos, to_item, to_phantom, Linea::CANVAS_ITEM_SECONDARY,
                                     measure_repr);
         setMeasureCanvasControlLine(dYmidpos, dYTextPos - Geom::Point((5 * fontsize), 0), to_item, to_phantom,
-                                    Inkscape::CANVAS_ITEM_SECONDARY, measure_repr);
+                                    Linea::CANVAS_ITEM_SECONDARY, measure_repr);
     }
 
     if (placements.size() > 1) {
         setMeasureCanvasControlLine(_desktop->doc2dt(intersections[0]) + normal * dimension_offset,
                                     _desktop->doc2dt(intersections[intersections.size() - 1]) +
                                         normal * dimension_offset,
-                                    to_item, to_phantom, Inkscape::CANVAS_ITEM_PRIMARY, measure_repr);
+                                    to_item, to_phantom, Linea::CANVAS_ITEM_PRIMARY, measure_repr);
 
         setMeasureCanvasControlLine(_desktop->doc2dt(intersections[0]),
                                     _desktop->doc2dt(intersections[0]) + normal * dimension_offset, to_item, to_phantom,
-                                    Inkscape::CANVAS_ITEM_PRIMARY, measure_repr);
+                                    Linea::CANVAS_ITEM_PRIMARY, measure_repr);
 
         setMeasureCanvasControlLine(_desktop->doc2dt(intersections[intersections.size() - 1]),
                                     _desktop->doc2dt(intersections[intersections.size() - 1]) +
                                         normal * dimension_offset,
-                                    to_item, to_phantom, Inkscape::CANVAS_ITEM_PRIMARY, measure_repr);
+                                    to_item, to_phantom, Linea::CANVAS_ITEM_PRIMARY, measure_repr);
     }
 
     // call-out lines
     for (auto& place : placements) {
-        setMeasureCanvasControlLine(place.start, place.end, to_item, to_phantom, Inkscape::CANVAS_ITEM_SECONDARY,
+        setMeasureCanvasControlLine(place.start, place.end, to_item, to_phantom, Linea::CANVAS_ITEM_SECONDARY,
                                     measure_repr);
     }
     /* this is not needed, it does the same thing as the for (auto & place : placements) above ... but now the shortest
@@ -1831,7 +1831,7 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
        didn't want to delete it without giving an explanation. for (size_t idx = 1; idx < intersections.size(); ++idx) {
             Geom::Point measure_text_pos = (intersections[idx - 1] + intersections[idx]) / 2;
             setMeasureCanvasControlLine(_desktop->doc2dt(measure_text_pos), _desktop->doc2dt(measure_text_pos) - (normal
-       * dimension_offset / 2), to_item, to_phantom, Inkscape::CANVAS_ITEM_SECONDARY, measure_repr);
+       * dimension_offset / 2), to_item, to_phantom, Linea::CANVAS_ITEM_SECONDARY, measure_repr);
         }
          */
 }
@@ -1845,13 +1845,13 @@ void MeasureTool::showCanvasItems(bool to_guides, bool to_item, bool to_phantom,
  * @param measure_repr container element.
  */
 void MeasureTool::setMeasureItem(Geom::PathVector pathv, bool is_curve, bool markers, guint32 color,
-                                 Inkscape::XML::Node* measure_repr) {
+                                 Linea::XML::Node* measure_repr) {
     if (!_desktop) {
         return;
     }
     SPDocument* doc = _desktop->getDocument();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-    Inkscape::XML::Node* repr;
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Node* repr;
     repr = xml_doc->createElement("svg:path");
     auto str = sp_svg_write_path(pathv);
     SPCSSAttr* css = sp_repr_css_attr_new();
@@ -1866,7 +1866,7 @@ void MeasureTool::setMeasureItem(Geom::PathVector pathv, bool is_curve, bool mar
     }
     sp_repr_css_set_property(css, "stroke-width", stroke_width.str().c_str());
     sp_repr_css_set_property(css, "fill", "none");
-    sp_repr_css_set_property_string(css, "stroke", color ? Inkscape::Colors::rgba_to_hex(color) : "#ff0000");
+    sp_repr_css_set_property_string(css, "stroke", color ? Linea::Colors::rgba_to_hex(color) : "#ff0000");
     const char* stroke_linecap = is_curve ? "butt" : "square";
     sp_repr_css_set_property(css, "stroke-linecap", stroke_linecap);
     sp_repr_css_set_property(css, "stroke-linejoin", "miter");
@@ -1888,10 +1888,10 @@ void MeasureTool::setMeasureItem(Geom::PathVector pathv, bool is_curve, bool mar
     repr->setAttribute("d", str);
     if (measure_repr) {
         measure_repr->addChild(repr, nullptr);
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
     } else {
         auto item = cast<SPItem>(layer->appendChildRepr(repr));
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
         item->updateRepr();
         _desktop->getSelection()->clear();
         _desktop->getSelection()->add(item);
@@ -1914,7 +1914,7 @@ void MeasureTool::setMeasureItem(Geom::PathVector pathv, bool is_curve, bool mar
  * Measurements that are not visible have not been (re)calculated, so the stored value may be inaccurate.
  */
 void MeasureTool::copyToClipboard() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int precision = prefs->getInt("/tools/measure/precision", 2);
     Glib::ustring unit_name = prefs->getString("/tools/measure/unit");
     Glib::ustring MTSpath = prefs->getString("/tools/measure/MTSpath", ""); // path to the settings
@@ -2065,9 +2065,9 @@ void MeasureTool::copyToClipboard() {
             "\n";
     }
 
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     if (cm->copyString(stringToCopy)) {
-        _desktop->messageStack()->flash(Inkscape::MessageType::INFORMATION_MESSAGE,
+        _desktop->messageStack()->flash(Linea::MessageType::INFORMATION_MESSAGE,
                                         _("The measurements have been copied to the clipboard"));
     }
 }
@@ -2184,4 +2184,4 @@ void MT::ClipboardMeaClass::unsetShapeMeasures() {
     measureIsSet[LengthIDs::SHAPE_Y] = false;
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

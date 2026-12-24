@@ -1,5 +1,5 @@
 
-This directory contains the class Inkscape::UI::View::View and related items.
+This directory contains the class Linea::UI::View::View and related items.
 
 View is an abstract base class for all UI document views. Documents
 can be displayed by more than one window, each having its own view

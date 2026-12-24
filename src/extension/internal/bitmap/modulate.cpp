@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -24,7 +24,7 @@ void Modulate::applyEffect(Magick::Image* image) {
     image->modulate(_brightness, _saturation, hue);
 }
 
-void Modulate::refreshParameters(Inkscape::Extension::Effect* module) {
+void Modulate::refreshParameters(Linea::Extension::Effect* module) {
     _brightness = module->get_param_float("brightness");
     _saturation = module->get_param_float("saturation");
     _hue = module->get_param_float("hue");
@@ -34,7 +34,7 @@ void Modulate::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Modulate::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("HSB Adjust") "</name>\n"
             "<id>org.inkscape.effect.bitmap.modulate</id>\n"
@@ -55,4 +55,4 @@ void Modulate::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

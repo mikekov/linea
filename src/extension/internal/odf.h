@@ -29,9 +29,9 @@ namespace Geom {
 class Affine;
 } // namespace Geom
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-typedef Inkscape::IO::Writer Writer;
+typedef Linea::IO::Writer Writer;
 
 class StyleInfo {
 public:
@@ -193,11 +193,11 @@ public:
  *
  * http://www.w3.org/TR/2004/REC-DOM-Level-3-Core-20040407/idl-definitions.html
  */
-class OdfOutput : public Inkscape::Extension::Implementation::Implementation {
+class OdfOutput : public Linea::Extension::Implementation::Implementation {
 public:
-    bool check(Inkscape::Extension::Extension* module) override;
+    bool check(Linea::Extension::Extension* module) override;
 
-    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const char* filename) override;
+    void save(Linea::Extension::Output* mod, SPDocument* doc, const char* filename) override;
 
     static void init();
 
@@ -228,7 +228,7 @@ private:
     // for renaming image file names
     std::map<Glib::ustring, Glib::ustring> imageTable;
 
-    void preprocess(ZipFile& zf, SPDocument* doc, Inkscape::XML::Node* node);
+    void preprocess(ZipFile& zf, SPDocument* doc, Linea::XML::Node* node);
 
     bool writeManifest(ZipFile& zf);
 
@@ -250,11 +250,11 @@ private:
 
     bool writeContentFooter(Writer& outs);
 
-    bool writeTree(Writer& couts, Writer& souts, SPDocument* doc, Inkscape::XML::Node* node);
+    bool writeTree(Writer& couts, Writer& souts, SPDocument* doc, Linea::XML::Node* node);
 
     bool writeContent(ZipFile& zf, SPDocument* doc);
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* EXTENSION_INTERNAL_ODG_OUT_H */

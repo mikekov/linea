@@ -45,7 +45,7 @@ SPMeshGradient::~SPMeshGradient() {
 #endif
 }
 
-void SPMeshGradient::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPMeshGradient::build(SPDocument* document, Linea::XML::Node* repr) {
 #ifdef OBJECT_TRACE
     objectTrace("SPMeshGradient::build");
 #endif
@@ -117,7 +117,7 @@ void SPMeshGradient::set(SPAttr key, const gchar* value) {
 /**
  * Write mesh gradient attributes to associated repr.
  */
-Inkscape::XML::Node* SPMeshGradient::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPMeshGradient::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
 #ifdef OBJECT_TRACE
     objectTrace("SPMeshGradient::write", false);
 #endif

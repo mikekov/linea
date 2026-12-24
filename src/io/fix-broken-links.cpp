@@ -26,7 +26,7 @@
 #include "xml/href-attribute-helper.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 
 #ifdef _WIN32
 constexpr bool platform_windows = true;
@@ -50,8 +50,8 @@ std::string optimizePath(const std::string& path, const std::string& base, unsig
 
     if (!path.empty() && Glib::path_is_absolute(path)) {
         // Whack the parts into pieces
-        std::vector<std::string> parts = Inkscape::IO::split_path(path).allocate_strings();
-        std::vector<std::string> baseParts = Inkscape::IO::split_path(base).allocate_strings();
+        std::vector<std::string> parts = Linea::IO::split_path(path).allocate_strings();
+        std::vector<std::string> baseParts = Linea::IO::split_path(base).allocate_strings();
 
         if (!parts.empty() && !baseParts.empty() && (parts[0] == baseParts[0])) {
             // Both paths have the same root. We can proceed.
@@ -165,9 +165,9 @@ static std::vector<Glib::ustring> findBrokenLinks(SPDocument* doc) {
     if (doc) {
         std::vector<SPObject*> images = doc->getResourceList("image");
         for (auto image : images) {
-            Inkscape::XML::Node* ir = image->getRepr();
+            Linea::XML::Node* ir = image->getRepr();
 
-            const gchar* href = Inkscape::getHrefAttribute(*ir).second;
+            const gchar* href = Linea::getHrefAttribute(*ir).second;
             if (href && (uniques.find(href) == uniques.end())) {
                 std::string filename;
                 if (extractFilepath(href, filename)) {
@@ -298,9 +298,9 @@ bool fixBrokenLinks(SPDocument* doc) {
 
         std::vector<SPObject*> images = doc->getResourceList("image");
         for (auto image : images) {
-            Inkscape::XML::Node* ir = image->getRepr();
+            Linea::XML::Node* ir = image->getRepr();
 
-            auto [href_key, href] = Inkscape::getHrefAttribute(*ir);
+            auto [href_key, href] = Linea::getHrefAttribute(*ir);
             if (href) {
                 // TODO debug g_message("                  consider [%s]", href);
 
@@ -334,8 +334,8 @@ static bool searchUpwards(const std::string& base, const std::string& subpath, s
     bool exists = false;
     // TODO debug g_message("............");
 
-    std::vector<std::string> parts = Inkscape::IO::split_path(subpath).allocate_strings();
-    std::vector<std::string> baseParts = Inkscape::IO::split_path(base).allocate_strings();
+    std::vector<std::string> parts = Linea::IO::split_path(subpath).allocate_strings();
+    std::vector<std::string> baseParts = Linea::IO::split_path(base).allocate_strings();
 
     while (!exists && !baseParts.empty()) {
         std::vector<std::string> current;
@@ -359,4 +359,4 @@ static bool searchUpwards(const std::string& base, const std::string& subpath, s
     return exists;
 }
 
-} // namespace Inkscape
+} // namespace Linea

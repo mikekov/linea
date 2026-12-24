@@ -30,16 +30,16 @@
 #include "ui/widget/events/canvas-event.h"
 #include "util/units.h"
 
-namespace Inkscape::UI::View {
+namespace Linea::UI::View {
 
 SVGViewWidget::SVGViewWidget(SPDocument* document) {
-    _canvas = std::make_unique<Inkscape::UI::Widget::Canvas>();
+    _canvas = std::make_unique<Linea::UI::Widget::Canvas>();
 
     _canvas->set_expand(true);
     set_expand(false);
     set_child(*_canvas);
 
-    _drawing = new Inkscape::CanvasItemDrawing(_canvas->get_canvas_item_root());
+    _drawing = new Linea::CanvasItemDrawing(_canvas->get_canvas_item_root());
     _canvas->set_drawing(_drawing->get_drawing());
     _drawing->connect_drawing_event(sigc::mem_fun(*this, &SVGViewWidget::event));
     _drawing->setCursorTolerance(0);
@@ -181,4 +181,4 @@ void SVGViewWidget::doRescale() {
     }
 }
 
-} // namespace Inkscape::UI::View
+} // namespace Linea::UI::View

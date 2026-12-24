@@ -7,23 +7,23 @@
 
 namespace Linea {
 
-Swatch::Swatch(Inkscape::Css::CustomCSSProperty property, Inkscape::Colors::Color color)
+Swatch::Swatch(Linea::Css::CustomCSSProperty property, Linea::Colors::Color color)
     : _property(std::move(property))
     , _color(std::move(color)) {}
 
 std::string Swatch::tryRename(std::string name) {
-    const auto newName = Inkscape::Css::normalize_custom_property_name(name);
+    const auto newName = Linea::Css::normalize_custom_property_name(name);
     if (!newName) {
         return {};
     }
     return *newName;
 }
 
-std::vector<Swatch> swatches_from_properties(const std::vector<Inkscape::Css::CustomCSSProperty>& properties,
+std::vector<Swatch> swatches_from_properties(const std::vector<Linea::Css::CustomCSSProperty>& properties,
                                              bool name_colors) {
     std::vector<Swatch> swatches;
     for (auto& prop : properties) {
-        if (auto color = Inkscape::Colors::Color::parse(prop.value)) {
+        if (auto color = Linea::Colors::Color::parse(prop.value)) {
             if (name_colors) {
                 color->setName(prop.name);
             }

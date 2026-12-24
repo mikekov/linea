@@ -26,7 +26,7 @@ LivePathEffectObject::~LivePathEffectObject() = default;
 /**
  * Virtual build: set livepatheffect attributes from its associated XML node.
  */
-void LivePathEffectObject::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void LivePathEffectObject::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::PATH_EFFECT);
@@ -49,7 +49,7 @@ void LivePathEffectObject::release() {
         this->lpe = nullptr;
     }
 
-    this->effecttype = Inkscape::LivePathEffect::INVALID_LPE;
+    this->effecttype = Linea::LivePathEffect::INVALID_LPE;
 
     SPObject::release();
 }
@@ -68,13 +68,13 @@ void LivePathEffectObject::set(SPAttr key, const gchar* value) {
                 delete this->lpe;
                 this->lpe = nullptr;
             }
-            if (value && Inkscape::LivePathEffect::LPETypeConverter.is_valid_key(value)) {
-                this->effecttype = Inkscape::LivePathEffect::LPETypeConverter.get_id_from_key(value);
-                this->lpe = Inkscape::LivePathEffect::Effect::New(this->effecttype, this);
+            if (value && Linea::LivePathEffect::LPETypeConverter.is_valid_key(value)) {
+                this->effecttype = Linea::LivePathEffect::LPETypeConverter.get_id_from_key(value);
+                this->lpe = Linea::LivePathEffect::Effect::New(this->effecttype, this);
                 this->effecttype_set = true;
                 this->deleted = false;
             } else {
-                this->effecttype = Inkscape::LivePathEffect::INVALID_LPE;
+                this->effecttype = Linea::LivePathEffect::INVALID_LPE;
                 this->lpe = nullptr;
                 this->effecttype_set = false;
             }
@@ -89,7 +89,7 @@ void LivePathEffectObject::set(SPAttr key, const gchar* value) {
 /**
  * Virtual write: write object attributes to repr.
  */
-Inkscape::XML::Node* LivePathEffectObject::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+Linea::XML::Node* LivePathEffectObject::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                                  guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("inkscape:path-effect");
@@ -97,7 +97,7 @@ Inkscape::XML::Node* LivePathEffectObject::write(Inkscape::XML::Document* xml_do
 
     if ((flags & SP_OBJECT_WRITE_ALL) || this->lpe) {
         repr->setAttributeOrRemoveIfEmpty("effect",
-                                          Inkscape::LivePathEffect::LPETypeConverter.get_key(this->effecttype));
+                                          Linea::LivePathEffect::LPETypeConverter.get_key(this->effecttype));
 
         this->lpe->writeParamsToSVG();
     }
@@ -116,8 +116,8 @@ bool LivePathEffectObject::is_similar(LivePathEffectObject* that) {
         if (!thisid || !thatid || strcmp(thisid, thatid) != 0) {
             return false;
         }
-        Inkscape::LivePathEffect::Effect* thislpe = this->get_lpe();
-        Inkscape::LivePathEffect::Effect* thatlpe = that->get_lpe();
+        Linea::LivePathEffect::Effect* thislpe = this->get_lpe();
+        Linea::LivePathEffect::Effect* thatlpe = that->get_lpe();
         if (thatlpe && thislpe && thislpe->getName() != thatlpe->getName()) {
             return false;
         }
@@ -135,8 +135,8 @@ void LivePathEffectObject::setOnClipboard() {
         return;
     }
 
-    Inkscape::XML::Node* root = document->getReprRoot();
-    Inkscape::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
+    Linea::XML::Node* root = document->getReprRoot();
+    Linea::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
     _isOnClipboard = clipnode != nullptr;
 }
 
@@ -148,12 +148,12 @@ void LivePathEffectObject::setOnClipboard() {
 LivePathEffectObject* LivePathEffectObject::fork_private_if_necessary(unsigned int nr_of_allowed_users) {
     if (hrefcount > nr_of_allowed_users) {
         SPDocument* doc = this->document;
-        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-        Inkscape::XML::Node* dup_repr = this->getRepr()->duplicate(xml_doc);
+        Linea::XML::Document* xml_doc = doc->getReprDoc();
+        Linea::XML::Node* dup_repr = this->getRepr()->duplicate(xml_doc);
 
         doc->getDefs()->getRepr()->addChild(dup_repr, nullptr);
         auto lpeobj_new = cast<LivePathEffectObject>(doc->getObjectByRepr(dup_repr));
-        Inkscape::GC::release(dup_repr);
+        Linea::GC::release(dup_repr);
         // To regenerate ID
         sp_object_ref(lpeobj_new, nullptr);
         auto id = generate_unique_id();
@@ -165,8 +165,8 @@ LivePathEffectObject* LivePathEffectObject::fork_private_if_necessary(unsigned i
     return this;
 }
 
-void LPENodeObserver::notifyAttributeChanged(Inkscape::XML::Node&, GQuark key_, Inkscape::Util::ptr_shared,
-                                             Inkscape::Util::ptr_shared newval) {
+void LPENodeObserver::notifyAttributeChanged(Linea::XML::Node&, GQuark key_, Linea::Util::ptr_shared,
+                                             Linea::Util::ptr_shared newval) {
 #ifdef LIVEPATHEFFECT_VERBOSE
     g_print("LPENodeObserver::notifyAttributeChanged()\n");
 #endif

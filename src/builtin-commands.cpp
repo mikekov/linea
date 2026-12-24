@@ -140,11 +140,11 @@ void cmdSelect(Interpreter& interp, const ParsedArgs& args, LineaApplication* ap
     }
     const std::string& what = args.str("which");
     if (what == "all") {
-        Inkscape::SelectionHelper::selectAll(desktop);
+        Linea::SelectionHelper::selectAll(desktop);
     } else if (what == "invert") {
-        Inkscape::SelectionHelper::invert(desktop);
+        Linea::SelectionHelper::invert(desktop);
     } else {
-        Inkscape::SelectionHelper::selectNone(desktop);
+        Linea::SelectionHelper::selectNone(desktop);
     }
 }
 
@@ -183,7 +183,7 @@ SPObject* createElement(Interpreter& interp, LineaApplication* app, const char* 
         repr->setAttribute(name, value.c_str());
     }
     SPObject* object = layer->appendChildRepr(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     if (auto item = cast<SPItem>(object)) {
         item->transform = layer->i2doc_affine().inverse();
         if (post) {
@@ -192,12 +192,12 @@ SPObject* createElement(Interpreter& interp, LineaApplication* app, const char* 
         item->updateRepr();
         desktop->getSelection()->set(item);
     }
-    DocumentUndo::done(doc, Inkscape::Util::Internal::ContextString(undoDesc), "");
+    DocumentUndo::done(doc, Linea::Util::Internal::ContextString(undoDesc), "");
     return object;
 }
 
 // The active selection, or nullptr with an error printed.
-Inkscape::Selection* needSelection(Interpreter& interp, const char* cmd, LineaApplication* app) {
+Linea::Selection* needSelection(Interpreter& interp, const char* cmd, LineaApplication* app) {
     SPDesktop* desktop = app->get_active_desktop();
     auto sel = desktop ? desktop->getSelection() : nullptr;
     if (!sel || sel->isEmpty()) {
@@ -333,7 +333,7 @@ void cmdRun(Interpreter& interp, const ParsedArgs& args, LineaApplication* app) 
     }
 
     if (app->scriptEngine().modified() && app->get_active_document()) {
-        Inkscape::DocumentUndo::done(app->get_active_document(), RC_("Undo", "Run script"), "");
+        Linea::DocumentUndo::done(app->get_active_document(), RC_("Undo", "Run script"), "");
     }
 }
 
@@ -426,7 +426,7 @@ void cmdFill(Interpreter& interp, const ParsedArgs& args, LineaApplication* app)
     setPaintCss(css, "fill", args.str("value"));
     sp_desktop_set_style(sel, desktop, css);
     sp_repr_css_attr_unref(css);
-    DocumentUndo::done(desktop->doc(), Inkscape::Util::Internal::ContextString("Fill"), "");
+    DocumentUndo::done(desktop->doc(), Linea::Util::Internal::ContextString("Fill"), "");
 }
 
 void cmdOpacity(Interpreter& interp, const ParsedArgs& args, LineaApplication* app) {
@@ -439,7 +439,7 @@ void cmdOpacity(Interpreter& interp, const ParsedArgs& args, LineaApplication* a
     sp_repr_css_set_property_double(css, "opacity", args.num("value"));
     sp_desktop_set_style(sel, desktop, css);
     sp_repr_css_attr_unref(css);
-    DocumentUndo::done(desktop->doc(), Inkscape::Util::Internal::ContextString("Opacity"), "");
+    DocumentUndo::done(desktop->doc(), Linea::Util::Internal::ContextString("Opacity"), "");
 }
 
 void cmdStroke(Interpreter& interp, const ParsedArgs& args, LineaApplication* app) {
@@ -467,7 +467,7 @@ void cmdStroke(Interpreter& interp, const ParsedArgs& args, LineaApplication* ap
     }
     sp_desktop_set_style(sel, desktop, css);
     sp_repr_css_attr_unref(css);
-    DocumentUndo::done(desktop->doc(), Inkscape::Util::Internal::ContextString("Stroke"), "");
+    DocumentUndo::done(desktop->doc(), Linea::Util::Internal::ContextString("Stroke"), "");
 }
 
 void cmdDuplicate(Interpreter& interp, const ParsedArgs& /*args*/, LineaApplication* app) {

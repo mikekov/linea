@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::GCHeap - heap statistics for libgc heap
+ * Linea::Debug::GCHeap - heap statistics for libgc heap
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -10,13 +10,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_DEBUG_GC_HEAP_H
-#define SEEN_INKSCAPE_DEBUG_GC_HEAP_H
+#ifndef SEEN_LINEA_DEBUG_GC_HEAP_H
+#define SEEN_LINEA_DEBUG_GC_HEAP_H
 
 #include "debug/heap.h"
 #include "inkgc/gc-core.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Debug {
 
 class GCHeap : public Debug::Heap {
@@ -33,6 +33,6 @@ public:
 };
 
 } // namespace Debug
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

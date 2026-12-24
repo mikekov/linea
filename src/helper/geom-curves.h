@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_HELPER_GEOM_CURVES_H
-#define INKSCAPE_HELPER_GEOM_CURVES_H
+#ifndef LINEA_HELPER_GEOM_CURVES_H
+#define LINEA_HELPER_GEOM_CURVES_H
 
 /**
  * @file
@@ -75,4 +75,4 @@ struct CubicFitEnd {
 bool fit_cubic_to_curves(const std::vector<const Geom::Curve*>& input, const CubicFitEnd& start, const CubicFitEnd& end,
                          Geom::Point result[4]);
 
-#endif // INKSCAPE_HELPER_GEOM_CURVES_H
+#endif // LINEA_HELPER_GEOM_CURVES_H

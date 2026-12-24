@@ -26,9 +26,9 @@ namespace Linea::UI {
 
 namespace {
 
-bool isTextOrCommentNode(const Inkscape::XML::Node& node) {
+bool isTextOrCommentNode(const Linea::XML::Node& node) {
     const auto t = node.type();
-    return t == Inkscape::XML::NodeType::TEXT_NODE || t == Inkscape::XML::NodeType::COMMENT_NODE;
+    return t == Linea::XML::NodeType::TEXT_NODE || t == Linea::XML::NodeType::COMMENT_NODE;
 }
 
 Linea::UI::Syntax::SyntaxMode modeForAttribute(const QString& name) {
@@ -46,7 +46,7 @@ Linea::UI::Syntax::SyntaxMode modeForAttribute(const QString& name) {
 
 // Content of a text node under <svg:style> is CSS, under <svg:script> is
 // JavaScript (as in upstream's AttrDialog); everything else is plain text.
-Linea::UI::Syntax::SyntaxMode modeForContent(const Inkscape::XML::Node& node) {
+Linea::UI::Syntax::SyntaxMode modeForContent(const Linea::XML::Node& node) {
     const auto parent = node.parent();
     if (!node.name() || std::strcmp(node.name(), "string") != 0 || !parent || !parent->name()) {
         return Linea::UI::Syntax::SyntaxMode::PlainText;
@@ -302,17 +302,17 @@ void AttributeEditWidget::setMonoFont(bool enabled) {
     _popup->setMonoFont(enabled);
 }
 
-void AttributeEditWidget::setRepr(Inkscape::XML::Node* repr) {
+void AttributeEditWidget::setRepr(Linea::XML::Node* repr) {
     if (repr == _repr) {
         return;
     }
     if (_repr) {
         _repr->removeObserver(*this);
-        Inkscape::GC::release(_repr);
+        Linea::GC::release(_repr);
     }
     _repr = repr;
     if (_repr) {
-        Inkscape::GC::anchor(_repr);
+        Linea::GC::anchor(_repr);
         _repr->addObserver(*this);
     }
 
@@ -484,9 +484,9 @@ bool AttributeEditWidget::eventFilter(QObject* watched, QEvent* event) {
     return QWidget::eventFilter(watched, event);
 }
 
-void AttributeEditWidget::notifyAttributeChanged(Inkscape::XML::Node& /*node*/, GQuark name,
-                                                 Inkscape::Util::ptr_shared /*old_value*/,
-                                                 Inkscape::Util::ptr_shared new_value) {
+void AttributeEditWidget::notifyAttributeChanged(Linea::XML::Node& /*node*/, GQuark name,
+                                                 Linea::Util::ptr_shared /*old_value*/,
+                                                 Linea::Util::ptr_shared new_value) {
     if (_update.pending() || !_repr) {
         return;
     }
@@ -519,9 +519,9 @@ void AttributeEditWidget::notifyAttributeChanged(Inkscape::XML::Node& /*node*/, 
     }
 }
 
-void AttributeEditWidget::notifyContentChanged(Inkscape::XML::Node& /*node*/,
-                                               Inkscape::Util::ptr_shared /*old_content*/,
-                                               Inkscape::Util::ptr_shared new_content) {
+void AttributeEditWidget::notifyContentChanged(Linea::XML::Node& /*node*/,
+                                               Linea::Util::ptr_shared /*old_content*/,
+                                               Linea::Util::ptr_shared new_content) {
     if (!_contentView || !_repr || _update.pending()) {
         return;
     }

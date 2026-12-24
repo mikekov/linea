@@ -17,12 +17,12 @@
 
 #include "snap.h"
 
-Inkscape::LineSnapper::LineSnapper(SnapManager* sm, const Geom::Coord d)
+Linea::LineSnapper::LineSnapper(SnapManager* sm, const Geom::Coord d)
     : Snapper(sm, d) {}
 
-void Inkscape::LineSnapper::freeSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+void Linea::LineSnapper::freeSnap(IntermSnapResults& isr, const Linea::SnapCandidatePoint& p,
                                      const Geom::OptRect& /*bbox_to_snap*/, const std::vector<const SPObject*>* /*it*/,
-                                     std::vector<Inkscape::SnapCandidatePoint>* /*unselected_nodes*/) const {
+                                     std::vector<Linea::SnapCandidatePoint>* /*unselected_nodes*/) const {
     if (!(_snap_enabled && _snapmanager->snapprefs.isSourceSnappable(p.getSourceType()))) {
         return;
     }
@@ -78,7 +78,7 @@ void Inkscape::LineSnapper::freeSnap(IntermSnapResults& isr, const Inkscape::Sna
                 // tangential snap here, that would be redundant
 
                 if (_snapmanager->snapprefs.isTargetSnappable(
-                        Inkscape::SNAPTARGET_PATH_PERPENDICULAR)) { // Find the point that leads to a perpendicular snap
+                        Linea::SNAPTARGET_PATH_PERPENDICULAR)) { // Find the point that leads to a perpendicular snap
                     const Geom::Point origin_proj = Geom::projection(origin, Geom::Line(p1, p2));
                     Geom::Coord dist = Geom::L2(origin_proj - p.getPoint());
                     if (dist < getSnapperTolerance() && (!valid || valid(origin_proj))) {
@@ -91,7 +91,7 @@ void Inkscape::LineSnapper::freeSnap(IntermSnapResults& isr, const Inkscape::Sna
     }
 }
 
-void Inkscape::LineSnapper::constrainedSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+void Linea::LineSnapper::constrainedSnap(IntermSnapResults& isr, const Linea::SnapCandidatePoint& p,
                                             const Geom::OptRect& /*bbox_to_snap*/, const SnapConstraint& c,
                                             const std::vector<const SPObject*>* /*it*/,
                                             std::vector<SnapCandidatePoint>* /*unselected_nodes*/) const
@@ -166,7 +166,7 @@ void Inkscape::LineSnapper::constrainedSnap(IntermSnapResults& isr, const Inksca
 
 // Will only be overridden in the guide-snapper class, because grid lines don't have an origin; the
 // grid-snapper classes will use this default empty method
-void Inkscape::LineSnapper::_addSnappedLinesOrigin(IntermSnapResults& /*isr*/, const Geom::Point& /*origin*/,
+void Linea::LineSnapper::_addSnappedLinesOrigin(IntermSnapResults& /*isr*/, const Geom::Point& /*origin*/,
                                                    const Geom::Coord& /*snapped_distance*/,
                                                    const SnapSourceType& /*source_type*/, long /*source_num*/,
                                                    bool /*constrained_snap*/) const {}

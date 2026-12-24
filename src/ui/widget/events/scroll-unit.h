@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_WIDGET_EVENTS_SCROLL_UNIT_H
-#define INKSCAPE_UI_WIDGET_EVENTS_SCROLL_UNIT_H
+#ifndef LINEA_UI_WIDGET_EVENTS_SCROLL_UNIT_H
+#define LINEA_UI_WIDGET_EVENTS_SCROLL_UNIT_H
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * The units of a scroll delta, mirroring Gdk::ScrollUnit.
  */
 enum class ScrollUnit { WHEEL, SURFACE };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_WIDGET_EVENTS_SCROLL_UNIT_H
+#endif // LINEA_UI_WIDGET_EVENTS_SCROLL_UNIT_H

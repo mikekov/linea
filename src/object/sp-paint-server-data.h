@@ -35,7 +35,7 @@ enum SPGradientUnits { SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX, SP_GRADIENT_UNITS_US
  * copying from SPStop to SPGradientStop.
  */
 struct SPGradientStop {
-    std::optional<Inkscape::Colors::Color> color;
+    std::optional<Linea::Colors::Color> color;
     double offset;
 };
 
@@ -58,7 +58,7 @@ struct SPGradientPatch {
     char pathtype[4];
     bool tensorIsSet[4];
     Geom::Point tensorpoints[4];
-    std::optional<Inkscape::Colors::Color> color[4];
+    std::optional<Linea::Colors::Color> color[4];
 };
 
 /**

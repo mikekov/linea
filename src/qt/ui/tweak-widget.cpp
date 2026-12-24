@@ -17,7 +17,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
+using Linea::Preferences;
 
 TweakWidget::TweakWidget(QWidget* parent)
     : QWidget(parent)

@@ -44,7 +44,7 @@ SPTagUse::~SPTagUse() {
     ref.reset();
 }
 
-void SPTagUse::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPTagUse::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
     readAttr(SPAttr::XLINK_HREF);
 
@@ -82,8 +82,8 @@ void SPTagUse::set(SPAttr key, const char* value) {
 
                     // Now do the attaching, which emits the changed signal.
                     try {
-                        ref->attach(Inkscape::URI(value));
-                    } catch (const Inkscape::BadURIException& e) {
+                        ref->attach(Linea::URI(value));
+                    } catch (const Linea::BadURIException& e) {
                         g_warning("%s", e.what());
                         ref->detach();
                     }
@@ -100,7 +100,7 @@ void SPTagUse::set(SPAttr key, const char* value) {
     }
 }
 
-Inkscape::XML::Node* SPTagUse::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPTagUse::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, unsigned flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("inkscape:tagref");
     }
@@ -109,7 +109,7 @@ Inkscape::XML::Node* SPTagUse::write(Inkscape::XML::Document* xml_doc, Inkscape:
 
     if (ref->getURI()) {
         auto uri_string = ref->getURI()->str();
-        auto href_key = Inkscape::getHrefAttribute(*repr).first;
+        auto href_key = Linea::getHrefAttribute(*repr).first;
         repr->setAttributeOrRemoveIfEmpty(href_key, uri_string);
     }
 
@@ -138,7 +138,7 @@ void SPTagUse::href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/) {
     if (href) {
         SPItem* refobj = ref->getObject();
         if (refobj) {
-            Inkscape::XML::Node* childrepr = refobj->getRepr();
+            Linea::XML::Node* childrepr = refobj->getRepr();
             const std::string typeString = NodeTraits::get_type_string(*childrepr);
             SPObject* child_ = SPFactory::createObject(typeString);
             if (child_) {

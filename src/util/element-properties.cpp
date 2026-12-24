@@ -27,7 +27,7 @@ namespace Linea {
 
 namespace detail {
 
-const LivePathEffectObject* find_lpeffect(SPLPEItem* item, ::Inkscape::LivePathEffect::EffectType etype) {
+const LivePathEffectObject* find_lpeffect(SPLPEItem* item, ::Linea::LivePathEffect::EffectType etype) {
     if (!item) return nullptr;
 
     auto lpe = item->getFirstPathEffectOfType(etype);
@@ -66,7 +66,7 @@ void merge_item_properties(ElementState& props, SPItem* item) {
         // props.rect_rx.merge(rect->getVisibleRx());   maybe?
         props.rect_rx.merge(rect->rx.value);
         props.rect_ry.merge(rect->ry.value);
-        auto lpe = find_lpeffect(rect, Inkscape::LivePathEffect::FILLET_CHAMFER);
+        auto lpe = find_lpeffect(rect, Linea::LivePathEffect::FILLET_CHAMFER);
         props.rect_round_corners.set(rect->rx.value > 0 || rect->ry.value > 0 || lpe);
     } else if (auto ellipse = cast<SPGenericEllipse>(item)) {
         props.count.ellipses++;

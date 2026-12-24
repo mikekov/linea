@@ -38,7 +38,7 @@
 #include "ui/tools/tweak-tool.h"
 #include "ui/tools/zoom-tool.h"
 
-using namespace Inkscape::UI::Tools;
+using namespace Linea::UI::Tools;
 
 namespace ToolFactory {
 

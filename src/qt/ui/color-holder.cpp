@@ -9,7 +9,7 @@
 
 namespace Linea::UI {
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 ColorHolder::ColorHolder(std::shared_ptr<Space::AnySpace> space, bool alpha)
     : _space(std::move(space))

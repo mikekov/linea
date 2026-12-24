@@ -36,17 +36,17 @@ static const double midpt_goldenratio_2 = (goldenratio + 2) / 2;
  *  \return true if the current layer is both unhidden and unlocked, otherwise false.
  */
 
-bool Inkscape::have_viable_layer(SPDesktop* desktop, MessageContext* message) {
+bool Linea::have_viable_layer(SPDesktop* desktop, MessageContext* message) {
     auto layer = desktop->layerManager().currentLayer();
 
     if (!layer || desktop->itemIsHidden(layer)) {
-        message->flash(Inkscape::ERROR_MESSAGE,
+        message->flash(Linea::ERROR_MESSAGE,
                        _("<b>Current layer is hidden</b>. Unhide it to be able to draw on it."));
         return false;
     }
 
     if (layer->isLocked()) {
-        message->flash(Inkscape::ERROR_MESSAGE,
+        message->flash(Linea::ERROR_MESSAGE,
                        _("<b>Current layer is locked</b>. Unlock it to be able to draw on it."));
         return false;
     }
@@ -63,17 +63,17 @@ bool Inkscape::have_viable_layer(SPDesktop* desktop, MessageContext* message) {
  *  \return true if the current layer is both unhidden and unlocked, otherwise false.
  */
 
-bool Inkscape::have_viable_layer(SPDesktop* desktop, MessageStack* message) {
+bool Linea::have_viable_layer(SPDesktop* desktop, MessageStack* message) {
     auto layer = desktop->layerManager().currentLayer();
 
     if (!layer || desktop->itemIsHidden(layer)) {
-        message->flash(Inkscape::WARNING_MESSAGE,
+        message->flash(Linea::WARNING_MESSAGE,
                        _("<b>Current layer is hidden</b>. Unhide it to be able to draw on it."));
         return false;
     }
 
     if (layer->isLocked()) {
-        message->flash(Inkscape::WARNING_MESSAGE,
+        message->flash(Linea::WARNING_MESSAGE,
                        _("<b>Current layer is locked</b>. Unlock it to be able to draw on it."));
         return false;
     }
@@ -81,7 +81,7 @@ bool Inkscape::have_viable_layer(SPDesktop* desktop, MessageStack* message) {
     return true;
 }
 
-Geom::Rect Inkscape::snap_rectangular_box(const SPDesktop* desktop, SPItem* item, const Geom::Point& pt,
+Geom::Rect Linea::snap_rectangular_box(const SPDesktop* desktop, SPItem* item, const Geom::Point& pt,
                                           const Geom::Point& center, int state) {
     desktop->getSnapIndicator()->remove_snaptarget();
     Geom::Point p[2];
@@ -93,7 +93,7 @@ Geom::Rect Inkscape::snap_rectangular_box(const SPDesktop* desktop, SPItem* item
 
     auto& m = desktop->getNamedView()->snap_manager;
     m.setup(desktop, false, item);
-    Inkscape::SnappedPoint snappoint;
+    Linea::SnappedPoint snappoint;
 
     if (confine) {
         /* We are constrained to producing integer-ratio rectangles */
@@ -143,15 +143,15 @@ Geom::Rect Inkscape::snap_rectangular_box(const SPDesktop* desktop, SPItem* item
             /* p[0] is the opposite corner of our box */
             p[0] = center - delta;
 
-            Inkscape::SnappedPoint s[2];
+            Linea::SnappedPoint s[2];
 
             /* Try to snap p[0] (the opposite corner) along the constraint vector */
-            s[0] = m.constrainedSnap(Inkscape::SnapCandidatePoint(p[0], Inkscape::SNAPSOURCE_NODE_HANDLE),
-                                     Inkscape::Snapper::SnapConstraint(p[0] - p[1]));
+            s[0] = m.constrainedSnap(Linea::SnapCandidatePoint(p[0], Linea::SNAPSOURCE_NODE_HANDLE),
+                                     Linea::Snapper::SnapConstraint(p[0] - p[1]));
 
             /* Try to snap p[1] (the dragged corner) along the constraint vector */
-            s[1] = m.constrainedSnap(Inkscape::SnapCandidatePoint(p[1], Inkscape::SNAPSOURCE_NODE_HANDLE),
-                                     Inkscape::Snapper::SnapConstraint(p[1] - p[0]));
+            s[1] = m.constrainedSnap(Linea::SnapCandidatePoint(p[1], Linea::SNAPSOURCE_NODE_HANDLE),
+                                     Linea::Snapper::SnapConstraint(p[1] - p[0]));
 
             /* Choose the best snap and update points accordingly */
             if (s[0].getSnapDistance() < s[1].getSnapDistance()) {
@@ -170,8 +170,8 @@ Geom::Rect Inkscape::snap_rectangular_box(const SPDesktop* desktop, SPItem* item
         } else {
             /* Our origin is the opposite corner.  Snap the drag point along the constraint vector */
             p[0] = center;
-            snappoint = m.constrainedSnap(Inkscape::SnapCandidatePoint(p[1], Inkscape::SNAPSOURCE_NODE_HANDLE),
-                                          Inkscape::Snapper::SnapConstraint(p[1] - p[0]));
+            snappoint = m.constrainedSnap(Linea::SnapCandidatePoint(p[1], Linea::SNAPSOURCE_NODE_HANDLE),
+                                          Linea::Snapper::SnapConstraint(p[1] - p[0]));
             if (snappoint.getSnapped()) {
                 p[1] = snappoint.getPoint();
             }
@@ -184,10 +184,10 @@ Geom::Rect Inkscape::snap_rectangular_box(const SPDesktop* desktop, SPItem* item
         p[1] = pt;
         p[0] = 2 * center - p[1];
 
-        Inkscape::SnappedPoint s[2];
+        Linea::SnappedPoint s[2];
 
-        s[0] = m.freeSnap(Inkscape::SnapCandidatePoint(p[0], Inkscape::SNAPSOURCE_NODE_HANDLE));
-        s[1] = m.freeSnap(Inkscape::SnapCandidatePoint(p[1], Inkscape::SNAPSOURCE_NODE_HANDLE));
+        s[0] = m.freeSnap(Linea::SnapCandidatePoint(p[0], Linea::SNAPSOURCE_NODE_HANDLE));
+        s[1] = m.freeSnap(Linea::SnapCandidatePoint(p[1], Linea::SNAPSOURCE_NODE_HANDLE));
 
         if (s[0].getSnapDistance() < s[1].getSnapDistance()) {
             if (s[0].getSnapped()) {
@@ -207,7 +207,7 @@ Geom::Rect Inkscape::snap_rectangular_box(const SPDesktop* desktop, SPItem* item
         /* There's no constraint on the corner point, so just snap it to anything */
         p[0] = center;
         p[1] = pt;
-        snappoint = m.freeSnap(Inkscape::SnapCandidatePoint(pt, Inkscape::SNAPSOURCE_NODE_HANDLE));
+        snappoint = m.freeSnap(Linea::SnapCandidatePoint(pt, Linea::SNAPSOURCE_NODE_HANDLE));
         if (snappoint.getSnapped()) {
             p[1] = snappoint.getPoint();
         }

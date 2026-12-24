@@ -56,7 +56,7 @@ RecentColorsWidget::RecentColorsWidget(QWidget* parent)
         if (!entry) return;
 
         ColorTileParams params;
-        if (auto color = std::get_if<Inkscape::Colors::Color>(entry)) {
+        if (auto color = std::get_if<Linea::Colors::Color>(entry)) {
             params.color = *color;
         } else if (auto swatch = std::get_if<Linea::Swatch>(entry)) {
             params.color = swatch->color();
@@ -72,7 +72,7 @@ RecentColorsWidget::RecentColorsWidget(QWidget* parent)
         if (!entry) {
             return {};
         }
-        if (auto color = std::get_if<Inkscape::Colors::Color>(entry)) {
+        if (auto color = std::get_if<Linea::Colors::Color>(entry)) {
             return Linea::UI::colorTooltip(*color);
         }
         if (auto swatch = std::get_if<Linea::Swatch>(entry)) {

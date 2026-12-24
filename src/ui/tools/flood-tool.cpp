@@ -45,15 +45,15 @@
 #include "ui/widget/canvas.h" // Canvas area
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-using Inkscape::Display::AssembleARGB32;
-using Inkscape::Display::ExtractARGB32;
-using Inkscape::Display::ExtractRGB32;
+using Linea::Display::AssembleARGB32;
+using Linea::Display::ExtractARGB32;
+using Linea::Display::ExtractRGB32;
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 // Must match PaintBucketChannels enum
 const std::vector<const char*> FloodTool::channel_list = {N_("Visible Colors"), N_("Red"),  N_("Green"),
@@ -348,13 +348,13 @@ static void do_trace(const BitmapCoordsInfo& bci, unsigned char* trace_px, SPDes
     auto results = pte.traceGrayMap(gray_map, progress);
 
     // XML Tree being used here directly while it shouldn't be...."
-    Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+    Linea::XML::Document* xml_doc = desktop->doc()->getReprDoc();
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double offset = prefs->getDouble("/tools/paintbucket/offset", 0.0);
 
     for (auto result : results) {
-        Inkscape::XML::Node* pathRepr = xml_doc->createElement("svg:path");
+        Linea::XML::Node* pathRepr = xml_doc->createElement("svg:path");
         /* Set style */
         desktop->applyCurrentOrToolStyle(pathRepr, "/tools/paintbucket", false);
 
@@ -380,9 +380,9 @@ static void do_trace(const BitmapCoordsInfo& bci, unsigned char* trace_px, SPDes
             if (!str.empty()) {
                 pathRepr->setAttribute("d", str.c_str());
             } else {
-                desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+                desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                                _("<b>Too much inset</b>, the result is empty."));
-                Inkscape::GC::release(pathRepr);
+                Linea::GC::release(pathRepr);
                 return;
             }
         } else {
@@ -407,13 +407,13 @@ static void do_trace(const BitmapCoordsInfo& bci, unsigned char* trace_px, SPDes
                 pathRepr->setAttributeOrRemoveIfEmpty("transform", sp_svg_transform_write(item_t));
             }
 
-            Inkscape::Selection* selection = desktop->getSelection();
+            Linea::Selection* selection = desktop->getSelection();
 
             pathRepr->setPosition(-1);
 
             if (union_with_selection) {
                 desktop->messageStack()->flashF(
-                    Inkscape::WARNING_MESSAGE,
+                    Linea::WARNING_MESSAGE,
                     ngettext("Area filled, path with <b>%d</b> node created and unioned with selection.",
                              "Area filled, path with <b>%d</b> nodes created and unioned with selection.",
                              cast<SPPath>(reprobj)->nodesInPath()),
@@ -421,7 +421,7 @@ static void do_trace(const BitmapCoordsInfo& bci, unsigned char* trace_px, SPDes
                 selection->add(reprobj);
                 selection->pathUnion(true);
             } else {
-                desktop->messageStack()->flashF(Inkscape::WARNING_MESSAGE,
+                desktop->messageStack()->flashF(Linea::WARNING_MESSAGE,
                                                 ngettext("Area filled, path with <b>%d</b> node created.",
                                                          "Area filled, path with <b>%d</b> nodes created.",
                                                          cast<SPPath>(reprobj)->nodesInPath()),
@@ -430,7 +430,7 @@ static void do_trace(const BitmapCoordsInfo& bci, unsigned char* trace_px, SPDes
             }
         }
 
-        Inkscape::GC::release(pathRepr);
+        Linea::GC::release(pathRepr);
     }
 }
 
@@ -714,7 +714,7 @@ static void sp_flood_do_flood_fill(SPDesktop* desktop, const Geom::Point& cursor
 
     const auto bbox = document->getRoot()->visualBounds();
     if (!bbox) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("<b>Area is not bounded</b>, cannot fill."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("<b>Area is not bounded</b>, cannot fill."));
         return;
     }
 
@@ -1011,12 +1011,12 @@ static void sp_flood_do_flood_fill(SPDesktop* desktop, const Geom::Point& cursor
     }
 
     if (aborted) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("<b>Area is not bounded</b>, cannot fill."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("<b>Area is not bounded</b>, cannot fill."));
         return;
     }
 
     if (reached_screen_boundary) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                        _("<b>Only the visible part of the bounded area was filled.</b> If you want to "
                                          "fill all of the area, undo, zoom out, and fill again."));
     }
@@ -1176,4 +1176,4 @@ void FloodTool::set_channels(int channels) {
     prefs->setInt("/tools/paintbucket/channels", channels);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

@@ -34,7 +34,7 @@ SPPolygon::SPPolygon()
 
 SPPolygon::~SPPolygon() = default;
 
-void SPPolygon::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPPolygon::build(SPDocument* document, Linea::XML::Node* repr) {
     SPPolygon* object = this;
 
     SPShape::build(document, repr);
@@ -48,7 +48,7 @@ void SPPolygon::build(SPDocument* document, Inkscape::XML::Node* repr) {
  * Return value: points attribute string.
  */
 static char* sp_svg_write_polygon(const Geom::PathVector& pathv) {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
 
     for (const auto& pit : pathv) {
         for (Geom::Path::const_iterator cit = pit.begin(); cit != pit.end_default(); ++cit) {
@@ -63,7 +63,7 @@ static char* sp_svg_write_polygon(const Geom::PathVector& pathv) {
     return g_strdup(os.str().c_str());
 }
 
-Inkscape::XML::Node* SPPolygon::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPPolygon::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     // Tolerable workaround: we need to update the object's curve before we set points=
     // because it's out of sync when e.g. some extension attrs of the polygon or star are changed in XML editor
     this->set_shape();

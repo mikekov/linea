@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout - text layout engine
+ * Linea::Text::Layout - text layout engine
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -29,11 +29,11 @@
 #include "style-enums.h"
 #include "svg/svg-length.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 class CairoRenderContext;
 }
 
-using Inkscape::Extension::Internal::CairoRenderContext;
+using Linea::Extension::Internal::CairoRenderContext;
 
 class SPStyle;
 class SPObject;
@@ -43,7 +43,7 @@ class Path;
 class FontInstance;
 using PangoFontDescription = struct _PangoFontDescription;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingGroup;
 
 namespace Text {
@@ -1263,9 +1263,9 @@ inline bool Layout::iterator::prevCharacter() {
 }
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea
 
-std::ostream& operator << (std::ostream& out, const Inkscape::Text::Layout::FontMetrics& f);
-std::ostream& operator << (std::ostream& out, const Inkscape::Text::Layout::FontMetrics* f);
+std::ostream& operator << (std::ostream& out, const Linea::Text::Layout::FontMetrics& f);
+std::ostream& operator << (std::ostream& out, const Linea::Text::Layout::FontMetrics* f);
 
 #endif

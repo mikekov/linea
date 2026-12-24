@@ -28,12 +28,12 @@ namespace Linea::UI {
 struct HighlightColorEntry {
     ItemHighlight tag;
     const char* label; // translated at use site
-    Inkscape::Colors::Color light;
-    Inkscape::Colors::Color dark;
+    Linea::Colors::Color light;
+    Linea::Colors::Color dark;
 };
 
 /// Convert an Inkscape color (RGBA convention) to QColor.
-inline QColor toQColor(const Inkscape::Colors::Color& c) {
+inline QColor toQColor(const Linea::Colors::Color& c) {
     return QColor::fromRgba(static_cast<QRgb>(c.toARGB()));
 }
 
@@ -41,12 +41,12 @@ inline QColor toQColor(const Inkscape::Colors::Color& c) {
 const std::vector<HighlightColorEntry>& highlightColorEntries();
 
 /// Concrete color for a semantic highlight in the given color scheme.
-Inkscape::Colors::Color highlightColor(ItemHighlight tag, bool dark);
+Linea::Colors::Color highlightColor(ItemHighlight tag, bool dark);
 
 /// The effective highlight color of @item, resolved for the current color
 /// scheme (inherited through SPItem::highlightColor()). Returns @fallback
 /// when the item has no highlight assigned.
-Inkscape::Colors::Color effectiveHighlightColor(const SPItem* item, const Inkscape::Colors::Color& fallback);
+Linea::Colors::Color effectiveHighlightColor(const SPItem* item, const Linea::Colors::Color& fallback);
 
 /// Finder-style color dot icon for a semantic highlight: a filled circle,
 /// with a checkmark when @current marks the active tag.

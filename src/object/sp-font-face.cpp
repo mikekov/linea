@@ -315,7 +315,7 @@ SPFontFace::SPFontFace()
 
 SPFontFace::~SPFontFace() = default;
 
-void SPFontFace::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFontFace::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::FONT_FAMILY);
@@ -356,7 +356,7 @@ void SPFontFace::build(SPDocument* document, Inkscape::XML::Node* repr) {
 /**
  * Callback for child_added event.
  */
-void SPFontFace::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPFontFace::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObject::child_added(child, ref);
 
     this->parent->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -365,7 +365,7 @@ void SPFontFace::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* re
 /**
  * Callback for remove_child event.
  */
-void SPFontFace::remove_child(Inkscape::XML::Node* child) {
+void SPFontFace::remove_child(Linea::XML::Node* child) {
     SPObject::remove_child(child);
 
     this->parent->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -712,7 +712,7 @@ void SPFontFace::update(SPCtx* ctx, guint flags) {
 
 #define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key).data());
 
-Inkscape::XML::Node* SPFontFace::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPFontFace::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:font-face");
     }

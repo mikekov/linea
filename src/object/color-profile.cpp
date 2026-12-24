@@ -21,7 +21,7 @@
 #include "xml/document.h"
 #include "xml/href-attribute-helper.h"
 
-namespace Inkscape {
+namespace Linea {
 
 ColorProfile::~ColorProfile() = default;
 
@@ -37,7 +37,7 @@ void ColorProfile::release() {
 /**
  * Callback: set attributes from associated repr.
  */
-void ColorProfile::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void ColorProfile::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::XLINK_HREF);
@@ -60,7 +60,7 @@ void ColorProfile::set(SPAttr key, const gchar* value) {
             // Href is the filename or the data of the icc profile itself and is used before local
             if (value) {
                 auto base = document->getDocumentBase();
-                _uri = std::make_unique<Inkscape::URI>(Inkscape::URI::from_href_and_basedir(value, base));
+                _uri = std::make_unique<Linea::URI>(Linea::URI::from_href_and_basedir(value, base));
             } else {
                 _uri.reset();
             }
@@ -101,14 +101,14 @@ void ColorProfile::set(SPAttr key, const gchar* value) {
 /**
  * Callback: write attributes to associated repr.
  */
-Inkscape::XML::Node* ColorProfile::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* ColorProfile::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:color-profile");
     }
 
     if ((flags & SP_OBJECT_WRITE_ALL) || _uri) {
         auto base = document->getDocumentBase();
-        Inkscape::setHrefAttribute(
+        Linea::setHrefAttribute(
             *repr, _uri ? (_uri->str(base ? URI::from_dirname(base).str().c_str() : nullptr).c_str()) : nullptr);
     }
 
@@ -180,12 +180,12 @@ ColorProfile* ColorProfile::createFromProfile(SPDocument* doc, const Colors::CMS
             repr->setAttributeOrRemoveIfEmpty("local", profile.getId());
             break;
         case ColorProfileStorage::HREF_DATA:
-            Inkscape::setHrefAttribute(*repr, "data:application/vnd.iccprofile;base64," + profile.dumpBase64());
+            Linea::setHrefAttribute(*repr, "data:application/vnd.iccprofile;base64," + profile.dumpBase64());
             break;
         case ColorProfileStorage::HREF_FILE: {
-            auto uri = Inkscape::URI::from_native_filename(profile.getPath().c_str());
+            auto uri = Linea::URI::from_native_filename(profile.getPath().c_str());
             auto base = doc->getDocumentBase();
-            Inkscape::setHrefAttribute(*repr, uri.str(base ? URI::from_dirname(base).str().c_str() : nullptr).c_str());
+            Linea::setHrefAttribute(*repr, uri.str(base ? URI::from_dirname(base).str().c_str() : nullptr).c_str());
         } break;
     }
     if (intent) {
@@ -195,4 +195,4 @@ ColorProfile* ColorProfile::createFromProfile(SPDocument* doc, const Colors::CMS
     return cast<ColorProfile>(doc->getDefs()->appendChildRepr(repr));
 }
 
-} // namespace Inkscape
+} // namespace Linea

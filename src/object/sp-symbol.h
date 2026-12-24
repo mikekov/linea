@@ -33,19 +33,19 @@ public:
     ~SPSymbol() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void unSymbol();
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 
     void modified(unsigned int flags) override;
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
 
     std::optional<Geom::PathVector> documentExactBounds() const override;
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
     void print(SPPrintContext* ctx) override;
     Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const override;
     void hide(unsigned int key) override;

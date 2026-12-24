@@ -16,7 +16,7 @@
 
 class SPDesktop;
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
 }
 
@@ -69,15 +69,15 @@ private:
     /// Recollect the selection's colors into _colors, keeping baselines.
     void refreshColors();
     void clearRows();
-    void addColorRow(int row, const Inkscape::RecolorEntry& entry);
-    void applyColor(const Inkscape::PaintKey& key, const Linea::FlatColor& paint);
+    void addColorRow(int row, const Linea::RecolorEntry& entry);
+    void applyColor(const Linea::PaintKey& key, const Linea::FlatColor& paint);
     void resetColors();
     /// Show/hide Reset per whether any color differs from its baseline.
     void updateResetButton();
 
     std::unique_ptr<Ui::RecolorPanel> _ui;
     SPDesktop* _desktop = nullptr;
-    Inkscape::ObjectColorSet _colors;
+    Linea::ObjectColorSet _colors;
     OperationBlocker _update;
     int _openPopups = 0;
     bool _rebuildPending = false;

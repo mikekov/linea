@@ -148,7 +148,7 @@ void WelcomePage::rebuildRecentFiles(QListWidget* list, bool autosave) {
     list->clear();
 
     constexpr int limit = 100; // use some hard limit
-    int max_files = Inkscape::Preferences::get()->getIntLimited("/options/maxrecentdocuments/value", 20, 0, limit);
+    int max_files = Linea::Preferences::get()->getIntLimited("/options/maxrecentdocuments/value", 20, 0, limit);
     if (max_files <= 0) return;
 
     auto recent = Linea::IO::getRecentFiles(max_files, autosave);

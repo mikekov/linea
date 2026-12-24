@@ -26,14 +26,14 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeDisplacementMap::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeDisplacementMap::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::SCALE);
@@ -86,7 +86,7 @@ void SPFeDisplacementMap::set(SPAttr key, const char* value) {
             break;
         }
         case SPAttr::SCALE: {
-            double n_num = value ? Inkscape::Util::read_number(value) : 0.0;
+            double n_num = value ? Linea::Util::read_number(value) : 0.0;
             if (n_num != scale) {
                 scale = n_num;
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -94,7 +94,7 @@ void SPFeDisplacementMap::set(SPAttr key, const char* value) {
             break;
         }
         case SPAttr::IN2: {
-            if (Inkscape::Util::assign(in2_name, value)) {
+            if (Linea::Util::assign(in2_name, value)) {
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
                 invalidate_parent_slots();
             }
@@ -121,13 +121,13 @@ static const char* get_channelselector_name(FilterDisplacementMapChannelSelector
     }
 }
 
-Inkscape::XML::Node* SPFeDisplacementMap::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr,
+Linea::XML::Node* SPFeDisplacementMap::write(Linea::XML::Document* doc, Linea::XML::Node* repr,
                                                 unsigned flags) {
     if (!repr) {
         repr = doc->createElement("svg:feDisplacementMap");
     }
 
-    repr->setAttributeOrRemoveIfEmpty("in2", Inkscape::Util::to_cstr(in2_name));
+    repr->setAttributeOrRemoveIfEmpty("in2", Linea::Util::to_cstr(in2_name));
     repr->setAttributeSvgDouble("scale", scale);
     repr->setAttribute("xChannelSelector", get_channelselector_name(xChannelSelector));
     repr->setAttribute("yChannelSelector", get_channelselector_name(yChannelSelector));
@@ -156,8 +156,8 @@ void SPFeDisplacementMap::resolve_slots(SlotResolver& resolver) {
     SPFilterPrimitive::resolve_slots(resolver);
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDisplacementMap::build_renderer(Inkscape::DrawingItem*) const {
-    auto displacement_map = std::make_unique<Inkscape::Filters::FilterDisplacementMap>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeDisplacementMap::build_renderer(Linea::DrawingItem*) const {
+    auto displacement_map = std::make_unique<Linea::Filters::FilterDisplacementMap>();
     build_renderer_common(displacement_map.get());
 
     displacement_map->set_input(1, in2_slot);

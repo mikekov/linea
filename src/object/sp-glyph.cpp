@@ -35,7 +35,7 @@ SPGlyph::SPGlyph()
     , vert_origin_y(0)
     , vert_adv_y(0) {}
 
-void SPGlyph::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPGlyph::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::UNICODE);
@@ -226,7 +226,7 @@ void SPGlyph::update(SPCtx* ctx, guint flags) {
 
 #define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key).data());
 
-Inkscape::XML::Node* SPGlyph::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPGlyph::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:glyph");
     }

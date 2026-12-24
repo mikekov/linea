@@ -27,15 +27,15 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 
 namespace Filters {
 class FilterPrimitive;
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeBlend::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeBlend::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::MODE);
@@ -100,7 +100,7 @@ void SPFeBlend::set(SPAttr key, const char* value) {
             break;
         }
         case SPAttr::IN2: {
-            if (Inkscape::Util::assign(in2_name, value)) {
+            if (Linea::Util::assign(in2_name, value)) {
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
                 invalidate_parent_slots();
             }
@@ -112,12 +112,12 @@ void SPFeBlend::set(SPAttr key, const char* value) {
     }
 }
 
-Inkscape::XML::Node* SPFeBlend::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPFeBlend::write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = doc->createElement("svg:feBlend");
     }
 
-    repr->setAttributeOrRemoveIfEmpty("in2", Inkscape::Util::to_cstr(in2_name));
+    repr->setAttributeOrRemoveIfEmpty("in2", Linea::Util::to_cstr(in2_name));
 
     const char* mode;
     switch (blend_mode) {
@@ -183,8 +183,8 @@ void SPFeBlend::resolve_slots(SlotResolver& resolver) {
     SPFilterPrimitive::resolve_slots(resolver);
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeBlend::build_renderer(Inkscape::DrawingItem*) const {
-    auto blend = std::make_unique<Inkscape::Filters::FilterBlend>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeBlend::build_renderer(Linea::DrawingItem*) const {
+    auto blend = std::make_unique<Linea::Filters::FilterBlend>();
     build_renderer_common(blend.get());
 
     blend->set_mode(blend_mode);

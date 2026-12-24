@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_BOOL_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_BOOL_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_BOOL_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_BOOL_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
@@ -14,14 +14,14 @@
 
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class BoolParam : public Parameter {
 public:
     BoolParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-              Inkscape::UI::Widget::Registry* wr, Effect* effect, bool default_value = false);
+              Linea::UI::Widget::Registry* wr, Effect* effect, bool default_value = false);
     ~BoolParam() override;
     BoolParam(const BoolParam&) = delete;
     BoolParam& operator = (const BoolParam&) = delete;
@@ -47,6 +47,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -18,7 +18,7 @@
 #include "async/background-task.h"
 #include "async/progress.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 
 namespace Msg {
@@ -107,4 +107,4 @@ private:
 };
 
 } // namespace Async
-} // namespace Inkscape
+} // namespace Linea

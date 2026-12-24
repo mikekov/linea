@@ -36,16 +36,16 @@
 #include "object/uri-references.h"              // for URIReference
 #include "object/uri.h"                         // for URI
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 SPFeImage::SPFeImage()
-    : elemref(std::make_unique<Inkscape::URIReference>(this)) {}
+    : elemref(std::make_unique<Linea::URIReference>(this)) {}
 
 SPFeImage::~SPFeImage() = default;
 
-void SPFeImage::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeImage::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::XLINK_HREF);
@@ -147,13 +147,13 @@ void SPFeImage::try_load_image() {
             return false;
         }
 
-        auto img = Inkscape::Pixbuf::create_from_file(name);
+        auto img = Linea::Pixbuf::create_from_file(name);
         if (!img) {
             return false;
         }
 
         // Rendering code expects cairo format, so ensure this before making pixbuf immutable.
-        img->ensurePixelFormat(Inkscape::Pixbuf::PF_CAIRO);
+        img->ensurePixelFormat(Linea::Pixbuf::PF_CAIRO);
 
         pixbuf.reset(img);
         return true;
@@ -185,8 +185,8 @@ void SPFeImage::reread_href() {
 
     // Set type, elemref, elem and pixbuf.
     try {
-        elemref->attach(Inkscape::URI(href.data()));
-    } catch (const Inkscape::BadURIException&) {
+        elemref->attach(Linea::URI(href.data()));
+    } catch (const Linea::BadURIException&) {
         elemref->detach();
     }
     pixbuf.reset();
@@ -297,7 +297,7 @@ void SPFeImage::create_view(View& v) {
             g_warning("SPFeImage::show: error creating DrawingItem for SVG Element");
         }
     } else if (type == IMAGE) {
-        auto ai = new Inkscape::DrawingImage(v.parent->drawing());
+        auto ai = new Linea::DrawingImage(v.parent->drawing());
         ai->setStyle(style);
         ai->setPixbuf(pixbuf);
         ai->setOrigin(Geom::Point(0, 0));
@@ -307,7 +307,7 @@ void SPFeImage::create_view(View& v) {
     }
 }
 
-void SPFeImage::show(Inkscape::DrawingItem* parent) {
+void SPFeImage::show(Linea::DrawingItem* parent) {
     views.emplace_back();
     auto& v = views.back();
 
@@ -317,7 +317,7 @@ void SPFeImage::show(Inkscape::DrawingItem* parent) {
     create_view(v);
 }
 
-void SPFeImage::hide(Inkscape::DrawingItem* parent) {
+void SPFeImage::hide(Linea::DrawingItem* parent) {
     auto it = std::find_if(views.begin(), views.end(), [parent](auto& v) { return v.parent == parent; });
     assert(it != views.end());
     auto& v = *it;
@@ -336,8 +336,8 @@ bool SPFeImage::valid_for(const SPObject* obj) const {
     return obj && cast<SPItem>(obj) != elem;
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeImage::build_renderer(Inkscape::DrawingItem* parent) const {
-    Inkscape::DrawingItem* child = nullptr;
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeImage::build_renderer(Linea::DrawingItem* parent) const {
+    Linea::DrawingItem* child = nullptr;
 
     if (type != NONE) {
         auto it = std::find_if(views.begin(), views.end(), [parent](auto& v) { return v.parent == parent; });
@@ -345,7 +345,7 @@ std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeImage::build_renderer(In
         child = it->child;
     }
 
-    auto image = std::make_unique<Inkscape::Filters::FilterImage>();
+    auto image = std::make_unique<Linea::Filters::FilterImage>();
     build_renderer_common(image.get());
 
     image->item = child;

@@ -19,13 +19,13 @@
 #include "io/resource.h"
 #include "libnrtype/font-lister.h"
 
-using namespace Inkscape::IO::Resource;
+using namespace Linea::IO::Resource;
 
-namespace Inkscape {
+namespace Linea {
 
 // Function to manage the singleton instance.
 FontCollections* FontCollections::get() {
-    static FontCollections* s_instance = new Inkscape::FontCollections();
+    static FontCollections* s_instance = new Linea::FontCollections();
     return s_instance;
 }
 
@@ -52,9 +52,9 @@ void FontCollections::init() {
     std::vector<const char*> allowed_system_ext = {"log"};
     std::vector<std::string> user_files = {};
     std::vector<std::string> system_files = {};
-    Inkscape::IO::Resource::get_filenames_from_path(user_files, directory, allowed_user_ext,
+    Linea::IO::Resource::get_filenames_from_path(user_files, directory, allowed_user_ext,
                                                     (std::vector<const char*>){});
-    Inkscape::IO::Resource::get_filenames_from_path(system_files, directory, allowed_system_ext,
+    Linea::IO::Resource::get_filenames_from_path(system_files, directory, allowed_system_ext,
                                                     (std::vector<const char*>){});
 
     // Step 3: Recursively read the contents of the files,
@@ -118,7 +118,7 @@ void FontCollections::_read(const std::string& file, const bool is_system) {
 
         // Now read all the fonts stored in this file.
         std::set<Glib::ustring> fonts;
-        Inkscape::FontLister* font_lister = Inkscape::FontLister::get_instance();
+        Linea::FontLister* font_lister = Linea::FontLister::get_instance();
 
         while (getline(input_file, line)) {
             // Get rid of unwanted characters from the left and right.
@@ -255,7 +255,7 @@ void FontCollections::remove_collection(const Glib::ustring& collection_name) {
         _selected_collections.erase(it1);
 
         // Update the font list accordingly.
-        Inkscape::FontLister::get_instance()->apply_collections(_selected_collections);
+        Linea::FontLister::get_instance()->apply_collections(_selected_collections);
 
         // Let the world know.
         selection_update_signal.emit();
@@ -345,7 +345,7 @@ void FontCollections::add_font(const Glib::ustring& collection_name, const Glib:
         if (it != _selected_collections.end()) {
             // No need to send the update signal as the font list will be changed
             // here only. No other widget is required to take any action.
-            Inkscape::FontLister::get_instance()->apply_collections(_selected_collections);
+            Linea::FontLister::get_instance()->apply_collections(_selected_collections);
         }
     }
 
@@ -377,7 +377,7 @@ void FontCollections::remove_font(const Glib::ustring& collection_name, const Gl
         if (it != _selected_collections.end()) {
             // No need to send the update signal as the font list will be changed
             // here only. No other widget is required to take any action.
-            Inkscape::FontLister::get_instance()->apply_collections(_selected_collections);
+            Linea::FontLister::get_instance()->apply_collections(_selected_collections);
         }
     }
 
@@ -396,7 +396,7 @@ void FontCollections::update_selected_collections(const Glib::ustring& collectio
     }
 
     // Re-generate the font list.
-    Inkscape::FontLister::get_instance()->apply_collections(_selected_collections);
+    Linea::FontLister::get_instance()->apply_collections(_selected_collections);
 
     // Emit the selection update signal.
     selection_update_signal.emit();
@@ -545,4 +545,4 @@ const std::set<Glib::ustring>& FontCollections::get_selected_collections() const
     return _selected_collections;
 }
 
-} // namespace Inkscape
+} // namespace Linea

@@ -16,8 +16,8 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
-using Inkscape::UI::Tools::MeasureTool;
+using Linea::Preferences;
+using Linea::UI::Tools::MeasureTool;
 
 namespace {
 const char* const SETTINGS_PATH = "/tools/measure/options";
@@ -26,7 +26,7 @@ const char* const SETTINGS_PATH = "/tools/measure/options";
 MeasureOptions::MeasureOptions(QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::MeasureOptions>())
-    , _unitTracker(std::make_unique<UnitTracker>(Inkscape::Util::UNIT_TYPE_LINEAR, this)) {
+    , _unitTracker(std::make_unique<UnitTracker>(Linea::Util::UNIT_TYPE_LINEAR, this)) {
     _ui->setupUi(this);
 
     auto prefs = Preferences::get();
@@ -61,7 +61,7 @@ MeasureOptions::MeasureOptions(QWidget* parent)
     });
 
     _unitTracker->attachCombo(_ui->unitCombo);
-    connect(_unitTracker.get(), &UnitTracker::unitChanged, this, [this](const Inkscape::Util::Unit* unit) {
+    connect(_unitTracker.get(), &UnitTracker::unitChanged, this, [this](const Linea::Util::Unit* unit) {
         if (!unit) {
             return;
         }

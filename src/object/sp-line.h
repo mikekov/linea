@@ -29,8 +29,8 @@ public:
     SVGLength x2;
     SVGLength y2;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
 

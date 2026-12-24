@@ -28,7 +28,7 @@ class ColorPickerPanel;
 QT_END_NAMESPACE
 
 class SPDesktop;
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 class DropperTool;
 }
 namespace Linea {
@@ -46,23 +46,23 @@ class ColorPage;
 class ColorPickerPanel : public QWidget {
     Q_OBJECT
 public:
-    static std::unique_ptr<ColorPickerPanel> create(Inkscape::Colors::Space::Type space, bool show_plate,
+    static std::unique_ptr<ColorPickerPanel> create(Linea::Colors::Space::Type space, bool show_plate,
                                                     std::shared_ptr<ColorHolder> color, QWidget* parent = nullptr);
 
     ~ColorPickerPanel() override;
 
     void setDesktop(SPDesktop* desktop);
-    void setColor(const Inkscape::Colors::Color& color);
+    void setColor(const Linea::Colors::Color& color);
     // optional title shown above the picker; hidden while empty
     void setTitle(const QString& title);
     // enable/disable pick-from-canvas dropper on the swatch
     void setDropperVisible(bool show);
     // request color type/space change
-    void setPickerType(Inkscape::Colors::Space::Type type);
+    void setPickerType(Linea::Colors::Space::Type type);
     // request color plate visibility; the plate's shape comes from the space
     void setPlateVisible(bool show);
     bool isPlateVisible() const { return _showPlate; }
-    Inkscape::Colors::Space::Type spaceType() const { return _spaceType; }
+    Linea::Colors::Space::Type spaceType() const { return _spaceType; }
     // enable/disable recent colors widget
     void showRecentColors(bool show);
     // enable/disable document swatches widget
@@ -73,7 +73,7 @@ public:
     // apply as a var() reference
     sigc::signal<void(const FlatColor&)>& flatColorClicked();
 
-    sigc::signal<void(Inkscape::Colors::Space::Type)>& colorSpaceChanged();
+    sigc::signal<void(Linea::Colors::Space::Type)>& colorSpaceChanged();
     // emitted after setPlateVisible toggles the plate; lets hosts persist visibility
     sigc::signal<void(bool)>& plateVisibilityChanged();
 
@@ -81,13 +81,13 @@ Q_SIGNALS:
     void colorSpaceChangedQt(int spaceType);
 
 private:
-    explicit ColorPickerPanel(Inkscape::Colors::Space::Type space, bool show_plate, std::shared_ptr<ColorHolder> color,
+    explicit ColorPickerPanel(Linea::Colors::Space::Type space, bool show_plate, std::shared_ptr<ColorHolder> color,
                               QWidget* parent);
 
     void buildBottomBar();
-    void createColorPage(Inkscape::Colors::Space::Type type, ColorPlateType plateType);
+    void createColorPage(Linea::Colors::Space::Type type, ColorPlateType plateType);
     void removeWidgets();
-    void switchPage(Inkscape::Colors::Space::Type space, bool show_plate);
+    void switchPage(Linea::Colors::Space::Type space, bool show_plate);
     void syncPlateToggle();
     void updateColor();
     void bindStrips();
@@ -105,7 +105,7 @@ private:
     // UI from .ui file
     std::unique_ptr<Ui::ColorPickerPanel> _ui;
 
-    Inkscape::Colors::Space::Type _spaceType = Inkscape::Colors::Space::Type::NONE;
+    Linea::Colors::Space::Type _spaceType = Linea::Colors::Space::Type::NONE;
     bool _showPlate = false;
     std::shared_ptr<ColorHolder> _colorSet;
     SPDesktop* _desktop = nullptr;
@@ -128,9 +128,9 @@ private:
     bool _showRecent = false;
     bool _showSwatches = false;
     bool _dropper = true;
-    Inkscape::UI::Tools::DropperTool* _pickTool = nullptr; // valid only while _colorPicking is connected
+    Linea::UI::Tools::DropperTool* _pickTool = nullptr; // valid only while _colorPicking is connected
     sigc::signal<void(const FlatColor&)> _flatColorClicked;
-    sigc::signal<void(Inkscape::Colors::Space::Type)> _colorSpaceChanged;
+    sigc::signal<void(Linea::Colors::Space::Type)> _colorSpaceChanged;
     sigc::signal<void(bool)> _plateVisibilityChanged;
 };
 

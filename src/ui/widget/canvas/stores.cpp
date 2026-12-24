@@ -17,7 +17,7 @@
 #include "prefs.h"
 #include "util.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 namespace {
 
@@ -359,4 +359,4 @@ auto Stores::finished_draw(const Fragment& view) -> Action {
     return Action::None;
 }
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

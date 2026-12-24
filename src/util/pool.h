@@ -3,8 +3,8 @@
  * Block allocator optimised for many allocations that are freed all at once.
  */
 
-#ifndef INKSCAPE_UTIL_POOL_H
-#define INKSCAPE_UTIL_POOL_H
+#ifndef LINEA_UTIL_POOL_H
+#define LINEA_UTIL_POOL_H
 
 #include <algorithm>
 #include <cstddef>
@@ -12,7 +12,7 @@
 #include <utility>
 #include <vector>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /**
  * A Pool is a block allocator with the following characteristics:
@@ -58,6 +58,6 @@ private:
     void resetblock() noexcept;
 };
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_POOL_H
+#endif // LINEA_UTIL_POOL_H

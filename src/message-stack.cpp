@@ -15,7 +15,7 @@
 #include <cstring>
 #include <glib.h>
 
-namespace Inkscape {
+namespace Linea {
 
 MessageStack::MessageStack()
     : _messages(nullptr)
@@ -150,4 +150,4 @@ gboolean MessageStack::_timeout(gpointer data) {
     return FALSE;
 }
 
-} // namespace Inkscape
+} // namespace Linea

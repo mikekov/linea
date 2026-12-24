@@ -73,19 +73,19 @@ gchar* SPSwitch::description() const {
     return g_strdup_printf(ngettext("of <b>%d</b> object", "of <b>%d</b> objects", len), len);
 }
 
-void SPSwitch::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPSwitch::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPGroup::child_added(child, ref);
 
     this->_reevaluate(true);
 }
 
-void SPSwitch::remove_child(Inkscape::XML::Node* child) {
+void SPSwitch::remove_child(Linea::XML::Node* child) {
     SPGroup::remove_child(child);
 
     this->_reevaluate();
 }
 
-void SPSwitch::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref, Inkscape::XML::Node* new_ref) {
+void SPSwitch::order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref, Linea::XML::Node* new_ref) {
     SPGroup::order_changed(child, old_ref, new_ref);
 
     this->_reevaluate();
@@ -127,7 +127,7 @@ void SPSwitch::_releaseLastItem(SPObject* obj) {
     this->_cached_item = nullptr;
 }
 
-void SPSwitch::_showChildren(Inkscape::Drawing& drawing, Inkscape::DrawingItem* ai, unsigned int key,
+void SPSwitch::_showChildren(Linea::Drawing& drawing, Linea::DrawingItem* ai, unsigned int key,
                              unsigned int flags) {
     SPObject* evaluated_child = this->_evaluateFirst();
 
@@ -139,7 +139,7 @@ void SPSwitch::_showChildren(Inkscape::Drawing& drawing, Inkscape::DrawingItem* 
         if (is<SPItem>(o)) {
             auto child = cast<SPItem>(o);
             child->setEvaluated(o == evaluated_child);
-            Inkscape::DrawingItem* ac = child->invoke_show(drawing, key, flags);
+            Linea::DrawingItem* ac = child->invoke_show(drawing, key, flags);
 
             if (ac) {
                 ai->appendChild(ac);

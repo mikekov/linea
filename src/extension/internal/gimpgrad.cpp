@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** \file
- * Inkscape::Extension::Internal::GimpGrad implementation
+ * Linea::Extension::Internal::GimpGrad implementation
  */
 
 /*
@@ -25,15 +25,15 @@
 #include "strneq.h"
 #include "svg/css-ostringstream.h"
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-bool GimpGrad::load(Inkscape::Extension::Extension*) {
+bool GimpGrad::load(Linea::Extension::Extension*) {
     return true;
 }
 
-void GimpGrad::unload(Inkscape::Extension::Extension*) {
+void GimpGrad::unload(Linea::Extension::Extension*) {
     return;
 }
 
@@ -107,9 +107,9 @@ static Glib::ustring stop_svg(const Color& in_color, const double location) {
     document using the \c sp_document_from_mem.  That is then returned
     to Inkscape.
 */
-std::unique_ptr<SPDocument> GimpGrad::open(Inkscape::Extension::Input*, const char* filename, bool) {
-    Inkscape::IO::dump_fopen_call(filename, "I");
-    FILE* gradient = Inkscape::IO::fopen_utf8name(filename, "r");
+std::unique_ptr<SPDocument> GimpGrad::open(Linea::Extension::Input*, const char* filename, bool) {
+    Linea::IO::dump_fopen_call(filename, "I");
+    FILE* gradient = Linea::IO::fopen_utf8name(filename, "r");
     if (gradient == nullptr) {
         return nullptr;
     }
@@ -243,7 +243,7 @@ error:
 
 void GimpGrad::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("GIMP Gradients") "</name>\n"
             "<id>org.inkscape.input.gimpgrad</id>\n"
@@ -258,4 +258,4 @@ void GimpGrad::init() {
     return;
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

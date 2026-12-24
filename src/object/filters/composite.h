@@ -40,12 +40,12 @@ public:
     std::array<double, 4> get_arithmetic_coefficients() const { return {k1, k2, k3, k4}; }
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, guint flags) override;
 
     void resolve_slots(SlotResolver&) override;
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 
 private:
     FeCompositeOperator composite_operator = COMPOSITE_DEFAULT;
@@ -55,7 +55,7 @@ private:
     double k4 = 0.0;
 
     std::optional<std::string> in2_name;
-    int in2_slot = Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
+    int in2_slot = Linea::Filters::NR_FILTER_SLOT_NOT_SET;
 };
 
 #endif // SP_FECOMPOSITE_H_SEEN

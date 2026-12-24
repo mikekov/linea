@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_DISPLAY_DRAWING_CONTEXT_H
-#define SEEN_INKSCAPE_DISPLAY_DRAWING_CONTEXT_H
+#ifndef SEEN_LINEA_DISPLAY_DRAWING_CONTEXT_H
+#define SEEN_LINEA_DISPLAY_DRAWING_CONTEXT_H
 
 #include <span>
 #include <boost/noncopyable.hpp>
@@ -21,7 +21,7 @@
 
 typedef unsigned int guint32;
 
-namespace Inkscape {
+namespace Linea {
 namespace Colors {
 class Color;
 }
@@ -143,6 +143,6 @@ private:
     friend class DrawingSurface;
 };
 
-} // end namespace Inkscape
+} // end namespace Linea
 
-#endif // !SEEN_INKSCAPE_DISPLAY_DRAWING_ITEM_H
+#endif // !SEEN_LINEA_DISPLAY_DRAWING_ITEM_H

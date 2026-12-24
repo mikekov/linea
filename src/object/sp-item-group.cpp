@@ -47,9 +47,9 @@
 #include "svg/svg.h"
 #include "xml/repr.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-static void sp_group_perform_patheffect(SPGroup* group, SPGroup* top_group, Inkscape::LivePathEffect::Effect* lpe,
+static void sp_group_perform_patheffect(SPGroup* group, SPGroup* top_group, Linea::LivePathEffect::Effect* lpe,
                                         bool write);
 
 SPGroup::SPGroup()
@@ -59,7 +59,7 @@ SPGroup::SPGroup()
 
 SPGroup::~SPGroup() = default;
 
-void SPGroup::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPGroup::build(SPDocument* document, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::INKSCAPE_GROUPMODE);
 
     SPLPEItem::build(document, repr);
@@ -73,7 +73,7 @@ void SPGroup::release() {
     SPLPEItem::release();
 }
 
-void SPGroup::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPGroup::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPLPEItem::child_added(child, ref);
 
     SPObject* last_child = this->lastChild();
@@ -118,7 +118,7 @@ void SPGroup::end_adding_children(unsigned count, unsigned position) {
 
 /* fixme: hide (Lauris) */
 
-void SPGroup::remove_child(Inkscape::XML::Node* child) {
+void SPGroup::remove_child(Linea::XML::Node* child) {
     SPLPEItem::remove_child(child);
     if (this->hasPathEffectRecursive()) {
         sp_lpe_item_update_patheffect(this, true, true);
@@ -126,7 +126,7 @@ void SPGroup::remove_child(Inkscape::XML::Node* child) {
     }
 }
 
-void SPGroup::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref, Inkscape::XML::Node* new_ref) {
+void SPGroup::order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref, Linea::XML::Node* new_ref) {
     SPLPEItem::order_changed(child, old_ref, new_ref);
 
     auto item = cast<SPItem>(get_child_by_repr(child));
@@ -173,7 +173,7 @@ void SPGroup::update(SPCtx* ctx, unsigned int flags) {
 
     if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
         for (auto& v : views) {
-            auto group = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+            auto group = cast<Linea::DrawingGroup>(v.drawingitem.get());
             if (parent) {
                 context_style = parent->context_style;
             }
@@ -193,7 +193,7 @@ void SPGroup::modified(guint flags) {
 
     if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
         for (auto& v : views) {
-            auto group = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+            auto group = cast<Linea::DrawingGroup>(v.drawingitem.get());
             group->setStyle(this->style);
         }
     }
@@ -209,9 +209,9 @@ void SPGroup::modified(guint flags) {
     }
 }
 
-Inkscape::XML::Node* SPGroup::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPGroup::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         if (!repr) {
             if (is<SPSwitch>(this)) {
@@ -223,7 +223,7 @@ Inkscape::XML::Node* SPGroup::write(Inkscape::XML::Document* xml_doc, Inkscape::
 
         for (auto& child : children) {
             if (!is<SPTitle>(&child) && !is<SPDesc>(&child)) {
-                Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
+                Linea::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
 
                 if (crepr) {
                     l.push_back(crepr);
@@ -232,7 +232,7 @@ Inkscape::XML::Node* SPGroup::write(Inkscape::XML::Document* xml_doc, Inkscape::
         }
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {
@@ -334,11 +334,11 @@ void SPGroup::set(SPAttr key, const gchar* value) {
     }
 }
 
-Inkscape::DrawingItem* SPGroup::show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) {
+Linea::DrawingItem* SPGroup::show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) {
     // std::cout << "SPGroup::set_visible(true): " << (getId()?getId():"null") << std::endl;
-    Inkscape::DrawingGroup* ai;
+    Linea::DrawingGroup* ai;
 
-    ai = new Inkscape::DrawingGroup(drawing);
+    ai = new Linea::DrawingGroup(drawing);
     ai->setPickChildren(this->effectiveLayerMode(key) == SPGroup::LAYER);
     if (this->parent) {
         this->context_style = this->parent->context_style;
@@ -371,8 +371,8 @@ std::vector<SPItem*> SPGroup::item_list() {
     return ret;
 }
 
-void SPGroup::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                         const Inkscape::SnapPreferences* snapprefs) const {
+void SPGroup::snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                         const Linea::SnapPreferences* snapprefs) const {
     for (auto& o : children) {
         const SPItem* item = cast<SPItem>(&o);
         if (item) {
@@ -419,7 +419,7 @@ static void _ungroup_compensate_source_transform(SPItem* item, const SPItem* con
         source = sp_textpath_get_path_item(textpath);
     } else if ((item_use = cast<SPUse>(item))) {
         source = item_use->get_original();
-    } else if (lpeitemclone && lpeitemclone->hasPathEffectOfType(Inkscape::LivePathEffect::CLONE_ORIGINAL)) {
+    } else if (lpeitemclone && lpeitemclone->hasPathEffectOfType(Linea::LivePathEffect::CLONE_ORIGINAL)) {
         override = true;
     }
 
@@ -535,7 +535,7 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
     SPDocument* doc = group->document;
     SPRoot* root = doc->getRoot();
     SPObject* defs = root->defs;
-    const auto prefs = Inkscape::Preferences::get();
+    const auto prefs = Linea::Preferences::get();
     // TODO handle better ungrouping
     // now is used in clipmask LPE on remove
     prefs->setBool("/options/onungroup", true);
@@ -545,7 +545,7 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
 
     auto pitem = cast<SPItem>(group->parent);
     g_assert(pitem);
-    Inkscape::XML::Node* prepr = pitem->getRepr();
+    Linea::XML::Node* prepr = pitem->getRepr();
 
     if (auto box = cast<SPBox3D>(group)) {
         group = box->convert_to_group();
@@ -558,9 +558,9 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
     SPObject* clip = nullptr;
     SPObject* mask = nullptr;
     if (maskonungroup) {
-        Inkscape::ObjectSet tmp_clip_set(doc);
+        Linea::ObjectSet tmp_clip_set(doc);
         tmp_clip_set.add(group);
-        Inkscape::ObjectSet tmp_mask_set(doc);
+        Linea::ObjectSet tmp_mask_set(doc);
         tmp_mask_set.add(group);
         auto* clip_obj = group->getClipObject();
         auto* mask_obj = group->getMaskObject();
@@ -581,8 +581,8 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
         }
     }
     /* Step 1 - generate lists of children objects */
-    std::vector<Inkscape::XML::Node*> items;
-    std::vector<Inkscape::XML::Node*> objects;
+    std::vector<Linea::XML::Node*> items;
+    std::vector<Linea::XML::Node*> objects;
     const Geom::Affine g = i2anc_affine(group, group->parent);
 
     // Unlink clones of group before modifying any transforms
@@ -594,8 +594,8 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
                 auto lpeitem = cast<SPLPEItem>(citem);
                 if (lpeitem) {
                     for (auto lpe :
-                         lpeitem->getPathEffectsOfType(Inkscape::LivePathEffect::EffectType::CLONE_ORIGINAL)) {
-                        auto clonelpe = dynamic_cast<Inkscape::LivePathEffect::LPECloneOriginal*>(lpe);
+                         lpeitem->getPathEffectsOfType(Linea::LivePathEffect::EffectType::CLONE_ORIGINAL)) {
+                        auto clonelpe = dynamic_cast<Linea::LivePathEffect::LPECloneOriginal*>(lpe);
                         if (clonelpe) {
                             SPObject* linked = clonelpe->linkeditem.getObject();
                             if (linked) {
@@ -654,11 +654,11 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
 
             child.updateRepr();
 
-            Inkscape::XML::Node* nrepr = child.getRepr()->duplicate(prepr->document());
+            Linea::XML::Node* nrepr = child.getRepr()->duplicate(prepr->document());
             items.push_back(nrepr);
 
         } else {
-            Inkscape::XML::Node* nrepr = child.getRepr()->duplicate(prepr->document());
+            Linea::XML::Node* nrepr = child.getRepr()->duplicate(prepr->document());
             objects.push_back(nrepr);
         }
     }
@@ -672,17 +672,17 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
 
     /* Step 3 - add nonitems */
     if (!objects.empty()) {
-        Inkscape::XML::Node* last_def = defs->getRepr()->lastChild();
+        Linea::XML::Node* last_def = defs->getRepr()->lastChild();
         for (auto i = objects.rbegin(); i != objects.rend(); ++i) {
-            Inkscape::XML::Node* repr = *i;
+            Linea::XML::Node* repr = *i;
             if (!sp_repr_is_meta_element(repr)) {
                 defs->getRepr()->addChild(repr, last_def);
             }
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
         }
     }
-    Inkscape::ObjectSet result_mask_set(doc);
-    Inkscape::ObjectSet result_clip_set(doc);
+    Linea::ObjectSet result_mask_set(doc);
+    Linea::ObjectSet result_clip_set(doc);
     Geom::OptRect bbox_clip = Geom::OptRect();
     if (clip) { // if !maskonungroup is always null
         bbox_clip = bbox_on_rect_clip(clip);
@@ -712,7 +712,7 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
             g_assert_not_reached();
         }
 
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
         if (!lpeitem && clip && item) { // if !maskonungroup is always null
             Geom::OptRect bbox_item = item->visualBounds();
             if (bbox_item && !equal_clip(item, clip)) {
@@ -808,7 +808,7 @@ void SPGroup::setLayerDisplayMode(unsigned int dkey, SPGroup::LayerMode mode) {
 void SPGroup::_updateLayerMode(unsigned int display_key) {
     for (auto& v : views) {
         if (!display_key || v.key == display_key) {
-            if (auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get())) {
+            if (auto g = cast<Linea::DrawingGroup>(v.drawingitem.get())) {
                 g->setPickChildren(effectiveLayerMode(v.key) == SPGroup::LAYER);
             }
         }
@@ -959,9 +959,9 @@ gint SPGroup::getItemCount() const {
     return len;
 }
 
-void SPGroup::_showChildren(Inkscape::Drawing& drawing, Inkscape::DrawingItem* ai, unsigned int key,
+void SPGroup::_showChildren(Linea::Drawing& drawing, Linea::DrawingItem* ai, unsigned int key,
                             unsigned int flags) {
-    Inkscape::DrawingItem* ac = nullptr;
+    Linea::DrawingItem* ac = nullptr;
     std::vector<SPObject*> l = this->childList(false, SPObject::ActionShow);
     for (auto o : l) {
         auto child = cast<SPItem>(o);
@@ -1022,7 +1022,7 @@ void SPGroup::update_patheffect(bool write) {
         for (auto& lperef : path_effect_list) {
             LivePathEffectObject* lpeobj = lperef->lpeobject;
             if (lpeobj) {
-                Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+                Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
                 if (lpe && lpe->isVisible()) {
                     lpeobj->get_lpe()->doBeforeEffect_impl(this);
                     sp_group_perform_patheffect(this, this, lpe, write);
@@ -1033,11 +1033,11 @@ void SPGroup::update_patheffect(bool write) {
     }
 }
 
-static void sp_group_perform_patheffect(SPGroup* group, SPGroup* top_group, Inkscape::LivePathEffect::Effect* lpe,
+static void sp_group_perform_patheffect(SPGroup* group, SPGroup* top_group, Linea::LivePathEffect::Effect* lpe,
                                         bool write) {
     const std::vector<SPItem*> item_list = group->item_list();
     for (auto sub_item : item_list) {
-        if (!Inkscape::LivePathEffect::can_have_lpe(sub_item)) {
+        if (!Linea::LivePathEffect::can_have_lpe(sub_item)) {
             // Reject things with curves that can't have path
             // effects: polygons, paths with offsets, etc.
             continue;
@@ -1064,7 +1064,7 @@ static void sp_group_perform_patheffect(SPGroup* group, SPGroup* top_group, Inks
                     sub_shape->setCurveInsync(c);
                     success = top_group->performOnePathEffect(c, sub_shape, lpe);
                     c *= i2anc_affine(sub_shape, top_group).inverse();
-                    Inkscape::XML::Node* repr = sub_item->getRepr();
+                    Linea::XML::Node* repr = sub_item->getRepr();
                     if (success) {
                         sub_shape->setCurveInsync(c);
                         if (lpe->lpeversion.param_getSVGValue() != "0") { // we are on 1 or up

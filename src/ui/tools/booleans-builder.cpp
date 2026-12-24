@@ -28,7 +28,7 @@
 #include "svg/svg.h"
 #include "ui/widget/canvas.h"
 
-namespace Inkscape {
+namespace Linea {
 
 static constexpr std::array<uint32_t, 6> fill_lite = {0x00000055, 0x0291ffff, 0x8eceffff,
                                                       0x0291ffff, 0xf299d6ff, 0xff0db3ff};
@@ -88,7 +88,7 @@ void BooleanBuilder::redraw_items() {
 
     for (auto& subitem : _work_items) {
         // Construct BPath from each subitem!
-        auto bpath = make_canvasitem<Inkscape::CanvasItemBpath>(_group.get(), subitem->get_pathv(), false);
+        auto bpath = make_canvasitem<Linea::CanvasItemBpath>(_group.get(), subitem->get_pathv(), false);
         redraw_item(*bpath, subitem->getSelected(), TaskType::NONE, subitem->is_image());
         _screen_items.push_back({subitem, std::move(bpath), true});
     }
@@ -142,7 +142,7 @@ bool BooleanBuilder::task_select(const Geom::Point& point, bool add_task) {
         _add_task = add_task;
         _work_task = std::make_shared<SubItem>(*si->work);
         _work_task->setSelected(true);
-        _screen_task = make_canvasitem<Inkscape::CanvasItemBpath>(_group.get(), _work_task->get_pathv(), false);
+        _screen_task = make_canvasitem<Linea::CanvasItemBpath>(_group.get(), _work_task->get_pathv(), false);
         redraw_item(*_screen_task, true, add_task ? TaskType::ADD : TaskType::DELETE, _work_task->is_image());
         si->vis->set_visible(false);
         si->visible = false;
@@ -245,7 +245,7 @@ std::vector<SPObject*> BooleanBuilder::shape_commit(bool all, bool replace) {
             continue;
         }
 
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+        Linea::XML::Node* repr = xml_doc->createElement("svg:path");
         repr->setAttribute("d", sp_svg_write_path(subitem->get_pathv() * parent->dt2i_affine()));
         repr->setAttribute("style", style->writeIfDiff(parent->style));
 
@@ -273,7 +273,7 @@ std::vector<SPObject*> BooleanBuilder::shape_commit(bool all, bool replace) {
 
             // Consume existing repr as the clipPath and replace with clone of image
             Geom::Affine clone_tr = Geom::identity();
-            std::vector<Inkscape::XML::Node*> paths = {repr};
+            std::vector<Linea::XML::Node*> paths = {repr};
             std::string clip_id = SPClipPath::create(paths, doc);
             std::string href_id = std::string("#") + item->getId();
 
@@ -354,4 +354,4 @@ void BooleanBuilder::redo() {
     redraw_items();
 }
 
-} // namespace Inkscape
+} // namespace Linea

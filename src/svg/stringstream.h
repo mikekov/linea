@@ -7,15 +7,15 @@
  * Copyright (C) 2014 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_STRINGSTREAM_H
-#define INKSCAPE_STRINGSTREAM_H
+#ifndef LINEA_STRINGSTREAM_H
+#define LINEA_STRINGSTREAM_H
 
 #include <sstream>
 #include <string>
 #include <type_traits>
 #include <2geom/forward.h>
 
-namespace Inkscape {
+namespace Linea {
 
 class SVGOStringStream {
 private:
@@ -57,6 +57,6 @@ public:
     SVGIStringStream(const std::string& str);
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

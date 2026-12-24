@@ -31,7 +31,7 @@
 
 extern guint update_in_progress;
 
-void Inkscape::IO::dump_fopen_call(const char* utf8name, const char* id) {
+void Linea::IO::dump_fopen_call(const char* utf8name, const char* id) {
 #ifdef INK_DUMP_FOPEN
     Glib::ustring str;
     for (int i = 0; utf8name[i]; i++) {
@@ -59,7 +59,7 @@ void Inkscape::IO::dump_fopen_call(const char* utf8name, const char* id) {
  * \param mode see g_fopen()
  * \returns see g_fopen()
  */
-FILE* Inkscape::IO::fopen_utf8name(const char* utf8name, const char* mode) {
+FILE* Linea::IO::fopen_utf8name(const char* utf8name, const char* mode) {
     FILE* fp = nullptr;
 
     if (Glib::ustring(utf8name) == Glib::ustring("-")) {
@@ -98,7 +98,7 @@ FILE* Inkscape::IO::fopen_utf8name(const char* utf8name, const char* mode) {
     return fp;
 }
 
-bool Inkscape::IO::file_test(const char* utf8name, GFileTest test) {
+bool Linea::IO::file_test(const char* utf8name, GFileTest test) {
     bool exists = false;
 
     // in case the file to check is a pipe it doesn't need to exist
@@ -129,7 +129,7 @@ bool Inkscape::IO::file_test(const char* utf8name, GFileTest test) {
     return exists;
 }
 
-bool Inkscape::IO::file_is_writable(const char* utf8name) {
+bool Linea::IO::file_is_writable(const char* utf8name) {
     bool success = true;
 
     if (utf8name) {
@@ -162,7 +162,7 @@ bool Inkscape::IO::file_is_writable(const char* utf8name) {
     return success;
 }
 
-Glib::ustring Inkscape::IO::sanitizeString(const char* str) {
+Glib::ustring Linea::IO::sanitizeString(const char* str) {
     if (!str) {
         return {};
     }
@@ -192,7 +192,7 @@ Glib::ustring Inkscape::IO::sanitizeString(const char* str) {
  * Returns the file extension of a path/filename. Don't use this one unless for display.
  * Used by src/extension/internal/odf.cpp, src/extension/output.cpp. TODO Remove!
  */
-Glib::ustring Inkscape::IO::get_file_extension(const Glib::ustring& path) {
+Glib::ustring Linea::IO::get_file_extension(const Glib::ustring& path) {
     auto loc = path.find_last_of(".");
     return loc < path.size() ? path.substr(loc) : "";
 }
@@ -201,7 +201,7 @@ Glib::ustring Inkscape::IO::get_file_extension(const Glib::ustring& path) {
  * Returns the file extension of a path/filename. Use this one for filenames.
  * Used by src/extension/effect.cpp, src/io/file-export-cmd.cpp, etc.
  */
-std::string Inkscape::IO::get_file_extension(const std::string& path) {
+std::string Linea::IO::get_file_extension(const std::string& path) {
     auto loc = path.find_last_of(".");
     return loc < path.size() ? path.substr(loc) : "";
 }
@@ -209,14 +209,14 @@ std::string Inkscape::IO::get_file_extension(const std::string& path) {
 /**
  * Removes a file extension, if found, from the given path
  */
-void Inkscape::IO::remove_file_extension(std::string& path) {
-    auto ext = Inkscape::IO::get_file_extension(path);
+void Linea::IO::remove_file_extension(std::string& path) {
+    auto ext = Linea::IO::get_file_extension(path);
     if (!ext.empty()) {
         path.erase(path.size() - ext.size());
     }
 }
 
-void Inkscape::IO::swap_file_extension(std::string& path, const std::string& new_ext) {
+void Linea::IO::swap_file_extension(std::string& path, const std::string& new_ext) {
     remove_file_extension(path);
     path.append(new_ext);
 }

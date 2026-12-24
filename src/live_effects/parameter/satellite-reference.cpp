@@ -27,7 +27,7 @@ class SPText;
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
@@ -49,4 +49,4 @@ bool SatelliteReference::_acceptObject(SPObject* const obj) const {
 
 } /* namespace LivePathEffect */
 
-} /* namespace Inkscape */
+} /* namespace Linea */

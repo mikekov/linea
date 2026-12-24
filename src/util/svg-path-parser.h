@@ -12,7 +12,7 @@
 
 #include <glibmm/ustring.h>
 
-namespace Inkscape {
+namespace Linea {
 class SvgPathParser {
 public:
     static Glib::ustring prettify_svgd(const Glib::ustring& d);

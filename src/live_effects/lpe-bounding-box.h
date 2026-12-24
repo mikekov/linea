@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_BOUNDING_BOX_H
-#define INKSCAPE_LPE_BOUNDING_BOX_H
+#ifndef LINEA_LPE_BOUNDING_BOX_H
+#define LINEA_LPE_BOUNDING_BOX_H
 
 /*
- * Inkscape::LPEFillBetweenStrokes
+ * Linea::LPEFillBetweenStrokes
  *
  * Copyright (C) Theodore Janeczko 2012 <flutterguy317@gmail.com>
  *
@@ -13,7 +13,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/originalsatellite.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEBoundingBox : public Effect {
@@ -35,6 +35,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

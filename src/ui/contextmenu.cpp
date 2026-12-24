@@ -121,7 +121,7 @@ bool is_clone_of_image(const SPItem* item) {
     return false;
 }
 
-static bool childrenIncludedInSelection(SPItem* item, Inkscape::Selection& selection) {
+static bool childrenIncludedInSelection(SPItem* item, Linea::Selection& selection) {
     return std::any_of(item->children.begin(), item->children.end(), [&selection](auto& child) {
         if (auto childItem = cast<SPItem>(&child)) {
             return selection.includes(childItem) || childrenIncludedInSelection(childItem, selection);
@@ -147,7 +147,7 @@ ContextMenu::ContextMenu(SPDesktop* desktop, SPObject* object, const std::vector
     auto gmenu_section = gmenu;
 
     auto layer =
-        Inkscape::LayerManager::asLayer(item); // Layers have their own context menu in the Object and Layers dialog.
+        Linea::LayerManager::asLayer(item); // Layers have their own context menu in the Object and Layers dialog.
     auto root = desktop->layerManager().currentRoot();
 
     // Save the items in context
@@ -399,7 +399,7 @@ void ContextMenu::unhide_or_unlock(SPDocument* document, bool unhide) {
     }
 
     // We wouldn't be here if we didn't make a change.
-    Inkscape::DocumentUndo::done(document, (unhide ? RC_("Undo", "Unhid objects") : RC_("Undo", "Unlocked objects")),
+    Linea::DocumentUndo::done(document, (unhide ? RC_("Undo", "Unhid objects") : RC_("Undo", "Unlocked objects")),
                                  "");
 }
 

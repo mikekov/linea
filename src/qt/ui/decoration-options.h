@@ -51,7 +51,7 @@ public:
     void setThickness(const DecorationThicknessState& state, bool mixed = false);
 
     // --- color ---
-    void setDecorationColor(const std::optional<Inkscape::Colors::Color>& color, bool mixed = false);
+    void setDecorationColor(const std::optional<Linea::Colors::Color>& color, bool mixed = false);
 
     /// Declarative binding through a Binder (replaces manual push + signals
     /// when the host panel uses the property system).
@@ -60,7 +60,7 @@ public:
 Q_SIGNALS:
     void lineStyleChanged(int style);
     void thicknessChanged(const DecorationThicknessState& state);
-    void decorationColorChanged(const std::optional<Inkscape::Colors::Color>& color);
+    void decorationColorChanged(const std::optional<Linea::Colors::Color>& color);
 
 private:
     void setupWidgets();

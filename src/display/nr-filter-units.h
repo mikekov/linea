@@ -18,7 +18,7 @@
 
 #include "object/sp-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 /* Notes:
@@ -152,6 +152,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
-#endif /* SEEN_INKSCAPE_NR_FILTER_UNITS_H */
+#endif /* SEEN_LINEA_NR_FILTER_UNITS_H */

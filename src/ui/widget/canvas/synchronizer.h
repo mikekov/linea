@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_SYNCHRONIZER_H
-#define INKSCAPE_UI_WIDGET_CANVAS_SYNCHRONIZER_H
+#ifndef LINEA_UI_WIDGET_CANVAS_SYNCHRONIZER_H
+#define LINEA_UI_WIDGET_CANVAS_SYNCHRONIZER_H
 
 #include <condition_variable>
 
@@ -14,7 +14,7 @@ GTK-specific end */
 #include <sigc++/signal.h>
 /* QT-specific end */
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 // Synchronisation primitive suiting the canvas's needs. All synchronisation between the main/render threads goes
 // through here.
@@ -74,6 +74,6 @@ public:
     /* QT-specific end */
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_SYNCHRONIZER_H
+#endif // LINEA_UI_WIDGET_CANVAS_SYNCHRONIZER_H

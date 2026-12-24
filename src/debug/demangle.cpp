@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::demangle - demangle C++ symbol names
+ * Linea::Debug::demangle - demangle C++ symbol names
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -18,7 +18,7 @@
 #include <string>
 #include <boost/core/demangle.hpp>
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Debug {
 
@@ -45,4 +45,4 @@ std::shared_ptr<std::string> demangle(const char* name) {
 
 } // namespace Debug
 
-} // namespace Inkscape
+} // namespace Linea

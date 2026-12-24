@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout::Calculator - text layout engine meaty bits
+ * Linea::Text::Layout::Calculator - text layout engine meaty bits
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -24,7 +24,7 @@
 #include "style-text.h"
 #include "svg/svg-length.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 // #define DEBUG_GLYPH
@@ -599,7 +599,7 @@ void Layout::Calculator::_outputLine(const ParagraphInfo& para, const FontMetric
                     // We may have scaled font size to fit textLength; now, if
                     // @lengthAdjust=spacingAndGlyphs, this scaling must be only horizontal,
                     // not vertical, so we unscale it back vertically during output
-                    if (_flow.lengthAdjust == Inkscape::Text::Layout::LENGTHADJUST_SPACINGANDGLYPHS)
+                    if (_flow.lengthAdjust == Linea::Text::Layout::LENGTHADJUST_SPACINGANDGLYPHS)
                         new_glyph.vertical_scale = 1.0 / _flow.getTextLengthMultiplierDue();
                     else
                         new_glyph.vertical_scale = 1.0;
@@ -2199,4 +2199,4 @@ bool Layout::calculateFlow() {
 }
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea

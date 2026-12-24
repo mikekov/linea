@@ -18,14 +18,14 @@
 #include "xml/attribute-record.h"
 #include "xml/node.h"
 
-/* Inkscape::Extension::Output */
+/* Linea::Extension::Output */
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 /**
     \brief    Builds an Output object from a XML description
-    \param    in_repr        The XML description in a Inkscape::XML::Node tree
+    \param    in_repr        The XML description in a Linea::XML::Node tree
     \param    implementation The implementation of the extension
 
     Okay, so you want to build an Output object.
@@ -37,7 +37,7 @@ namespace Extension {
     Overall, there are many levels of indentation, just to handle the
     levels of indentation in the XML file.
 */
-Output::Output(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
+Output::Output(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
     : Extension(in_repr, std::move(implementation), base_directory) {
     mimetype = nullptr;
     extension = nullptr;
@@ -47,7 +47,7 @@ Output::Output(Inkscape::XML::Node* in_repr, ImplementationHolder implementation
     savecopyonly = false;
 
     if (repr != nullptr) {
-        Inkscape::XML::Node* child_repr;
+        Linea::XML::Node* child_repr;
 
         child_repr = repr->firstChild();
 
@@ -232,7 +232,7 @@ void Output::export_raster(const SPDocument* doc, std::string png_filename, cons
  * Adds a valid extension to the filename if it's missing. Only used by export-single.cpp.
  */
 void Output::add_extension(std::string& filename) {
-    auto current_ext = Inkscape::IO::get_file_extension(filename);
+    auto current_ext = Linea::IO::get_file_extension(filename);
     if (extension && current_ext != extension) {
         filename = filename + extension;
     }
@@ -258,4 +258,4 @@ bool Output::can_save_filename(const gchar* filename) const {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

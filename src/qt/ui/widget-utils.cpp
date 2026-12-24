@@ -184,7 +184,7 @@ private:
     void save() {
         if (!_wasShown || !_window->isWindow()) return;
 
-        auto prefs = Inkscape::Preferences::get();
+        auto prefs = Linea::Preferences::get();
         prefs->setInt(_prefsPath + "/x", _window->x());
         prefs->setInt(_prefsPath + "/y", _window->y());
         prefs->setInt(_prefsPath + "/width", _window->width());
@@ -192,7 +192,7 @@ private:
     }
 
     void restore(QSize defaultSize) {
-        auto prefs = Inkscape::Preferences::get();
+        auto prefs = Linea::Preferences::get();
         const int w = prefs->getIntLimited(_prefsPath + "/width", 0, 0, 8192);
         const int h = prefs->getIntLimited(_prefsPath + "/height", 0, 0, 8192);
         if (w <= 0 || h <= 0) {
@@ -627,7 +627,7 @@ public:
         }
 
         _expanded =
-            !_prefsPath.empty() ? Inkscape::Preferences::get()->getBool(_prefsPath, defaultExpanded) : defaultExpanded;
+            !_prefsPath.empty() ? Linea::Preferences::get()->getBool(_prefsPath, defaultExpanded) : defaultExpanded;
 
         for (auto container : _containers) {
             if (container) container->setVisible(_expanded);
@@ -673,7 +673,7 @@ public:
     // Re-read the persisted state and apply it instantly (no animation)
     void resync() {
         if (_prefsPath.empty()) return;
-        applyExpanded(Inkscape::Preferences::get()->getBool(_prefsPath, _expanded));
+        applyExpanded(Linea::Preferences::get()->getBool(_prefsPath, _expanded));
     }
 
     bool eventFilter(QObject* watched, QEvent* event) override {
@@ -725,7 +725,7 @@ private:
         updateToggle();
 
         if (!_prefsPath.empty()) {
-            Inkscape::Preferences::get()->setBool(_prefsPath, _expanded);
+            Linea::Preferences::get()->setBool(_prefsPath, _expanded);
         }
 
         _startHeights.clear();

@@ -18,7 +18,7 @@
 #include "qt/util/surface-format.h"
 #include "ui/widget/canvas/texture.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 namespace {
 
 template <auto& f>
@@ -718,4 +718,4 @@ void OptGLArea::snapshot_vfunc(Glib::RefPtr<Gtk::Snapshot> const &snapshot)
     }
 }*/
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

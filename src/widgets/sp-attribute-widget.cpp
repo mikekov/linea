@@ -31,8 +31,8 @@
 #include "ui/syntax.h"
 #include "xml/node.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::UI::Syntax::SyntaxMode;
+using Linea::DocumentUndo;
+using Linea::UI::Syntax::SyntaxMode;
 
 void SPAttributeTable::EntryWidget::set_text(const Glib::ustring& text) {
     if (_entry) {
@@ -67,7 +67,7 @@ void SPAttributeTable::create(const std::vector<Glib::ustring>& labels, const st
 
     append(_table);
 
-    auto theme = Inkscape::Preferences::get()->getString("/theme/syntax-color-theme", "-none-");
+    auto theme = Linea::Preferences::get()->getString("/theme/syntax-color-theme", "-none-");
 
     for (std::size_t i = 0; i < attributes.size(); ++i) {
         const auto ll = Gtk::make_managed<Gtk::Label>(_(labels[i].c_str()));
@@ -81,7 +81,7 @@ void SPAttributeTable::create(const std::vector<Glib::ustring>& labels, const st
 
         EntryWidget entry;
         if (_syntax != SyntaxMode::PlainText) {
-            auto edit = Inkscape::UI::Syntax::TextEditView::create(_syntax);
+            auto edit = Linea::UI::Syntax::TextEditView::create(_syntax);
             edit->setStyle(theme);
             auto& tv = edit->getTextView();
             entry._text_view = &tv;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BLURS_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BLURS_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BLURS_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BLURS_H__
 /* Change the 'BLURS' above to be your file name */
 
 /*
@@ -24,7 +24,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -40,9 +40,9 @@ namespace Filter {
     * Blur content only (boolean, default false) ->
 */
 
-class Blur : public Inkscape::Extension::Internal::Filter::Filter {
+class Blur : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Blur()
@@ -54,7 +54,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Blur") "</name>\n"
               "<id>org.inkscape.effect.filter.Blur</id>\n"
@@ -75,7 +75,7 @@ public:
     };
 };
 
-const gchar* Blur::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Blur::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream bbox;
@@ -115,9 +115,9 @@ const gchar* Blur::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Strength (0.01->2., default 0.4) -> blur (stdDeviation)
 */
 
-class CleanEdges : public Inkscape::Extension::Internal::Filter::Filter {
+class CleanEdges : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     CleanEdges()
@@ -129,7 +129,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Clean Edges") "</name>\n"
               "<id>org.inkscape.effect.filter.CleanEdges</id>\n"
@@ -148,7 +148,7 @@ public:
     };
 };
 
-const gchar* CleanEdges::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* CleanEdges::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blur;
@@ -180,9 +180,9 @@ const gchar* CleanEdges::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Blend mode (enum, default Darken) -> blend (mode)
 */
 
-class CrossBlur : public Inkscape::Extension::Internal::Filter::Filter {
+class CrossBlur : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     CrossBlur()
@@ -194,7 +194,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Cross Blur") "</name>\n"
               "<id>org.inkscape.effect.filter.CrossBlur</id>\n"
@@ -222,7 +222,7 @@ public:
     };
 };
 
-const gchar* CrossBlur::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* CrossBlur::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream bright;
@@ -260,9 +260,9 @@ const gchar* CrossBlur::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Strength (0.01->100., default 5) -> blur (stdDeviation)
 */
 
-class Feather : public Inkscape::Extension::Internal::Filter::Filter {
+class Feather : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Feather()
@@ -274,7 +274,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Feather") "</name>\n"
               "<id>org.inkscape.effect.filter.Feather</id>\n"
@@ -293,7 +293,7 @@ public:
     };
 };
 
-const gchar* Feather::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Feather::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blur;
@@ -330,9 +330,9 @@ const gchar* Feather::get_filter_text(Inkscape::Extension::Extension* ext) {
 
 */
 
-class ImageBlur : public Inkscape::Extension::Internal::Filter::Filter {
+class ImageBlur : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     ImageBlur()
@@ -344,7 +344,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Out of Focus") "</name>\n"
               "<id>org.inkscape.effect.filter.ImageBlur</id>\n"
@@ -382,7 +382,7 @@ public:
     };
 };
 
-const gchar* ImageBlur::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* ImageBlur::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream hblur;
@@ -429,7 +429,7 @@ const gchar* ImageBlur::get_filter_text(Inkscape::Extension::Extension* ext) {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'BLURS' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BLURS_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BLURS_H__ */

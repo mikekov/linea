@@ -39,7 +39,7 @@
 #include "ui/widget/events/canvas-event.h"
 #include "util-string/ustring-format.h"
 
-using Inkscape::Modifiers::Modifier;
+using Linea::Modifiers::Modifier;
 
 /** @struct NodeTool
  *
@@ -98,10 +98,10 @@ using Inkscape::Modifiers::Modifier;
  *   tools to be defined in extensions or shared library plugins.
  */
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
-Inkscape::CanvasItemGroup* create_control_group(SPDesktop* desktop) {
-    auto group = new Inkscape::CanvasItemGroup(desktop->getCanvasControls());
+Linea::CanvasItemGroup* create_control_group(SPDesktop* desktop) {
+    auto group = new Linea::CanvasItemGroup(desktop->getCanvasControls());
     group->set_name("CanvasItemGroup:NodeTool");
     return group;
 }
@@ -114,15 +114,15 @@ NodeTool::NodeTool(SPDesktop* desktop)
     , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO))
     , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG))
     , mod_select_touch_path(Modifiers::Modifier::get(Modifiers::Type::SELECT_TOUCH_PATH)) {
-    this->_path_data = new Inkscape::UI::PathSharedData();
+    this->_path_data = new Linea::UI::PathSharedData();
 
-    Inkscape::UI::PathSharedData& data = *this->_path_data;
+    Linea::UI::PathSharedData& data = *this->_path_data;
     data.node_data.desktop = desktop;
 
     // Prepare canvas groups for controls. This guarantees correct z-order, so that
     // for example a dragpoint won't obscure a node
     data.outline_group = create_control_group(desktop);
-    data.node_data.handle_line_group = new Inkscape::CanvasItemGroup(desktop->getCanvasControls());
+    data.node_data.handle_line_group = new Linea::CanvasItemGroup(desktop->getCanvasControls());
     data.dragpoint_group = create_control_group(desktop);
     _transform_handle_group = create_control_group(desktop);
     data.node_data.node_group = create_control_group(desktop);
@@ -130,21 +130,21 @@ NodeTool::NodeTool(SPDesktop* desktop)
 
     data.node_data.handle_line_group->set_name("CanvasItemGroup:NodeTool:handle_line_group");
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     this->_selection_changed_connection.disconnect();
     this->_selection_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &NodeTool::selection_changed));
 
     this->_mouseover_changed_connection.disconnect();
     this->_mouseover_changed_connection =
-        Inkscape::UI::ControlPoint::signal_mouseover_change.connect(sigc::mem_fun(*this, &NodeTool::mouseover_changed));
+        Linea::UI::ControlPoint::signal_mouseover_change.connect(sigc::mem_fun(*this, &NodeTool::mouseover_changed));
 
     if (this->_transform_handle_group) {
-        this->_selected_nodes = new Inkscape::UI::ControlPointSelection(desktop, this->_transform_handle_group);
+        this->_selected_nodes = new Linea::UI::ControlPointSelection(desktop, this->_transform_handle_group);
     }
     data.node_data.selection = this->_selected_nodes;
 
-    this->_multipath = new Inkscape::UI::MultiPathManipulator(data);
+    this->_multipath = new Linea::UI::MultiPathManipulator(data);
 
     this->_multipath->signal_coords_changed.connect([this] { _desktop->emit_control_point_selected(_selected_nodes); });
 
@@ -205,8 +205,8 @@ NodeTool::~NodeTool() {
     _transform_handle_group->unlink();
 }
 
-Inkscape::Rubberband* NodeTool::get_rubberband() const {
-    return Inkscape::Rubberband::get(_desktop);
+Linea::Rubberband* NodeTool::get_rubberband() const {
+    return Linea::Rubberband::get(_desktop);
 }
 
 void NodeTool::deleteSelected() {
@@ -230,7 +230,7 @@ void sp_update_helperpath(SPDesktop* desktop) {
         return;
     }
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
     for (auto hp : nt->_helperpath_tmpitem) {
         desktop->remove_temporary_canvasitem(hp);
     }
@@ -239,13 +239,13 @@ void sp_update_helperpath(SPDesktop* desktop) {
     for (auto item : selection->items_vector()) {
         auto lpeitem = cast<SPLPEItem>(item);
         if (lpeitem && lpeitem->hasPathEffectRecursive()) {
-            Inkscape::LivePathEffect::Effect* lpe = lpeitem->getCurrentLPE();
+            Linea::LivePathEffect::Effect* lpe = lpeitem->getCurrentLPE();
             if (lpe && lpe->isVisible() /* && lpe->showOrigPath()*/) {
                 std::vector<Geom::Point> selectedNodesPositions;
                 if (nt->_selected_nodes) {
-                    Inkscape::UI::ControlPointSelection* selectionNodes = nt->_selected_nodes;
+                    Linea::UI::ControlPointSelection* selectionNodes = nt->_selected_nodes;
                     for (auto selectionNode : *selectionNodes) {
-                        Inkscape::UI::Node* n = dynamic_cast<Inkscape::UI::Node*>(selectionNode);
+                        Linea::UI::Node* n = dynamic_cast<Linea::UI::Node*>(selectionNode);
                         selectedNodesPositions.push_back(n->position());
                     }
                 }
@@ -258,7 +258,7 @@ void sp_update_helperpath(SPDesktop* desktop) {
                     pathvector_append(c, p);
                 }
                 if (!c.empty()) {
-                    auto helperpath = new Inkscape::CanvasItemBpath(desktop->getCanvasTemp(), c, true);
+                    auto helperpath = new Linea::CanvasItemBpath(desktop->getCanvasTemp(), c, true);
                     helperpath->set_stroke(0x0000ff9a);
                     helperpath->set_fill(0x0, SP_WIND_RULE_NONZERO); // No fill
                     nt->_helperpath_tmpitem.emplace_back(desktop->add_temporary_canvasitem(helperpath, 0));
@@ -268,7 +268,7 @@ void sp_update_helperpath(SPDesktop* desktop) {
     }
 }
 
-void NodeTool::set(const Inkscape::Preferences::Entry& value) {
+void NodeTool::set(const Linea::Preferences::Entry& value) {
     Glib::ustring entry_name = value.getEntryName();
 
     if (entry_name == "show_handles") {
@@ -304,9 +304,9 @@ void NodeTool::set(const Inkscape::Preferences::Entry& value) {
 }
 
 /** Recursively collect ShapeRecords */
-static void gather_items(NodeTool* nt, SPItem* base, SPObject* obj, Inkscape::UI::ShapeRole role,
-                         std::set<Inkscape::UI::ShapeRecord>& s) {
-    using namespace Inkscape::UI;
+static void gather_items(NodeTool* nt, SPItem* base, SPObject* obj, Linea::UI::ShapeRole role,
+                         std::set<Linea::UI::ShapeRecord>& s) {
+    using namespace Linea::UI;
 
     if (!obj) {
         return;
@@ -340,7 +340,7 @@ static void gather_items(NodeTool* nt, SPItem* base, SPObject* obj, Inkscape::UI
     }
 }
 
-void NodeTool::selection_changed(Inkscape::Selection* sel) {
+void NodeTool::selection_changed(Linea::Selection* sel) {
     std::set<ShapeRecord> shapes;
 
     for (auto item : sel->items()) {
@@ -408,13 +408,13 @@ bool NodeTool::root_handler(const CanvasEvent& event) {
 
                 auto touch_path = mod_select_touch_path->get_label();
                 if (rubberband->getMode() == Rubberband::Mode::TOUCHPATH) {
-                    defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE,
+                    defaultMessageContext()->setF(Linea::NORMAL_MESSAGE,
                                                   _("<b>Draw over</b> lines to select their nodes; release <b>%s</b> "
                                                     "to switch to rubberband selection"),
                                                   touch_path.c_str());
                 } else {
                     defaultMessageContext()->setF(
-                        Inkscape::NORMAL_MESSAGE,
+                        Linea::NORMAL_MESSAGE,
                         _("<b>Drag around</b> nodes to select them; press <b>%s</b> to switch to box selection"),
                         touch_path.c_str());
                 }
@@ -433,7 +433,7 @@ bool NodeTool::root_handler(const CanvasEvent& event) {
             if (!_desktop->getSelection()->isEmpty()) {
                 if (!mod_move_no_snapping->active(event.modifiers)) {
                     m.setup(_desktop);
-                    auto scp = Inkscape::SnapCandidatePoint(motion_dt, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                    auto scp = Linea::SnapCandidatePoint(motion_dt, Linea::SNAPSOURCE_OTHER_HANDLE);
                     m.preSnap(scp, true);
                     m.unSetup();
                 }
@@ -472,7 +472,7 @@ bool NodeTool::root_handler(const CanvasEvent& event) {
 
                 auto c = *shape->curveForEdit() * over_item->i2dt_affine();
 
-                auto flash = new Inkscape::CanvasItemBpath(_desktop->getCanvasTemp(), c, true);
+                auto flash = new Linea::CanvasItemBpath(_desktop->getCanvasTemp(), c, true);
                 auto fallback = prefs->getColor("/tools/nodes/highlight_color", "#aaaaaaff");
                 flash->set_stroke(Linea::UI::effectiveHighlightColor(over_item, fallback).toRGBA());
                 flash->set_fill(0x0, SP_WIND_RULE_NONZERO); // No fill.
@@ -491,7 +491,7 @@ bool NodeTool::root_handler(const CanvasEvent& event) {
             switch (get_latin_keyval(event)) {
                 case INK_KEY_Escape: // deselect everything
                     if (_selected_nodes->empty()) {
-                        Inkscape::SelectionHelper::selectNone(_desktop);
+                        Linea::SelectionHelper::selectNone(_desktop);
                     } else {
                         _selected_nodes->clear();
                     }
@@ -624,12 +624,12 @@ void NodeTool::update_tip(const CanvasEvent& event) {
 
         if (mod_select_add_to->active(modifiers_after)) {
             if (_last_over) {
-                message_context->setF(Inkscape::NORMAL_MESSAGE,
+                message_context->setF(Linea::NORMAL_MESSAGE,
                                       C_("Node tool tip", "<b>%s</b>: drag to add nodes to the selection, "
                                                           "click to toggle object selection"),
                                       mod_select_add_to->get_label().c_str());
             } else {
-                message_context->setF(Inkscape::NORMAL_MESSAGE,
+                message_context->setF(Linea::NORMAL_MESSAGE,
                                       C_("Node tool tip", "<b>%s</b>: drag to add nodes to the selection"),
                                       mod_select_add_to->get_label().c_str());
             }
@@ -653,11 +653,11 @@ void NodeTool::update_tip() {
         if (sz == 2) {
             // if there are only two nodes selected, display the angle
             // of a line going through them relative to the X axis.
-            Inkscape::UI::ControlPointSelection::Set& selection_nodes = this->_selected_nodes->allPoints();
+            Linea::UI::ControlPointSelection::Set& selection_nodes = this->_selected_nodes->allPoints();
             std::vector<Geom::Point> positions;
             for (auto selection_node : selection_nodes) {
                 if (selection_node->selected()) {
-                    Inkscape::UI::Node* n = dynamic_cast<Inkscape::UI::Node*>(selection_node);
+                    Linea::UI::Node* n = dynamic_cast<Linea::UI::Node*>(selection_node);
                     positions.push_back(n->position());
                 }
             }
@@ -666,7 +666,7 @@ void NodeTool::update_tip() {
             nodestring += " ";
             // TRANSLATORS: %1 is an angle in degrees, formatted with two decimal places.
             nodestring += Glib::ustring::compose(
-                _("Angle: %1°."), Inkscape::ustring::format_classic(std::fixed, std::setprecision(2), angle));
+                _("Angle: %1°."), Linea::ustring::format_classic(std::fixed, std::setprecision(2), angle));
         }
 
         if (this->_last_over) {
@@ -674,28 +674,28 @@ void NodeTool::update_tip() {
             const auto dyntip = Glib::ustring::compose(
                 C_("Node tool tip", "%1 Drag to select nodes, click to edit only this object (more: Shift)"),
                 nodestring);
-            this->message_context->set(Inkscape::NORMAL_MESSAGE, dyntip.c_str());
+            this->message_context->set(Linea::NORMAL_MESSAGE, dyntip.c_str());
         } else {
             // TRANSLATORS: The %1 below is where the previous "%1 of %2 nodes selected" sentence gets put.
             const auto dyntip = Glib::ustring::compose(
                 C_("Node tool tip", "%1 Drag to select nodes, click to clear the selection"), nodestring);
-            this->message_context->set(Inkscape::NORMAL_MESSAGE, dyntip.c_str());
+            this->message_context->set(Linea::NORMAL_MESSAGE, dyntip.c_str());
         }
     } else if (!this->_multipath->empty()) {
         if (this->_last_over) {
-            this->message_context->set(Inkscape::NORMAL_MESSAGE,
+            this->message_context->set(Linea::NORMAL_MESSAGE,
                                        C_("Node tool tip", "Drag to select nodes, click to edit only this object"));
         } else {
-            this->message_context->set(Inkscape::NORMAL_MESSAGE,
+            this->message_context->set(Linea::NORMAL_MESSAGE,
                                        C_("Node tool tip", "Drag to select nodes, click to clear the selection"));
         }
     } else {
         if (this->_last_over) {
             this->message_context->set(
-                Inkscape::NORMAL_MESSAGE,
+                Linea::NORMAL_MESSAGE,
                 C_("Node tool tip", "Drag to select objects to edit, click to edit this object (more: Shift)"));
         } else {
-            this->message_context->set(Inkscape::NORMAL_MESSAGE, C_("Node tool tip", "Drag to select objects to edit"));
+            this->message_context->set(Linea::NORMAL_MESSAGE, C_("Node tool tip", "Drag to select objects to edit"));
         }
     }
 }
@@ -760,8 +760,8 @@ void NodeTool::select_point(const ButtonReleaseEvent& event) {
     }
 }
 
-void NodeTool::mouseover_changed(Inkscape::UI::ControlPoint* p) {
-    using Inkscape::UI::CurveDragPoint;
+void NodeTool::mouseover_changed(Linea::UI::ControlPoint* p) {
+    using Linea::UI::CurveDragPoint;
 
     CurveDragPoint* cdp = dynamic_cast<CurveDragPoint*>(p);
 
@@ -792,4 +792,4 @@ void NodeTool::_updateSelectionColor(const CanvasEvent& event) {
     }
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

@@ -124,7 +124,7 @@ void MarkerComboBox::construct() {
         _button->setToolTip(tr("End marker is drawn on the last node of a path"));
     }
 
-    _sandbox = Inkscape::ink_markers_preview_doc(_comboId);
+    _sandbox = Linea::ink_markers_preview_doc(_comboId);
 
     buildPopup();
     updateScaleLinkIcon();
@@ -280,13 +280,13 @@ void MarkerComboBox::connectSignals() {
     });
     connect(_popupUi->orientAngle, &QPushButton::toggled, this, [this](bool checked) {
         if (!checked) return;
-        Inkscape::CSSOStringStream os;
+        Linea::CSSOStringStream os;
         os << _popupUi->angle->value();
         setOrientation(true, os.str().c_str());
     });
     connect(_popupUi->angle, &NumberEdit::valueChanged, this, [this](double angle) {
         if (_update.pending() || !_popupUi->angle->isEnabled()) return;
-        Inkscape::CSSOStringStream os;
+        Linea::CSSOStringStream os;
         os << angle;
         sp_marker_set_orient(getActiveDocumentMarker(), os.str().c_str());
     });
@@ -386,8 +386,8 @@ void MarkerComboBox::setCurrent(SPObject* marker) {
 void MarkerComboBox::initMarkerList() {
     // Note: each cache_static_doc call site maintains its own cache,
     // so the two libraries must be loaded through separate call sites, not a loop
-    const auto markersDoc = Inkscape::Util::cache_static_doc([] {
-        using namespace Inkscape::IO::Resource;
+    const auto markersDoc = Linea::Util::cache_static_doc([] {
+        using namespace Linea::IO::Resource;
         auto source = get_path_string(SYSTEM, MARKERS, "markers.svg");
         return SPDocument::createNewDoc(source.c_str());
     });
@@ -399,8 +399,8 @@ void MarkerComboBox::initMarkerList() {
     // caps apply to path ends only — skip them entirely for middle markers,
     // leaving the section empty so rebuildGrids() hides it
     if (_loc != SP_MARKER_LOC_MID) {
-        const auto capsDoc = Inkscape::Util::cache_static_doc([] {
-            using namespace Inkscape::IO::Resource;
+        const auto capsDoc = Linea::Util::cache_static_doc([] {
+            using namespace Linea::IO::Resource;
             auto source = get_path_string(SYSTEM, MARKERS, "caps.svg");
             return SPDocument::createNewDoc(source.c_str());
         });
@@ -482,14 +482,14 @@ QImage MarkerComboBox::renderMarker(SPMarker* marker, int width, int height, dou
 
     qreal dpr = devicePixelRatioF();
 
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     unsigned visionkey = SPItem::display_key_new(1);
     drawing.setRoot(_sandbox->getRoot()->invoke_show(drawing, visionkey, SP_ITEM_SHOW_DISPLAY));
 
     QColor fg = isDarkTheme() ? Qt::white : Qt::black;
     // pixel_size is in logical pixels; create_marker_image multiplies by device_scale internally
     auto surface =
-        Inkscape::create_marker_image(_comboId, _sandbox.get(), fg, {width, height}, marker->getId(), marker->document,
+        Linea::create_marker_image(_comboId, _sandbox.get(), fg, {width, height}, marker->getId(), marker->document,
                                       drawing, checkerboard, true, scale, std::lround(dpr), false);
 
     _sandbox->getRoot()->invoke_hide(visionkey);

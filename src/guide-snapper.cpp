@@ -17,23 +17,23 @@
 #include "object/sp-namedview.h"
 #include "preferences.h"
 
-Inkscape::GuideSnapper::GuideSnapper(SnapManager* sm, const Geom::Coord d)
+Linea::GuideSnapper::GuideSnapper(SnapManager* sm, const Geom::Coord d)
     : LineSnapper(sm, d) {}
 
 /**
  *  \return Snap tolerance (desktop coordinates); depends on current zoom so that it's always the same in screen pixels
  */
-Geom::Coord Inkscape::GuideSnapper::getSnapperTolerance() const {
+Geom::Coord Linea::GuideSnapper::getSnapperTolerance() const {
     return _snapmanager->getSnapperTolerance(_snapmanager->snapprefs.getGuideTolerance());
 }
 
-bool Inkscape::GuideSnapper::getSnapperAlwaysSnap(const SnapSourceType& source) const {
+bool Linea::GuideSnapper::getSnapperAlwaysSnap(const SnapSourceType& source) const {
     if (source == SNAPSOURCE_GUIDE || source == SNAPSOURCE_GUIDE_ORIGIN)
         return false; // Don't always snap to other guides
     return Preferences::get()->getBool("/options/snap/guide/always", false);
 }
 
-Inkscape::GuideSnapper::LineList Inkscape::GuideSnapper::_getSnapLines(const Geom::Point& /*p*/) const {
+Linea::GuideSnapper::LineList Linea::GuideSnapper::_getSnapLines(const Geom::Point& /*p*/) const {
     LineList s;
 
     if (nullptr == _snapmanager->getNamedView() || ThisSnapperMightSnap() == false) {
@@ -54,48 +54,48 @@ Inkscape::GuideSnapper::LineList Inkscape::GuideSnapper::_getSnapLines(const Geo
 /**
  *  \return true if this Snapper will snap at least one kind of point.
  */
-bool Inkscape::GuideSnapper::ThisSnapperMightSnap() const {
+bool Linea::GuideSnapper::ThisSnapperMightSnap() const {
     if (_snapmanager->getNamedView() == nullptr) {
         return false;
     }
 
-    return (_snap_enabled && _snapmanager->snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_GUIDE) &&
+    return (_snap_enabled && _snapmanager->snapprefs.isTargetSnappable(Linea::SNAPTARGET_GUIDE) &&
             _snapmanager->getNamedView()->showguides);
 }
 
-Inkscape::SnappedLine& Inkscape::GuideSnapper::_addSnappedLine(IntermSnapResults& isr, const Geom::Point& snapped_point,
+Linea::SnappedLine& Linea::GuideSnapper::_addSnappedLine(IntermSnapResults& isr, const Geom::Point& snapped_point,
                                                                const Geom::Coord& snapped_distance,
                                                                const SnapSourceType& source, long source_num,
                                                                const Geom::Point& normal_to_line,
                                                                const Geom::Point& point_on_line) const {
-    SnappedLine dummy = SnappedLine(snapped_point, snapped_distance, source, source_num, Inkscape::SNAPTARGET_GUIDE,
+    SnappedLine dummy = SnappedLine(snapped_point, snapped_distance, source, source_num, Linea::SNAPTARGET_GUIDE,
                                     getSnapperTolerance(), getSnapperAlwaysSnap(source), normal_to_line, point_on_line);
     isr.guide_lines.push_back(dummy);
     return isr.guide_lines.back();
 }
 
-void Inkscape::GuideSnapper::_addSnappedLinesOrigin(IntermSnapResults& isr, const Geom::Point& origin,
+void Linea::GuideSnapper::_addSnappedLinesOrigin(IntermSnapResults& isr, const Geom::Point& origin,
                                                     const Geom::Coord& snapped_distance, const SnapSourceType& source,
                                                     long source_num, bool constrained_snap) const {
-    SnappedPoint dummy = SnappedPoint(origin, source, source_num, Inkscape::SNAPTARGET_GUIDE_ORIGIN, snapped_distance,
+    SnappedPoint dummy = SnappedPoint(origin, source, source_num, Linea::SNAPTARGET_GUIDE_ORIGIN, snapped_distance,
                                       getSnapperTolerance(), getSnapperAlwaysSnap(source), constrained_snap, true);
     isr.points.push_back(dummy);
 }
 
-void Inkscape::GuideSnapper::_addSnappedLinePerpendicularly(IntermSnapResults& isr, const Geom::Point& snapped_point,
+void Linea::GuideSnapper::_addSnappedLinePerpendicularly(IntermSnapResults& isr, const Geom::Point& snapped_point,
                                                             const Geom::Coord& snapped_distance,
                                                             const SnapSourceType& source, long source_num,
                                                             bool constrained_snap) const {
     SnappedPoint dummy =
-        SnappedPoint(snapped_point, source, source_num, Inkscape::SNAPTARGET_GUIDE_PERPENDICULAR, snapped_distance,
+        SnappedPoint(snapped_point, source, source_num, Linea::SNAPTARGET_GUIDE_PERPENDICULAR, snapped_distance,
                      getSnapperTolerance(), getSnapperAlwaysSnap(source), constrained_snap, true);
     isr.points.push_back(dummy);
 }
 
-void Inkscape::GuideSnapper::_addSnappedPoint(IntermSnapResults& isr, const Geom::Point& snapped_point,
+void Linea::GuideSnapper::_addSnappedPoint(IntermSnapResults& isr, const Geom::Point& snapped_point,
                                               const Geom::Coord& snapped_distance, const SnapSourceType& source,
                                               long source_num, bool constrained_snap) const {
-    SnappedPoint dummy = SnappedPoint(snapped_point, source, source_num, Inkscape::SNAPTARGET_GUIDE, snapped_distance,
+    SnappedPoint dummy = SnappedPoint(snapped_point, source, source_num, Linea::SNAPTARGET_GUIDE, snapped_distance,
                                       getSnapperTolerance(), getSnapperAlwaysSnap(source), constrained_snap, true);
     isr.points.push_back(dummy);
 }

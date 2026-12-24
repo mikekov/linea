@@ -5,13 +5,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_PIXELSTREAMER_H
-#define INKSCAPE_UI_WIDGET_CANVAS_PIXELSTREAMER_H
+#ifndef LINEA_UI_WIDGET_CANVAS_PIXELSTREAMER_H
+#define LINEA_UI_WIDGET_CANVAS_PIXELSTREAMER_H
 
 #include <cairomm/surface.h>
 #include <2geom/int-point.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -55,6 +55,6 @@ public:
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_PIXELSTREAMER_H
+#endif // LINEA_UI_WIDGET_CANVAS_PIXELSTREAMER_H

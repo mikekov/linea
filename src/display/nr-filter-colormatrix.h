@@ -21,7 +21,7 @@
 typedef unsigned int guint32;
 typedef signed int gint32;
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterSlot;
@@ -65,6 +65,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_COLOR_MATRIX_H

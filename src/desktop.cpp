@@ -55,7 +55,7 @@
 #include "util/units.h"
 #include "xml/sp-css-attr.h"
 
-// namespace Inkscape {
+// namespace Linea {
 // namespace QtUI {
 
 SPDesktop::SPDesktop(SPNamedView* namedview)
@@ -64,7 +64,7 @@ SPDesktop::SPDesktop(SPNamedView* namedview)
     g_return_if_fail(_namedview != nullptr);
     g_return_if_fail(_document != nullptr);
 
-    _layerManager = std::make_unique<Inkscape::LayerManager>(this);
+    _layerManager = std::make_unique<Linea::LayerManager>(this);
     _selection = std::make_unique<Selection>(this);
     _stateModel = std::make_unique<Linea::Props::SelectionStateModel>(this);
 
@@ -73,7 +73,7 @@ SPDesktop::SPDesktop(SPNamedView* namedview)
     // insertion point when the text tool is active. The model re-evaluates
     // the scope on each rebuild, including cursor and tool changes.
     _stateModel->setTextScope([this]() -> std::vector<SPItem*> {
-        if (auto tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(getTool())) {
+        if (auto tool = dynamic_cast<Linea::UI::Tools::TextTool*>(getTool())) {
             return tool->get_subselection(true);
         }
         return {};
@@ -85,7 +85,7 @@ SPDesktop::SPDesktop(SPNamedView* namedview)
     // the Editor falls back to the selection items. The scope is invoked per
     // edit call, so iterators are re-fetched and re-validated every time.
     _stateModel->setTargetScope([this]() -> std::optional<Linea::Props::EditTarget> {
-        if (auto tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(getTool())) {
+        if (auto tool = dynamic_cast<Linea::UI::Tools::TextTool*>(getTool())) {
             return tool->targetSelection();
         }
         return std::nullopt;
@@ -95,12 +95,12 @@ SPDesktop::SPDesktop(SPNamedView* namedview)
     _tips_message_context = std::make_unique<MessageContext>(*_message_stack);
     _guides_message_context = std::make_unique<MessageContext>(*_message_stack);
 
-    const auto prefs = Inkscape::Preferences::get();
+    const auto prefs = Linea::Preferences::get();
     _current = prefs->getStyle("/desktop/style");
 
     dkey = SPItem::display_key_new(1);
 
-    _canvas = std::make_unique<Inkscape::UI::Widget::Canvas>();
+    _canvas = std::make_unique<Linea::UI::Widget::Canvas>();
     _canvas->setDesktop(this);
 
     _canvas->setupCanvasItems();
@@ -115,9 +115,9 @@ SPDesktop::SPDesktop(SPNamedView* namedview)
     // Connect catchall to root handler for scroll events
     _canvas_catchall->connect_event(sigc::bind(&sp_desktop_root_handler, this));
 
-    _temporary_item_list = std::make_unique<Inkscape::Display::TemporaryItemList>();
-    _translucency_groups = std::make_unique<Inkscape::Display::TranslucencyGroups>(dkey);
-    _snapindicator = std::make_unique<Inkscape::Display::SnapIndicator>(this);
+    _temporary_item_list = std::make_unique<Linea::Display::TemporaryItemList>();
+    _translucency_groups = std::make_unique<Linea::Display::TranslucencyGroups>(dkey);
+    _snapindicator = std::make_unique<Linea::Display::SnapIndicator>(this);
 
     _translucency_key = _translucency_groups->createGroupKey();
 
@@ -193,7 +193,7 @@ void SPDesktop::_attachDocument() {
 
     // Disable undo tracking during ensureUpToDate (prevents incomplete transactions)
     {
-        Inkscape::DocumentUndo::ScopedInsensitive _no_undo(_document);
+        Linea::DocumentUndo::ScopedInsensitive _no_undo(_document);
         _document->ensureUpToDate();
     }
 
@@ -286,7 +286,7 @@ void SPDesktop::setupCanvasDrawing() {
         _layerManager->connectCurrentLayerChanged([this](SPGroup* group) { updateTranslucencyGroups(); });
 
     // Re-evaluate when the effect is toggled while already inside a group.
-    _translucency_pref_observer = Inkscape::Preferences::PreferencesObserver::create("/options", [this](auto& entry) {
+    _translucency_pref_observer = Linea::Preferences::PreferencesObserver::create("/options", [this](auto& entry) {
         if (entry.getPath() == "/options/translucency_groups/value") {
             updateTranslucencyGroups();
         }
@@ -325,7 +325,7 @@ void SPDesktop::updatePageInfo() {
     auto dkcolor = pm.getDeskColor();
     // dkcolor.setOpacity(nv->desk_checkerboard() ? 0.0 : 1.0);
 
-    auto toRGBA = [](const Inkscape::Colors::Color& c) -> uint32_t { return c.toRGBA(); };
+    auto toRGBA = [](const Linea::Colors::Color& c) -> uint32_t { return c.toRGBA(); };
     _canvas->setColours(toRGBA(bgcolor), toRGBA(dkcolor), toRGBA(pm.getBorderColor()));
 }
 
@@ -369,7 +369,7 @@ bool SPDesktop::isNodeTool() const {
     return _currentToolName == "Node";
 }
 
-void SPDesktop::setOverlayTool(std::unique_ptr<Inkscape::UI::Tools::ToolBase> tool) {
+void SPDesktop::setOverlayTool(std::unique_ptr<Linea::UI::Tools::ToolBase> tool) {
     discardOverlayTool();
     _overlayTool = std::move(tool);
     // discarding the previous overlay restored the current tool's cursor
@@ -378,7 +378,7 @@ void SPDesktop::setOverlayTool(std::unique_ptr<Inkscape::UI::Tools::ToolBase> to
     }
 }
 
-void SPDesktop::discardOverlayTool(const Inkscape::UI::Tools::ToolBase* tool) {
+void SPDesktop::discardOverlayTool(const Linea::UI::Tools::ToolBase* tool) {
     if (!_overlayTool || (tool && tool != _overlayTool.get())) return;
 
     auto discarded = std::move(_overlayTool);
@@ -391,8 +391,8 @@ void SPDesktop::discardOverlayTool(const Inkscape::UI::Tools::ToolBase* tool) {
 
     if (!_currentTool) return;
     // the overlay tool's constructor applied its own cursor and selection preferences
-    Inkscape::UI::Tools::sp_event_context_read(_currentTool.get(), "changelayer");
-    Inkscape::UI::Tools::sp_event_context_read(_currentTool.get(), "changepage");
+    Linea::UI::Tools::sp_event_context_read(_currentTool.get(), "changelayer");
+    Linea::UI::Tools::sp_event_context_read(_currentTool.get(), "changepage");
     _currentTool->use_tool_cursor();
 }
 
@@ -442,7 +442,7 @@ static void _build_flat_item_list(std::deque<SPItem*>& cache, SPGroup* group, un
     }
 }
 
-static bool pick_arenaitem(Inkscape::DrawingItem* di, const Geom::Point& p, double delta,
+static bool pick_arenaitem(Linea::DrawingItem* di, const Geom::Point& p, double delta,
                            const Geom::OptIntRect& area_world, bool outline) {
     const double scale = di->drawing().canvasScale();
     Geom::OptIntRect scaled_area;
@@ -450,7 +450,7 @@ static bool pick_arenaitem(Inkscape::DrawingItem* di, const Geom::Point& p, doub
         scaled_area = (Geom::Rect(*area_world) * Geom::Scale(scale)).roundOutwards();
     }
     return di->pick(p * Geom::Scale(scale), delta * scale, scaled_area,
-                    Inkscape::DrawingItem::PICK_STICKY | outline * Inkscape::DrawingItem::PICK_OUTLINE);
+                    Linea::DrawingItem::PICK_STICKY | outline * Linea::DrawingItem::PICK_OUTLINE);
 }
 
 /**
@@ -477,7 +477,7 @@ SPItem* SPDesktop::_getItemFromListAtPointBottom(SPGroup* group, const std::vect
 
     auto area_world = _canvas->get_area_world();
     bool outline = _canvas->canvas_point_in_outline_zone(p - _canvas->get_pos());
-    const double delta = Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
+    const double delta = Linea::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
 
     for (auto& c : group->children) {
         if (auto item = cast<SPItem>(&c)) {
@@ -611,7 +611,7 @@ void SPDesktop::zoomFit() {
     // }
 }
 
-void SPDesktop::emit_control_point_selected(Inkscape::UI::ControlPointSelection* selection) {
+void SPDesktop::emit_control_point_selected(Linea::UI::ControlPointSelection* selection) {
     signal_control_point_selected.emit(selection);
 }
 
@@ -635,12 +635,12 @@ Geom::Point SPDesktop::point() const {
 
     if (const auto document = doc()) {
         if (const auto unit = document->getDisplayUnit()) {
-            double x = Inkscape::Util::Quantity(dt_pos.x(), "px").value(unit);
-            double y = Inkscape::Util::Quantity(dt_pos.y(), "px").value(unit);
+            double x = Linea::Util::Quantity(dt_pos.x(), "px").value(unit);
+            double y = Linea::Util::Quantity(dt_pos.y(), "px").value(unit);
             x = std::round(x);
             y = std::round(y);
-            return Geom::Point(Inkscape::Util::Quantity(x, unit).value("px"),
-                               Inkscape::Util::Quantity(y, unit).value("px"));
+            return Geom::Point(Linea::Util::Quantity(x, unit).value("px"),
+                               Linea::Util::Quantity(y, unit).value("px"));
         }
     }
 
@@ -672,7 +672,7 @@ void SPDesktop::zoom_quick(bool active) {
     (void)active;
 }
 
-void SPDesktop::emit_text_cursor_moved(Inkscape::UI::Tools::TextTool* tool) {
+void SPDesktop::emit_text_cursor_moved(Linea::UI::Tools::TextTool* tool) {
     signal_text_cursor_moved.emit(tool);
 }
 
@@ -714,7 +714,7 @@ DrawingItem* SPDesktop::drawingItemAtPoint(const Geom::Point& point) const {
     if (!_canvasDrawing) return nullptr;
 
     // Pick on the Drawing root
-    // This uses Inkscape's picking system
+    // This uses Linea's picking system
     auto drawing = _canvasDrawing->get_drawing();
     if (!drawing) return nullptr;
 
@@ -819,7 +819,7 @@ void SPDesktop::zoom_relative(const Geom::Point& center, double zoom, bool keep_
  * @param ratio - Absolute physical zoom ratio.
  */
 void SPDesktop::zoom_realworld(const Geom::Point& center, double ratio) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double correction = prefs->getDouble("/options/zoomcorrection/value", 1.0);
     this->zoom_absolute(center, ratio * correction, false);
 }
@@ -842,7 +842,7 @@ void SPDesktop::set_display_area(bool log) {
     _canvas->set_affine(_current_affine.d2w()); // For CanvasItems.
 
     // Update perspective lines if we are in the 3D box tool (so that infinite ones are shown correctly).
-    // if (auto const boxtool = dynamic_cast<Inkscape::UI::Tools::Box3dTool*>(_tool.get())) {
+    // if (auto const boxtool = dynamic_cast<Linea::UI::Tools::Box3dTool*>(_tool.get())) {
     // boxtool->_vpdrag->updateLines();
     // }
 
@@ -1033,7 +1033,7 @@ void SPDesktop::scroll_absolute(const Geom::Point& point) {
     _current_affine.setOffset(point);
 
     /*  update perspective lines if we are in the 3D box tool (so that infinite ones are shown correctly) */
-    // if (auto const boxtool = dynamic_cast<Inkscape::UI::Tools::Box3dTool*>(_tool.get())) {
+    // if (auto const boxtool = dynamic_cast<Linea::UI::Tools::Box3dTool*>(_tool.get())) {
     // boxtool->_vpdrag->updateLines();
     // }
 
@@ -1066,7 +1066,7 @@ void SPDesktop::scroll_relative_in_svg_coords(double dx, double dy) {
  */
 // Todo: Eliminate second argument and return value.
 bool SPDesktop::scroll_to_point(const Geom::Point& p, double) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     // autoscrolldistance is in screen pixels.
     const double autoscrolldistance = prefs->getIntLimited("/options/autoscrolldistance/value", 0, -1000, 10000);
@@ -1100,31 +1100,31 @@ void SPDesktop::set_display_center(const Geom::Rect& rect) {
     zoom_absolute(rect.midpoint(), this->current_zoom(), false);
 }
 
-Inkscape::Rubberband* SPDesktop::getRubberband() {
+Linea::Rubberband* SPDesktop::getRubberband() {
     if (!_rubberband) {
-        _rubberband = std::make_unique<Inkscape::Rubberband>(this);
+        _rubberband = std::make_unique<Linea::Rubberband>(this);
     }
     return _rubberband.get();
 }
 
 // CanvasItemGroup accessors - delegate to Canvas
-Inkscape::CanvasItemGroup* SPDesktop::getCanvasControls() const {
+Linea::CanvasItemGroup* SPDesktop::getCanvasControls() const {
     return _canvas ? _canvas->canvasGroupControls() : nullptr;
 }
 
-Inkscape::CanvasItemGroup* SPDesktop::getCanvasTemp() const {
+Linea::CanvasItemGroup* SPDesktop::getCanvasTemp() const {
     return _canvas ? _canvas->canvasGroupTemp() : nullptr;
 }
 
-Inkscape::CanvasItemGroup* SPDesktop::getCanvasGuides() const {
+Linea::CanvasItemGroup* SPDesktop::getCanvasGuides() const {
     return _canvas ? _canvas->canvasGroupGuides() : nullptr;
 }
 
-Inkscape::CanvasItemCatchall* SPDesktop::getCanvasCatchall() const {
+Linea::CanvasItemCatchall* SPDesktop::getCanvasCatchall() const {
     return _canvas_catchall;
 }
 
-Inkscape::CanvasItemGroup* SPDesktop::getCanvasSketch() const {
+Linea::CanvasItemGroup* SPDesktop::getCanvasSketch() const {
     return _canvas ? _canvas->canvasGroupSketch() : nullptr;
 }
 
@@ -1154,7 +1154,7 @@ Display::TemporaryItem* SPDesktop::add_temporary_canvasitem(CanvasItem* item, in
  */
 // Note: This function may free the wrong temporary item if it is called on a freed pointer that
 // has had another TemporaryItem reallocated in its place.
-void SPDesktop::remove_temporary_canvasitem(Inkscape::Display::TemporaryItem* tempitem) {
+void SPDesktop::remove_temporary_canvasitem(Linea::Display::TemporaryItem* tempitem) {
     // check for non-null temporary_item_list, because during destruction of desktop, some destructor might try to
     // access this list!
     if (tempitem && _temporary_item_list) {
@@ -1163,9 +1163,9 @@ void SPDesktop::remove_temporary_canvasitem(Inkscape::Display::TemporaryItem* te
 }
 
 // Layer manager access
-Inkscape::LayerManager& SPDesktop::layerManager() const {
+Linea::LayerManager& SPDesktop::layerManager() const {
     if (!_layerManager) {
-        _layerManager = std::make_unique<Inkscape::LayerManager>(const_cast<SPDesktop*>(this));
+        _layerManager = std::make_unique<Linea::LayerManager>(const_cast<SPDesktop*>(this));
     }
     return *_layerManager;
 }
@@ -1184,7 +1184,7 @@ std::vector<SPItem*> SPDesktop::find_items_at_point(const std::deque<SPItem*>& n
                                                     int items_count, SPItem* upto,
                                                     std::optional<double> distance) const {
     const double delta =
-        distance ? *distance : Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
+        distance ? *distance : Linea::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
 
     std::vector<SPItem*> result;
 
@@ -1225,7 +1225,7 @@ SPItem* SPDesktop::find_item_at_point(const std::deque<SPItem*>& nodes, const Ge
  * or null if none. Recurses into layers but not into groups.
  */
 SPItem* SPDesktop::find_group_at_point(SPGroup* group, const Geom::Point& p) const {
-    const double delta = Inkscape::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
+    const double delta = Linea::Preferences::get()->getDouble("/options/cursortolerance/value", 1.0);
 
     auto area_world = _canvas->get_area_world();
     bool outline = _canvas->canvas_point_in_outline_zone(p - _canvas->get_pos());
@@ -1305,7 +1305,7 @@ void SPDesktop::applyCurrentOrToolStyle(SPObject* obj, const Glib::ustring& tool
                                         const Glib::ustring& use_current) const {
     applyCurrentOrToolStyle(obj->getRepr(), tool_path, with_text, use_current);
 }
-void SPDesktop::applyCurrentOrToolStyle(Inkscape::XML::Node* repr, const Glib::ustring& tool_path, bool with_text,
+void SPDesktop::applyCurrentOrToolStyle(Linea::XML::Node* repr, const Glib::ustring& tool_path, bool with_text,
                                         const Glib::ustring& use_current) const {
     if (SPCSSAttr* css = getCurrentOrToolStyle(tool_path, with_text, use_current)) {
         sp_repr_css_set(repr, css, "style");
@@ -1323,7 +1323,7 @@ static void unset_unresolved_var_paints(SPCSSAttr* css, SPDocument* document) {
 
     for (const auto attr : {"fill", "stroke"}) {
         const auto value = sp_repr_css_property(css, attr, nullptr);
-        const auto name = value ? Inkscape::Css::parse_css_var(value) : std::nullopt;
+        const auto name = value ? Linea::Css::parse_css_var(value) : std::nullopt;
         if (name && !strchr(value, ',') && !document->hasSwatch(*name)) {
             sp_repr_css_set_property(css, attr, "black");
         }
@@ -1337,7 +1337,7 @@ SPCSSAttr* SPDesktop::getCurrentOrToolStyle(const Glib::ustring& tool_path, bool
     // "0": Use tools/tool_path/style (Tool's own style)
     // "1": Use desktop/style (Last used style)
     // "itemtype": Use desktop/itemtype/style (Last used style of same object type)
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     SPCSSAttr* css = sp_repr_css_attr_new();
     Glib::ustring use_current_pref;
     const Glib::ustring* use_current = &use_current_arg;
@@ -1355,7 +1355,7 @@ SPCSSAttr* SPDesktop::getCurrentOrToolStyle(const Glib::ustring& tool_path, bool
         if (*use_current == "1") {
             sp_repr_css_merge(css, _current);
         } else {
-            // Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+            // Linea::Preferences *prefs = Linea::Preferences::get();
             // auto *css_new = prefs->getStyle(Glib::ustring("/desktop/") + *use_current + "/style"); // getStyle never
             // returns nullptr sp_repr_css_merge(css, css_new); sp_repr_css_attr_unref(css_new);
         }
@@ -1378,7 +1378,7 @@ SPCSSAttr* SPDesktop::getCurrentOrToolStyle(const Glib::ustring& tool_path, bool
 }
 
 Glib::ustring SPDesktop::getCurrentOrToolStylePath(const Glib::ustring& tool_path) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (auto use_current = prefs->getString(tool_path + "/usecurrent"); !use_current.empty() && use_current != "0") {
         if (use_current == "1") {
             return "/desktop/style";
@@ -1562,17 +1562,17 @@ void SPDesktop::change_document(SPDocument* document) {
 }
 
 // Render/color modes
-void SPDesktop::setRenderMode(Inkscape::RenderMode mode) {
+void SPDesktop::setRenderMode(Linea::RenderMode mode) {
     if (!_canvas) return;
 
-    if (mode == Inkscape::RenderMode::OUTLINE) {
+    if (mode == Linea::RenderMode::OUTLINE) {
         _canvas->setOutlineRenderMode();
     } else {
         _canvas->setNormalRenderMode();
     }
 }
 
-void SPDesktop::setColorMode(Inkscape::ColorMode mode) {
+void SPDesktop::setColorMode(Linea::ColorMode mode) {
     if (_canvas) {
         _canvas->set_color_mode(mode);
     }
@@ -1638,28 +1638,28 @@ sigc::connection SPDesktop::connect_gradient_stop_selected(const sigc::slot<void
 }
 
 sigc::connection
-SPDesktop::connect_control_point_selected(const sigc::slot<void(Inkscape::UI::ControlPointSelection*)>& slot) {
+SPDesktop::connect_control_point_selected(const sigc::slot<void(Linea::UI::ControlPointSelection*)>& slot) {
     return signal_control_point_selected.connect(slot);
 }
 
-sigc::connection SPDesktop::connect_text_cursor_moved(const sigc::slot<void(Inkscape::UI::Tools::TextTool*)>& slot) {
+sigc::connection SPDesktop::connect_text_cursor_moved(const sigc::slot<void(Linea::UI::Tools::TextTool*)>& slot) {
     return signal_text_cursor_moved.connect(slot);
 }
 
 // CanvasItemGroup accessor implementations
-Inkscape::CanvasItemGroup* SPDesktop::getCanvasGrids() const {
+Linea::CanvasItemGroup* SPDesktop::getCanvasGrids() const {
     return _canvas ? _canvas->getCanvasGrids() : nullptr;
 }
 
-Inkscape::CanvasItemGroup* SPDesktop::getCanvasGridsBelow() const {
+Linea::CanvasItemGroup* SPDesktop::getCanvasGridsBelow() const {
     return _canvas ? _canvas->getCanvasGridsBelow() : nullptr;
 }
 
-Inkscape::CanvasItemGroup* SPDesktop::getCanvasPagesBg() const {
+Linea::CanvasItemGroup* SPDesktop::getCanvasPagesBg() const {
     return _canvas ? _canvas->getCanvasPagesBg() : nullptr;
 }
 
-Inkscape::CanvasItemGroup* SPDesktop::getCanvasPagesFg() const {
+Linea::CanvasItemGroup* SPDesktop::getCanvasPagesFg() const {
     return _canvas ? _canvas->getCanvasPagesFg() : nullptr;
 }
 
@@ -1677,4 +1677,4 @@ void SPDesktop::updateTranslucencyGroups() {
 }
 
 // } // namespace QtUI
-// } // namespace Inkscape
+// } // namespace Linea

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_TRANSFORM_2PTS_H
-#define INKSCAPE_LPE_TRANSFORM_2PTS_H
+#ifndef LINEA_LPE_TRANSFORM_2PTS_H
+#define LINEA_LPE_TRANSFORM_2PTS_H
 
 /** \file
  * LPE "Transform through 2 points" implementation
@@ -20,7 +20,7 @@
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPETransform2Pts
@@ -81,6 +81,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

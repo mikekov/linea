@@ -26,7 +26,7 @@
 #include "ui/icon-names.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 namespace {
@@ -425,7 +425,7 @@ void MultiPathManipulator::breakNodes() {
  * Delete nodes, use the preference to decide which mode to use.
  */
 void MultiPathManipulator::deleteNodes() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     deleteNodes((NodeDeleteMode)prefs->getInt("/tools/nodes/delete_mode", 0));
 }
 
@@ -574,7 +574,7 @@ void MultiPathManipulator::updatePaths() {
     invokeForAll(&PathManipulator::updatePath);
 }
 
-bool MultiPathManipulator::event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) {
+bool MultiPathManipulator::event(Linea::UI::Tools::ToolBase* tool, const CanvasEvent& event) {
     _tracker.event(event);
     unsigned key = 0;
     if (event.type() == EventType::KEY_PRESS) {
@@ -631,7 +631,7 @@ bool MultiPathManipulator::event(Inkscape::UI::Tools::ToolBase* tool, const Canv
     inspect_event(
         event,
         [&](const KeyPressEvent& event) {
-            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            Linea::Preferences* prefs = Linea::Preferences::get();
 
             switch (key) {
 #if 0 // those are now handled by explicit action shortcuts
@@ -789,7 +789,7 @@ bool MultiPathManipulator::event(Inkscape::UI::Tools::ToolBase* tool, const Canv
 /** Commit changes to XML and add undo stack entry based on the action that was done. Invoked
  * by sub-manipulators, for example TransformHandleSet and ControlPointSelection. */
 void MultiPathManipulator::_commit(CommitEvent cps) {
-    std::optional<Inkscape::Util::Internal::ContextString> reason;
+    std::optional<Linea::Util::Internal::ContextString> reason;
     const gchar* key = nullptr;
 
     switch (cps) {
@@ -858,7 +858,7 @@ void MultiPathManipulator::_commit(CommitEvent cps) {
 }
 
 /** Commits changes to XML and adds undo stack entry. */
-void MultiPathManipulator::_done(Inkscape::Util::Internal::ContextString reason, bool alert_LPE) {
+void MultiPathManipulator::_done(Linea::Util::Internal::ContextString reason, bool alert_LPE) {
     invokeForAll(&PathManipulator::update, alert_LPE);
     invokeForAll(&PathManipulator::writeXML);
     DocumentUndo::done(_desktop->getDocument(), reason, INKSCAPE_ICON("tool-node-editor"));
@@ -866,14 +866,14 @@ void MultiPathManipulator::_done(Inkscape::Util::Internal::ContextString reason,
 }
 
 /** Commits changes to XML, adds undo stack entry and removes empty manipulators. */
-void MultiPathManipulator::_doneWithCleanup(Inkscape::Util::Internal::ContextString reason, bool alert_LPE) {
+void MultiPathManipulator::_doneWithCleanup(Linea::Util::Internal::ContextString reason, bool alert_LPE) {
     _done(reason, alert_LPE);
     cleanup();
 }
 
 /** Get an outline color based on the shape's role (normal, mask, LPE parameter, etc.). */
 Colors::Color MultiPathManipulator::_getOutlineColor(ShapeRole role, SPObject* object) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     switch (role) {
         case SHAPE_ROLE_CLIPPING_PATH:
             return prefs->getColor("/tools/nodes/clipping_path_color", "#00ff00ff");
@@ -889,4 +889,4 @@ Colors::Color MultiPathManipulator::_getOutlineColor(ShapeRole role, SPObject* o
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

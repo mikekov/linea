@@ -105,9 +105,9 @@ void paintColorTile(QPainter* painter, const Geom::IntRect& rect, const QPalette
     }
 
     if (params.fill || params.stroke) {
-        auto color = c ? *c : Inkscape::Colors::Color::white();
-        const auto lightness = Inkscape::Colors::get_perceptual_lightness(color);
-        auto [gray, alpha] = Inkscape::Colors::get_contrasting_color(lightness);
+        auto color = c ? *c : Linea::Colors::Color::white();
+        const auto lightness = Linea::Colors::get_perceptual_lightness(color);
+        auto [gray, alpha] = Linea::Colors::get_contrasting_color(lightness);
 
         painter->setPen(Qt::NoPen);
         painter->setBrush(QColor::fromRgbF(gray, gray, gray, alpha));
@@ -157,7 +157,7 @@ void paintColorTile(QPainter* painter, const Geom::IntRect& rect, const QPalette
     painter->drawRoundedRect(tile, radius, radius);
 }
 
-QString colorTooltip(const Inkscape::Colors::Color& color) {
+QString colorTooltip(const Linea::Colors::Color& color) {
     auto name = color.getName();
     if (!name.empty()) {
         return QString::fromStdString(name);

@@ -44,12 +44,12 @@ void document_new_from_template(LineaWindow* wnd, int template_index) {
 void document_dialog_templates(LineaWindow* win) {
     if (win) {
         // QT TODO
-        //  Inkscape::UI::NewFromTemplate::load_new_from_template(*win);
+        //  Linea::UI::NewFromTemplate::load_new_from_template(*win);
     }
 }
 
 void document_open(LineaWindow* win) {
-    auto files = Inkscape::choose_file_open_images(_("Select file(s) to open"), win, "/dialog/open/path", _("Open"));
+    auto files = Linea::choose_file_open_images(_("Select file(s) to open"), win, "/dialog/open/path", _("Open"));
     for (const auto& file : files) {
         LINEA_APP.openDocument(file);
     }
@@ -78,12 +78,12 @@ void document_save_copy(LineaWindow* win) {
 void document_save_template(LineaWindow* win) {
     // Save As Template
     // QT TODO
-    // Inkscape::UI::Dialog::SaveTemplate::save_document_as_template(*win);
+    // Linea::UI::Dialog::SaveTemplate::save_document_as_template(*win);
 }
 
 void document_import(LineaWindow* win) {
     auto files =
-        Inkscape::choose_file_open_images(_("Select file(s) to import"), win, "/dialog/import/path", _("Import"));
+        Linea::choose_file_open_images(_("Select file(s) to import"), win, "/dialog/import/path", _("Import"));
     auto document = win->get_document();
     for (const auto& file : files) {
         file_import(document, file->get_path(), nullptr);
@@ -109,17 +109,17 @@ void document_cleanup(LineaWindow* win) {
     auto doc = win->get_document();
     unsigned int diff = doc->vacuumDocument();
 
-    Inkscape::DocumentUndo::done(doc, RC_("Undo", "Clean up document"), INKSCAPE_ICON("document-cleanup"));
+    Linea::DocumentUndo::done(doc, RC_("Undo", "Clean up document"), INKSCAPE_ICON("document-cleanup"));
 
     // Show status messages when in GUI mode
     if (diff > 0) {
-        win->get_desktop()->messageStack()->flashF(Inkscape::NORMAL_MESSAGE,
+        win->get_desktop()->messageStack()->flashF(Linea::NORMAL_MESSAGE,
                                                    ngettext("Removed <b>%i</b> unused definition in &lt;defs&gt;.",
                                                             "Removed <b>%i</b> unused definitions in &lt;defs&gt;.",
                                                             diff),
                                                    diff);
     } else {
-        win->get_desktop()->messageStack()->flash(Inkscape::NORMAL_MESSAGE,
+        win->get_desktop()->messageStack()->flash(Linea::NORMAL_MESSAGE,
                                                   _("No unused definitions in &lt;defs&gt;."));
     }
 }

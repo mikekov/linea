@@ -2,8 +2,8 @@
 /** @file
  * @brief C++ wrapping for libspelling C API.
  */
-#ifndef INKSCAPE_UI_LIBSPELLING_WRAPPER_H
-#define INKSCAPE_UI_LIBSPELLING_WRAPPER_H
+#ifndef LINEA_UI_LIBSPELLING_WRAPPER_H
+#define LINEA_UI_LIBSPELLING_WRAPPER_H
 
 #include <vector>
 #include <giomm/actiongroup.h>
@@ -14,7 +14,7 @@
 #include "util/delete-with.h"
 #include "util/gobjectptr.h"
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 template <typename T, typename F>
 void foreach (GPtrArray* arr, F && f) {
@@ -91,6 +91,6 @@ inline void set_enabled(SpellingTextBufferAdapter& adapter, bool enabled) {
     spelling_text_buffer_adapter_set_enabled(&adapter, enabled);
 }
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
-#endif // INKSCAPE_UI_LIBSPELLING_WRAPPER_H
+#endif // LINEA_UI_LIBSPELLING_WRAPPER_H

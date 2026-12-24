@@ -12,7 +12,7 @@
 
 #include "object/sp-object.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 SignalObserver::~SignalObserver() {
@@ -64,4 +64,4 @@ void SignalObserver::notifyElementNameChanged(Node&, GQuark, GQuark) {
 }
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea

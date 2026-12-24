@@ -30,15 +30,15 @@ class SPHatchReference;
 class SPHatchPath;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
 class DrawingPattern;
 namespace XML {
 class Node;
 }
-} // namespace Inkscape
+} // namespace Linea
 
-class SPHatchReference : public Inkscape::URIReference {
+class SPHatchReference : public Linea::URIReference {
 public:
     SPHatchReference(SPHatch* obj);
     SPHatch* getObject() const;
@@ -90,7 +90,7 @@ public:
 
     bool isValid() const override;
 
-    Inkscape::DrawingPattern* show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) override;
+    Linea::DrawingPattern* show(Linea::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) override;
     void hide(unsigned key) override;
 
     RenderInfo calculateRenderInfo(unsigned key) const;
@@ -98,15 +98,15 @@ public:
     void setBBox(unsigned int key, const Geom::OptRect& bbox) override;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
 
 private:
-    using View = ObjectView<Inkscape::DrawingPattern>;
+    using View = ObjectView<Linea::DrawingPattern>;
     std::vector<View> views;
 
     static bool _hasHatchPatchChildren(const SPHatch* hatch);

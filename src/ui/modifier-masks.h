@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_MODIFIER_MASKS_H
-#define INKSCAPE_UI_MODIFIER_MASKS_H
+#ifndef LINEA_UI_MODIFIER_MASKS_H
+#define LINEA_UI_MODIFIER_MASKS_H
 
 /**
  * @file
@@ -34,4 +34,4 @@ constexpr int INK_NO_SNAP_MASK = 1 << 24;
 /// All keyboard modifiers used by Inkscape.
 constexpr int INK_MODIFIER_MASK = INK_SHIFT_MASK | INK_CONTROL_MASK | INK_ALT_MASK | INK_META_MASK;
 
-#endif // INKSCAPE_UI_MODIFIER_MASKS_H
+#endif // LINEA_UI_MODIFIER_MASKS_H

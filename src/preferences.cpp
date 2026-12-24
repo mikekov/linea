@@ -36,13 +36,13 @@
 
 #define PREFERENCES_FILE_NAME "preferences.xml"
 
-namespace Inkscape {
+namespace Linea {
 
-static Inkscape::XML::Document* loadImpl(const std::string& prefsFilename, Glib::ustring& errMsg);
-static void migrateDetails(Inkscape::XML::Document* from, Inkscape::XML::Document* to);
-static void dropDefaultsDuplicates(Inkscape::XML::Node* defaults, Inkscape::XML::Node* loaded);
+static Linea::XML::Document* loadImpl(const std::string& prefsFilename, Glib::ustring& errMsg);
+static void migrateDetails(Linea::XML::Document* from, Linea::XML::Document* to);
+static void dropDefaultsDuplicates(Linea::XML::Node* defaults, Linea::XML::Node* loaded);
 
-static Inkscape::XML::Document* migrateFromDoc = nullptr;
+static Linea::XML::Document* migrateFromDoc = nullptr;
 
 // private inner class definition
 
@@ -66,7 +66,7 @@ private:
 };
 
 Preferences::Preferences() {
-    _prefs_filename = Inkscape::IO::Resource::profile_path(PREFERENCES_FILE_NAME);
+    _prefs_filename = Linea::IO::Resource::profile_path(PREFERENCES_FILE_NAME);
 
     _loadDefaults();
     _load();
@@ -76,7 +76,7 @@ Preferences::Preferences() {
 
 Preferences::~Preferences() {
     // unref XML document
-    Inkscape::GC::release(_prefs_doc);
+    Linea::GC::release(_prefs_doc);
 }
 
 /**
@@ -109,7 +109,7 @@ void Preferences::_load() {
 
     // 1. Does the file exist?
     if (!g_file_test(_prefs_filename.c_str(), G_FILE_TEST_EXISTS)) {
-        auto _prefs_dir = Inkscape::IO::Resource::profile_path();
+        auto _prefs_dir = Linea::IO::Resource::profile_path();
         // No - we need to create one.
         // Does the profile directory exist?
         if (!g_file_test(_prefs_dir.c_str(), G_FILE_TEST_EXISTS)) {
@@ -136,7 +136,7 @@ void Preferences::_load() {
         const char* user_dirs[] = {"extensions", "fonts", "icons", "keys", "palettes", "templates", nullptr};
         for (int i = 0; user_dirs[i]; ++i) {
             // XXX Why are we doing this here? shouldn't this be an IO load item?
-            auto dir = Inkscape::IO::Resource::profile_path(user_dirs[i]);
+            auto dir = Linea::IO::Resource::profile_path(user_dirs[i]);
             if (!g_file_test(dir.c_str(), G_FILE_TEST_EXISTS)) g_mkdir(dir.c_str(), 0755);
         }
         // The profile dir exists and is valid.
@@ -163,13 +163,13 @@ void Preferences::_load() {
 
     // Yes, the pref file exists.
     Glib::ustring errMsg;
-    Inkscape::XML::Document* prefs_read = loadImpl(_prefs_filename, errMsg);
+    Linea::XML::Document* prefs_read = loadImpl(_prefs_filename, errMsg);
 
     if (prefs_read) {
         // Merge the loaded prefs with defaults.
         dropDefaultsDuplicates(_prefs_doc->root(), prefs_read->root());
         _prefs_doc->root()->mergeFrom(prefs_read->root(), "id");
-        Inkscape::GC::release(prefs_read);
+        Linea::GC::release(prefs_read);
         _writable = true;
     } else {
         // The file exists but is unreadable (e.g. truncated by an interrupted
@@ -190,7 +190,7 @@ void Preferences::_load() {
 }
 
 //_reportError(msg, not_saved);
-static Inkscape::XML::Document* loadImpl(const std::string& prefsFilename, Glib::ustring& errMsg) {
+static Linea::XML::Document* loadImpl(const std::string& prefsFilename, Glib::ustring& errMsg) {
     // 2. Is it a regular file?
     if (!g_file_test(prefsFilename.c_str(), G_FILE_TEST_IS_REGULAR)) {
         gchar* msg = g_strdup_printf(_("The preferences file %s is not a regular file."),
@@ -212,7 +212,7 @@ static Inkscape::XML::Document* loadImpl(const std::string& prefsFilename, Glib:
     }
 
     // 4. Is it valid XML?
-    Inkscape::XML::Document* prefs_read = sp_repr_read_mem(prefs_xml, len, nullptr);
+    Linea::XML::Document* prefs_read = sp_repr_read_mem(prefs_xml, len, nullptr);
     g_free(prefs_xml);
     if (!prefs_read) {
         gchar* msg = g_strdup_printf(_("The preferences file %s is not a valid XML document."),
@@ -228,7 +228,7 @@ static Inkscape::XML::Document* loadImpl(const std::string& prefsFilename, Glib:
                                      Glib::filename_to_utf8(prefsFilename).c_str());
         errMsg = msg;
         g_free(msg);
-        Inkscape::GC::release(prefs_read);
+        Linea::GC::release(prefs_read);
         return nullptr;
     }
 
@@ -245,7 +245,7 @@ static Inkscape::XML::Document* loadImpl(const std::string& prefsFilename, Glib:
  *
  * Ideally mergeFrom() should do it, but I don't want to upset other use cases that rely on it by changing its behavior.
  */
-static void dropDefaultsDuplicates(Inkscape::XML::Node* defaults, Inkscape::XML::Node* loaded) {
+static void dropDefaultsDuplicates(Linea::XML::Node* defaults, Linea::XML::Node* loaded) {
     // Walk backwards: removing a child only shifts positions of the
     // siblings after it, so the positions of not-yet-visited children stay
     // comparable with the defaults.
@@ -264,7 +264,7 @@ static void dropDefaultsDuplicates(Inkscape::XML::Node* defaults, Inkscape::XML:
     }
 }
 
-static void migrateDetails(Inkscape::XML::Document* from, Inkscape::XML::Document* to) {
+static void migrateDetails(Linea::XML::Document* from, Linea::XML::Document* to) {
     // TODO pull in additional prefs with more granularity
     dropDefaultsDuplicates(to->root(), from->root());
     to->root()->mergeFrom(from->root(), "id");
@@ -331,7 +331,7 @@ void Preferences::reset() {
 
     g_free(new_name);
     _observer_map.clear();
-    Inkscape::GC::release(_prefs_doc);
+    Linea::GC::release(_prefs_doc);
     _prefs_doc = nullptr;
     _loadDefaults();
     _load();
@@ -363,7 +363,7 @@ bool Preferences::getLastError(Glib::ustring& primary, Glib::ustring& secondary)
  */
 std::vector<Preferences::Entry> Preferences::getAllEntries(const Glib::ustring& path) {
     std::vector<Entry> temp;
-    Inkscape::XML::Node* node = _getNode(path, false);
+    Linea::XML::Node* node = _getNode(path, false);
     if (node) {
         for (const auto& iter : node->attributeList()) {
             temp.emplace_back(path + '/' + g_quark_to_string(iter.key), iter.value.pointer());
@@ -380,9 +380,9 @@ std::vector<Preferences::Entry> Preferences::getAllEntries(const Glib::ustring& 
  */
 std::vector<Glib::ustring> Preferences::getAllDirs(const Glib::ustring& path) {
     std::vector<Glib::ustring> temp;
-    Inkscape::XML::Node* node = _getNode(path, false);
+    Linea::XML::Node* node = _getNode(path, false);
     if (node) {
-        for (Inkscape::XML::NodeSiblingIterator i = node->firstChild(); i; ++i) {
+        for (Linea::XML::NodeSiblingIterator i = node->firstChild(); i; ++i) {
             if (i->attribute("id").missing()) {
                 continue;
             }
@@ -397,7 +397,7 @@ std::vector<Glib::ustring> Preferences::getAllDirs(const Glib::ustring& path) {
  * doesn't exist or is a value instead.
  */
 bool Preferences::isDir(const Glib::ustring& path) {
-    Inkscape::XML::Node* node = _getNode(path, false);
+    Linea::XML::Node* node = _getNode(path, false);
     return node && node->attribute("id").has_value();
 }
 
@@ -466,7 +466,7 @@ void Preferences::setPoint(const Glib::ustring& pref_path, Geom::Point value) {
  * @param value The new value of the pref attribute.
  */
 void Preferences::setInt(const Glib::ustring& pref_path, int value) {
-    _setRawValue(pref_path, Inkscape::ustring::format_classic(value));
+    _setRawValue(pref_path, Linea::ustring::format_classic(value));
 }
 
 /**
@@ -476,7 +476,7 @@ void Preferences::setInt(const Glib::ustring& pref_path, int value) {
  * @param value The new value of the pref attribute.
  */
 void Preferences::setUInt(const Glib::ustring& pref_path, unsigned int value) {
-    _setRawValue(pref_path, Inkscape::ustring::format_classic(value));
+    _setRawValue(pref_path, Linea::ustring::format_classic(value));
 }
 
 /**
@@ -488,7 +488,7 @@ void Preferences::setUInt(const Glib::ustring& pref_path, unsigned int value) {
 void Preferences::setDouble(const Glib::ustring& pref_path, double value) {
     static constexpr auto digits10 =
         std::numeric_limits<double>::digits10; // number of decimal digits that are ensured to be precise
-    _setRawValue(pref_path, Inkscape::ustring::format_classic(std::setprecision(digits10), value));
+    _setRawValue(pref_path, Linea::ustring::format_classic(std::setprecision(digits10), value));
 }
 
 /**
@@ -502,7 +502,7 @@ void Preferences::setDoubleUnit(const Glib::ustring& pref_path, double value, co
     static constexpr auto digits10 =
         std::numeric_limits<double>::digits10; // number of decimal digits that are ensured to be precise
     Glib::ustring str = Glib::ustring::compose(
-        "%1%2", Inkscape::ustring::format_classic(std::setprecision(digits10), value), unit_abbr);
+        "%1%2", Linea::ustring::format_classic(std::setprecision(digits10), value), unit_abbr);
     _setRawValue(pref_path, str);
 }
 
@@ -543,7 +543,7 @@ void Preferences::mergeStyle(const Glib::ustring& pref_path, SPCSSAttr* style) {
 void Preferences::remove(const Glib::ustring& pref_path) {
     cachedEntry.erase(pref_path);
 
-    Inkscape::XML::Node* node = _getNode(pref_path, false);
+    Linea::XML::Node* node = _getNode(pref_path, false);
     if (node && node->parent()) {
         node->parent()->removeChild(node);
     } else { // Handle to remove also attributes in path not only the container node
@@ -553,7 +553,7 @@ void Preferences::remove(const Glib::ustring& pref_path) {
             return;
         }
         node = _prefs_doc->root();
-        Inkscape::XML::Node* child = nullptr;
+        Linea::XML::Node* child = nullptr;
         gchar** splits = g_strsplit(pref_path.c_str(), "/", 0);
         if (splits) {
             for (int part_i = 0; splits[part_i]; ++part_i) {
@@ -583,11 +583,11 @@ void Preferences::remove(const Glib::ustring& pref_path) {
  */
 class Preferences::_ObserverData {
 public:
-    _ObserverData(Inkscape::XML::Node* node, bool isAttr)
+    _ObserverData(Linea::XML::Node* node, bool isAttr)
         : _node(node)
         , _is_attr(isAttr) {}
 
-    Inkscape::XML::Node* _node; ///< Node at which the wrapping PrefNodeObserver is registered
+    Linea::XML::Node* _node; ///< Node at which the wrapping PrefNodeObserver is registered
     bool _is_attr;              ///< Whether this Observer watches a single attribute
 };
 
@@ -596,7 +596,7 @@ Preferences::Observer::Observer(Glib::ustring path)
 
 Preferences::Observer::~Observer() {
     // on destruction remove observer to prevent invalid references
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->removeObserver(*this);
 }
 
@@ -646,7 +646,7 @@ XML::Node* Preferences::_findObserverNode(const Glib::ustring& pref_path, Glib::
     _keySplit(pref_path, node_key, attr_key);
 
     // find the node corresponding to the "directory".
-    Inkscape::XML::Node *node = _getNode(node_key, create), *child;
+    Linea::XML::Node *node = _getNode(node_key, create), *child;
     if (!node) {
         return nullptr;
     }
@@ -669,7 +669,7 @@ void Preferences::addObserver(Observer& o) {
     // prevent adding the same observer twice
     if (_observer_map.find(&o) == _observer_map.end()) {
         Glib::ustring node_key, attr_key;
-        Inkscape::XML::Node* node;
+        Linea::XML::Node* node;
         node = _findObserverNode(o.observed_path, node_key, attr_key, true);
         if (node) {
             // set additional data
@@ -694,7 +694,7 @@ void Preferences::removeObserver(Observer& o) {
     // prevent removing an observer which was not added
     auto it = _observer_map.find(&o);
     if (it != _observer_map.end()) {
-        Inkscape::XML::Node* node = o._data->_node;
+        Linea::XML::Node* node = o._data->_node;
         _ObserverData* priv_data = o._data.get();
 
         if (priv_data->_is_attr) {
@@ -718,7 +718,7 @@ void Preferences::removeObserver(Observer& o) {
  * Derived from former inkscape_get_repr(). Private because it assumes that the backend is
  * a flat XML file, which may not be the case e.g. if we are using GConf (in future).
  */
-Inkscape::XML::Node* Preferences::_getNode(const Glib::ustring& pref_key, bool create) {
+Linea::XML::Node* Preferences::_getNode(const Glib::ustring& pref_key, bool create) {
     // verify path
     g_assert(pref_key.empty() || pref_key.at(0) == '/'); // empty corresponds to root node
     // No longer necessary, can cause problems with input devices which have a dot in the name
@@ -727,8 +727,8 @@ Inkscape::XML::Node* Preferences::_getNode(const Glib::ustring& pref_key, bool c
     if (_prefs_doc == nullptr) {
         return nullptr;
     }
-    Inkscape::XML::Node* node = _prefs_doc->root();
-    Inkscape::XML::Node* child = nullptr;
+    Linea::XML::Node* node = _prefs_doc->root();
+    Linea::XML::Node* child = nullptr;
     gchar** splits = g_strsplit(pref_key.c_str(), "/", 0);
 
     if (splits) {
@@ -786,7 +786,7 @@ std::optional<Glib::ustring> Preferences::_getRawValue(const Glib::ustring& path
     _keySplit(path, node_key, attr_key);
 
     // retrieve the attribute
-    Inkscape::XML::Node* node = _getNode(node_key, false);
+    Linea::XML::Node* node = _getNode(node_key, false);
     if (node == nullptr) {
         return std::nullopt;
     }
@@ -809,7 +809,7 @@ void Preferences::_setRawValue(const Glib::ustring& path, const Glib::ustring& v
     }
 
     // set the attribute
-    Inkscape::XML::Node* node = _getNode(node_key, true);
+    Linea::XML::Node* node = _getNode(node_key, true);
     node->setAttribute(attr_key, value);
 }
 
@@ -1136,7 +1136,7 @@ SPCSSAttr* Preferences::Entry::getInheritedStyle() const {
         return sp_repr_css_attr_new();
     }
 
-    return Inkscape::Preferences::get()->_getInheritedStyleForPath(_pref_path);
+    return Linea::Preferences::get()->_getInheritedStyleForPath(_pref_path);
 }
 
 Glib::ustring Preferences::Entry::getEntryName() const {
@@ -1149,7 +1149,7 @@ SPCSSAttr* Preferences::_getInheritedStyleForPath(const Glib::ustring& prefPath)
     Glib::ustring node_key, attr_key;
     _keySplit(prefPath, node_key, attr_key);
 
-    Inkscape::XML::Node* node = _getNode(node_key, false);
+    Linea::XML::Node* node = _getNode(node_key, false);
     return sp_repr_css_attr_inherited(node, attr_key.c_str());
 }
 
@@ -1198,7 +1198,7 @@ Preferences::PreferencesObserver::PreferencesObserver(Glib::ustring path,
                                                       std::function<void(const Preferences::Entry&)> callback)
     : Observer(std::move(path))
     , _callback(std::move(callback)) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     prefs->addObserver(*this);
 }
 
@@ -1207,7 +1207,7 @@ void Preferences::PreferencesObserver::notify(const Preferences::Entry& new_val)
 }
 
 void Preferences::PreferencesObserver::call_recursive(const Glib::ustring& path) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     for (auto& e : prefs->getAllEntries(path)) {
         _callback(e);
@@ -1218,7 +1218,7 @@ void Preferences::PreferencesObserver::call_recursive(const Glib::ustring& path)
 }
 
 void Preferences::PreferencesObserver::call() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     if (!prefs->isDir(observed_path)) {
         _callback(prefs->getEntry(observed_path));
@@ -1239,4 +1239,4 @@ Colors::Color Preferences::getColor(const Glib::ustring& pref_path, const std::s
     return getEntry(pref_path).getColor(def);
 }
 
-} // namespace Inkscape
+} // namespace Linea

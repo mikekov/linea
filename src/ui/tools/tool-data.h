@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_TOOL_DATA_H
-#define INKSCAPE_UI_TOOLS_TOOL_DATA_H
+#ifndef LINEA_UI_TOOLS_TOOL_DATA_H
+#define LINEA_UI_TOOLS_TOOL_DATA_H
 
 #include <functional>
 #include <map>
@@ -64,4 +64,4 @@ const std::string& pref_path_to_tool_name(std::string_view pref_path);
 
 const ToolData* getToolData(std::string_view toolName);
 
-#endif // INKSCAPE_UI_TOOLS_TOOL_DATA_H
+#endif // LINEA_UI_TOOLS_TOOL_DATA_H

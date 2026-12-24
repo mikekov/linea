@@ -47,9 +47,9 @@
 #include "util/style-utils.h"
 #include "widget-utils.h"
 
-using namespace Inkscape::Colors;
-using namespace Inkscape::Colors::Space;
-using namespace Inkscape::UI;
+using namespace Linea::Colors;
+using namespace Linea::Colors::Space;
+using namespace Linea::UI;
 
 namespace Linea::UI {
 
@@ -125,14 +125,14 @@ private:
 // Color-type helpers
 // ---------------------------------------------------------------------------
 Type get_color_type() {
-    auto name = Inkscape::Preferences::get()->getString("/color-picker/sel-color-type", "HSL");
-    auto space = Inkscape::Colors::Manager::get().find(std::string(name));
+    auto name = Linea::Preferences::get()->getString("/color-picker/sel-color-type", "HSL");
+    auto space = Linea::Colors::Manager::get().find(std::string(name));
     return space ? space->getType() : Type::HSL;
 }
 
 void store_color_type(Type type) {
-    if (auto space = Inkscape::Colors::Manager::get().find(type)) {
-        Inkscape::Preferences::get()->setString("/color-picker/sel-color-type", space->getName());
+    if (auto space = Linea::Colors::Manager::get().find(type)) {
+        Linea::Preferences::get()->setString("/color-picker/sel-color-type", space->getName());
     }
 }
 
@@ -197,7 +197,7 @@ public:
     void setMode(PaintMode mode) override;
     // internal handler for buttons switching paint mode
     void switch_paint_mode(PaintMode mode);
-    void setColor(const Inkscape::Colors::Color& color) override;
+    void setColor(const Linea::Colors::Color& color) override;
     void updateFromPaint(const SPIPaint& paint) override;
     void updateFromPaintProps(const Linea::PaintProp& paint) override;
     void set_gradient(SPGradient* gradient, SPStop* selected_stop);
@@ -276,7 +276,7 @@ public:
     // or accepted in setColor. Used to absorb the serialized read-back of
     // our own writes (space conversion, hex quantization, CSS precision)
     // without churning the holder's stored color and space.
-    std::optional<Inkscape::Colors::Color> _last_emitted;
+    std::optional<Linea::Colors::Color> _last_emitted;
 
     Ui::PaintSelector _ui;
 
@@ -287,7 +287,7 @@ public:
     SPDocument* _document = nullptr;
     FlatColorEditor _flat_color;
     GradientEditor _gradient;
-    PatternEditor _pattern{"/pattern-editor", Inkscape::PatternManager::get()};
+    PatternEditor _pattern{"/pattern-editor", Linea::PatternManager::get()};
     // SwatchEditor _swatch{get_color_type(), "/swatch-editor"};
     MeshEditor _mesh;
     PaintInherited _inherited;
@@ -479,7 +479,7 @@ void PaintSelectorImpl::switch_paint_mode(PaintMode mode) {
     setMode(mode);
 }
 
-void PaintSelectorImpl::setColor(const Inkscape::Colors::Color& color) {
+void PaintSelectorImpl::setColor(const Linea::Colors::Color& color) {
     // A document read-back that serializes to the same string as the last
     // emitted color is that write echoing back — keep the held color (and
     // its space) instead of absorbing the lossy serialized form.
@@ -622,7 +622,7 @@ void PaintSelectorImpl::updateFromPaintProps(const Linea::PaintProp& paint) {
         case PaintMode::Solid:
         case PaintMode::CssSwatch:
             // set through setColor
-            setColor(paint.color.value_or(Inkscape::Colors::Color::black()));
+            setColor(paint.color.value_or(Linea::Colors::Color::black()));
             break;
         case PaintMode::Gradient:
             set_gradient(paint.gradient, paint.selected_stop);

@@ -29,7 +29,7 @@ public:
 
 private:
     double bias = 0.0;
-    Inkscape::Filters::FilterConvolveMatrixEdgeMode edgeMode = Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE;
+    Linea::Filters::FilterConvolveMatrixEdgeMode edgeMode = Linea::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE;
     bool preserveAlpha = false;
 
     double divisor = 0.0;
@@ -46,10 +46,10 @@ private:
     NumberOptNumber kernelUnitLength;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_FECONVOLVEMATRIX_H_SEEN

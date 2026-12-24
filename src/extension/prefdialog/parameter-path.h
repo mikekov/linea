@@ -27,7 +27,7 @@ class AsyncResult;
 class File;
 } // namespace Gio
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 class ParamPathEntry;
 
@@ -35,7 +35,7 @@ class ParamPath : public InxParameter {
 public:
     enum class Mode { file, folder, file_new, folder_new };
 
-    ParamPath(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    ParamPath(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
 
     /** \brief  Returns \c _value, with a \i const to protect it. */
     const std::string& get() const { return _value; }
@@ -66,6 +66,6 @@ private:
     void on_button_clicked();
 };
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
 #endif /* INK_EXTENSION_PARAM_PATH_H_SEEN */

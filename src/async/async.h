@@ -8,13 +8,13 @@
  *
  * Related: https://open-std.org/jtc1/sc22/wg21/docs/papers/2012/n3451.pdf
  */
-#ifndef INKSCAPE_ASYNC_H
-#define INKSCAPE_ASYNC_H
+#ifndef LINEA_ASYNC_H
+#define LINEA_ASYNC_H
 
 #include <future>
 #include <utility>
 
-namespace Inkscape::Async {
+namespace Linea::Async {
 namespace detail {
 
 void extend(std::future<void>&& future);
@@ -29,6 +29,6 @@ inline void fire_and_forget(F&& f) {
     detail::extend(std::async(std::launch::async, std::forward<F>(f)));
 }
 
-} // namespace Inkscape::Async
+} // namespace Linea::Async
 
-#endif // INKSCAPE_ASYNC_H
+#endif // LINEA_ASYNC_H

@@ -13,7 +13,7 @@
 #include <sstream>
 #include <string>
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 class CssPrinter : public std::ostringstream {
 public:
@@ -86,6 +86,6 @@ public:
     }
 };
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_PRINTER_H

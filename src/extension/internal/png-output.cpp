@@ -22,11 +22,11 @@
 
 #include "clear-n_.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
-void PngOutput::export_raster(Inkscape::Extension::Output* /*module*/, const SPDocument* /*doc*/,
+void PngOutput::export_raster(Linea::Extension::Output* /*module*/, const SPDocument* /*doc*/,
                               const std::string& png_file, const gchar* filename) {
     // We want to move the png file to the new location
     Glib::RefPtr<Gio::File> input_fn = Gio::File::create_for_path(png_file);
@@ -42,7 +42,7 @@ void PngOutput::export_raster(Inkscape::Extension::Output* /*module*/, const SPD
 
 void PngOutput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Portable Network Graphic") "</name>\n"
             "<id>" SP_MODULE_KEY_RASTER_PNG "</id>\n"
@@ -87,4 +87,4 @@ void PngOutput::init() {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

@@ -16,7 +16,7 @@
 
 #include <cstdlib>
 
-namespace Inkscape {
+namespace Linea {
 namespace IO {
 
 // #########################################################################
@@ -669,7 +669,7 @@ void StdWriter::put(char ch) {
 }
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
 // #########################################################################
 // # E N D    O F    F I L E

@@ -29,7 +29,7 @@ namespace Ui {
 class StylePanel;
 }
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 class Unit;
 }
 
@@ -90,7 +90,7 @@ private:
         void setPaintFromProps(const Linea::mixed_property<Linea::PaintProp>& paint,
                                const Linea::mixed_property<double>& opacity,
                                const Linea::mixed_property<SPWindRule>& fillRule);
-        void setFlatColor(const Inkscape::Colors::Color& color);
+        void setFlatColor(const Linea::Colors::Color& color);
 
         // Declarative binding: paint read via bindField, PaintSelector/add/clear
         // writes via editor->apply() held by binder.track().
@@ -119,7 +119,7 @@ private:
     // state
     SPDesktop* _desktop = nullptr;
     SPDocument* _document = nullptr;
-    const Inkscape::Util::Unit* _currentUnit = nullptr;
+    const Linea::Util::Unit* _currentUnit = nullptr;
     unsigned int _tag;
 
     // stroke widget group for show/hide

@@ -18,11 +18,11 @@ class SPItem;
 class SPObject;
 class SPPage;
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
 }
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 class Output;
 }
 
@@ -50,27 +50,27 @@ bool checkOrCreateDirectory(const std::string& filename);
 // Render 'area' of the active document to a temporary PNG and run 'extension' on it.
 // 'filename' is UTF-8; 'items' (optional) restricts the render to those items.
 bool exportRaster(const Geom::Rect& area, const unsigned long int& width, const unsigned long int& height,
-                  const float& dpi, const Inkscape::Colors::Color& bgcolor, const Glib::ustring& filename,
+                  const float& dpi, const Linea::Colors::Color& bgcolor, const Glib::ustring& filename,
                   bool overwrite, unsigned (*callback)(float, void*), void* data,
-                  Inkscape::Extension::Output* extension, std::vector<const SPItem*>* items = nullptr);
+                  Linea::Extension::Output* extension, std::vector<const SPItem*>* items = nullptr);
 
 // Export 'doc' (a copy the callee may modify) through 'extension'.
 // 'filename' is UTF-8. The page variant fits the document to 'area' first;
 // the items/pages variants crop the copy to those objects and pages.
-bool exportVector(Inkscape::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
+bool exportVector(Linea::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
                   bool overwrite, const Geom::Rect& area);
-bool exportVector(Inkscape::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
+bool exportVector(Linea::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
                   bool overwrite, const std::vector<const SPItem*>& items, const SPPage* page);
-bool exportVector(Inkscape::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
+bool exportVector(Linea::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
                   bool overwrite, const std::vector<const SPItem*>& items, const std::vector<const SPPage*>& pages);
 
 // Persisted export background color on a document object
-void set_export_bg_color(SPObject* object, const Inkscape::Colors::Color& color);
-Inkscape::Colors::Color get_export_bg_color(SPObject* object, const Inkscape::Colors::Color& default_color);
+void set_export_bg_color(SPObject* object, const Linea::Colors::Color& color);
+Linea::Colors::Color get_export_bg_color(SPObject* object, const Linea::Colors::Color& default_color);
 
 // One output requested by a UI row: extension + raster DPI.
 struct ExportJob {
-    Inkscape::Extension::Output* extension = nullptr;
+    Linea::Extension::Output* extension = nullptr;
     int dpi = 96;
 };
 

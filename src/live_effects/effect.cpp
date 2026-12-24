@@ -110,7 +110,7 @@
 #include "ui/tools/pen-tool.h"
 #include "xml/sp-css-attr.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 const EnumEffectData<EffectType>
@@ -1161,13 +1161,13 @@ Effect* Effect::New(EffectType lpenr, LivePathEffectObject* lpeobj) {
 
 void Effect::createAndApply(const char* name, SPDocument* doc, SPItem* item) {
     // Path effect definition
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-    Inkscape::XML::Node* repr = xml_doc->createElement("inkscape:path-effect");
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Node* repr = xml_doc->createElement("inkscape:path-effect");
     repr->setAttribute("effect", name);
 
     doc->getDefs()->getRepr()->addChild(repr, nullptr); // adds to <defs> and assigns the 'id' attribute
     const gchar* repr_id = repr->attribute("id").data();
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     gchar* href = g_strdup_printf("#%s", repr_id);
     cast<SPLPEItem>(item)->addPathEffect(href, true);
@@ -1324,9 +1324,9 @@ void Effect::doOnBeforeCommit() {
     }
     LPEAction lpe_action = _lpe_action;
     _lpe_action = LPE_NONE;
-    Inkscape::LivePathEffect::SatelliteArrayParam* lpesatellites = nullptr;
-    Inkscape::LivePathEffect::OriginalSatelliteParam* lpesatellite = nullptr;
-    std::vector<Inkscape::LivePathEffect::Parameter*>::iterator p;
+    Linea::LivePathEffect::SatelliteArrayParam* lpesatellites = nullptr;
+    Linea::LivePathEffect::OriginalSatelliteParam* lpesatellite = nullptr;
+    std::vector<Linea::LivePathEffect::Parameter*>::iterator p;
     for (auto& p : param_vector) {
         lpesatellites = dynamic_cast<SatelliteArrayParam*>(p);
         lpesatellite = dynamic_cast<OriginalSatelliteParam*>(p);
@@ -1353,7 +1353,7 @@ void Effect::doOnBeforeCommit() {
         SPObject* elemref;
         if (iter && iter->isAttached() && (elemref = iter->getObject())) {
             if (auto* item = cast<SPItem>(elemref)) {
-                Inkscape::XML::Node* elemnode = elemref->getRepr();
+                Linea::XML::Node* elemnode = elemref->getRepr();
                 SPCSSAttr* css;
                 Glib::ustring css_str;
                 switch (lpe_action) {
@@ -1415,9 +1415,9 @@ void Effect::doOnBeforeCommit() {
         }
     }
     if (lpe_action == LPE_ERASE || lpe_action == LPE_TO_OBJECTS) {
-        Inkscape::LivePathEffect::SatelliteArrayParam* lpesatellites = nullptr;
-        Inkscape::LivePathEffect::OriginalSatelliteParam* lpesatellite = nullptr;
-        std::vector<Inkscape::LivePathEffect::Parameter*>::iterator p;
+        Linea::LivePathEffect::SatelliteArrayParam* lpesatellites = nullptr;
+        Linea::LivePathEffect::OriginalSatelliteParam* lpesatellite = nullptr;
+        std::vector<Linea::LivePathEffect::Parameter*>::iterator p;
         for (auto& p : param_vector) {
             lpesatellites = dynamic_cast<SatelliteArrayParam*>(p);
             lpesatellite = dynamic_cast<OriginalSatelliteParam*>(p);
@@ -1452,7 +1452,7 @@ bool Effect::doOnOpen(const SPLPEItem* /*lpeitem*/) {
 }
 
 void Effect::update_satellites() {
-    std::vector<Inkscape::LivePathEffect::Parameter*>::iterator p;
+    std::vector<Linea::LivePathEffect::Parameter*>::iterator p;
     for (auto& p : param_vector) {
         p->update_satellites();
     }
@@ -1532,7 +1532,7 @@ void Effect::doOnOpen_impl() {
     }
 }
 
-void Effect::makeUndoDone(Inkscape::Util::Internal::ContextString message) {
+void Effect::makeUndoDone(Linea::Util::Internal::ContextString message) {
     std::vector<SPLPEItem*> lpeitems = getCurrrentLPEItems();
     if (lpeitems.size() == 1) {
         refresh_widgets = true;
@@ -1583,13 +1583,13 @@ void Effect::doBeforeEffect_impl(const SPLPEItem* lpeitem) {
 }
 
 void Effect::writeParamsToSVG() {
-    std::vector<Inkscape::LivePathEffect::Parameter*>::iterator p;
+    std::vector<Linea::LivePathEffect::Parameter*>::iterator p;
     for (auto& p : param_vector) {
         p->write_to_SVG();
     }
 }
 void Effect::read_from_SVG() {
-    std::vector<Inkscape::LivePathEffect::Parameter*>::iterator p;
+    std::vector<Linea::LivePathEffect::Parameter*>::iterator p;
     for (auto& p : param_vector) {
         p->read_from_SVG();
     }
@@ -1600,7 +1600,7 @@ std::vector<SPObject*> Effect::effect_get_satellites(bool force) {
     if (!force && !satellitestoclipboard) {
         return satellites;
     }
-    std::vector<Inkscape::LivePathEffect::Parameter*>::iterator p;
+    std::vector<Linea::LivePathEffect::Parameter*>::iterator p;
     for (auto& p : param_vector) {
         std::vector<SPObject*> tmp = p->param_get_satellites();
         satellites.insert(satellites.begin(), tmp.begin(), tmp.end());
@@ -1656,9 +1656,9 @@ Geom::Piecewise<Geom::D2<Geom::SBasis>> Effect::doEffect_pwd2(const Geom::Piecew
     return pwd2_in;
 }
 
-void Effect::readallParameters(const Inkscape::XML::Node* repr) {
+void Effect::readallParameters(const Linea::XML::Node* repr) {
     std::vector<Parameter*>::iterator it = param_vector.begin();
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     while (it != param_vector.end()) {
         Parameter* param = *it;
         const gchar* key = param->param_key.c_str();
@@ -1707,7 +1707,7 @@ void Effect::registerParameter(Parameter* param) {
  * Add all registered LPE knotholder handles to the knotholder
  */
 void Effect::addHandles(KnotHolder* knotholder, SPItem* item) {
-    using namespace Inkscape::LivePathEffect;
+    using namespace Linea::LivePathEffect;
 
     // add handles provided by the effect itself
     addKnotHolderEntities(knotholder, item);
@@ -1760,9 +1760,9 @@ void Effect::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom:
 void Effect::update_helperpath() {
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop) {
-        const auto nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool());
+        const auto nt = dynamic_cast<Linea::UI::Tools::NodeTool*>(desktop->getTool());
         if (nt) {
-            Inkscape::UI::Tools::sp_update_helperpath(desktop);
+            Linea::UI::Tools::sp_update_helperpath(desktop);
         }
     }
 }
@@ -2033,8 +2033,8 @@ QWidget* Effect::buildUI() {
  * Set this LPE defaults
  */
 void Effect::setDefaultParameters() {
-    Glib::ustring effectname = _(Inkscape::LivePathEffect::LPETypeConverter.get_label(effectType()).c_str());
-    Glib::ustring effectkey = (Glib::ustring)Inkscape::LivePathEffect::LPETypeConverter.get_key(effectType());
+    Glib::ustring effectname = _(Linea::LivePathEffect::LPETypeConverter.get_label(effectType()).c_str());
+    Glib::ustring effectkey = (Glib::ustring)Linea::LivePathEffect::LPETypeConverter.get_key(effectType());
     std::vector<Parameter*>::iterator it = param_vector.begin();
     bool has_params = false;
     while (it != param_vector.end()) {
@@ -2062,10 +2062,10 @@ void Effect::setDefaultParameters() {
  * Get LPE has defaults
  */
 bool Effect::hasDefaultParameters() {
-    Glib::ustring effectname = _(Inkscape::LivePathEffect::LPETypeConverter.get_label(effectType()).c_str());
-    Glib::ustring effectkey = (Glib::ustring)Inkscape::LivePathEffect::LPETypeConverter.get_key(effectType());
+    Glib::ustring effectname = _(Linea::LivePathEffect::LPETypeConverter.get_label(effectType()).c_str());
+    Glib::ustring effectkey = (Glib::ustring)Linea::LivePathEffect::LPETypeConverter.get_key(effectType());
     std::vector<Parameter*>::iterator it = param_vector.begin();
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     while (it != param_vector.end()) {
         Parameter* param = *it;
         const gchar* key = param->param_key.c_str();
@@ -2089,8 +2089,8 @@ bool Effect::hasDefaultParameters() {
  * Reset this LPE defaults
  */
 void Effect::resetDefaultParameters() {
-    Glib::ustring effectname = _(Inkscape::LivePathEffect::LPETypeConverter.get_label(effectType()).c_str());
-    Glib::ustring effectkey = (Glib::ustring)Inkscape::LivePathEffect::LPETypeConverter.get_key(effectType());
+    Glib::ustring effectname = _(Linea::LivePathEffect::LPETypeConverter.get_label(effectType()).c_str());
+    Glib::ustring effectkey = (Glib::ustring)Linea::LivePathEffect::LPETypeConverter.get_key(effectType());
     std::vector<Parameter*>::iterator it = param_vector.begin();
     bool has_params = false;
     while (it != param_vector.end()) {
@@ -2117,20 +2117,20 @@ void Effect::resetDefaultParameters() {
 void Effect::setDefaultParam(Glib::ustring pref_path, Parameter* param) {
     Glib::ustring value = param->param_getSVGValue();
     Glib::ustring defvalue = param->param_getDefaultSVGValue();
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setString(pref_path, value);
 }
 
 void Effect::unsetDefaultParam(Glib::ustring pref_path, Parameter* param) {
     Glib::ustring value = param->param_getSVGValue();
     Glib::ustring defvalue = param->param_getDefaultSVGValue();
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getEntry(pref_path).isSet()) {
         prefs->remove(pref_path);
     }
 }
 
-Inkscape::XML::Node* Effect::getRepr() {
+Linea::XML::Node* Effect::getRepr() {
     return lpeobj->getRepr();
 }
 
@@ -2190,10 +2190,10 @@ void Effect::editNextParamOncanvas(SPItem* item, SPDesktop* desktop) {
     if (param) {
         param->param_editOncanvas(item, desktop);
         gchar* message = g_strdup_printf(_("Editing parameter <b>%s</b>."), param->param_label.c_str());
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, message);
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);
         g_free(message);
     } else {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                        _("None of the applied path effect's parameters can be edited on-canvas."));
     }
 }
@@ -2203,7 +2203,7 @@ void Effect::editNextParamOncanvas(SPItem* item, SPDesktop* desktop) {
  * things accordingly for example to the size or origin of the original path!
  */
 void Effect::resetDefaults(const SPItem* /*item*/) {
-    std::vector<Inkscape::LivePathEffect::Parameter*>::iterator p;
+    std::vector<Linea::LivePathEffect::Parameter*>::iterator p;
     for (auto& p : param_vector) {
         p->param_set_default();
         p->write_to_SVG();
@@ -2233,4 +2233,4 @@ bool can_have_lpe(const SPObject* object) {
 }
 
 } /* namespace LivePathEffect */
-} /* namespace Inkscape */
+} /* namespace Linea */

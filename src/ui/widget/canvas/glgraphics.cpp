@@ -10,7 +10,7 @@
 #include "stores.h"
 #include "util.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 namespace {
 
@@ -816,12 +816,12 @@ void GLGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Ca
         }
     };
 
-    if (a.splitmode == Inkscape::SplitMode::NORMAL || (a.splitmode == Inkscape::SplitMode::XRAY && !a.mouse)) {
+    if (a.splitmode == Linea::SplitMode::NORMAL || (a.splitmode == Linea::SplitMode::XRAY && !a.mouse)) {
         // Drawing the backing store over the whole view.
         a.outline_overlay ? draw_store(outlineoverlay, DrawMode::Combine)
                           : draw_store(texcopy, DrawMode::Store);
 
-    } else if (a.splitmode == Inkscape::SplitMode::SPLIT) {
+    } else if (a.splitmode == Linea::SplitMode::SPLIT) {
         // Calculate the clipping rectangles for split view.
         auto [store_clip, outline_clip] = calc_splitview_cliprects(view.rect.dimensions(), a.splitfrac, a.splitdir);
 
@@ -843,7 +843,7 @@ void GLGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Ca
 
         // Calculate the bounding rectangle of the split view controller.
         auto rect = Geom::IntRect({0, 0}, view.rect.dimensions());
-        auto dim = a.splitdir == Inkscape::SplitDirection::EAST || a.splitdir == Inkscape::SplitDirection::WEST
+        auto dim = a.splitdir == Linea::SplitDirection::EAST || a.splitdir == Linea::SplitDirection::WEST
                        ? Geom::X
                        : Geom::Y;
         rect[dim] = Geom::IntInterval(-21, 21) + std::round(a.splitfrac[dim] * view.rect.dimensions()[dim]);
@@ -878,7 +878,7 @@ void GLGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Ca
 
         // Return the texture back to the texture cache.
         texturecache->finish(std::move(texture));
-    } else { // if (_split_mode == Inkscape::SplitMode::XRAY && a.mouse)
+    } else { // if (_split_mode == Linea::SplitMode::XRAY && a.mouse)
              // Draw the backing store over the whole view.
         const auto& shader = a.outline_overlay ? outlineoverlayxray : xray;
         glUseProgram(shader.id);
@@ -890,4 +890,4 @@ void GLGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const Ca
     }
 }
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

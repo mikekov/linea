@@ -13,10 +13,10 @@
 #ifndef LINEA_FEATURE_SUPPORT_H
 #define LINEA_FEATURE_SUPPORT_H
 
-namespace Inkscape {
+namespace Linea {
 class LayerManager;
 class Selection;
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Linea {
 
@@ -28,7 +28,7 @@ struct SelectionState;
 /** The shape builder can work here: two or more items are selected (the
  * builder extracts pathvectors, so any shape-like item — including
  * groups — contributes). */
-bool shapeBuilderSupported(Inkscape::Selection* sel);
+bool shapeBuilderSupported(Linea::Selection* sel);
 
 /** The shape-builder tool is the active tool. Drives the toolbar's
  * cancel-shape-builder button. */
@@ -42,7 +42,7 @@ bool pathOperationsSupported(const Props::SelectionState& state);
 /** Single-item path operations (union/flatten of subpaths, break apart,
  * simplify, offsets, ...) apply: exactly one selected item, and it yields
  * a curve with at least one subpath (same extraction the bool ops use). */
-bool singlePathOperationsSupported(Inkscape::Selection* sel);
+bool singlePathOperationsSupported(Linea::Selection* sel);
 
 /** Convenience overload reading the binder's current state. */
 bool pathOperationsSupported(Props::Binder* binder);
@@ -56,7 +56,7 @@ bool maskOperationsSupported(const Props::SelectionState& state);
  * layer is a plain (non-layer) group. Single source of truth for the
  * isolation state — drives both the translucency effect
  * (SPDesktop::updateTranslucencyGroups) and the toolbar's exit button. */
-bool groupIsolationActive(Inkscape::LayerManager& layer_manager);
+bool groupIsolationActive(Linea::LayerManager& layer_manager);
 
 } // namespace Linea
 

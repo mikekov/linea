@@ -31,7 +31,7 @@
 #include "object/uri.h"
 #include "style.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 /**
  * Set the transformation matrix for this context Group.
@@ -360,4 +360,4 @@ void ItemContext::paint() {
     paint_item(_item);
 }
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder

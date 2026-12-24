@@ -21,7 +21,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 // TODO: growfor/fadefor can be expressed in unit of width.
 // TODO: make round/sharp end choices independent for start and end.
@@ -283,4 +283,4 @@ LPEDynastroke::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

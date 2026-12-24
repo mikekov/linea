@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_WIDGET_EVENTS_DEBUG_H
-#define INKSCAPE_UI_WIDGET_EVENTS_DEBUG_H
+#ifndef LINEA_UI_WIDGET_EVENTS_DEBUG_H
+#define LINEA_UI_WIDGET_EVENTS_DEBUG_H
 /**
  * @file
  * Debug printing of event data.
@@ -11,7 +11,7 @@
 
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Whether event debug printing is enabled.
@@ -67,6 +67,6 @@ inline void dump_event(const CanvasEvent& event, const char* prefix, bool merge 
         [](const ScrollEvent& event) { std::cout << "ScrollEvent" << std::endl; });
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_WIDGET_EVENTS_DEBUG_H
+#endif // LINEA_UI_WIDGET_EVENTS_DEBUG_H

@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_VERSION_H
-#define SEEN_INKSCAPE_VERSION_H
+#ifndef SEEN_LINEA_VERSION_H
+#define SEEN_LINEA_VERSION_H
 
 #define SVG_VERSION "1.1"
 
@@ -20,7 +20,7 @@
 #include <string>
 #include <string_view>
 
-namespace Inkscape {
+namespace Linea {
 
 class Version {
 public:
@@ -55,6 +55,6 @@ private:
     std::string _suffix; ///< For example, for development version
     std::string mutable _string_representation;
 };
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_VERSION_H
+#endif // SEEN_LINEA_VERSION_H

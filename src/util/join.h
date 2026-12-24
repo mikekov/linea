@@ -8,18 +8,18 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UTIL_JOIN_H
-#define INKSCAPE_UTIL_JOIN_H
+#ifndef LINEA_UTIL_JOIN_H
+#define LINEA_UTIL_JOIN_H
 
 #include <set>
 #include <glibmm/ustring.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 Glib::ustring join_with_separator(const std::set<Glib::ustring>& items);
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // define INKSCAPE_UTIL_JOIN_H
+#endif // define LINEA_UTIL_JOIN_H

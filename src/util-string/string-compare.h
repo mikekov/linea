@@ -3,12 +3,12 @@
 // Created by Michael Kowalski on 12/4/25.
 //
 
-#ifndef INKSCAPE_STRING_COMPARE_H
-#define INKSCAPE_STRING_COMPARE_H
+#ifndef LINEA_STRING_COMPARE_H
+#define LINEA_STRING_COMPARE_H
 
 #include <string>
 
-namespace Inkscape {
+namespace Linea {
 
 // Comparison function for natural sort:
 //
@@ -47,6 +47,6 @@ bool natural_compare(const std::string& s1, const std::string& s2) {
     return s1.length() < s2.length();
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_STRING_COMPARE_H
+#endif // LINEA_STRING_COMPARE_H

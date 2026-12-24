@@ -22,7 +22,7 @@
 
 #include "canvas-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemQuad final : public CanvasItem {
 public:
@@ -42,7 +42,7 @@ protected:
     ~CanvasItemQuad() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
 
     Geom::Point _p0;
     Geom::Point _p1;
@@ -52,6 +52,6 @@ protected:
     bool _inverted = false;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_QUAD_H

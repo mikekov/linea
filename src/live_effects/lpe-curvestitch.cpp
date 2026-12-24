@@ -22,7 +22,7 @@
 #include "svg/svg.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 using namespace Geom;
@@ -200,4 +200,4 @@ void LPECurveStitch::resetDefaults(const SPItem* item) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

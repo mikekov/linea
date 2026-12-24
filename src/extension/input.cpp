@@ -17,14 +17,14 @@
 #include "xml/attribute-record.h"
 #include "xml/node.h"
 
-/* Inkscape::Extension::Input */
+/* Linea::Extension::Input */
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 /**
     \brief    Builds an Input object from a XML description
-    \param    in_repr The XML description in a Inkscape::XML::Node tree
+    \param    in_repr The XML description in a Linea::XML::Node tree
     \param    implementation The module to be initialized.
 
     Okay, so you want to build an Input object.
@@ -37,7 +37,7 @@ namespace Extension {
     Overall, there are many levels of indentation, just to handle the
     levels of indentation in the XML file.
 */
-Input::Input(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
+Input::Input(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
     : Extension(in_repr, std::move(implementation), base_directory) {
     mimetype = nullptr;
     extension = nullptr;
@@ -45,7 +45,7 @@ Input::Input(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, 
     filetypetooltip = nullptr;
 
     if (repr != nullptr) {
-        Inkscape::XML::Node* child_repr;
+        Linea::XML::Node* child_repr;
 
         child_repr = repr->firstChild();
 
@@ -244,4 +244,4 @@ Extension* Input::find_by_filename(const char* filename) {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

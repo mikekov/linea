@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#ifndef INKSCAPE_PATTERN_MANAGER_H
-#define INKSCAPE_PATTERN_MANAGER_H
+#ifndef LINEA_PATTERN_MANAGER_H
+#define LINEA_PATTERN_MANAGER_H
 
 #include <QImage>
 #include <memory>
@@ -18,7 +18,7 @@
 class SPPattern;
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 class PatternManager : public Util::EnableSingleton<PatternManager, Util::Depends<StockPaintDocuments>> {
 public:
@@ -32,7 +32,7 @@ public:
     const std::vector<std::shared_ptr<Category>>& get_categories();
 
     // get pattern description item
-    std::shared_ptr<Inkscape::UI::Widget::PatternItem> get_item(SPPaintServer* pattern);
+    std::shared_ptr<Linea::UI::Widget::PatternItem> get_item(SPPaintServer* pattern);
 
     // get pattern image on a solid background for use in UI lists
     QImage get_image(SPPaintServer* pattern, int width, int height, double device_scale);
@@ -48,12 +48,12 @@ private:
     friend class EnableSingleton;
     void init();
     std::vector<std::shared_ptr<Category>> _categories;
-    std::unordered_map<SPPaintServer*, std::shared_ptr<Inkscape::UI::Widget::PatternItem>> _cache;
+    std::unordered_map<SPPaintServer*, std::shared_ptr<Linea::UI::Widget::PatternItem>> _cache;
     std::unique_ptr<SPDocument> _preview_doc;
     std::unique_ptr<SPDocument> _big_preview_doc;
     bool _initialized = false;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

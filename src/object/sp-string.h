@@ -27,7 +27,7 @@ public:
 
     Glib::ustring string;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
 
     void read_content() override;

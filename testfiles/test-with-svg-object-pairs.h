@@ -29,7 +29,7 @@
 
 class SPObject;
 
-namespace Inkscape {
+namespace Linea {
 
 /// A pair of pointers to SPObjects participating in a test case.
 struct SvgObjectTestCase
@@ -48,7 +48,7 @@ struct SvgObjectTestCase
  *
  * For example, your test fixture could be declared as follows:
  * \code
-class MyTest : public Inkscape::TestWithSvgObjectPairs
+class MyTest : public Linea::TestWithSvgObjectPairs
 {
 public:
     MyTest()
@@ -98,7 +98,7 @@ private:
     std::vector<SvgObjectTestCase> _test_cases;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 /*
   Local Variables:
   mode:c++

@@ -12,8 +12,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_TEXT_TAG_ATTRIBUTES_H
-#define INKSCAPE_TEXT_TAG_ATTRIBUTES_H
+#ifndef LINEA_TEXT_TAG_ATTRIBUTES_H
+#define LINEA_TEXT_TAG_ATTRIBUTES_H
 
 #include <utility>
 #include <vector>
@@ -22,28 +22,28 @@
 #include "libnrtype/Layout-TNG.h"
 #include "svg/svg-length.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
-} // namespace Inkscape
+} // namespace Linea
 enum class SPAttr;
 
 class TextTagAttributes {
 public:
     TextTagAttributes() = default;
-    TextTagAttributes(Inkscape::Text::Layout::OptionalTextTagAttrs attrs)
+    TextTagAttributes(Linea::Text::Layout::OptionalTextTagAttrs attrs)
         : attributes(std::move(attrs)) {}
 
     /// Fill in all the fields of #attributes from the given node.
-    void readFrom(const Inkscape::XML::Node* node);
+    void readFrom(const Linea::XML::Node* node);
 
     /** Process the parameters from the set() function of SPObject.
         Returns true if \a key was a recognised attribute. */
     bool readSingleAttribute(SPAttr key, const gchar* value, const SPStyle* style, const Geom::Rect* viewport);
 
     /// Write out all the contents of #attributes to the given node.
-    void writeTo(Inkscape::XML::Node* node) const;
+    void writeTo(Linea::XML::Node* node) const;
 
     /// Update relative values
     void update(double em, double ex, double w, double h);
@@ -67,8 +67,8 @@ public:
     be used. Basically, the algorithm is that if a child attribute
     exists that will be used, otherwise the parent attribute will be used,
     otherwise the vector will end. textLength is never merged with parent. */
-    void mergeInto(Inkscape::Text::Layout::OptionalTextTagAttrs* output,
-                   const Inkscape::Text::Layout::OptionalTextTagAttrs& parent_attrs, unsigned parent_attrs_offset,
+    void mergeInto(Linea::Text::Layout::OptionalTextTagAttrs* output,
+                   const Linea::Text::Layout::OptionalTextTagAttrs& parent_attrs, unsigned parent_attrs_offset,
                    bool copy_xy, bool copy_dxdyrotate) const;
 
     /** Deletes all the values from all the vectors beginning at
@@ -152,17 +152,17 @@ public:
 
 private:
     /// This holds the actual values.
-    Inkscape::Text::Layout::OptionalTextTagAttrs attributes;
+    Linea::Text::Layout::OptionalTextTagAttrs attributes;
 
     /** Does the reverse of readSingleAttribute(), converting a vector<> to
     its SVG string representation and writing it in to \a node. Used by
     writeTo(). */
-    static void writeSingleAttributeVector(Inkscape::XML::Node* node, const gchar* key,
+    static void writeSingleAttributeVector(Linea::XML::Node* node, const gchar* key,
                                            const std::vector<SVGLength>& attr_vector);
 
     /** Writes a single length value to \a node. Used by
     writeTo(). */
-    static void writeSingleAttributeLength(Inkscape::XML::Node* node, const gchar* key, const SVGLength& length);
+    static void writeSingleAttributeLength(Linea::XML::Node* node, const gchar* key, const SVGLength& length);
 
     /** Does mergeInto() for one member of #attributes. If \a overlay_list
     is NULL then it does a simple copy of parent elements, starting at
@@ -186,4 +186,4 @@ private:
                                     const std::vector<SVGLength>& second_vector, unsigned second_index);
 };
 
-#endif /* !INKSCAPE_TEXT_TAG_ATTRIBUTES_H */
+#endif /* !LINEA_TEXT_TAG_ATTRIBUTES_H */

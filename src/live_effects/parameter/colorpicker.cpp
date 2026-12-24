@@ -15,11 +15,11 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 ColorPickerParam::ColorPickerParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                                   Inkscape::UI::Widget::Registry* wr, Effect* effect,
+                                   Linea::UI::Widget::Registry* wr, Effect* effect,
                                    std::optional<Colors::Color> default_color)
     : Parameter(label, tip, key, wr, effect)
     , value(default_color)
@@ -65,4 +65,4 @@ void ColorPickerParam::param_setValue(std::optional<Colors::Color> newvalue) {
 }
 
 } /* namespace LivePathEffect */
-} /* namespace Inkscape */
+} /* namespace Linea */

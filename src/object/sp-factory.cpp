@@ -131,7 +131,7 @@ private:
         // primary
         {"inkscape:box3d", make<SPBox3D>},
         {"inkscape:box3dside", make<Box3DSide>},
-        {"svg:color-profile", make<Inkscape::ColorProfile>},
+        {"svg:color-profile", make<Linea::ColorProfile>},
         {"inkscape:persp3d", make<Persp3D>},
         {"svg:a", make<SPAnchor>},
         {"svg:clipPath", make<SPClipPath>},
@@ -296,11 +296,11 @@ bool SPFactory::supportsType(const std::string& id) {
     return Factory::get().supportsId(id);
 }
 
-std::string NodeTraits::get_type_string(const Inkscape::XML::Node& node) {
+std::string NodeTraits::get_type_string(const Linea::XML::Node& node) {
     switch (node.type()) {
-        case Inkscape::XML::NodeType::TEXT_NODE:
+        case Linea::XML::NodeType::TEXT_NODE:
             return "string";
-        case Inkscape::XML::NodeType::ELEMENT_NODE:
+        case Linea::XML::NodeType::ELEMENT_NODE:
             if (auto sptype = node.attribute("sodipodi:type").data()) {
                 return sptype;
             }

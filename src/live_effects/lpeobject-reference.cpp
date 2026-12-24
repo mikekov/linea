@@ -17,7 +17,7 @@
 #include "object/sp-lpe-item.h" // sp_lpe_item_update_patheffect
 #include "object/uri.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
@@ -62,8 +62,8 @@ void LPEObjectReference::link(const char* to) {
             }
             lpeobject_href = g_strdup(to);
             try {
-                attach(Inkscape::URI(to));
-            } catch (Inkscape::BadURIException& e) {
+                attach(Linea::URI(to));
+            } catch (Linea::BadURIException& e) {
                 /* TODO: Proper error handling as per
                  * http://www.w3.org/TR/SVG11/implnote.html#ErrorProcessing.
                  */
@@ -117,4 +117,4 @@ static void lpeobjectreference_release_owner(SPObject* /*release*/, LPEObjectRef
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea

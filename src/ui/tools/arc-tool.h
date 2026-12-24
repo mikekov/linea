@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_ARC_TOOl_H
-#define INKSCAPE_UI_TOOLS_ARC_TOOl_H
+#ifndef LINEA_UI_TOOLS_ARC_TOOl_H
+#define LINEA_UI_TOOLS_ARC_TOOl_H
 
 /*
  * Ellipse drawing context
@@ -21,11 +21,11 @@
 
 class SPItem;
 class SPGenericEllipse;
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class ArcTool : public ToolBase {
 public:
@@ -49,6 +49,6 @@ private:
     void cancel();
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_ARC_TOOl_H
+#endif // LINEA_UI_TOOLS_ARC_TOOl_H

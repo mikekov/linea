@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_MESH_TOOl_H
-#define INKSCAPE_UI_TOOLS_MESH_TOOl_H
+#ifndef LINEA_UI_TOOLS_MESH_TOOl_H
+#define LINEA_UI_TOOLS_MESH_TOOl_H
 
 /*
  * Mesh drawing and editing tool
@@ -21,12 +21,12 @@
 #include "gradient-drag.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 class CanvasItemCurve;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class MeshTool : public ToolBase {
 public:
@@ -56,7 +56,7 @@ private:
     Modifiers::Modifier* mod_select_force_drag;
     Modifiers::Modifier* mod_select_remove_from;
 
-    void selection_changed(Inkscape::Selection* sel);
+    void selection_changed(Linea::Selection* sel);
     void select_next();
     void select_prev();
     void new_default();
@@ -64,6 +64,6 @@ private:
     std::vector<GrDrag::ItemCurve*> over_curve(Geom::Point event_p, bool first = true);
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_MESH_TOOl_H
+#endif // LINEA_UI_TOOLS_MESH_TOOl_H

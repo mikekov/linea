@@ -27,8 +27,8 @@
 // #include "ui/dialog/choose-file.h"
 #include "util/delete-with.h"
 
-using Inkscape::Util::delete_with;
-using namespace Inkscape::Colors;
+using Linea::Util::delete_with;
+using namespace Linea::Colors;
 
 namespace {
 
@@ -96,7 +96,7 @@ void skip(const Glib::RefPtr<Gio::InputStream>& s, size_t bytes) {
     s->skip(bytes);
 }
 
-using namespace Inkscape::UI::Dialog;
+using namespace Linea::UI::Dialog;
 
 namespace ColorBook {
 
@@ -265,7 +265,7 @@ void load_gimp_palette(PaletteFileData& palette, const std::string& path) {
     palette.name = Glib::path_get_basename(path);
     palette.columns = 1;
 
-    auto f = delete_with<std::fclose>(Inkscape::IO::fopen_utf8name(path.c_str(), "r"));
+    auto f = delete_with<std::fclose>(Linea::IO::fopen_utf8name(path.c_str(), "r"));
     if (!f) throw std::runtime_error(_("Failed to open file"));
 
     char buf[1024];
@@ -329,7 +329,7 @@ void load_css_palette(PaletteFileData& palette, const std::string& path) {
     }
     palette.columns = 1;
 
-    auto f = delete_with<std::fclose>(Inkscape::IO::fopen_utf8name(path.c_str(), "r"));
+    auto f = delete_with<std::fclose>(Linea::IO::fopen_utf8name(path.c_str(), "r"));
     if (!f) throw std::runtime_error(_("Failed to open file"));
 
     static const auto regex_var =
@@ -375,7 +375,7 @@ void load_css_palette(PaletteFileData& palette, const std::string& path) {
 
 } // namespace
 
-namespace Inkscape {
+namespace Linea {
 
 void save_gimp_palette(std::string fname, const std::vector<std::pair<int, std::string>>& colors, const char* name) {
     try {
@@ -407,9 +407,9 @@ void save_gimp_palette(std::string fname, const std::vector<std::pair<int, std::
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Dialog {
+namespace Linea::UI::Dialog {
 
 PaletteResult load_palette(const std::string& path) {
     const auto utf8path = Glib::filename_to_utf8(path);
@@ -449,7 +449,7 @@ PaletteResult load_palette(const std::string& path) {
 GlobalPalettes::GlobalPalettes() {
     // Load the palettes.
     for (const auto& path :
-         Inkscape::IO::Resource::get_filenames(Inkscape::IO::Resource::PALETTES, {".gpl", ".acb", ".ase", ".css"})) {
+         Linea::IO::Resource::get_filenames(Linea::IO::Resource::PALETTES, {".gpl", ".acb", ".ase", ".css"})) {
         auto res = load_palette(path);
         if (res.palette) {
             _palettes.emplace_back(std::move(*res.palette));
@@ -493,4 +493,4 @@ const GlobalPalettes& GlobalPalettes::get() {
     return instance;
 }
 
-} // namespace Inkscape::UI::Dialog
+} // namespace Linea::UI::Dialog

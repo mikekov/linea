@@ -14,21 +14,21 @@
 #include "page-manager.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 namespace Linea::UI {
 
 namespace {
 
-void set_namedview_bool(SPNamedView* nv, Inkscape::Util::Internal::ContextString operation, SPAttr key, bool on) {
+void set_namedview_bool(SPNamedView* nv, Linea::Util::Internal::ContextString operation, SPAttr key, bool on) {
     if (!nv || !nv->document) return;
     nv->change_bool_setting(key, on);
     nv->document->setModifiedSinceSave();
     DocumentUndo::done(nv->document, operation, "");
 }
 
-void set_namedview_color(SPNamedView* nv, const char* key, Inkscape::Util::Internal::ContextString operation,
-                         SPAttr color_key, SPAttr opacity_key, const Inkscape::Colors::Color& color) {
+void set_namedview_color(SPNamedView* nv, const char* key, Linea::Util::Internal::ContextString operation,
+                         SPAttr color_key, SPAttr opacity_key, const Linea::Colors::Color& color) {
     if (!nv || !nv->document) return;
     if (opacity_key != SPAttr::INVALID) {
         nv->change_color(color_key, opacity_key, color);
@@ -49,7 +49,7 @@ void canvas_theme_change(SPDocument* doc, SPNamedView* nv, PageProperties::Theme
     DocumentUndo::done(doc, RC_("Undo", "Set canvas theme"), "");
 }
 
-void display_unit_change(SPDocument* doc, SPNamedView* nv, const Inkscape::Util::Unit* unit) {
+void display_unit_change(SPDocument* doc, SPNamedView* nv, const Linea::Util::Unit* unit) {
     if (!nv || !unit) return;
     nv->setAttribute("inkscape:document-units", unit->abbr);
     DocumentUndo::done(doc, RC_("Undo", "Set display unit"), "");
@@ -76,7 +76,7 @@ void DisplayWidget::setDocument(SPDocument* document) {
     _document = document;
 }
 
-void DisplayWidget::onColorChanged(const Inkscape::Colors::Color& color, PageProperties::Color element) {
+void DisplayWidget::onColorChanged(const Linea::Colors::Color& color, PageProperties::Color element) {
     if (_update.pending() || !_document) return;
     auto nv = _document->getNamedView();
     if (!nv) return;
@@ -127,7 +127,7 @@ void DisplayWidget::onCheckToggled(bool checked, PageProperties::Check element) 
     }
 }
 
-void DisplayWidget::onUnitChanged(const Inkscape::Util::Unit* unit, PageProperties::Units element) {
+void DisplayWidget::onUnitChanged(const Linea::Util::Unit* unit, PageProperties::Units element) {
     if (_update.pending() || !_document) return;
     if (element == PageProperties::Units::Display) {
         display_unit_change(_document, _document->getNamedView(), unit);

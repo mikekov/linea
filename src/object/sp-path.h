@@ -34,13 +34,13 @@ public:
     friend class SPConnEndPair;
     SPConnEndPair connEndPair;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void update(SPCtx* ctx, unsigned int flags) override;
 
     void set(SPAttr key, const char* value) override;
     void update_patheffect(bool write) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 
     const char* typeName() const override;

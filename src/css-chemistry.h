@@ -7,7 +7,7 @@
 
 #include "object/sp-object.h"
 
-namespace Inkscape::Css {
+namespace Linea::Css {
 
 // Take the "style" attribute from a source object and apply it to destination.
 // Leave the source object without the "style" attribute.
@@ -18,6 +18,6 @@ bool transfer_item_style(SPObject* src, SPObject* dest);
 // Returns true if the style has been removed.
 bool remove_item_style(SPObject* obj);
 
-} // namespace Inkscape::Css
+} // namespace Linea::Css
 
 #endif // CSS_UTILS_H

@@ -18,7 +18,7 @@
 
 #include "canvas-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemCatchall final : public CanvasItem {
 public:
@@ -31,9 +31,9 @@ protected:
     ~CanvasItemCatchall() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_CATCHALL_H

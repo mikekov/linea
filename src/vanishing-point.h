@@ -26,7 +26,7 @@
 class SPBox3D;
 class SPKnot;
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemCurve;
 }
 
@@ -86,7 +86,7 @@ public:
     inline unsigned int numberOfBoxes() const { return _persp->num_boxes(); }
 
     /* returns all selected boxes sharing this perspective */
-    std::unordered_set<SPBox3D*> selectedBoxes(Inkscape::Selection* sel);
+    std::unordered_set<SPBox3D*> selectedBoxes(Linea::Selection* sel);
 
     inline void updateBoxDisplays() const {
         g_return_if_fail(_persp);
@@ -168,7 +168,7 @@ public:
 
     SPDocument* document;
     std::vector<VPDragger*> draggers;
-    std::vector<CanvasItemPtr<Inkscape::CanvasItemCurve>> item_curves;
+    std::vector<CanvasItemPtr<Linea::CanvasItemCurve>> item_curves;
 
     void printDraggers(); // convenience for debugging
     /*
@@ -202,9 +202,9 @@ private:
     /**
      * Create a line from p1 to p2 and add it to the item_curves list.
      */
-    void addCurve(const Geom::Point& p1, const Geom::Point& p2, Inkscape::CanvasItemColor color);
+    void addCurve(const Geom::Point& p1, const Geom::Point& p2, Linea::CanvasItemColor color);
 
-    Inkscape::Selection* selection;
+    Linea::Selection* selection;
     sigc::connection sel_changed_connection;
     sigc::connection sel_modified_connection;
 };

@@ -24,13 +24,13 @@ namespace Linea::UI {
 
 ColorButton::ColorButton(QWidget* parent)
     : QPushButton(parent)
-    , _color(Inkscape::Colors::Color::transparent())
-    , _committedColor(Inkscape::Colors::Color::transparent())
+    , _color(Linea::Colors::Color::transparent())
+    , _committedColor(Linea::Colors::Color::transparent())
     , _alpha(true) {
     init();
 }
 
-ColorButton::ColorButton(const Inkscape::Colors::Color& color, bool alpha, QWidget* parent)
+ColorButton::ColorButton(const Linea::Colors::Color& color, bool alpha, QWidget* parent)
     : QPushButton(parent)
     , _color(color)
     , _committedColor(color)
@@ -49,7 +49,7 @@ ColorButton::~ColorButton() {
     closePopup();
 }
 
-void ColorButton::setColor(const Inkscape::Colors::Color& color) {
+void ColorButton::setColor(const Linea::Colors::Color& color) {
     _color = color;
     _committedColor = color;
     update();
@@ -131,13 +131,13 @@ void ColorButton::closePopup() {
     }
 }
 
-QColor ColorButton::toQColor(const Inkscape::Colors::Color& color) const {
+QColor ColorButton::toQColor(const Linea::Colors::Color& color) const {
     auto rgba = color.toRGBA();
     return QColor(SP_RGBA32_R_U(rgba), SP_RGBA32_G_U(rgba), SP_RGBA32_B_U(rgba), SP_RGBA32_A_U(rgba));
 }
 
-Inkscape::Colors::Color ColorButton::fromQColor(const QColor& qc) const {
-    return Inkscape::Colors::Color(Inkscape::Colors::Space::Type::RGB,
+Linea::Colors::Color ColorButton::fromQColor(const QColor& qc) const {
+    return Linea::Colors::Color(Linea::Colors::Space::Type::RGB,
                                    {qc.redF(), qc.greenF(), qc.blueF(), qc.alphaF()});
 }
 

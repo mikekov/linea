@@ -13,7 +13,7 @@
 
 #include "rgb.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * This sRGB based DeviceCMYK space is uncalibrated and fixed to the sRGB icc profile.
@@ -86,6 +86,6 @@ public:
     bool overInk(std::span<const double> input) const override;
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_DEVICECMYK_H

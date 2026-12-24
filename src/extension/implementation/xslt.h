@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_EXTENSION_IMPEMENTATION_XSLT_H
-#define SEEN_INKSCAPE_EXTENSION_IMPEMENTATION_XSLT_H
+#ifndef SEEN_LINEA_EXTENSION_IMPEMENTATION_XSLT_H
+#define SEEN_LINEA_EXTENSION_IMPEMENTATION_XSLT_H
 
 #include <string>
 
@@ -20,11 +20,11 @@
 #include "libxslt/xslt.h"
 #include "libxslt/xsltInternals.h"
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
-namespace Inkscape::Extension::Implementation {
+namespace Linea::Extension::Implementation {
 
 class XSLT : public Implementation {
 private:
@@ -35,17 +35,17 @@ private:
 public:
     XSLT() = default;
 
-    bool load(Inkscape::Extension::Extension* module) override;
-    void unload(Inkscape::Extension::Extension* module) override;
-    void effect(Inkscape::Extension::Effect* module, ExecutionEnv* env, SPDocument* document) override;
+    bool load(Linea::Extension::Extension* module) override;
+    void unload(Linea::Extension::Extension* module) override;
+    void effect(Linea::Extension::Effect* module, ExecutionEnv* env, SPDocument* document) override;
 
-    bool check(Inkscape::Extension::Extension* module) override;
+    bool check(Linea::Extension::Extension* module) override;
 
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* module, const char* filename,
+    std::unique_ptr<SPDocument> open(Linea::Extension::Input* module, const char* filename,
                                      bool is_importing) override;
-    void save(Inkscape::Extension::Output* module, SPDocument* doc, const char* filename) override;
+    void save(Linea::Extension::Output* module, SPDocument* doc, const char* filename) override;
 };
 
-} // namespace Inkscape::Extension::Implementation
+} // namespace Linea::Extension::Implementation
 
-#endif // SEEN_INKSCAPE_EXTENSION_IMPEMENTATION_XSLT_H
+#endif // SEEN_LINEA_EXTENSION_IMPEMENTATION_XSLT_H

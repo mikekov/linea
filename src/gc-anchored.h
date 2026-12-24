@@ -7,12 +7,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_GC_ANCHORED_H
-#define SEEN_INKSCAPE_GC_ANCHORED_H
+#ifndef SEEN_LINEA_GC_ANCHORED_H
+#define SEEN_LINEA_GC_ANCHORED_H
 
 #include "inkgc/gc-managed.h"
 
-namespace Inkscape::GC {
+namespace Linea::GC {
 
 /**
  * A base class for anchored objects.
@@ -21,7 +21,7 @@ namespace Inkscape::GC {
  * against garbage collection so long as their reference count is nonzero.
  *
  * Object and member destructors will not be called on destruction
- * unless a subclass also inherits from Inkscape::GC::Finalized.
+ * unless a subclass also inherits from Linea::GC::Finalized.
  *
  * New instances of anchored objects should be created using the C++ new
  * operator.  Under normal circumstances they should not be created on
@@ -37,10 +37,10 @@ namespace Inkscape::GC {
  * cannot be collected.  To avoid this, don't increment refcounts for
  * pointers between two GC-managed objects.
  *
- * @see Inkscape::GC::Managed
- * @see Inkscape::GC::Finalized
- * @see Inkscape::GC::anchor
- * @see Inkscape::GC::release
+ * @see Linea::GC::Managed
+ * @see Linea::GC::Finalized
+ * @see Linea::GC::anchor
+ * @see Linea::GC::release
  */
 
 class Anchored {
@@ -162,6 +162,6 @@ static R* release(R* r) {
     return r;
 }
 
-} // namespace Inkscape::GC
+} // namespace Linea::GC
 
-#endif // SEEN_INKSCAPE_GC_ANCHORED_H
+#endif // SEEN_LINEA_GC_ANCHORED_H

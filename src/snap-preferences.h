@@ -13,7 +13,7 @@
 
 #include "snap-enums.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Storing of snapping preferences.
@@ -21,22 +21,22 @@ namespace Inkscape {
 class SnapPreferences {
 public:
     SnapPreferences();
-    void setTargetSnappable(const Inkscape::SnapTargetType target, bool enabled);
-    bool isTargetSnappable(const Inkscape::SnapTargetType target) const;
-    bool isTargetSnappable(const Inkscape::SnapTargetType target1, const Inkscape::SnapTargetType target2) const;
-    bool isTargetSnappable(const Inkscape::SnapTargetType target1, const Inkscape::SnapTargetType target2,
-                           const Inkscape::SnapTargetType target3) const;
-    bool isTargetSnappable(const Inkscape::SnapTargetType target1, const Inkscape::SnapTargetType target2,
-                           const Inkscape::SnapTargetType target3, const Inkscape::SnapTargetType target4) const;
-    bool isTargetSnappable(const Inkscape::SnapTargetType target1, const Inkscape::SnapTargetType target2,
-                           const Inkscape::SnapTargetType target3, const Inkscape::SnapTargetType target4,
-                           const Inkscape::SnapTargetType target5) const;
-    bool isSnapButtonEnabled(const Inkscape::SnapTargetType target) const;
-    bool get_simple_snap(Inkscape::SimpleSnap option) const;
-    void set_simple_snap(Inkscape::SimpleSnap option, bool enable);
+    void setTargetSnappable(const Linea::SnapTargetType target, bool enabled);
+    bool isTargetSnappable(const Linea::SnapTargetType target) const;
+    bool isTargetSnappable(const Linea::SnapTargetType target1, const Linea::SnapTargetType target2) const;
+    bool isTargetSnappable(const Linea::SnapTargetType target1, const Linea::SnapTargetType target2,
+                           const Linea::SnapTargetType target3) const;
+    bool isTargetSnappable(const Linea::SnapTargetType target1, const Linea::SnapTargetType target2,
+                           const Linea::SnapTargetType target3, const Linea::SnapTargetType target4) const;
+    bool isTargetSnappable(const Linea::SnapTargetType target1, const Linea::SnapTargetType target2,
+                           const Linea::SnapTargetType target3, const Linea::SnapTargetType target4,
+                           const Linea::SnapTargetType target5) const;
+    bool isSnapButtonEnabled(const Linea::SnapTargetType target) const;
+    bool get_simple_snap(Linea::SimpleSnap option) const;
+    void set_simple_snap(Linea::SimpleSnap option, bool enable);
 
     SnapTargetType source2target(SnapSourceType source) const;
-    bool isSourceSnappable(const Inkscape::SnapSourceType source) const;
+    bool isSourceSnappable(const Linea::SnapSourceType source) const;
 
     bool isAnyDatumSnappable() const; // Needed because we cannot toggle the datum snap targets as a group
     bool isAnyCategorySnappable() const;
@@ -61,7 +61,7 @@ public:
     void setAlignementTolerance(double val) { _alignment_tolerance = val; }
     void setDistributionTolerance(double val) { _distribution_tolerance = val; }
 
-    void setTargetMask(const Inkscape::SnapTargetType target, int enabled = 1);
+    void setTargetMask(const Linea::SnapTargetType target, int enabled = 1);
     void clearTargetMask(int enabled = -1);
 
 private:
@@ -84,13 +84,13 @@ private:
      * @param group_on If true, then this snap target is in a snap group that has been enabled (e.g. bbox group,
      * nodes/paths group, or "others" group.
      */
-    void _mapTargetToArrayIndex(Inkscape::SnapTargetType& target, bool& always_on, bool& group_on) const;
+    void _mapTargetToArrayIndex(Linea::SnapTargetType& target, bool& always_on, bool& group_on) const;
 
-    int _active_snap_targets[Inkscape::SNAPTARGET_MAX_ENUM_VALUE];
+    int _active_snap_targets[Linea::SNAPTARGET_MAX_ENUM_VALUE];
 
     // Sometimes we want to mask the preferences for specific tools, this
     // shadow preference allows the code to specify which targets should be used.
-    int _active_mask_targets[Inkscape::SNAPTARGET_MAX_ENUM_VALUE];
+    int _active_mask_targets[Linea::SNAPTARGET_MAX_ENUM_VALUE];
 
     bool _snap_enabled_globally;   // Toggles ALL snapping
     bool _snap_postponed_globally; // Hold all snapping temporarily when the mouse is moving fast
@@ -101,7 +101,7 @@ private:
     //(snapping to grids and guides is not affected by this)
     bool _strict_snapping;
 
-    bool _simple_snapping[static_cast<int>(Inkscape::SimpleSnap::_MaxEnumValue)];
+    bool _simple_snapping[static_cast<int>(Linea::SimpleSnap::_MaxEnumValue)];
 
     double _grid_tolerance;
     double _guide_tolerance;
@@ -110,5 +110,5 @@ private:
     double _distribution_tolerance;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 #endif /*SNAPPREFERENCES_H_*/

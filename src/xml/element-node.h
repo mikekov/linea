@@ -10,12 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_ELEMENT_NODE_H
-#define SEEN_INKSCAPE_XML_ELEMENT_NODE_H
+#ifndef SEEN_LINEA_XML_ELEMENT_NODE_H
+#define SEEN_LINEA_XML_ELEMENT_NODE_H
 
 #include "xml/simple-node.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
@@ -29,7 +29,7 @@ public:
     ElementNode(const ElementNode& other, Document* doc)
         : SimpleNode(other, doc) {}
 
-    Inkscape::XML::NodeType type() const override { return Inkscape::XML::NodeType::ELEMENT_NODE; }
+    Linea::XML::NodeType type() const override { return Linea::XML::NodeType::ELEMENT_NODE; }
 
 protected:
     SimpleNode* duplicate(Document* doc) const override { return new ElementNode(*this, doc); }
@@ -37,6 +37,6 @@ protected:
 
 } // namespace XML
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_CANVAS_TEMPORARY_ITEM_LIST_H
-#define INKSCAPE_CANVAS_TEMPORARY_ITEM_LIST_H
+#ifndef LINEA_CANVAS_TEMPORARY_ITEM_LIST_H
+#define LINEA_CANVAS_TEMPORARY_ITEM_LIST_H
 
 /*
  * Authors:
@@ -13,7 +13,7 @@
 
 #include <list>
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItem;
 
@@ -39,6 +39,6 @@ protected:
 };
 
 } // namespace Display
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_CANVAS_TEMPORARY_ITEM_LIST_H
+#endif // LINEA_CANVAS_TEMPORARY_ITEM_LIST_H

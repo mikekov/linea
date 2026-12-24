@@ -26,7 +26,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -34,9 +34,9 @@ class FilterPrimitive;
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeConvolveMatrix::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeConvolveMatrix::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::ORDER);
@@ -50,30 +50,30 @@ void SPFeConvolveMatrix::build(SPDocument* document, Inkscape::XML::Node* repr) 
     readAttr(SPAttr::PRESERVEALPHA);
 }
 
-static Inkscape::Filters::FilterConvolveMatrixEdgeMode read_edgemode(const char* value) {
+static Linea::Filters::FilterConvolveMatrixEdgeMode read_edgemode(const char* value) {
     if (!value) {
-        return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE; // duplicate is default
+        return Linea::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE; // duplicate is default
     }
 
     switch (value[0]) {
         case 'd':
             if (std::strcmp(value, "duplicate") == 0) {
-                return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE;
+                return Linea::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE;
             }
             break;
         case 'w':
             if (std::strcmp(value, "wrap") == 0) {
-                return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_WRAP;
+                return Linea::Filters::CONVOLVEMATRIX_EDGEMODE_WRAP;
             }
             break;
         case 'n':
             if (std::strcmp(value, "none") == 0) {
-                return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_NONE;
+                return Linea::Filters::CONVOLVEMATRIX_EDGEMODE_NONE;
             }
             break;
     }
 
-    return Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE; // duplicate is default
+    return Linea::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE; // duplicate is default
 }
 
 void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
@@ -99,7 +99,7 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
         case SPAttr::KERNELMATRIX:
             if (value) {
                 kernelMatrixIsSet = true;
-                kernelMatrix = Inkscape::Util::read_vector(value);
+                kernelMatrix = Linea::Util::read_vector(value);
 
                 if (!divisorIsSet) {
                     divisor = 0;
@@ -120,7 +120,7 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
             break;
         case SPAttr::DIVISOR: {
             if (value) {
-                double n_num = Inkscape::Util::read_number(value);
+                double n_num = Linea::Util::read_number(value);
 
                 if (n_num == 0) {
                     // This should actually be an error, but given our UI it is more useful to simply set divisor to the
@@ -151,7 +151,7 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
         case SPAttr::BIAS: {
             double n_num = 0;
             if (value) {
-                n_num = Inkscape::Util::read_number(value);
+                n_num = Linea::Util::read_number(value);
             }
             if (n_num != bias) {
                 bias = n_num;
@@ -161,7 +161,7 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
         }
         case SPAttr::TARGETX:
             if (value) {
-                int n_int = Inkscape::Util::read_number(value);
+                int n_int = Linea::Util::read_number(value);
 
                 if (n_int < 0 || n_int >= order.getNumber()) {
                     g_warning(
@@ -179,7 +179,7 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
             break;
         case SPAttr::TARGETY:
             if (value) {
-                int n_int = Inkscape::Util::read_number(value);
+                int n_int = Linea::Util::read_number(value);
 
                 if (n_int < 0 || n_int >= order.getOptNumber()) {
                     g_warning(
@@ -214,7 +214,7 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         case SPAttr::PRESERVEALPHA: {
-            bool read_bool = Inkscape::Util::read_bool(value, false);
+            bool read_bool = Linea::Util::read_bool(value, false);
             if (read_bool != preserveAlpha) {
                 preserveAlpha = read_bool;
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -227,8 +227,8 @@ void SPFeConvolveMatrix::set(SPAttr key, const gchar* value) {
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeConvolveMatrix::build_renderer(Inkscape::DrawingItem*) const {
-    auto convolve = std::make_unique<Inkscape::Filters::FilterConvolveMatrix>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeConvolveMatrix::build_renderer(Linea::DrawingItem*) const {
+    auto convolve = std::make_unique<Linea::Filters::FilterConvolveMatrix>();
     build_renderer_common(convolve.get());
 
     convolve->set_targetX(targetX);

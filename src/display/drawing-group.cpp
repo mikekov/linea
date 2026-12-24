@@ -19,7 +19,7 @@
 #include "drawing.h"
 #include "style.h"
 
-namespace Inkscape {
+namespace Linea {
 
 DrawingGroup::DrawingGroup(Drawing& drawing)
     : DrawingItem(drawing) {
@@ -120,4 +120,4 @@ DrawingItem* DrawingGroup::_pickItem(const Geom::Point& p, double delta, const G
     return nullptr;
 }
 
-} // namespace Inkscape
+} // namespace Linea

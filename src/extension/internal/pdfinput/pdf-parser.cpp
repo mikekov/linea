@@ -183,7 +183,7 @@ GfxPatch blankPatch() {
 // PdfParser
 //------------------------------------------------------------------------
 
-PdfParser::PdfParser(std::shared_ptr<PDFDoc> pdf_doc, Inkscape::Extension::Internal::SvgBuilder* builderA, Page* page,
+PdfParser::PdfParser(std::shared_ptr<PDFDoc> pdf_doc, Linea::Extension::Internal::SvgBuilder* builderA, Page* page,
                      const std::optional<PDFRectangle>& cropBox)
     : _pdf_doc(pdf_doc)
     , xref(pdf_doc->getXRef())
@@ -240,7 +240,7 @@ PdfParser::PdfParser(std::shared_ptr<PDFDoc> pdf_doc, Inkscape::Extension::Inter
     pushOperator("startPage");
 }
 
-PdfParser::PdfParser(XRef* xrefA, Inkscape::Extension::Internal::SvgBuilder* builderA, Dict* resDict,
+PdfParser::PdfParser(XRef* xrefA, Linea::Extension::Internal::SvgBuilder* builderA, Dict* resDict,
                      _POPPLER_CONST PDFRectangle* box)
     : xref(xrefA)
     , builder(builderA)

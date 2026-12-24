@@ -14,20 +14,20 @@
 
 #include "object/uri-references.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 class LivePathEffectObject;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
-class LPEObjectReference : public Inkscape::URIReference {
+class LPEObjectReference : public Linea::URIReference {
 public:
     LPEObjectReference(SPObject* owner);
     ~LPEObjectReference() override;
@@ -36,7 +36,7 @@ public:
 
     // concerning the LPEObject that is referred to:
     char* lpeobject_href;
-    Inkscape::XML::Node* lpeobject_repr;
+    Linea::XML::Node* lpeobject_repr;
     LivePathEffectObject* lpeobject;
 
     sigc::scoped_connection _release_connection;
@@ -54,6 +54,6 @@ protected:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !SEEN_LPEOBJECT_REFERENCE_H */

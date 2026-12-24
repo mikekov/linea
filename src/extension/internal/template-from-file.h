@@ -20,29 +20,29 @@
 #include "extension/template.h"                      // for Template (ptr o...
 
 class SPDocument;
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 class TemplatePresetFile : public TemplatePreset {
 public:
     TemplatePresetFile(Template* mod, const std::string& filename);
 
 private:
-    void _load_data(const Inkscape::XML::Node* root);
+    void _load_data(const Linea::XML::Node* root);
 };
 
-class TemplateFromFile : public Inkscape::Extension::Implementation::Implementation {
+class TemplateFromFile : public Linea::Extension::Implementation::Implementation {
 public:
     static void init();
-    bool check(Inkscape::Extension::Extension* module) override { return true; };
-    std::unique_ptr<SPDocument> new_from_template(Inkscape::Extension::Template* tmod) override;
+    bool check(Linea::Extension::Extension* module) override { return true; };
+    std::unique_ptr<SPDocument> new_from_template(Linea::Extension::Template* tmod) override;
 
     void get_template_presets(const Template* tmod, TemplatePresets& presets) const override;
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* EXTENSION_INTERNAL_TEMPLATE_FROM_FILE_H */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_DYNASTROKE_H
-#define INKSCAPE_LPE_DYNASTROKE_H
+#ifndef LINEA_LPE_DYNASTROKE_H
+#define LINEA_LPE_DYNASTROKE_H
 
 /** \file
  * LPE <dynastroke> implementation, see lpe-dynastroke.cpp.
@@ -21,7 +21,7 @@
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/path.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum DynastrokeMethod {
@@ -63,6 +63,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

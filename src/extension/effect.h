@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_EFFECT_H__
-#define INKSCAPE_EXTENSION_EFFECT_H__
+#ifndef LINEA_EXTENSION_EFFECT_H__
+#define LINEA_EXTENSION_EFFECT_H__
 
 #include <list>
 #include <string>
@@ -27,7 +27,7 @@ class SPDocument;
 class SPDesktop;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Extension {
 class PrefDialog;
@@ -41,17 +41,17 @@ class Effect : public Extension {
                 a menu item to rapidly recall the same effect. */
     static Effect* _last_effect;
 
-    Inkscape::XML::Node* find_menu(Inkscape::XML::Node* menustruct, const gchar* name);
-    void get_menu(Inkscape::XML::Node* pattern, std::list<Glib::ustring>& sub_menu_list) const;
+    Linea::XML::Node* find_menu(Linea::XML::Node* menustruct, const gchar* name);
+    void get_menu(Linea::XML::Node* pattern, std::list<Glib::ustring>& sub_menu_list) const;
 
     /** \brief  Menu node created for this effect */
-    Inkscape::XML::Node* _menu_node;
+    Linea::XML::Node* _menu_node;
 
     /** \brief  The preference dialog if it is shown */
     PrefDialog* _prefDialog;
 
 public:
-    Effect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory,
+    Effect(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory,
            std::string* file_name);
     ~Effect() override;
 
@@ -72,7 +72,7 @@ public:
     static void set_last_effect(Effect* in_effect);
 
     static void place_menus();
-    void place_menu(Inkscape::XML::Node* menus);
+    void place_menu(Linea::XML::Node* menus);
 
     bool no_doc; // if true, the effect does not process SVG document at all, so no need to save, read, and watch for
                  // errors
@@ -114,7 +114,7 @@ private:
     bool _hidden_from_menu = false;
     bool _filter_effect = false;
     Glib::ustring _menu_tip;
-    Inkscape::XML::Node* _local_effects_menu = nullptr;
+    Linea::XML::Node* _local_effects_menu = nullptr;
     std::string _icon_path;
 
     static gchar* remove_(gchar* instr);
@@ -122,5 +122,5 @@ private:
 };
 
 } // namespace Extension
-} // namespace Inkscape
-#endif /* INKSCAPE_EXTENSION_EFFECT_H__ */
+} // namespace Linea
+#endif /* LINEA_EXTENSION_EFFECT_H__ */

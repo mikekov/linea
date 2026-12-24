@@ -111,14 +111,14 @@ private:
 
     struct Stop {
         double offset;
-        Inkscape::Colors::Color color;
+        Linea::Colors::Color color;
         double opacity;
     };
     std::vector<Stop> _stops;
 
     // handle stop SVG template
-    Inkscape::svg_renderer _template;
-    Inkscape::svg_renderer _tipTemplate;
+    Linea::svg_renderer _template;
+    Linea::svg_renderer _tipTemplate;
 
     // selected handle indicator
     int _focusedStop = -1;

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** \file
- * Inkscape::Extension::Extension:
+ * Linea::Extension::Extension:
  * Frontend to certain, possibly pluggable, actions.
  * the ability to have features that are more modular so that they
  * can be added and removed easily.  This is the basis for defining
@@ -96,7 +96,7 @@ enum ModuleFuncType {
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -144,7 +144,7 @@ private:
     std::vector<ProcessingAction> _actions; /**< Processing actions */
 
 protected:
-    Inkscape::XML::Node* repr; /**< The XML description of the Extension */
+    Linea::XML::Node* repr; /**< The XML description of the Extension */
 
     /** An Implementation object provides the actual implementation of the Extension.
      *  We hold an owning pointer to the implementation when the implementation is created by Inkscape,
@@ -164,7 +164,7 @@ private:
     void lookup_translation_catalog();
 
 public:
-    Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
+    Extension(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
     virtual ~Extension();
 
     void set_state(state_t in_state);
@@ -172,7 +172,7 @@ public:
     bool loaded();
     virtual bool check();
     virtual bool prefs();
-    Inkscape::XML::Node* get_repr();
+    Linea::XML::Node* get_repr();
     const char* get_id() const;
     const char* get_name() const;
     virtual void deactivate();
@@ -222,7 +222,7 @@ public:
     class no_overwrite {};
 
 private:
-    void make_param(Inkscape::XML::Node* paramrepr);
+    void make_param(Linea::XML::Node* paramrepr);
 
     /**
      * Looks up the parameter with the specified name.
@@ -272,7 +272,7 @@ public:
     static void error_file_close();
     static void error_file_write(const Glib::ustring& text);
 
-    QWidget* autogui(SPDocument* doc, Inkscape::XML::Node* node, sigc::signal<void()>* changeSignal = nullptr);
+    QWidget* autogui(SPDocument* doc, Linea::XML::Node* node, sigc::signal<void()>* changeSignal = nullptr);
     void paramListString(std::list<std::string>& retlist) const;
     void set_gui(bool s) { _gui = s; }
     bool get_gui() const { return _gui; }
@@ -301,6 +301,6 @@ public:
 */
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // INK_EXTENSION_H

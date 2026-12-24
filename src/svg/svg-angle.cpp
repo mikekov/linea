@@ -99,15 +99,15 @@ static bool sp_svg_angle_read_lff(const gchar* str, SVGAngle::Unit& unit, double
         } else if (strncmp(e, "grad", 4) == 0) {
             unit = SVGAngle::Unit::GRAD;
             val = v;
-            computed = Inkscape::Util::Quantity::convert(v, "grad", "°");
+            computed = Linea::Util::Quantity::convert(v, "grad", "°");
         } else if (strncmp(e, "rad", 3) == 0) {
             unit = SVGAngle::Unit::RAD;
             val = v;
-            computed = Inkscape::Util::Quantity::convert(v, "rad", "°");
+            computed = Linea::Util::Quantity::convert(v, "rad", "°");
         } else if (strncmp(e, "turn", 4) == 0) {
             unit = SVGAngle::Unit::TURN;
             val = v;
-            computed = Inkscape::Util::Quantity::convert(v, "turn", "°");
+            computed = Linea::Util::Quantity::convert(v, "turn", "°");
         } else {
             return false;
         }

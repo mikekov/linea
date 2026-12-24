@@ -37,7 +37,7 @@ class PopupMenu;
  * number of displayed fonts, and a FontList body.
  *
  * Categories (monospace, variable, serif, ...) come from the shared
- * Inkscape::FontTags registry; selecting any of them filters the list to
+ * Linea::FontTags registry; selecting any of them filters the list to
  * fonts carrying at least one of the selected tags.
  */
 class FontBrowser : public QWidget {
@@ -69,7 +69,7 @@ protected:
     void showEvent(QShowEvent* event) override;
 
 private:
-    void setSortOrder(Inkscape::FontOrder order);
+    void setSortOrder(Linea::FontOrder order);
     void updateTags();
     void updateFontCount(int count, int total);
     void applyCategoryFilter();

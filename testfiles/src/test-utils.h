@@ -7,8 +7,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_TEST_UTILS_H
-#define INKSCAPE_TEST_UTILS_H
+#ifndef LINEA_TEST_UTILS_H
+#define LINEA_TEST_UTILS_H
 
 #include <cmath>
 #include <iomanip>
@@ -109,9 +109,9 @@ inline static ::testing::AssertionResult VectorIsNear(T const &A, U const &B, do
  *
  * Randomly appends an extra value for optional opacity.
  */
-inline static Inkscape::Colors::ChannelValues random_values(unsigned ccount)
+inline static Linea::Colors::ChannelValues random_values(unsigned ccount)
 {
-    Inkscape::Colors::ChannelValues values;
+    Linea::Colors::ChannelValues values;
     for (unsigned j = 0; j < ccount; j++) {
         values.emplace_back(static_cast<double>(std::rand()) / RAND_MAX);
     }
@@ -187,7 +187,7 @@ protected:
 
 } // namespace
 
-#endif // INKSCAPE_TEST_UTILS_H
+#endif // LINEA_TEST_UTILS_H
 /*
   Local Variables:
   mode:c++

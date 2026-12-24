@@ -26,7 +26,7 @@
 #include "display/cairo-utils.h"
 #include "ui/util.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create a null control text.
@@ -114,7 +114,7 @@ void CanvasItemText::_update(bool) {
 /**
  * Render text to screen via Cairo.
  */
-void CanvasItemText::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemText::_render(Linea::CanvasItemBuffer& buf) const {
     buf.cr->save();
 
     // Screen to desktop coords.
@@ -259,7 +259,7 @@ void CanvasItemText::set_border(double border) {
     });
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
 /* FROM: http://lists.cairographics.org/archives/cairo-bugs/2009-March/003014.html
   - Glyph surfaces: In most font rendering systems, glyph surfaces

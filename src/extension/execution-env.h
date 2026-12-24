@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_EXECUTION_ENV_H__
-#define INKSCAPE_EXTENSION_EXECUTION_ENV_H__
+#ifndef LINEA_EXTENSION_EXECUTION_ENV_H__
+#define LINEA_EXTENSION_EXECUTION_ENV_H__
 
 #include <memory>
 #include <glibmm/main.h>
@@ -21,7 +21,7 @@ class QWidget;
 class SPDesktop;
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Effect;
@@ -54,7 +54,7 @@ private:
     Implementation::ImplementationDocumentCache* _docCache;
 
     /** \brief  Saved selection state before running the effect. */
-    std::unique_ptr<Inkscape::SelectionState> _selectionState;
+    std::unique_ptr<Linea::SelectionState> _selectionState;
 
     /** \brief  The effect that we're executing in this context. */
     Effect* _effect;
@@ -107,5 +107,5 @@ private:
 };
 
 } // namespace Extension
-} // namespace Inkscape
-#endif /* INKSCAPE_EXTENSION_EXECUTION_ENV_H__ */
+} // namespace Linea
+#endif /* LINEA_EXTENSION_EXECUTION_ENV_H__ */

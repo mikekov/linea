@@ -20,9 +20,9 @@
 #include "spin-scale.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-ParamInt::ParamInt(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamInt::ParamInt(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // get value
     if (xml->firstChild()) {
@@ -30,7 +30,7 @@ ParamInt::ParamInt(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext
         if (value) string_to_value(value);
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _value = prefs->getInt(pref_name(), _value);
 
     // parse and apply limits
@@ -79,7 +79,7 @@ int ParamInt::set(int in) {
         _value = _min;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setInt(pref_name(), _value);
 
     return _value;
@@ -147,4 +147,4 @@ void ParamInt::string_to_value(const std::string& in) {
     _value = std::strtol(in.c_str(), nullptr, 0);
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

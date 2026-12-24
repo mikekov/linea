@@ -14,7 +14,7 @@
 #include "svg/strip-trailing-zeros.h"
 #include "util/numeric/precision.h"
 
-Inkscape::SVGOStringStream::SVGOStringStream() {
+Linea::SVGOStringStream::SVGOStringStream() {
     /* These two are probably unnecessary now that we provide our own operator<< for float and
      * double. */
     ostr.imbue(std::locale::classic());
@@ -26,7 +26,7 @@ Inkscape::SVGOStringStream::SVGOStringStream() {
     ostr.precision(Util::get_default_numeric_precision());
 }
 
-Inkscape::SVGOStringStream& Inkscape::SVGOStringStream::operator << (double d) {
+Linea::SVGOStringStream& Linea::SVGOStringStream::operator << (double d) {
     auto& os = *this;
 
     /* Try as integer first. */
@@ -47,13 +47,13 @@ Inkscape::SVGOStringStream& Inkscape::SVGOStringStream::operator << (double d) {
     return os;
 }
 
-Inkscape::SVGOStringStream& Inkscape::SVGOStringStream::operator << (const Geom::Point& p) {
+Linea::SVGOStringStream& Linea::SVGOStringStream::operator << (const Geom::Point& p) {
     auto& os = *this;
     os << p[0] << ',' << p[1];
     return os;
 }
 
-Inkscape::SVGIStringStream::SVGIStringStream()
+Linea::SVGIStringStream::SVGIStringStream()
     : std::istringstream() {
     this->imbue(std::locale::classic());
     this->setf(std::ios::showpoint);
@@ -64,7 +64,7 @@ Inkscape::SVGIStringStream::SVGIStringStream()
     this->precision(Util::get_default_numeric_precision());
 }
 
-Inkscape::SVGIStringStream::SVGIStringStream(const std::string& str)
+Linea::SVGIStringStream::SVGIStringStream(const std::string& str)
     : std::istringstream(str) {
     this->imbue(std::locale::classic());
     this->setf(std::ios::showpoint);

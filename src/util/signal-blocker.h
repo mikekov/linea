@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_UTIL_SIGNAL_BLOCKER_H
-#define SEEN_INKSCAPE_UTIL_SIGNAL_BLOCKER_H
+#ifndef SEEN_LINEA_UTIL_SIGNAL_BLOCKER_H
+#define SEEN_LINEA_UTIL_SIGNAL_BLOCKER_H
 
 /**
  * RAII blocker for sigc++ signals.
@@ -49,4 +49,4 @@ private:
     const bool _was_blocked;
 };
 
-#endif // SEEN_INKSCAPE_UTIL_SIGNAL_BLOCKER_H
+#endif // SEEN_LINEA_UTIL_SIGNAL_BLOCKER_H

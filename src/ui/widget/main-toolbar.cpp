@@ -40,7 +40,7 @@ MainToolbar::MainToolbar(QWidget* parent)
     }
     containerWidget()->setProperty("class", "toolbar-widget");
     containerWidget()->setProperty("rounded", true);
-    Inkscape::UI::style_overlay_panel(this, containerWidget());
+    Linea::UI::style_overlay_panel(this, containerWidget());
 
     auto& a = ActionRegistry::get();
 

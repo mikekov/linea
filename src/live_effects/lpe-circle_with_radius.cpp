@@ -24,7 +24,7 @@
 
 using namespace Geom;
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPECircleWithRadius::LPECircleWithRadius(LivePathEffectObject* lpeobject)
@@ -67,4 +67,4 @@ LPECircleWithRadius::doEffect_pwd2 (Geom::Piecewise<Geom::D2<Geom::SBasis> > & p
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

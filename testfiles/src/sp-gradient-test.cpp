@@ -19,8 +19,8 @@
 #include <src/xml/simple-document.h>
 #include <src/svg/svg.h>
 
-using namespace Inkscape;
-using namespace Inkscape::XML;
+using namespace Linea;
+using namespace Linea::XML;
 
 class SPGradientTest: public DocPerCaseTest {
 public:

@@ -15,16 +15,16 @@
 
 #include "extension/internal/template-base.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 class TemplateOther : public TemplateBase {
 public:
     static void init();
 
 protected:
-    Geom::Point get_template_size(Inkscape::Extension::Template* tmod) const override;
+    Geom::Point get_template_size(Linea::Extension::Template* tmod) const override;
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* EXTENSION_INTERNAL_TEMPLATE_OTHER_H */

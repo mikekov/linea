@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_PREFS_H
-#define INKSCAPE_UI_WIDGET_CANVAS_PREFS_H
+#ifndef LINEA_UI_WIDGET_CANVAS_PREFS_H
+#define LINEA_UI_WIDGET_CANVAS_PREFS_H
 
 #include "preferences.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 class Prefs {
 public:
@@ -82,6 +82,6 @@ private:
     }
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_PREFS_H
+#endif // LINEA_UI_WIDGET_CANVAS_PREFS_H

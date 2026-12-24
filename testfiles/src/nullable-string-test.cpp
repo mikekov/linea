@@ -169,8 +169,8 @@ TEST(NullableStringTest, CompareWithUstring) {
 
 TEST(NullableStringTest, ConstCharPtrInterop) {
     NullableString a;
-    Inkscape::Util::const_char_ptr ccp{"x"};
+    Linea::Util::const_char_ptr ccp{"x"};
     NullableString from_ccp{ccp};
     EXPECT_TRUE(from_ccp == "x");
-    EXPECT_TRUE(a == NullableString{Inkscape::Util::const_char_ptr{}});
+    EXPECT_TRUE(a == NullableString{Linea::Util::const_char_ptr{}});
 }

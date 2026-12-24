@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DRAWING_TEXT_H
-#define INKSCAPE_DISPLAY_DRAWING_TEXT_H
+#ifndef LINEA_DISPLAY_DRAWING_TEXT_H
+#define LINEA_DISPLAY_DRAWING_TEXT_H
 
 #include <memory>
 
@@ -23,7 +23,7 @@ struct FillStrokePaints;
 class SPStyle;
 class FontInstance;
 
-namespace Inkscape {
+namespace Linea {
 
 class Pixbuf;
 
@@ -59,7 +59,7 @@ protected:
     bool has_layers = false;                   // COLRv0
     bool has_paint = false;                    // COLRv1 HB 7.0.0
     const Geom::PathVector* pathvec = nullptr; // pathvector of glyph.
-    const Inkscape::Pixbuf* pixbuf = nullptr;  // pixbuf, if SVG font
+    const Linea::Pixbuf* pixbuf = nullptr;  // pixbuf, if SVG font
     Geom::Rect bbox_exact;                     // Exact bounding box of glyph.
     Geom::Rect bbox_pick;                      // Pick bounding box of glyph.
     Geom::Rect bbox_draw;                      // Draw bounding box of glyph (adds space for text decorations)
@@ -107,6 +107,6 @@ protected:
     friend class DrawingGlyphs;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_TEXT_H
+#endif // LINEA_DISPLAY_DRAWING_TEXT_H

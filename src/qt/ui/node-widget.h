@@ -13,14 +13,14 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 class ControlPointSelection;
 namespace Tools {
 class NodeTool;
 }
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Ui {
 class NodeWidget;
@@ -46,7 +46,7 @@ public:
     void bind(Props::Binder& binder);
 
 private:
-    Inkscape::UI::Tools::NodeTool* getNodeTool() const;
+    Linea::UI::Tools::NodeTool* getNodeTool() const;
 
     void edit_join();
     void edit_break();
@@ -59,7 +59,7 @@ private:
     void edit_toline();
     void edit_tocurve();
     void edit_round();
-    void updateNodeControls(Inkscape::UI::ControlPointSelection* selectedNodes);
+    void updateNodeControls(Linea::UI::ControlPointSelection* selectedNodes);
     void refreshNodeControls();
     void editNodePosition(double value, bool xCoordinate);
     void editNodeDistance(double value);

@@ -41,7 +41,7 @@ public:
 
         forEachTarget([&](const EditTarget& target) { def.apply(target, value); });
 
-        Inkscape::DocumentUndo::maybeDone(_desktop->getDocument(), def.undo_key, def.undo_label(), "", _tag);
+        Linea::DocumentUndo::maybeDone(_desktop->getDocument(), def.undo_key, def.undo_label(), "", _tag);
     }
 
     // Live-preview variant: same write, no undo step. Call commit() when the
@@ -53,13 +53,13 @@ public:
         forEachTarget([&](const EditTarget& target) { def.apply(target, value); });
         _pendingUndo = true;
     }
-    void commit(const char* undo_key, Inkscape::Util::Internal::ContextString label);
+    void commit(const char* undo_key, Linea::Util::Internal::ContextString label);
 
     // Structural paint edits (gradients, patterns, hatches, swatches, ...).
     // Self-contained: applies the op to every target and records undo in one
     // call. The caller passes the context-appropriate undo key and label.
     SPPaintServer* apply(const Util::PaintEditDelegate::Op& op, const char* undo_key,
-                         Inkscape::Util::Internal::ContextString undo_label);
+                         Linea::Util::Internal::ContextString undo_label);
 
     // Scope override: by default edits target getSelection()->items().
     // Tools redirect edits (e.g. text tool -> active text range) by installing

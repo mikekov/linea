@@ -15,16 +15,16 @@
 #include <string>
 
 class SPDesktop;
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Tools {
 class ToolBase;
 }
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 namespace ToolFactory {
-Inkscape::UI::Tools::ToolBase* createObject(SPDesktop* desktop, const std::string& tool_name);
+Linea::UI::Tools::ToolBase* createObject(SPDesktop* desktop, const std::string& tool_name);
 };
 
 #endif

@@ -69,7 +69,7 @@ static guint32 scroll_event_time = 0;
 static double scroll_multiply = 1;
 static unsigned scroll_keyval = 0;
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Tools {
 
@@ -105,7 +105,7 @@ ToolBase::ToolBase(SPDesktop* desktop, std::string&& prefs_path, std::string&& c
     , mod_canvas_zoom_invert(Modifiers::Modifier::get(Modifiers::Type::CANVAS_ZOOM_INVERT))
     , mod_canvas_zoom_rubberband(Modifiers::Modifier::get(Modifiers::Type::CANVAS_ZOOM_RUBBERBAND))
     , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG)) {
-    pref_observer = Inkscape::Preferences::PreferencesObserver::create(_prefs_path, [this](auto& val) {
+    pref_observer = Linea::Preferences::PreferencesObserver::create(_prefs_path, [this](auto& val) {
         // Tool cursor depends on style in prefs, so if prefs change invalidate the tool cursor.
         use_tool_cursor();
         set(val);
@@ -113,7 +113,7 @@ ToolBase::ToolBase(SPDesktop* desktop, std::string&& prefs_path, std::string&& c
     set_cursor(_cursor_default);
     _desktop->getCanvas()->grab_focus();
 
-    message_context = std::make_unique<Inkscape::MessageContext>(*desktop->messageStack());
+    message_context = std::make_unique<Linea::MessageContext>(*desktop->messageStack());
 
     // Make sure no delayed snapping events are carried over after switching tools
     // (this is only an additional safety measure against sloppy coding, because each
@@ -184,7 +184,7 @@ void ToolBase::focus_first_widget() {
 /**
  * Called by our pref_observer if a preference has been changed.
  */
-void ToolBase::set(const Inkscape::Preferences::Entry& value) {
+void ToolBase::set(const Linea::Preferences::Entry& value) {
     // whether the layer and page should be changed with the selection
     // defaults to true
     Glib::ustring entry_name = value.getEntryName();
@@ -261,7 +261,7 @@ static void sp_toggle_selector(SPDesktop* dt) {
         return;
     }
 
-    if (dynamic_cast<Inkscape::UI::Tools::SelectTool*>(dt->getTool())) {
+    if (dynamic_cast<Linea::UI::Tools::SelectTool*>(dt->getTool())) {
         if (selector_toggled) {
             set_active_tool(dt, switch_selector_to);
             selector_toggled = false;
@@ -282,7 +282,7 @@ void sp_toggle_dropper(SPDesktop* dt) {
         return;
     }
 
-    if (dynamic_cast<Inkscape::UI::Tools::DropperTool*>(dt->getTool())) {
+    if (dynamic_cast<Linea::UI::Tools::DropperTool*>(dt->getTool())) {
         if (dropper_toggled) {
             set_active_tool(dt, switch_dropper_to);
             dropper_toggled = FALSE;
@@ -351,7 +351,7 @@ bool ToolBase::_keyboardMove(const KeyEvent& event, const Geom::Point& dir) {
         }
     } else {
         // TODO: eliminate this dynamic cast by using inheritance
-        auto nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(_desktop->getTool());
+        auto nt = dynamic_cast<Linea::UI::Tools::NodeTool*>(_desktop->getTool());
         if (nt) {
             for (auto& _shape_editor : nt->_shape_editors) {
                 ShapeEditor* shape_editor = _shape_editor.second.get();
@@ -378,7 +378,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
     static unsigned int panning_cursor = 0;
     static unsigned int zoom_rb = 0;
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     /// @todo Remove redundant /value in preference keys
     // Todo: Make these into preference watchers, rather than fetching on every event.
@@ -533,7 +533,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                     return;
                 }
 
-                if (auto rubberband = Inkscape::Rubberband::get(_desktop); rubberband->isStarted()) {
+                if (auto rubberband = Linea::Rubberband::get(_desktop); rubberband->isStarted()) {
                     const auto motion_w = event.pos;
                     const auto motion_dt = _desktop->w2d(motion_w);
 
@@ -619,8 +619,8 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
             } else if (zoom_rb == event.button) {
                 zoom_rb = 0;
 
-                const Geom::OptRect b = Inkscape::Rubberband::get(_desktop)->getRectangle();
-                Inkscape::Rubberband::get(_desktop)->stop();
+                const Geom::OptRect b = Linea::Rubberband::get(_desktop)->getRectangle();
+                Linea::Rubberband::get(_desktop)->stop();
 
                 if (b && !within_tolerance) {
                     _desktop->set_display_area(*b, 10);
@@ -646,7 +646,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                 xyp = {};
                 within_tolerance = true;
                 panning = PANNING_SPACE;
-                message_context->set(Inkscape::INFORMATION_MESSAGE, _("<b>Space+mouse move</b> to pan canvas"));
+                message_context->set(Linea::INFORMATION_MESSAGE, _("<b>Space+mouse move</b> to pan canvas"));
                 ret = true;
             }
             if (_acc_focus_first_widget.isTriggeredBy(event)) {
@@ -700,7 +700,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                         _desktop->scroll_relative(Geom::Point(i, 0));
                     } else if (!_keyboardMove(event, Geom::Point(-1, 0))) {
                         // QT: supposedly this is not needed, handled by QAction
-                        //  Inkscape::Shortcuts::getInstance().invoke_action(event);
+                        //  Linea::Shortcuts::getInstance().invoke_action(event);
                     }
                     ret = true;
                     break;
@@ -715,7 +715,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                         _desktop->scroll_relative(Geom::Point(0, i));
                     } else if (!_keyboardMove(event, Geom::Point(0, -_desktop->yaxisdir()))) {
                         // QT: supposedly this is not needed, handled by QAction
-                        //  Inkscape::Shortcuts::getInstance().invoke_action(event);
+                        //  Linea::Shortcuts::getInstance().invoke_action(event);
                     }
                     ret = true;
                     break;
@@ -730,7 +730,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                         _desktop->scroll_relative(Geom::Point(-i, 0));
                     } else if (!_keyboardMove(event, Geom::Point(1, 0))) {
                         // QT: supposedly this is not needed, handled by QAction
-                        //  Inkscape::Shortcuts::getInstance().invoke_action(event);
+                        //  Linea::Shortcuts::getInstance().invoke_action(event);
                     }
                     ret = true;
                     break;
@@ -745,7 +745,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                         _desktop->scroll_relative(Geom::Point(0, -i));
                     } else if (!_keyboardMove(event, Geom::Point(0, _desktop->yaxisdir()))) {
                         // QT: supposedly this is not needed, handled by QAction
-                        //  Inkscape::Shortcuts::getInstance().invoke_action(event);
+                        //  Linea::Shortcuts::getInstance().invoke_action(event);
                     }
                     ret = true;
                     break;
@@ -849,7 +849,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                 }
 
                 double angle;
-                if (event.unit == Inkscape::ScrollUnit::WHEEL) {
+                if (event.unit == Linea::ScrollUnit::WHEEL) {
                     double rotate_inc = prefs->getDoubleLimited("/options/rotateincrement/value", 15, 1, 90, "°");
                     rotate_inc = Geom::rad_from_deg(rotate_inc);
                     angle = delta_y * rotate_inc;
@@ -869,7 +869,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                     return;
                 }
 
-                if (event.unit == Inkscape::ScrollUnit::WHEEL) {
+                if (event.unit == Linea::ScrollUnit::WHEEL) {
                     delta_y *= get_scroll_inc();
                 } else {
                     delta_y *= 8; // subjective factor
@@ -887,7 +887,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                 }
 
                 double scale;
-                if (event.unit == Inkscape::ScrollUnit::WHEEL) {
+                if (event.unit == Linea::ScrollUnit::WHEEL) {
                     const double zoom_inc = prefs->getDoubleLimited("/options/zoomincrement/value", M_SQRT2, 1.01, 10);
                     scale = std::pow(zoom_inc, delta_y);
                 } else {
@@ -907,7 +907,7 @@ bool ToolBase::root_handler(const CanvasEvent& event) {
                     return;
                 }
 
-                if (event.unit == Inkscape::ScrollUnit::WHEEL) {
+                if (event.unit == Linea::ScrollUnit::WHEEL) {
                     delta *= get_scroll_inc();
                 } else {
                     delta *= 8; // subjective factor
@@ -1027,7 +1027,7 @@ bool ToolBase::sp_event_context_knot_mouseover() const {
 void ToolBase::enableSelectionCue(bool enable) {
     if (enable) {
         if (!_selcue) {
-            _selcue = new Inkscape::SelCue(_desktop);
+            _selcue = new Linea::SelCue(_desktop);
         }
     } else {
         delete _selcue;
@@ -1131,8 +1131,8 @@ bool ToolBase::checkDragMoved(const Geom::Point& pos) {
  */
 void sp_event_context_read(ToolBase* tool, const char* key) {
     if (!tool || !key) return;
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
-    Inkscape::Preferences::Entry val = prefs->getEntry(tool->getPrefsPath() + '/' + key);
+    Linea::Preferences* prefs = Linea::Preferences::get();
+    Linea::Preferences::Entry val = prefs->getEntry(tool->getPrefsPath() + '/' + key);
     tool->set(val);
 }
 
@@ -1529,14 +1529,14 @@ void ToolBase::process_delayed_snap_event() {
             check_if_knot_deleted(knot);
             if (knot) {
                 bool was_grabbed = knot->is_grabbed();
-                knot->setFlag(SP_KNOT_GRABBED, true); // Must be grabbed for Inkscape::SelTrans::handleRequest() to pass
+                knot->setFlag(SP_KNOT_GRABBED, true); // Must be grabbed for Linea::SelTrans::handleRequest() to pass
                 knot->handler_request_position(_dse->getEvent());
                 knot->setFlag(SP_KNOT_GRABBED, was_grabbed);
             }
             break;
         }
         case DelayedSnapEvent::CONTROL_POINT_HANDLER: {
-            using Inkscape::UI::ControlPoint;
+            using Linea::UI::ControlPoint;
             auto point = reinterpret_cast<ControlPoint*>(_dse->getItem2());
             if (point) {
                 if (point->position().isFinite() && dt == point->_desktop) {
@@ -1629,4 +1629,4 @@ const std::string& ToolBase::get_name() const {
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

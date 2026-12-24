@@ -52,7 +52,7 @@ int tileToSlider(int tileSize) {
     return (tileSize - 30) / 5;
 }
 
-void sortPatterns(std::vector<std::shared_ptr<Inkscape::UI::Widget::PatternItem>>& list) {
+void sortPatterns(std::vector<std::shared_ptr<Linea::UI::Widget::PatternItem>>& list) {
     std::sort(list.begin(), list.end(), [](const auto& a, const auto& b) {
         if (!a || !b) return false;
         if (a->label == b->label) return a->id < b->id;
@@ -64,14 +64,14 @@ void sortPatterns(std::vector<std::shared_ptr<Inkscape::UI::Widget::PatternItem>
 
 // ─── Constructor / destructor ────────────────────────────────────────────────
 
-PatternEditor::PatternEditor(const char* prefs, Inkscape::PatternManager& manager, QWidget* parent)
+PatternEditor::PatternEditor(const char* prefs, Linea::PatternManager& manager, QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::PatternEditor>())
     , _prefs(prefs)
     , _manager(manager) {
     _ui->setupUi(this);
 
-    auto p = Inkscape::Preferences::get();
+    auto p = Linea::Preferences::get();
     _tileSize = p->getIntLimited((_prefs + "/tileSize").c_str(), ITEM_WIDTH, 30, 1000);
     _showNames = p->getBool((_prefs + "/showLabels").c_str(), false);
 
@@ -114,7 +114,7 @@ void PatternEditor::setupCustomWidgets() {
     optLayout->addWidget(showNamesCheck);
     connect(showNamesCheck, &QCheckBox::toggled, this, [this](bool checked) {
         _showNames = checked;
-        Inkscape::Preferences::get()->setBool((_prefs + "/showLabels").c_str(), checked);
+        Linea::Preferences::get()->setBool((_prefs + "/showLabels").c_str(), checked);
         const int h = _tileSize + (checked ? 20 : 4);
         _ui->docGallery->setCellSize(_tileSize + 4, h);
         _ui->stockGallery->setCellSize(_tileSize + 4, h);
@@ -135,7 +135,7 @@ void PatternEditor::setupCustomWidgets() {
         const int newSize = sliderToTile(v);
         if (newSize == _tileSize) return;
         _tileSize = newSize;
-        Inkscape::Preferences::get()->setInt((_prefs + "/tileSize").c_str(), newSize);
+        Linea::Preferences::get()->setInt((_prefs + "/tileSize").c_str(), newSize);
         const int h = newSize + (_showNames ? 20 : 4);
         _ui->docGallery->setCellSize(newSize + 4, h);
         _ui->stockGallery->setCellSize(newSize + 4, h);
@@ -157,15 +157,15 @@ void PatternEditor::setupCustomWidgets() {
     _ui->separator->setOrientation(ResizingSeparator::Orientation::Vertical);
     _ui->separator->resize(_ui->splitter, QSize(-1, 120), QSize(-1, maxListH));
     // Restore splitter position
-    const int listH = Inkscape::Preferences::get()->getIntLimited((_prefs + "/listHeight").c_str(), 200, 100, maxListH);
+    const int listH = Linea::Preferences::get()->getIntLimited((_prefs + "/listHeight").c_str(), 200, 100, maxListH);
     _ui->splitter->setProperty("class", "active-frame");
     _ui->splitter->setMaximumHeight(listH); // the two lists in a "spliiter" panel
 
     connect(_ui->separator, &ResizingSeparator::resized, this, [this](Geom::Point size) {
-        Inkscape::Preferences::get()->setInt((_prefs + "/listHeight").c_str(), static_cast<int>(size.y()));
+        Linea::Preferences::get()->setInt((_prefs + "/listHeight").c_str(), static_cast<int>(size.y()));
     });
 
-    const int pos = Inkscape::Preferences::get()->getIntLimited((_prefs + "/handlePos").c_str(), 120, 40, 9999);
+    const int pos = Linea::Preferences::get()->getIntLimited((_prefs + "/handlePos").c_str(), 120, 40, 9999);
     _ui->splitter->setSizes({pos, 200});
 }
 
@@ -187,7 +187,7 @@ void PatternEditor::connectSignals() {
         if (index >= 0 && index < (int)categories.size()) {
             setStockPatterns(categories[index]->patterns);
         }
-        Inkscape::Preferences::get()->setInt((_prefs + "/currentSet").c_str(), index);
+        Linea::Preferences::get()->setInt((_prefs + "/currentSet").c_str(), index);
     });
 
     connect(_ui->previousButton, &QPushButton::clicked, this, [this] {
@@ -250,7 +250,7 @@ void PatternEditor::connectSignals() {
     });
 
     // Color picker
-    _ui->colorPicker->connectChanged([this](const Inkscape::Colors::Color& color) {
+    _ui->colorPicker->connectChanged([this](const Linea::Colors::Color& color) {
         if (!_update.pending()) Q_EMIT colorChanged(color);
     });
 
@@ -283,7 +283,7 @@ void PatternEditor::connectSignals() {
 
     // Save splitter position
     connect(_ui->splitter, &QSplitter::splitterMoved, this,
-            [this](int pos, int) { Inkscape::Preferences::get()->setInt((_prefs + "/handlePos").c_str(), pos); });
+            [this](int pos, int) { Linea::Preferences::get()->setInt((_prefs + "/handlePos").c_str(), pos); });
 }
 
 // ─── Lazy initialization ─────────────────────────────────────────────────────
@@ -310,7 +310,7 @@ void PatternEditor::initialSelect() {
     }
 
     const int saved =
-        Inkscape::Preferences::get()->getIntLimited((_prefs + "/currentSet").c_str(), 0, 0, std::max(0, catCount - 1));
+        Linea::Preferences::get()->getIntLimited((_prefs + "/currentSet").c_str(), 0, 0, std::max(0, catCount - 1));
     _ui->patternCombo->setCurrentIndex(saved);
     // Trigger population of stock patterns for this index
     if (saved >= 0 && saved < catCount) {
@@ -654,7 +654,7 @@ void PatternEditor::updateWidgetsFromPattern(const PatternItemPtr& pattern) {
         _ui->colorPicker->setColor(*item.color);
         _ui->colorPicker->setEnabled(true);
     } else {
-        _ui->colorPicker->setColor(Inkscape::Colors::Color::transparent());
+        _ui->colorPicker->setColor(Linea::Colors::Color::transparent());
         _ui->colorPicker->setEnabled(false);
         _ui->colorPicker->close();
     }
@@ -712,7 +712,7 @@ std::pair<std::string, SPDocument*> PatternEditor::getSelectedStockPattern() {
     return {{}, nullptr};
 }
 
-std::optional<Inkscape::Colors::Color> PatternEditor::getSelectedColor() {
+std::optional<Linea::Colors::Color> PatternEditor::getSelectedColor() {
     auto [item, _] = activeItem();
     if (item && item->color.has_value()) return _ui->colorPicker->getCurrentColor();
     return {};

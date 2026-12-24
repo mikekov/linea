@@ -7,8 +7,8 @@
  * Copyright (C) 2010 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_STRNEQ_H
-#define INKSCAPE_STRNEQ_H
+#ifndef LINEA_STRNEQ_H
+#define LINEA_STRNEQ_H
 
 #include <cstring>
 
@@ -17,4 +17,4 @@ inline bool strneq(const char* a, const char* b, size_t n) {
     return std::strncmp(a, b, n) == 0;
 }
 
-#endif /* !INKSCAPE_STRNEQ_H */
+#endif /* !LINEA_STRNEQ_H */

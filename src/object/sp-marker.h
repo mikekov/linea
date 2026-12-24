@@ -63,25 +63,25 @@ public:
     /* Private views indexed by key that corresponds to a
      * particular marker type (start, mid, end) on a particular
      * path. SPMarkerView is a wrapper for a vector of pointers to
-     * Inkscape::DrawingItem instances, one pointer for each
+     * Linea::DrawingItem instances, one pointer for each
      * rendered marker.
      */
     std::map<unsigned int, SPMarkerView> views_map;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const gchar* value) override;
     void update(SPCtx* ctx, guint flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) override;
 
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
-    virtual Inkscape::DrawingItem* private_show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags);
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    virtual Linea::DrawingItem* private_show(Linea::Drawing& drawing, unsigned int key, unsigned int flags);
     void hide(unsigned int key) override;
 
     void print(SPPrintContext* ctx) override;
 };
 
-class SPMarkerReference : public Inkscape::URIReference {
+class SPMarkerReference : public Linea::URIReference {
 public:
     SPMarkerReference(SPObject* obj)
         : URIReference(obj) {}
@@ -93,11 +93,11 @@ protected:
 
 void sp_validate_marker(SPMarker* sp_marker, SPDocument* doc);
 void sp_marker_show_dimension(SPMarker* marker, unsigned int key, unsigned int size);
-Inkscape::DrawingItem* sp_marker_show_instance(SPMarker* marker, Inkscape::DrawingItem* parent, unsigned int key,
+Linea::DrawingItem* sp_marker_show_instance(SPMarker* marker, Linea::DrawingItem* parent, unsigned int key,
                                                unsigned int pos, unsigned int z_order,
                                                const Geom::Affine& marker_transform, float linewidth);
 void sp_marker_hide(SPMarker* marker, unsigned int key);
-const char* generate_marker(std::vector<Inkscape::XML::Node*>& reprs, Geom::Rect bounds, SPDocument* document,
+const char* generate_marker(std::vector<Linea::XML::Node*>& reprs, Geom::Rect bounds, SPDocument* document,
                             Geom::Point center, Geom::Affine move);
 SPObject* sp_marker_fork_if_necessary(SPObject* marker);
 

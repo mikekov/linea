@@ -37,7 +37,7 @@
 #include "xml/attribute-record.h"
 #include "xml/sp-css-attr.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 static const gchar* tref_edit_message = _("You cannot edit <b>cloned character data</b>.");
 static void move_child_nodes(XML::Node* from_repr, XML::Node* to_repr, bool prepend = false);
@@ -320,7 +320,7 @@ static SPObject* split_text_object_tree_at(SPObject* split_obj, unsigned char_in
     if (is_line_break_object(split_obj)) {
         XML::Node* new_node = duplicate_node_without_children(xml_doc, split_obj->getRepr());
         split_obj->parent->getRepr()->addChild(new_node, split_obj->getRepr());
-        Inkscape::GC::release(new_node);
+        Linea::GC::release(new_node);
         split_attributes(split_obj, split_obj->getNext(), char_index);
         return split_obj->getNext();
     } else if (!is<SPTSpan>(split_obj) && !is<SPFlowtspan>(split_obj) && !is<SPString>(split_obj)) {
@@ -339,7 +339,7 @@ static SPObject* split_text_object_tree_at(SPObject* split_obj, unsigned char_in
     // copy the split node
     XML::Node* new_node = duplicate_node_without_children(xml_doc, split_obj->getRepr());
     duplicate_obj->getRepr()->appendChild(new_node);
-    Inkscape::GC::release(new_node);
+    Linea::GC::release(new_node);
 
     // sort out the copied attributes (x/y/dx/dy/rotate)
     split_attributes(split_obj, duplicate_obj->firstChild(), char_index);
@@ -349,10 +349,10 @@ static SPObject* split_text_object_tree_at(SPObject* split_obj, unsigned char_in
     while (split_obj) {
         XML::Node* move_repr = split_obj->getRepr();
         SPObject* next_obj = split_obj->getNext(); // this is about to become invalidated by removeChild()
-        Inkscape::GC::anchor(move_repr);
+        Linea::GC::anchor(move_repr);
         split_obj->parent->getRepr()->removeChild(move_repr);
         duplicate_obj->getRepr()->appendChild(move_repr);
-        Inkscape::GC::release(move_repr);
+        Linea::GC::release(move_repr);
 
         split_obj = next_obj;
     }
@@ -427,7 +427,7 @@ Text::Layout::iterator sp_te_insert_line(SPItem* text, Text::Layout::iterator& p
             // if we finally go to a text element without TSpan we mist set content to none
             // new_node->setContent("");
             split_obj->parent->getRepr()->addChild(new_node, split_obj->getRepr());
-            Inkscape::GC::release(new_node);
+            Linea::GC::release(new_node);
         }
 
     } else if (is<SPString>(split_obj)) {
@@ -569,7 +569,7 @@ Text::Layout::iterator sp_te_insert(SPItem* item, Text::Layout::iterator positio
                 // need to add an SPString in this (pathological) case
                 XML::Node* rstring = xml_doc->createTextNode("");
                 source_obj->getRepr()->addChild(rstring, nullptr);
-                Inkscape::GC::release(rstring);
+                Linea::GC::release(rstring);
                 g_assert(is<SPString>(source_obj->firstChild()));
                 string_item = cast<SPString>(source_obj->firstChild());
             }
@@ -599,13 +599,13 @@ the existing children or after them. Order is maintained. The empty
 static void move_child_nodes(XML::Node* from_repr, XML::Node* to_repr, bool prepend) {
     while (from_repr->childCount()) {
         XML::Node* child = prepend ? from_repr->lastChild() : from_repr->firstChild();
-        Inkscape::GC::anchor(child);
+        Linea::GC::anchor(child);
         from_repr->removeChild(child);
         if (prepend)
             to_repr->addChild(child, nullptr);
         else
             to_repr->appendChild(child);
-        Inkscape::GC::release(child);
+        Linea::GC::release(child);
     }
 }
 
@@ -944,14 +944,14 @@ void sp_te_set_repr_text_multiline(SPItem* text, const gchar* str) {
         }
         XML::Node* rstr = xml_doc->createTextNode(content);
         repr->addChild(rstr, nullptr);
-        Inkscape::GC::release(rstr);
+        Linea::GC::release(rstr);
     } else {
         auto sptext = cast<SPText>(text);
         if (sptext && (sptext->has_inline_size() || sptext->has_shape_inside())) {
             // Do nothing... we respect newlines (and assume CSS already set to do so).
             XML::Node* rstr = xml_doc->createTextNode(content);
             repr->addChild(rstr, nullptr);
-            Inkscape::GC::release(rstr);
+            Linea::GC::release(rstr);
         } else {
             // Break into tspans with sodipodi:role="line".
             gchar* p = content;
@@ -967,9 +967,9 @@ void sp_te_set_repr_text_multiline(SPItem* text, const gchar* str) {
                 }
                 XML::Node* rstr = xml_doc->createTextNode(p);
                 rtspan->addChild(rstr, nullptr);
-                Inkscape::GC::release(rstr);
+                Linea::GC::release(rstr);
                 repr->appendChild(rtspan);
-                Inkscape::GC::release(rtspan);
+                Linea::GC::release(rtspan);
 
                 p = (e) ? e + 1 : nullptr;
             }
@@ -1485,11 +1485,11 @@ static void recursively_apply_style(SPObject* common_ancestor, const SPCSSAttr* 
                             xml_doc->createTextNode(string_item->string.substr(0, start_char_index).c_str());
                         common_ancestor->getRepr()->addChild(text_before, prev_repr);
                         common_ancestor->getRepr()->addChild(child_span, text_before);
-                        Inkscape::GC::release(text_before);
+                        Linea::GC::release(text_before);
                         XML::Node* text_in_span = xml_doc->createTextNode(
                             string_item->string.substr(start_char_index, end_char_index - start_char_index).c_str());
                         child_span->appendChild(text_in_span);
-                        Inkscape::GC::release(text_in_span);
+                        Linea::GC::release(text_in_span);
                         child->getRepr()->setContent(string_item->string.substr(end_char_index).c_str());
                     } else if (child == end_item) {
                         // eg "ABCdef" -> <span>"ABC"</span>"def"
@@ -1501,7 +1501,7 @@ static void recursively_apply_style(SPObject* common_ancestor, const SPCSSAttr* 
                         XML::Node* text_in_span =
                             xml_doc->createTextNode(string_item->string.substr(0, end_char_index).c_str());
                         child_span->appendChild(text_in_span);
-                        Inkscape::GC::release(text_in_span);
+                        Linea::GC::release(text_in_span);
                         child->getRepr()->setContent(string_item->string.substr(end_char_index).c_str());
                     } else if (start_text_iter != string_item->string.begin()) {
                         // eg "abcDEF" -> "abc"<span>"DEF"</span>
@@ -1511,11 +1511,11 @@ static void recursively_apply_style(SPObject* common_ancestor, const SPCSSAttr* 
                             xml_doc->createTextNode(string_item->string.substr(0, start_char_index).c_str());
                         common_ancestor->getRepr()->addChild(text_before, prev_repr);
                         common_ancestor->getRepr()->addChild(child_span, text_before);
-                        Inkscape::GC::release(text_before);
+                        Linea::GC::release(text_before);
                         XML::Node* text_in_span =
                             xml_doc->createTextNode(string_item->string.substr(start_char_index).c_str());
                         child_span->appendChild(text_in_span);
-                        Inkscape::GC::release(text_in_span);
+                        Linea::GC::release(text_in_span);
                         child->deleteObject();
                         child = common_ancestor->get_child_by_repr(child_span);
 
@@ -1525,13 +1525,13 @@ static void recursively_apply_style(SPObject* common_ancestor, const SPCSSAttr* 
                 if (surround_entire_string) {
                     XML::Node* child_repr = child->getRepr();
                     common_ancestor->getRepr()->addChild(child_span, child_repr);
-                    Inkscape::GC::anchor(child_repr);
+                    Linea::GC::anchor(child_repr);
                     common_ancestor->getRepr()->removeChild(child_repr);
                     child_span->appendChild(child_repr);
-                    Inkscape::GC::release(child_repr);
+                    Linea::GC::release(child_repr);
                     child = common_ancestor->get_child_by_repr(child_span);
                 }
-                Inkscape::GC::release(child_span);
+                Linea::GC::release(child_span);
 
             } else if (child != end_item) { // not a string and we're applying to the entire object. This is easy
                 apply_css_recursive(child, css);
@@ -1615,10 +1615,10 @@ static bool tidy_operator_inexplicable_spans(SPObject** item, bool /*has_text_de
     SPObject* next = *item;
     while ((*item)->hasChildren()) {
         XML::Node* repr = (*item)->firstChild()->getRepr();
-        Inkscape::GC::anchor(repr);
+        Linea::GC::anchor(repr);
         (*item)->getRepr()->removeChild(repr);
         (*item)->parent->getRepr()->addChild(repr, next->getRepr());
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
         next = next->getNext();
     }
     (*item)->deleteObject();
@@ -1732,10 +1732,10 @@ static bool redundant_double_nesting_processor(SPObject** item, SPObject* child,
     }
     while (child->getRepr()->childCount()) {
         XML::Node* move_repr = child->getRepr()->firstChild();
-        Inkscape::GC::anchor(move_repr);
+        Linea::GC::anchor(move_repr);
         child->getRepr()->removeChild(move_repr);
         (*item)->parent->getRepr()->addChild(move_repr, insert_after_repr);
-        Inkscape::GC::release(move_repr);
+        Linea::GC::release(move_repr);
         insert_after_repr = move_repr; // I think this will stay valid long enough. It's garbage collected these days.
     }
     child->deleteObject();
@@ -1796,7 +1796,7 @@ static bool redundant_semi_nesting_processor(SPObject** item, SPObject* child, b
     }
     new_span->setAttribute("style", child->getRepr()->attribute("style").data());
     move_child_nodes(child->getRepr(), new_span);
-    Inkscape::GC::release(new_span);
+    Linea::GC::release(new_span);
     child->deleteObject();
     return true;
 }

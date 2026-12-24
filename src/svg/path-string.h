@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::SVG::PathString - builder for SVG path strings
+ * Linea::SVG::PathString - builder for SVG path strings
  *//*
  * Authors: see git history
  * 
@@ -12,15 +12,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_SVG_PATH_STRING_H
-#define SEEN_INKSCAPE_SVG_PATH_STRING_H
+#ifndef SEEN_LINEA_SVG_PATH_STRING_H
+#define SEEN_LINEA_SVG_PATH_STRING_H
 
 #include <cstdio>
 #include <string>
 #include <glibmm/ustring.h>
 #include <2geom/point.h>
 
-namespace Inkscape {
+namespace Linea {
 
 namespace SVG {
 
@@ -239,6 +239,6 @@ private:
 
 } // namespace SVG
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

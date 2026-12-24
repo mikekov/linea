@@ -19,7 +19,7 @@
 #include "ui/tool/transform-handle-set.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 /**
@@ -46,7 +46,7 @@ namespace UI {
  * Fires when a change that needs to be committed to XML happens.
  */
 
-ControlPointSelection::ControlPointSelection(SPDesktop* d, Inkscape::CanvasItemGroup* th_group)
+ControlPointSelection::ControlPointSelection(SPDesktop* d, Linea::CanvasItemGroup* th_group)
     : Manipulator(d)
     , _handles(new TransformHandleSet(d, th_group))
     , _dragging(false)
@@ -593,7 +593,7 @@ bool ControlPointSelection::_keyboardRotate(const KeyPressEvent& event, int dir)
         // to move on an arc 1 screen pixel long.
         angle = atan2(1.0 / _desktop->current_zoom(), radius) * dir;
     } else {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
         angle = M_PI * dir / snaps;
     }
@@ -625,7 +625,7 @@ bool ControlPointSelection::_keyboardScale(const KeyPressEvent& event, int dir) 
         // of the bounding box.
         length_change = 1.0 / _desktop->current_zoom() * dir;
     } else {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         length_change = prefs->getDoubleLimited("/options/defaultscale/value", 2, 1, 1000, "px");
         length_change *= dir;
     }
@@ -670,7 +670,7 @@ void ControlPointSelection::beginDrag(SelectableControlPoint* point) {
     point->beginDrag();
 }
 
-bool ControlPointSelection::event(Inkscape::UI::Tools::ToolBase*, const CanvasEvent& event) {
+bool ControlPointSelection::event(Linea::UI::Tools::ToolBase*, const CanvasEvent& event) {
     // implement generic event handling that should apply for all control point selections here;
     // for example, keyboard moves and transformations. This way this functionality doesn't need
     // to be duplicated in many places
@@ -739,14 +739,14 @@ bool ControlPointSelection::event(Inkscape::UI::Tools::ToolBase*, const CanvasEv
     return false;
 }
 
-void ControlPointSelection::getOriginalPoints(std::vector<Inkscape::SnapCandidatePoint>& pts) {
+void ControlPointSelection::getOriginalPoints(std::vector<Linea::SnapCandidatePoint>& pts) {
     pts.clear();
     for (auto _point : _points) {
         pts.emplace_back(_original_positions[_point], SNAPSOURCE_NODE_HANDLE);
     }
 }
 
-void ControlPointSelection::getUnselectedPoints(std::vector<Inkscape::SnapCandidatePoint>& pts) {
+void ControlPointSelection::getUnselectedPoints(std::vector<Linea::SnapCandidatePoint>& pts) {
     pts.clear();
     ControlPointSelection::Set& nodes = this->allPoints();
     for (auto node : nodes) {
@@ -765,4 +765,4 @@ void ControlPointSelection::setOriginalPoints() {
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

@@ -7,8 +7,8 @@
  * Copyright (C) 2014 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_STREQ_H
-#define INKSCAPE_STREQ_H
+#ifndef LINEA_STREQ_H
+#define LINEA_STREQ_H
 
 #include <cstring>
 
@@ -21,4 +21,4 @@ struct streq_rel {
     bool operator () (const char* a, const char* b) const { return (std::strcmp(a, b) == 0); }
 };
 
-#endif /* !INKSCAPE_STREQ_H */
+#endif /* !LINEA_STREQ_H */

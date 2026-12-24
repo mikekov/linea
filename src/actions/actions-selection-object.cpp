@@ -33,24 +33,24 @@
 
 namespace {
 
-void select_object_group(Inkscape::Selection* selection) {
+void select_object_group(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
     selection->group();
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Group"), INKSCAPE_ICON("object-group"));
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Group"), INKSCAPE_ICON("object-group"));
 }
 
-void select_object_ungroup(Inkscape::Selection* selection) {
+void select_object_ungroup(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
 
     selection->ungroup();
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Ungroup"), INKSCAPE_ICON("object-ungroup"));
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Ungroup"), INKSCAPE_ICON("object-ungroup"));
 }
 
-void select_object_ungroup_pop(Inkscape::Selection* selection) {
+void select_object_ungroup_pop(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -59,7 +59,7 @@ void select_object_ungroup_pop(Inkscape::Selection* selection) {
     selection->popFromGroup();
 }
 
-void select_object_link(Inkscape::Selection* selection) {
+void select_object_link(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -70,10 +70,10 @@ void select_object_link(Inkscape::Selection* selection) {
 
     // Open dialog to set link.
     // selection->desktop()->getContainer()->new_dialog("ObjectProperties");
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Anchor"), INKSCAPE_ICON("object-group"));
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Anchor"), INKSCAPE_ICON("object-group"));
 }
 
-void selection_top(Inkscape::Selection* selection) {
+void selection_top(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -82,7 +82,7 @@ void selection_top(Inkscape::Selection* selection) {
     selection->raiseToTop();
 }
 
-void selection_raise(Inkscape::Selection* selection) {
+void selection_raise(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -91,7 +91,7 @@ void selection_raise(Inkscape::Selection* selection) {
     selection->raise();
 }
 
-void selection_lower(Inkscape::Selection* selection) {
+void selection_lower(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -100,7 +100,7 @@ void selection_lower(Inkscape::Selection* selection) {
     selection->lower();
 }
 
-void selection_bottom(Inkscape::Selection* selection) {
+void selection_bottom(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -109,21 +109,21 @@ void selection_bottom(Inkscape::Selection* selection) {
     selection->lowerToBottom();
 }
 
-void selection_stack_up(Inkscape::Selection* selection) {
+void selection_stack_up(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
     selection->stackUp();
 }
 
-void selection_stack_down(Inkscape::Selection* selection) {
+void selection_stack_down(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
     selection->stackDown();
 }
 
-void selection_make_bitmap_copy(Inkscape::Selection* selection) {
+void selection_make_bitmap_copy(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -132,13 +132,13 @@ void selection_make_bitmap_copy(Inkscape::Selection* selection) {
     selection->createBitmapCopy();
 }
 
-void page_fit_to_selection(Inkscape::Selection* selection) {
+void page_fit_to_selection(Linea::Selection* selection) {
     if (!selection) return;
     auto document = selection->document();
     if (!document) return;
 
     document->getPageManager().fitToSelection(selection);
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Resize page to fit"), INKSCAPE_ICON("tool-pages"));
+    Linea::DocumentUndo::done(document, RC_("Undo", "Resize page to fit"), INKSCAPE_ICON("tool-pages"));
 }
 
 const Glib::ustring SECTION_SELECT = NC_("Action Section", "Select");
@@ -146,7 +146,7 @@ const Glib::ustring SECTION_OBJECT = NC_("Action Section", "Object");
 const Glib::ustring SECTION_PAGE = NC_("Action Section", "Page");
 const Glib::ustring SECTION_TRANSFORM = NC_("Action Section", "Transform");
 
-static auto selection_object_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
+static auto selection_object_action_defs = std::to_array<ActionSpec<Linea::Selection*>>({
     // clang-format off
     { "selection-group",              NC_("Verb", "Group"),                     SECTION_OBJECT, N_("Group selected objects"),                                        nullptr, select_object_group},
     { "selection-ungroup",            N_("Ungroup"),                            SECTION_OBJECT, N_("Ungroup selected objects"),                                      nullptr, select_object_ungroup},

@@ -19,7 +19,7 @@
 
 class FontInstance;
 
-namespace Inkscape {
+namespace Linea {
 struct FontInfo;
 }
 
@@ -37,10 +37,10 @@ class TextPanel;
 }
 QT_END_NAMESPACE
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 class Unit;
 }
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 class TextTool;
 }
 
@@ -78,7 +78,7 @@ public:
 
     /// Push text-tool cursor state (kerning, char rotation, justify) that
     /// cannot be expressed as bound properties.
-    void updateTypographyState(Inkscape::UI::Tools::TextTool* text_tool);
+    void updateTypographyState(Linea::UI::Tools::TextTool* text_tool);
 
 private:
     void setupConnections();
@@ -88,7 +88,7 @@ private:
     void updateTypographyState();
 
     // query helpers
-    Inkscape::UI::Tools::TextTool* getTextTool() const;
+    Linea::UI::Tools::TextTool* getTextTool() const;
 
     // font helpers
     void populateFamilies();
@@ -100,8 +100,8 @@ private:
     void selectFontspec(const QString& fontspec);
     int findFamilyIndex(const Glib::ustring& name) const;
     int findStyleIndex(const Glib::ustring& name) const;
-    const Inkscape::FontInfo* getSelectedFont() const;
-    const Inkscape::FontInfo* findFontByStyle(const Glib::ustring& style_name) const;
+    const Linea::FontInfo* getSelectedFont() const;
+    const Linea::FontInfo* findFontByStyle(const Glib::ustring& style_name) const;
 
     bool canUpdate() const;
 
@@ -120,7 +120,7 @@ private:
     SPDocument* _document = nullptr;
     SPDesktop* _desktop = nullptr;
 
-    std::vector<std::vector<Inkscape::FontInfo>> _font_families;
+    std::vector<std::vector<Linea::FontInfo>> _font_families;
     std::vector<Glib::ustring> _family_names;
     std::vector<Glib::ustring> _style_names;
     std::vector<int> _style_font_indices;

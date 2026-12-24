@@ -14,7 +14,7 @@
 
 // #include <iostream>
 
-namespace Inkscape {
+namespace Linea {
 
 DocumentFonts* DocumentFonts::get() {
     static DocumentFonts instance;
@@ -57,4 +57,4 @@ const std::set<Glib::ustring>& DocumentFonts::get_fonts() const {
     return _document_fonts;
 }
 
-} // namespace Inkscape
+} // namespace Linea

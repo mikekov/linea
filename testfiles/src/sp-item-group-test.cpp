@@ -17,8 +17,8 @@
 #include "object/sp-item-group.h"
 #include "object/sp-lpe-item.h"
 
-using namespace Inkscape;
-using namespace Inkscape::LivePathEffect;
+using namespace Linea;
+using namespace Linea::LivePathEffect;
 using namespace std::literals;
 
 class SPGroupTest : public ::testing::Test

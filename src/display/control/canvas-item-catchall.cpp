@@ -16,7 +16,7 @@
 
 #include "canvas-item-catchall.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create an null control catchall.
@@ -44,8 +44,8 @@ void CanvasItemCatchall::_update(bool) {
 /**
  * Render catchall to screen via Cairo.
  */
-void CanvasItemCatchall::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemCatchall::_render(Linea::CanvasItemBuffer& buf) const {
     // Do nothing! (Needed as CanvasItem is abstract.)
 }
 
-} // namespace Inkscape
+} // namespace Linea

@@ -26,10 +26,10 @@
 #include "ui/util.h"
 #include "util/units.h"
 
-using Inkscape::IO::Resource::ICONS;
-using Inkscape::IO::Resource::SYSTEM;
+using Linea::IO::Resource::ICONS;
+using Linea::IO::Resource::SYSTEM;
 
-namespace Inkscape {
+namespace Linea {
 namespace {
 
 struct IconDocCache : public Util::EnableSingleton<IconDocCache, Util::Depends<FontFactory>> {
@@ -59,7 +59,7 @@ IconRenderResult render_svg_icon(int icon_size, double scale, const std::string&
     if (!root) {
         Glib::RefPtr<Gio::File> file;
         std::string full_file_path;
-        auto icons_path = Inkscape::IO::Resource::get_path_string(IO::Resource::SYSTEM, IO::Resource::ICONS);
+        auto icons_path = Linea::IO::Resource::get_path_string(IO::Resource::SYSTEM, IO::Resource::ICONS);
         full_file_path = Glib::build_filename(icons_path, theme_name, file_name + ".svg");
         file = Gio::File::create_for_path(full_file_path);
 
@@ -95,7 +95,7 @@ IconRenderResult render_svg_icon(int icon_size, double scale, const std::string&
     int dpi = 96 * scale;
 
     // render document into internal bitmap; returns null on failure
-    auto ink_pixbuf = std::unique_ptr<Inkscape::Pixbuf>(sp_generate_internal_bitmap(root->document, area, dpi));
+    auto ink_pixbuf = std::unique_ptr<Linea::Pixbuf>(sp_generate_internal_bitmap(root->document, area, dpi));
     if (!ink_pixbuf) {
         std::cerr << "load_svg_icon: failed to create pixbuf for: " << file_name << std::endl;
         return {};
@@ -126,4 +126,4 @@ QIcon load_svg_icon(const std::string& file_name, int icon_size, double device_p
     return QIcon(pixmap);
 }
 
-} // namespace Inkscape
+} // namespace Linea

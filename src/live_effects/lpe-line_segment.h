@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_LINE_SEGMENT_H
-#define INKSCAPE_LPE_LINE_SEGMENT_H
+#ifndef LINEA_LPE_LINE_SEGMENT_H
+#define LINEA_LPE_LINE_SEGMENT_H
 
 /** \file
  * LPE <line_segment> implementation
@@ -18,7 +18,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/enum.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum EndType { END_CLOSED, END_OPEN_INITIAL, END_OPEN_FINAL, END_OPEN_BOTH };
@@ -44,6 +44,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

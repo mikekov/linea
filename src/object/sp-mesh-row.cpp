@@ -59,7 +59,7 @@ SPMeshrow::SPMeshrow()
 
 SPMeshrow::~SPMeshrow() = default;
 
-void SPMeshrow::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPMeshrow::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPObject::build(doc, repr);
 }
 
@@ -91,7 +91,7 @@ void SPMeshrow::modified(unsigned int flags) {
 /**
  * Virtual set: set attribute to value.
  */
-Inkscape::XML::Node* SPMeshrow::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPMeshrow::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:meshrow");
     }

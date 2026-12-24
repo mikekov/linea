@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_PEN_TOOl_H
-#define INKSCAPE_UI_TOOLS_PEN_TOOl_H
+#ifndef LINEA_UI_TOOLS_PEN_TOOl_H
+#define LINEA_UI_TOOLS_PEN_TOOl_H
 
 /** \file
  * PenTool: a context for pen tool events.
@@ -15,11 +15,11 @@
 #include "live_effects/effect.h"
 #include "ui/tools/freehand-base.h"
 
-#define SP_PEN_CONTEXT(obj) (dynamic_cast<Inkscape::UI::Tools::PenTool*>((Inkscape::UI::Tools::ToolBase*)obj))
+#define SP_PEN_CONTEXT(obj) (dynamic_cast<Linea::UI::Tools::PenTool*>((Linea::UI::Tools::ToolBase*)obj))
 #define SP_IS_PEN_CONTEXT(obj) \
-    (dynamic_cast<const Inkscape::UI::Tools::PenTool*>((const Inkscape::UI::Tools::ToolBase*)obj) != NULL)
+    (dynamic_cast<const Linea::UI::Tools::PenTool*>((const Linea::UI::Tools::ToolBase*)obj) != NULL)
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemCtrl;
 class CanvasItemCurve;
 
@@ -28,9 +28,9 @@ struct MotionEvent;
 struct ButtonReleaseEvent;
 struct KeyPressEvent;
 struct KeyReleaseEvent;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 /**
  * PenTool: a context for pen tool events.
@@ -61,7 +61,7 @@ public:
     bool bspline = false; // BSpline mode active?
 
     unsigned int expecting_clicks_for_LPE = 0; // if positive, finish the path after this many clicks
-    Inkscape::LivePathEffect::Effect* waiting_LPE =
+    Linea::LivePathEffect::Effect* waiting_LPE =
         nullptr; // if NULL, waiting_LPE_type in SPDrawContext is taken into account
     SPLPEItem* waiting_item = nullptr;
 
@@ -78,14 +78,14 @@ public:
     void nextParaxialDirection(const Geom::Point& pt, const Geom::Point& origin, guint state);
     void setPolylineMode();
     bool hasWaitingLPE();
-    void waitForLPEMouseClicks(Inkscape::LivePathEffect::EffectType effect_type, unsigned int num_clicks,
+    void waitForLPEMouseClicks(Linea::LivePathEffect::EffectType effect_type, unsigned int num_clicks,
                                bool use_polylines = true);
     void lastPointToLine();
     void lastPointToCurve();
     void selectionToGuides();
 
 protected:
-    void set(const Inkscape::Preferences::Entry& val) override;
+    void set(const Linea::Preferences::Entry& val) override;
     bool root_handler(const CanvasEvent& event) override;
     bool item_handler(SPItem* item, const CanvasEvent& event) override;
 
@@ -168,6 +168,6 @@ private:
     Modifiers::Modifier* mod_select_add_to;
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_PEN_TOOl_H
+#endif // LINEA_UI_TOOLS_PEN_TOOl_H

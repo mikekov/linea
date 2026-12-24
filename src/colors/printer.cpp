@@ -7,7 +7,7 @@
 
 #include "printer.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 CssPrinter& CssPrinter::operator << (double value) {
     if (!_done) {
@@ -52,4 +52,4 @@ CssPrinter& CssPrinter::operator << (std::span<const double> values) {
     return *this;
 }
 
-}; // namespace Inkscape::Colors
+}; // namespace Linea::Colors

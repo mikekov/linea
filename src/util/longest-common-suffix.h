@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Algorithms::nearest_common_ancestor
+ * Linea::Algorithms::nearest_common_ancestor
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -10,13 +10,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H
-#define SEEN_INKSCAPE_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H
+#ifndef SEEN_LINEA_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H
+#define SEEN_LINEA_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H
 
 #include <functional>
 #include <iterator>
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Algorithms {
 
@@ -83,6 +83,6 @@ ForwardIterator nearest_common_ancestor(ForwardIterator a, ForwardIterator b, Fo
 
 } // namespace Algorithms
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif /* !SEEN_INKSCAPE_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H */
+#endif /* !SEEN_LINEA_ALGORITHMS_NEAREST_COMMON_ANCESTOR_H */

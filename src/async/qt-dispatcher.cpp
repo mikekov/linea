@@ -4,7 +4,7 @@
 
 #include "qt-dispatcher.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 
 QtDispatcher::QtDispatcher(QObject* parent)
@@ -32,4 +32,4 @@ void QtDispatcher::connect(Func callback) {
 }
 
 } // namespace Async
-} // namespace Inkscape
+} // namespace Linea

@@ -17,12 +17,12 @@
 static void* const null_ptr = 0;
 
 class XmlReprActionTest : public CxxTest::TestSuite {
-    Inkscape::XML::Document* document;
-    Inkscape::XML::Node *a, *b, *c, *root;
+    Linea::XML::Document* document;
+    Linea::XML::Node *a, *b, *c, *root;
 
 public:
     XmlReprActionTest() {
-        Inkscape::GC::init();
+        Linea::GC::init();
 
         document = sp_repr_document_new("test");
         root = document->root();

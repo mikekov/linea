@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-#ifndef INKSCAPE_PIXEL_ALIGNMENT_H
-#define INKSCAPE_PIXEL_ALIGNMENT_H
+#ifndef LINEA_PIXEL_ALIGNMENT_H
+#define LINEA_PIXEL_ALIGNMENT_H
 
 #include <2geom/rect.h>
 
-namespace Inkscape {
+namespace Linea {
 enum class RectLineAlignment {
     None,
     Outside,
@@ -27,6 +27,6 @@ Geom::Point pixel_align_line(Geom::Point p, int physical_thickness, int scaling_
 Geom::Interval pixel_align(Geom::Interval interval, RectLineAlignment alignment, int physical_thickness,
                            int scaling_factor);
 Geom::Rect pixel_align(Geom::Rect rect, RectLineAlignment alignment, int physical_thickness, int scaling_factor);
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_PIXEL_ALIGNMENT_H
+#endif // LINEA_PIXEL_ALIGNMENT_H

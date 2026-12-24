@@ -27,7 +27,7 @@ public:
     void resetChildEvaluated() { _reevaluate(); }
 
     std::vector<SPObject*> _childList(bool add_ref, SPObject::Action action);
-    void _showChildren(Inkscape::Drawing& drawing, Inkscape::DrawingItem* ai, unsigned int key,
+    void _showChildren(Linea::Drawing& drawing, Linea::DrawingItem* ai, unsigned int key,
                        unsigned int flags) override;
 
     SPObject* _evaluateFirst();
@@ -38,9 +38,9 @@ public:
     SPObject* _cached_item;
     sigc::connection _release_connection;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
-    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref, Inkscape::XML::Node* new_ref) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
+    void order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref, Linea::XML::Node* new_ref) override;
     const char* typeName() const override;
     const char* displayName() const override;
     gchar* description() const override;

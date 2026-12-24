@@ -98,7 +98,7 @@ void TransfMat3x4::toggle_finite(Proj::Axis axis) {
 }
 
 gchar* TransfMat3x4::pt_to_str(Proj::Axis axis) {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << tmat[0][axis] << " : " << tmat[1][axis] << " : " << tmat[2][axis];
     return g_strdup(os.str().c_str());
 }

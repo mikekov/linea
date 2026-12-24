@@ -72,20 +72,20 @@ public:
     virtual void showPlaceholder(const QString& text, bool reset_toggles) = 0;
 
     // flat colors
-    virtual void setColor(const Inkscape::Colors::Color& color) = 0;
+    virtual void setColor(const Linea::Colors::Color& color) = 0;
 
 Q_SIGNALS:
-    void flatColorChanged(const Inkscape::Colors::Color& color);
+    void flatColorChanged(const Linea::Colors::Color& color);
     // a document swatch (CSS custom property) was picked — apply it as a var() reference
     void cssSwatchChanged(const Linea::Swatch& swatch);
     void modeChanged(PaintMode mode);
     void gradientChanged(SPGradient* gradient, SPGradientType type);
-    void swatchChanged(SPGradient* swatch, Inkscape::UI::EditOperation op, SPGradient* replacement,
-                       std::optional<Inkscape::Colors::Color> color, QString label);
-    void patternChanged(SPPattern* pattern, std::optional<Inkscape::Colors::Color> color, const QString& label,
+    void swatchChanged(SPGradient* swatch, Linea::UI::EditOperation op, SPGradient* replacement,
+                       std::optional<Linea::Colors::Color> color, QString label);
+    void patternChanged(SPPattern* pattern, std::optional<Linea::Colors::Color> color, const QString& label,
                         const Geom::Affine& transform, const Geom::Point& offset, bool uniform_scale,
                         const Geom::Scale& gap);
-    void hatchChanged(SPHatch* hatch, std::optional<Inkscape::Colors::Color> color, const QString& label,
+    void hatchChanged(SPHatch* hatch, std::optional<Linea::Colors::Color> color, const QString& label,
                       const Geom::Affine& transform, const Geom::Point& offset, double pitch, double rotation,
                       double thickness);
     void meshChanged(SPGradient* mesh);

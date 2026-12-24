@@ -9,7 +9,7 @@
 #include <unordered_set>
 #include <utility>
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 static std::unordered_set<QueryFileInfo*> pending_operations;
 
@@ -48,4 +48,4 @@ void QueryFileInfo::results(Glib::RefPtr<Gio::AsyncResult>& result) const {
     }
 }
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI

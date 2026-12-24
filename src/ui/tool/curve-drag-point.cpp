@@ -20,7 +20,7 @@
 #include "ui/widget/events/canvas-event.h"
 #include "util/join.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 bool CurveDragPoint::_drags_stroke = false;
@@ -28,13 +28,13 @@ bool CurveDragPoint::_segment_was_degenerate = false;
 
 CurveDragPoint::CurveDragPoint(PathManipulator& pm)
     : ControlPoint(pm._multi_path_manipulator._path_data.node_data.desktop, Geom::Point(), SP_ANCHOR_CENTER,
-                   Inkscape::CANVAS_ITEM_CTRL_TYPE_INVISIPOINT, pm._multi_path_manipulator._path_data.dragpoint_group)
+                   Linea::CANVAS_ITEM_CTRL_TYPE_INVISIPOINT, pm._multi_path_manipulator._path_data.dragpoint_group)
     , _pm(pm) {
     _canvas_item_ctrl->set_name("CanvasItemCtrl:CurveDragPoint");
     setVisible(false);
 }
 
-bool CurveDragPoint::_eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event) {
+bool CurveDragPoint::_eventHandler(Linea::UI::Tools::ToolBase* event_context, const CanvasEvent& event) {
     // do not process any events when the manipulator is empty
     if (_pm.empty()) {
         setVisible(false);
@@ -87,8 +87,8 @@ void CurveDragPoint::dragged(Geom::Point& new_pos, const MotionEvent& event) {
         auto& m = _desktop->getNamedView()->snap_manager;
         SPItem* path = static_cast<SPItem*>(_pm._path);
         m.setup(_desktop, true, path); // We will not try to snap to "path" itself
-        Inkscape::SnapCandidatePoint scp(new_pos, Inkscape::SNAPSOURCE_OTHER_HANDLE);
-        Inkscape::SnappedPoint sp = m.freeSnap(scp, Geom::OptRect(), false);
+        Linea::SnapCandidatePoint scp(new_pos, Linea::SNAPSOURCE_OTHER_HANDLE);
+        Linea::SnappedPoint sp = m.freeSnap(scp, Geom::OptRect(), false);
         new_pos = sp.getPoint();
         m.unSetup();
     }
@@ -185,7 +185,7 @@ bool CurveDragPoint::doubleclicked(const ButtonReleaseEvent& event) {
         _pm.update(true);
         _pm._commit(RC_("Undo", "Remove segment"));
     } else if (straighten) {
-        _pm.setSegmentType(Inkscape::UI::SEGMENT_STRAIGHT);
+        _pm.setSegmentType(Linea::UI::SEGMENT_STRAIGHT);
         _pm.update(true);
         _pm._commit(RC_("Undo", "Straighten segments"));
     } else {
@@ -238,7 +238,7 @@ Glib::ustring CurveDragPoint::_getTip(unsigned state) const {
     labels.insert(mod_add_to->get_label());
     labels.insert(mod_insert->get_label());
     labels.insert(mod_straighten->get_label());
-    const auto more_labels = Inkscape::Util::join_with_separator(labels);
+    const auto more_labels = Linea::Util::join_with_separator(labels);
 
     if (_pm._isBSpline()) {
         return Glib::ustring::compose(
@@ -260,4 +260,4 @@ Glib::ustring CurveDragPoint::_getTip(unsigned state) const {
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_COLORS_XML_COLOR
-#define INKSCAPE_COLORS_XML_COLOR
+#ifndef LINEA_COLORS_XML_COLOR
+#define LINEA_COLORS_XML_COLOR
 
 #include <optional>
 #include <string>
@@ -17,11 +17,11 @@
 
 class SPDocument;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 struct Document;
 }
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 class Color;
 struct NoColor {};
@@ -35,6 +35,6 @@ std::string paint_to_xml_string(const Paint& paint);
 Paint xml_string_to_paint(const std::string& xmls, SPDocument* doc);
 Paint xml_to_paint(const XML::Document* xml, SPDocument* doc);
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
-#endif // INKSCAPE_COLORS_XML_COLOR
+#endif // LINEA_COLORS_XML_COLOR

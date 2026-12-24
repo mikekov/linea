@@ -8,7 +8,7 @@
 
 #include <boost/container/small_vector.hpp>
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 /**
  * Writable channel-buffer reference type: binds a
@@ -24,6 +24,6 @@ using ChannelVector = boost::container::small_vector_base<double>;
  */
 using ChannelValues = boost::container::small_vector<double, 4>;
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // LINEA_COLORS_CHANNELS_H

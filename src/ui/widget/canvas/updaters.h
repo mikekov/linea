@@ -5,13 +5,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_UPDATERS_H
-#define INKSCAPE_UI_WIDGET_CANVAS_UPDATERS_H
+#ifndef LINEA_UI_WIDGET_CANVAS_UPDATERS_H
+#define LINEA_UI_WIDGET_CANVAS_UPDATERS_H
 
 #include <cairomm/region.h>
 #include <2geom/int-rect.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -59,6 +59,6 @@ public:
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_UPDATERS_H
+#endif // LINEA_UI_WIDGET_CANVAS_UPDATERS_H

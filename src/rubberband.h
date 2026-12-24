@@ -22,7 +22,7 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemBpath;
 class CanvasItemRect;
@@ -103,6 +103,6 @@ private:
     double _tolerance = 0.0;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_RUBBERBAND_H

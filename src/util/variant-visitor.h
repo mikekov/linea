@@ -10,13 +10,13 @@
 //   [](Type2& t){...},
 //   val);
 
-namespace Inkscape {
+namespace Linea {
 
 template <typename... Fs>
 struct VariantVisitor : Fs... {
     using Fs::operator ()...;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // VARIANT_VISITOR_H_SEEN

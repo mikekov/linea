@@ -17,8 +17,8 @@ static std::string icc_dir = INKSCAPE_TESTS_DIR "/data/colors/";
 static std::string grb_profile = INKSCAPE_TESTS_DIR "/data/colors/SwappedRedAndGreen.icc";
 static std::string display_profile = INKSCAPE_TESTS_DIR "/data/colors/display.icc";
 
-using namespace Inkscape::Colors;
-using namespace Inkscape::Colors::CMS;
+using namespace Linea::Colors;
+using namespace Linea::Colors::CMS;
 
 namespace {
 
@@ -33,12 +33,12 @@ protected:
         cms->clearDirectoryPaths();
         cms->addDirectoryPath(icc_dir, false);
 
-        Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+        Linea::Preferences *prefs = Linea::Preferences::get();
         prefs->setString("/options/displayprofile/uri", display_profile);
         prefs->setBool("/options/displayprofile/enabled", true);
     }
     void TearDown() override {}
-    Inkscape::Colors::CMS::System *cms = nullptr;
+    Linea::Colors::CMS::System *cms = nullptr;
 };
 
 TEST_F(ColorCmsSystem, getDirectoryPaths)

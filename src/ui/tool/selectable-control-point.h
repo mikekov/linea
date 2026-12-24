@@ -7,12 +7,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_SELECTABLE_CONTROL_POINT_H
-#define INKSCAPE_UI_TOOL_SELECTABLE_CONTROL_POINT_H
+#ifndef LINEA_UI_TOOL_SELECTABLE_CONTROL_POINT_H
+#define LINEA_UI_TOOL_SELECTABLE_CONTROL_POINT_H
 
 #include "ui/tool/control-point.h"
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 class ControlPointSelection;
 
@@ -31,8 +31,8 @@ public:
 
 protected:
     SelectableControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor,
-                           Inkscape::CanvasItemCtrlType type, ControlPointSelection& sel,
-                           Inkscape::CanvasItemGroup* group = nullptr);
+                           Linea::CanvasItemCtrlType type, ControlPointSelection& sel,
+                           Linea::CanvasItemGroup* group = nullptr);
 
     void _setState(State state) override;
 
@@ -48,6 +48,6 @@ private:
     void _takeSelection();
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
-#endif // INKSCAPE_UI_TOOL_SELECTABLE_CONTROL_POINT_H
+#endif // LINEA_UI_TOOL_SELECTABLE_CONTROL_POINT_H

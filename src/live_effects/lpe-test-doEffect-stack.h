@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_DOEFFECT_STACK_H
-#define INKSCAPE_LPE_DOEFFECT_STACK_H
+#ifndef LINEA_LPE_DOEFFECT_STACK_H
+#define LINEA_LPE_DOEFFECT_STACK_H
 
 /*
- * Inkscape::LPEdoEffectStackTest
+ * Linea::LPEdoEffectStackTest
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
@@ -19,7 +19,7 @@
 #include "live_effects/parameter/path.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEdoEffectStackTest : public Effect {
@@ -42,6 +42,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

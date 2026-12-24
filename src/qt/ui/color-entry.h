@@ -33,7 +33,7 @@ public:
     Format format() const { return _format; }
 
     // space the Css format serializes in (unset = color's own space)
-    void setDisplaySpace(Inkscape::Colors::Space::Type space);
+    void setDisplaySpace(Linea::Colors::Space::Type space);
 
     QSize sizeHint() const override;
 
@@ -47,7 +47,7 @@ private:
     OperationBlocker _update;
     bool _warning = false;
     Format _format = Format::RgbHex;
-    std::optional<Inkscape::Colors::Space::Type> _display_space;
+    std::optional<Linea::Colors::Space::Type> _display_space;
     sigc::scoped_connection _color_changed_connection;
     sigc::signal<void(std::string)> _signal_out_of_gamut;
 };

@@ -221,8 +221,8 @@ public:
 
         QImage rendered;
         try {
-            Inkscape::object_renderer renderer;
-            auto options = Inkscape::object_renderer::options().symbol_allow_upscale();
+            Linea::object_renderer renderer;
+            auto options = Linea::object_renderer::options().symbol_allow_upscale();
             rendered =
                 renderer.render(static_cast<SPObject&>(*symbol->object), _tileSize, _tileSize, deviceScale, options);
             if (!rendered.isNull()) {
@@ -385,7 +385,7 @@ SymbolsWidget::SymbolsWidget(QWidget* parent)
             auto bbox = Geom::Rect(-0.5 * symbol->dimensions, 0.5 * symbol->dimensions);
             auto sourceName = symbol->document->getDocumentFilename();
             auto style = symbol->document->getReprRoot()->attribute("style").data();
-            Inkscape::UI::ClipboardManager::get()->copySymbol(symbol->object->getRepr(), style, symbol->document,
+            Linea::UI::ClipboardManager::get()->copySymbol(symbol->object->getRepr(), style, symbol->document,
                                                               sourceName, bbox, false);
             return true;
         },

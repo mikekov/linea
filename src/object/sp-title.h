@@ -21,7 +21,7 @@ public:
     ~SPTitle() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 };
 

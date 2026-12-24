@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_PATH_MANIPULATOR_H
-#define INKSCAPE_UI_TOOL_PATH_MANIPULATOR_H
+#ifndef LINEA_UI_TOOL_PATH_MANIPULATOR_H
+#define LINEA_UI_TOOL_PATH_MANIPULATOR_H
 
 #include <memory>
 #include <2geom/path-sink.h>
@@ -22,7 +22,7 @@
 
 class SPPath;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemBpath;
 
@@ -43,8 +43,8 @@ class Handle;
 
 struct PathSharedData {
     NodeSharedData node_data;
-    Inkscape::CanvasItemGroup* outline_group;
-    Inkscape::CanvasItemGroup* dragpoint_group;
+    Linea::CanvasItemGroup* outline_group;
+    Linea::CanvasItemGroup* dragpoint_group;
 };
 
 enum class NodeDeleteMode {
@@ -70,7 +70,7 @@ public:
     PathManipulator(MultiPathManipulator& mpm, SPObject* path, const Geom::Affine& edit_trans, uint32_t outline_color,
                     Glib::ustring lpe_key);
     ~PathManipulator() override;
-    bool event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
+    bool event(Linea::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
 
     bool empty();
     void writeXML();
@@ -145,7 +145,7 @@ private:
     void _getGeometry();
     void _setGeometry();
     Glib::ustring _nodetypesKey();
-    Inkscape::XML::Node* _getXMLNode();
+    Linea::XML::Node* _getXMLNode();
     Geom::Affine _getTransform() const;
 
     void _selectionChangedM(std::vector<SelectableControlPoint*> pvec, bool selected);
@@ -158,8 +158,8 @@ private:
 
     void _externalChange(unsigned type);
     void _removeNodesFromSelection();
-    void _commit(Inkscape::Util::Internal::ContextString annotation);
-    void _commit(Inkscape::Util::Internal::ContextString annotation, const gchar* key);
+    void _commit(Linea::Util::Internal::ContextString annotation);
+    void _commit(Linea::Util::Internal::ContextString annotation, const gchar* key);
     Geom::Coord _updateDragPoint(const Geom::Point&);
     void _updateOutlineOnZoomChange();
     double _getStrokeTolerance();
@@ -167,9 +167,9 @@ private:
 
     SubpathList _subpaths;
     MultiPathManipulator& _multi_path_manipulator;
-    SPObject* _path;           ///< can be an SPPath or an Inkscape::LivePathEffect::Effect  !!!
+    SPObject* _path;           ///< can be an SPPath or an Linea::LivePathEffect::Effect  !!!
     Geom::PathVector _spcurve; // in item coordinates
-    CanvasItemPtr<Inkscape::CanvasItemBpath> _outline;
+    CanvasItemPtr<Linea::CanvasItemBpath> _outline;
     CurveDragPoint* _dragpoint; // an invisible control point hovering over curve
     PathManipulatorObserver* _observer;
     Geom::Affine _d2i_transform;  ///< desktop-to-item transform
@@ -192,6 +192,6 @@ private:
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOL_PATH_MANIPULATOR_H
+#endif // LINEA_UI_TOOL_PATH_MANIPULATOR_H

@@ -15,8 +15,8 @@
 #include "util/units.h"
 #include "util/expression-evaluator.h"
 
-using Inkscape::Util::UnitTable;
-using Inkscape::Util::ExpressionEvaluator;
+using Linea::Util::UnitTable;
+using Linea::Util::ExpressionEvaluator;
 
 namespace {
 

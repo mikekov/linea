@@ -23,11 +23,11 @@ namespace Geom {
 class PathVector;
 }
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 /**
  * Find the fill and stroke of the given item.
@@ -42,7 +42,7 @@ Geom::PathVector* item_to_outline(const SPItem* item, bool exclude_markers = fal
 /**
  * Replace item by path objects (a.k.a. stroke to path).
  */
-Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy = false, SPItem* context = nullptr);
+Linea::XML::Node* item_to_paths(SPItem* item, bool legacy = false, SPItem* context = nullptr);
 
 /**
  * Replace selected items by path objects (a.k.a. stroke to >path).

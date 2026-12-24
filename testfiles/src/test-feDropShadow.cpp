@@ -34,10 +34,10 @@ TEST_F(FeDropShadowTest, DefaultValues) {
 class FilterDropShadowTest : public ::testing::Test {
 protected:
     void SetUp() override {
-        filter = std::make_unique<Inkscape::Filters::FilterDropShadow>();
+        filter = std::make_unique<Linea::Filters::FilterDropShadow>();
     }
 
-    std::unique_ptr<Inkscape::Filters::FilterDropShadow> filter;
+    std::unique_ptr<Linea::Filters::FilterDropShadow> filter;
 };
 
 TEST_F(FilterDropShadowTest, DefaultRendererValues) {
@@ -118,7 +118,7 @@ TEST_F(FilterDropShadowTest, ComplexityScaling) {
 TEST(FeDropShadowIntegrationTest, BasicInstantiation) {
     // Test that our implementation compiles and basic instantiation works
     auto sp_filter = std::make_unique<SPFeDropShadow>();
-    auto renderer = std::make_unique<Inkscape::Filters::FilterDropShadow>();
+    auto renderer = std::make_unique<Linea::Filters::FilterDropShadow>();
 
     EXPECT_NE(sp_filter, nullptr);
     EXPECT_NE(renderer, nullptr);
@@ -154,7 +154,7 @@ TEST_F(FeDropShadowRenderingTest, RegionCalculationAccuracy) {
 }
 
 TEST_F(FeDropShadowRenderingTest, PerformanceCharacteristics) {
-    auto filter = std::make_unique<Inkscape::Filters::FilterDropShadow>();
+    auto filter = std::make_unique<Linea::Filters::FilterDropShadow>();
 
     // Test complexity scaling
     filter->set_stdDeviation(0.0);
@@ -176,7 +176,7 @@ TEST_F(FeDropShadowRenderingTest, PerformanceCharacteristics) {
 }
 
 TEST_F(FeDropShadowRenderingTest, FilterParameterValidation) {
-    auto filter = std::make_unique<Inkscape::Filters::FilterDropShadow>();
+    auto filter = std::make_unique<Linea::Filters::FilterDropShadow>();
 
     // Test extreme parameter values don't crash
     filter->set_dx(1000.0);      // Large offset

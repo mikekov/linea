@@ -26,7 +26,7 @@
 #include <2geom/path.h>
 #include <2geom/pathvector.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<EllipseMethod> EllipseMethodData[] = {
@@ -737,4 +737,4 @@ int LPEPts2Ellipse::genPerspectiveEllipse(const std::vector<Geom::Point>& pts, G
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

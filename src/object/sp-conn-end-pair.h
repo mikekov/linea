@@ -29,7 +29,7 @@ class ConnRef;
 namespace Geom {
 class Point;
 }
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
 
@@ -40,7 +40,7 @@ public:
 
     void release();
     void setAttr(const SPAttr key, const char* const value);
-    void writeRepr(Inkscape::XML::Node* const repr) const;
+    void writeRepr(Linea::XML::Node* const repr) const;
     void getAttachedItems(SPItem* [2]) const;
     void getEndpoints(Geom::Point endPts[]) const;
     double getCurvature() const;

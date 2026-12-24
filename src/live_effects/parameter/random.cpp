@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
@@ -29,10 +29,10 @@ static constexpr int RAND_q = 127773;     // m / a
 static constexpr int RAND_r = 2836;       // m % a
 static constexpr int BSize = 0x100;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 RandomParam::RandomParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                         Inkscape::UI::Widget::Registry* wr, Effect* effect, gdouble default_value, long default_seed,
+                         Linea::UI::Widget::Registry* wr, Effect* effect, gdouble default_value, long default_seed,
                          bool randomsign)
     : Parameter(label, tip, key, wr, effect) {
     defvalue = default_value;
@@ -66,13 +66,13 @@ bool RandomParam::param_readSVGValue(const gchar* strvalue) {
 }
 
 Glib::ustring RandomParam::param_getSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << value << ';' << startseed;
     return os.str();
 }
 
 Glib::ustring RandomParam::param_getDefaultSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << defvalue << ';' << defseed;
     return os.str();
 }
@@ -206,4 +206,4 @@ gdouble RandomParam::rand() {
     return dresult;
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

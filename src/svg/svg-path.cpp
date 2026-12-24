@@ -54,7 +54,7 @@ Geom::PathVector sp_svg_read_pathv(const char* str) {
     return pathv;
 }
 
-static void sp_svg_write_curve(Inkscape::SVG::PathString& str, const Geom::Curve* c, bool normalize = false) {
+static void sp_svg_write_curve(Linea::SVG::PathString& str, const Geom::Curve* c, bool normalize = false) {
     // TODO: this code needs to removed and replaced by appropriate path sink
     if (const Geom::LineSegment* line_segment = dynamic_cast<const Geom::LineSegment*>(c)) {
         // don't serialize stitch segments
@@ -97,7 +97,7 @@ static void sp_svg_write_curve(Inkscape::SVG::PathString& str, const Geom::Curve
     }
 }
 
-static void sp_svg_write_path(Inkscape::SVG::PathString& str, const Geom::Path& p, bool normalize = false) {
+static void sp_svg_write_path(Linea::SVG::PathString& str, const Geom::Path& p, bool normalize = false) {
     str.moveTo(p.initialPoint()[0], p.initialPoint()[1]);
 
     for (Geom::Path::const_iterator cit = p.begin(); cit != p.end_open(); ++cit) {
@@ -110,9 +110,9 @@ static void sp_svg_write_path(Inkscape::SVG::PathString& str, const Geom::Path& 
 }
 
 std::string sp_svg_write_path(const Geom::PathVector& p, bool normalize) {
-    Inkscape::SVG::PathString str;
+    Linea::SVG::PathString str;
     if (normalize) {
-        str = Inkscape::SVG::PathString(Inkscape::SVG::PATHSTRING_ABSOLUTE, 4, -2, true);
+        str = Linea::SVG::PathString(Linea::SVG::PATHSTRING_ABSOLUTE, 4, -2, true);
     }
 
     for (const auto& pit : p) {
@@ -123,7 +123,7 @@ std::string sp_svg_write_path(const Geom::PathVector& p, bool normalize) {
 }
 
 std::string sp_svg_write_path(const Geom::Path& p) {
-    Inkscape::SVG::PathString str;
+    Linea::SVG::PathString str;
 
     sp_svg_write_path(str, p);
 

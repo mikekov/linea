@@ -39,40 +39,40 @@ static bool item_has_curve(SPItem* item) {
     return (is<SPShape>(item) || is<SPText>(item) || is<SPFlowtext>(item));
 }
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 /*
  * ObjectSet functions
  */
 
-void Inkscape::ObjectSet::pathUnion(bool skip_undo, bool silent) {
+void Linea::ObjectSet::pathUnion(bool skip_undo, bool silent) {
     _pathBoolOp(bool_op_union, INKSCAPE_ICON("path-union"), RC_("Undo", "Union"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathIntersect(bool skip_undo, bool silent) {
+void Linea::ObjectSet::pathIntersect(bool skip_undo, bool silent) {
     _pathBoolOp(bool_op_inters, INKSCAPE_ICON("path-intersection"), RC_("Undo", "Intersection"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathDiff(bool skip_undo, bool silent) {
+void Linea::ObjectSet::pathDiff(bool skip_undo, bool silent) {
     _pathBoolOpIterative(bool_op_diff, INKSCAPE_ICON("path-difference"), RC_("Undo", "Difference"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathSymDiff(bool skip_undo, bool silent) {
+void Linea::ObjectSet::pathSymDiff(bool skip_undo, bool silent) {
     _pathBoolOp(bool_op_symdiff, INKSCAPE_ICON("path-exclusion"), RC_("Undo", "Exclusion"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathCut(bool skip_undo, bool silent) {
+void Linea::ObjectSet::pathCut(bool skip_undo, bool silent) {
     _pathBoolOpIterative(bool_op_cut, INKSCAPE_ICON("path-division"), RC_("Undo", "Division"), skip_undo, silent);
 }
 
-void Inkscape::ObjectSet::pathSlice(bool skip_undo, bool silent) {
+void Linea::ObjectSet::pathSlice(bool skip_undo, bool silent) {
     _pathBoolOpIterative(bool_op_slice, INKSCAPE_ICON("path-cut"), RC_("Undo", "Cut path"), skip_undo, silent);
 }
 
 // This allows Difference, Divsion, and Cut to work on more than two objects by repeatedly copying the
 // top object and applying the operation one-by-one on the objects beneath.
-void Inkscape::ObjectSet::_pathBoolOpIterative(BooleanOp bop, const char* icon_name,
-                                               Inkscape::Util::Internal::ContextString description, bool skip_undo,
+void Linea::ObjectSet::_pathBoolOpIterative(BooleanOp bop, const char* icon_name,
+                                               Linea::Util::Internal::ContextString description, bool skip_undo,
                                                bool silent) {
     auto items = items_vector();
 
@@ -118,7 +118,7 @@ void Inkscape::ObjectSet::_pathBoolOpIterative(BooleanOp bop, const char* icon_n
                 te_update_layout_now_recursive(cast<SPItem>(top_copy_item));
             } else {
                 // Should never happen, we tested for curve above.
-                std::cerr << "Inkscape::ObjectSet::pathDiff: logic error!" << std::endl;
+                std::cerr << "Linea::ObjectSet::pathDiff: logic error!" << std::endl;
                 continue;
             }
 
@@ -399,8 +399,8 @@ Geom::PathVector sp_pathvector_boolop(const Geom::PathVector& pathva, const Geom
     return result.MakePathVector();
 }
 
-void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop, const char* icon_name,
-                                      Inkscape::Util::Internal::ContextString description, bool skip_undo,
+void Linea::ObjectSet::_pathBoolOp(BooleanOp bop, const char* icon_name,
+                                      Linea::Util::Internal::ContextString description, bool skip_undo,
                                       bool silent) {
     try {
         ObjectSet::_pathBoolOp(bop);
@@ -418,7 +418,7 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop, const char* icon_name,
     }
 }
 
-void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
+void Linea::ObjectSet::_pathBoolOp(BooleanOp bop) {
     const auto doc = document();
 
     // Grab the items list.
@@ -450,8 +450,8 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
 
     if (bop == bool_op_diff || bop == bool_op_cut || bop == bool_op_slice) {
         // check in the tree to find which element of the selection list is topmost (for 2-operand commands only)
-        Inkscape::XML::Node* a = il.front()->getRepr();
-        Inkscape::XML::Node* b = il.back()->getRepr();
+        Linea::XML::Node* a = il.front()->getRepr();
+        Linea::XML::Node* b = il.back()->getRepr();
 
         if (!a || !b) {
             return;
@@ -465,17 +465,17 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
         } else {
             // objects are not in parent/child relationship;
             // find their lowest common ancestor
-            Inkscape::XML::Node* parent = lowest_common_ancestor(a, b);
+            Linea::XML::Node* parent = lowest_common_ancestor(a, b);
             if (!parent) {
                 return;
             }
 
             // find the children of the LCA that lead from it to the a and b
-            Inkscape::XML::Node* as = find_containing_child(a, parent);
-            Inkscape::XML::Node* bs = find_containing_child(b, parent);
+            Linea::XML::Node* as = find_containing_child(a, parent);
+            Linea::XML::Node* bs = find_containing_child(b, parent);
 
             // find out which comes first
-            for (Inkscape::XML::Node* child = parent->firstChild(); child; child = child->next()) {
+            for (Linea::XML::Node* child = parent->firstChild(); child; child = child->next()) {
                 if (child == as) {
                     /* a first, so reverse. */
                     reverseOrderForOp = true;
@@ -783,11 +783,11 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
     auto item_source = cast<SPItem>(source);
     Geom::Affine i2doc(item_source->i2doc_affine());
 
-    Inkscape::XML::Node* repr_source = source->getRepr();
+    Linea::XML::Node* repr_source = source->getRepr();
 
     // remember important aspects of the source path, to be restored
     gint pos = repr_source->position();
-    Inkscape::XML::Node* parent = repr_source->parent();
+    Linea::XML::Node* parent = repr_source->parent();
     // remove source paths
     clear();
     for (auto l : il) {
@@ -823,14 +823,14 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
         }
 
         // add all the pieces resulting from cut or slice
-        std::vector<Inkscape::XML::Node*> selection;
+        std::vector<Linea::XML::Node*> selection;
         for (int i = 0; i < nbRP; i++) {
             resPath[i]->Transform(source2doc_inverse);
 
-            Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-            Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+            Linea::XML::Document* xml_doc = doc->getReprDoc();
+            Linea::XML::Node* repr = xml_doc->createElement("svg:path");
 
-            Inkscape::copy_object_properties(repr, repr_source);
+            Linea::copy_object_properties(repr, repr_source);
 
             // Delete source on last iteration (after we don't need repr_source anymore). As a consequence, the last
             // item will inherit the original's id.
@@ -859,7 +859,7 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
             parent->addChildAtPos(repr, pos);
 
             selection.push_back(repr);
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
 
             delete resPath[i];
         }
@@ -869,10 +869,10 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
     } else {
         res->Transform(source2doc_inverse);
 
-        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+        Linea::XML::Document* xml_doc = doc->getReprDoc();
+        Linea::XML::Node* repr = xml_doc->createElement("svg:path");
 
-        Inkscape::copy_object_properties(repr, repr_source);
+        Linea::copy_object_properties(repr, repr_source);
 
         // delete it so that its clones don't get alerted; this object will be restored shortly, with the same id
         item_source->deleteObject(false);
@@ -884,7 +884,7 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
         parent->addChildAtPos(repr, pos);
 
         set(repr);
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
     }
 
     delete res;

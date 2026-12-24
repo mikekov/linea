@@ -31,10 +31,10 @@ namespace Linea::UI {
 class IconComboBox;
 class NumberEdit;
 
-using Inkscape::Util::Quantity;
-using Inkscape::Util::Unit;
-using Inkscape::Util::UnitTable;
-using Inkscape::Util::UnitType;
+using Linea::Util::Quantity;
+using Linea::Util::Unit;
+using Linea::Util::UnitTable;
+using Linea::Util::UnitType;
 
 /**
  * Simple mediator to synchronize unit changes across spin boxes and combo boxes.

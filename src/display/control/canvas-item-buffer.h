@@ -21,7 +21,7 @@
 #include <cairomm/context.h>
 #include <2geom/rect.h>
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Class used when rendering canvas items.
@@ -33,6 +33,6 @@ struct CanvasItemBuffer {
     bool outline_pass;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_BUFFER_H

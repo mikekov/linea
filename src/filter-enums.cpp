@@ -15,10 +15,10 @@
 #include <glibmm.h>
 #include <glibmm/i18n.h>
 
-using Inkscape::Util::EnumData;
-using Inkscape::Util::EnumDataConverter;
+using Linea::Util::EnumData;
+using Linea::Util::EnumDataConverter;
 
-namespace Inkscape {
+namespace Linea {
 
 // Blend modes are grouped with separators for the GTK and Qt selectors.
 const int SP_CSS_BLEND_COUNT = SP_CSS_BLEND_ENDMODE + 5;
@@ -46,31 +46,31 @@ const EnumData<SPBlendMode> SPBlendModeData[SP_CSS_BLEND_COUNT] = {
     {SP_CSS_BLEND_LUMINOSITY, NC_("BlendMode", "Luminosity"), "luminosity"}};
 const EnumDataConverter<SPBlendMode> SPBlendModeConverter(SPBlendModeData, SP_CSS_BLEND_COUNT);
 
-} // namespace Inkscape
+} // namespace Linea
 
-const EnumData<Inkscape::Filters::FilterPrimitiveType> FPData[Inkscape::Filters::NR_FILTER_ENDPRIMITIVETYPE] = {
+const EnumData<Linea::Filters::FilterPrimitiveType> FPData[Linea::Filters::NR_FILTER_ENDPRIMITIVETYPE] = {
     // clang-format off
-    {Inkscape::Filters::NR_FILTER_BLEND,             _("Blend"),              "svg:feBlend"},
-    {Inkscape::Filters::NR_FILTER_COLORMATRIX,       _("Color Matrix"),       "svg:feColorMatrix"},
-    {Inkscape::Filters::NR_FILTER_COMPONENTTRANSFER, _("Component Transfer"), "svg:feComponentTransfer"},
-    {Inkscape::Filters::NR_FILTER_COMPOSITE,         _("Composite"),          "svg:feComposite"},
-    {Inkscape::Filters::NR_FILTER_CONVOLVEMATRIX,    _("Convolve Matrix"),    "svg:feConvolveMatrix"},
-    {Inkscape::Filters::NR_FILTER_DIFFUSELIGHTING,   _("Diffuse Lighting"),   "svg:feDiffuseLighting"},
-    {Inkscape::Filters::NR_FILTER_DISPLACEMENTMAP,   _("Displacement Map"),   "svg:feDisplacementMap"},
-    {Inkscape::Filters::NR_FILTER_DROPSHADOW,        _("Drop Shadow"),        "svg:feDropShadow"},
-    {Inkscape::Filters::NR_FILTER_FLOOD,             _("Flood"),              "svg:feFlood"},
-    {Inkscape::Filters::NR_FILTER_GAUSSIANBLUR,      _("Gaussian Blur"),      "svg:feGaussianBlur"},
-    {Inkscape::Filters::NR_FILTER_IMAGE,             _("Image"),              "svg:feImage"},
-    {Inkscape::Filters::NR_FILTER_MERGE,             _("Merge"),              "svg:feMerge"},
-    {Inkscape::Filters::NR_FILTER_MORPHOLOGY,        _("Morphology"),         "svg:feMorphology"},
-    {Inkscape::Filters::NR_FILTER_OFFSET,            _("Offset"),             "svg:feOffset"},
-    {Inkscape::Filters::NR_FILTER_SPECULARLIGHTING,  _("Specular Lighting"),  "svg:feSpecularLighting"},
-    {Inkscape::Filters::NR_FILTER_TILE,              _("Tile"),               "svg:feTile"},
-    {Inkscape::Filters::NR_FILTER_TURBULENCE,        _("Turbulence"),         "svg:feTurbulence"}
+    {Linea::Filters::NR_FILTER_BLEND,             _("Blend"),              "svg:feBlend"},
+    {Linea::Filters::NR_FILTER_COLORMATRIX,       _("Color Matrix"),       "svg:feColorMatrix"},
+    {Linea::Filters::NR_FILTER_COMPONENTTRANSFER, _("Component Transfer"), "svg:feComponentTransfer"},
+    {Linea::Filters::NR_FILTER_COMPOSITE,         _("Composite"),          "svg:feComposite"},
+    {Linea::Filters::NR_FILTER_CONVOLVEMATRIX,    _("Convolve Matrix"),    "svg:feConvolveMatrix"},
+    {Linea::Filters::NR_FILTER_DIFFUSELIGHTING,   _("Diffuse Lighting"),   "svg:feDiffuseLighting"},
+    {Linea::Filters::NR_FILTER_DISPLACEMENTMAP,   _("Displacement Map"),   "svg:feDisplacementMap"},
+    {Linea::Filters::NR_FILTER_DROPSHADOW,        _("Drop Shadow"),        "svg:feDropShadow"},
+    {Linea::Filters::NR_FILTER_FLOOD,             _("Flood"),              "svg:feFlood"},
+    {Linea::Filters::NR_FILTER_GAUSSIANBLUR,      _("Gaussian Blur"),      "svg:feGaussianBlur"},
+    {Linea::Filters::NR_FILTER_IMAGE,             _("Image"),              "svg:feImage"},
+    {Linea::Filters::NR_FILTER_MERGE,             _("Merge"),              "svg:feMerge"},
+    {Linea::Filters::NR_FILTER_MORPHOLOGY,        _("Morphology"),         "svg:feMorphology"},
+    {Linea::Filters::NR_FILTER_OFFSET,            _("Offset"),             "svg:feOffset"},
+    {Linea::Filters::NR_FILTER_SPECULARLIGHTING,  _("Specular Lighting"),  "svg:feSpecularLighting"},
+    {Linea::Filters::NR_FILTER_TILE,              _("Tile"),               "svg:feTile"},
+    {Linea::Filters::NR_FILTER_TURBULENCE,        _("Turbulence"),         "svg:feTurbulence"}
     // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterPrimitiveType>
-    FPConverter(FPData, Inkscape::Filters::NR_FILTER_ENDPRIMITIVETYPE);
+const EnumDataConverter<Linea::Filters::FilterPrimitiveType>
+    FPConverter(FPData, Linea::Filters::NR_FILTER_ENDPRIMITIVETYPE);
 
 const EnumData<FilterPrimitiveInput> FPInputData[FPINPUT_END] = {
     // clang-format off
@@ -84,16 +84,16 @@ const EnumData<FilterPrimitiveInput> FPInputData[FPINPUT_END] = {
 };
 const EnumDataConverter<FilterPrimitiveInput> FPInputConverter(FPInputData, FPINPUT_END);
 
-const EnumData<Inkscape::Filters::FilterColorMatrixType> ColorMatrixTypeData[Inkscape::Filters::COLORMATRIX_ENDTYPE] = {
+const EnumData<Linea::Filters::FilterColorMatrixType> ColorMatrixTypeData[Linea::Filters::COLORMATRIX_ENDTYPE] = {
     // clang-format off
-    {Inkscape::Filters::COLORMATRIX_MATRIX,           _("Matrix"),             "matrix"},
-    {Inkscape::Filters::COLORMATRIX_SATURATE,         _("Saturate"),           "saturate"},
-    {Inkscape::Filters::COLORMATRIX_HUEROTATE,        _("Hue Rotate"),         "hueRotate"},
-    {Inkscape::Filters::COLORMATRIX_LUMINANCETOALPHA, _("Luminance to Alpha"), "luminanceToAlpha"}
+    {Linea::Filters::COLORMATRIX_MATRIX,           _("Matrix"),             "matrix"},
+    {Linea::Filters::COLORMATRIX_SATURATE,         _("Saturate"),           "saturate"},
+    {Linea::Filters::COLORMATRIX_HUEROTATE,        _("Hue Rotate"),         "hueRotate"},
+    {Linea::Filters::COLORMATRIX_LUMINANCETOALPHA, _("Luminance to Alpha"), "luminanceToAlpha"}
     // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterColorMatrixType>
-    ColorMatrixTypeConverter(ColorMatrixTypeData, Inkscape::Filters::COLORMATRIX_ENDTYPE);
+const EnumDataConverter<Linea::Filters::FilterColorMatrixType>
+    ColorMatrixTypeConverter(ColorMatrixTypeData, Linea::Filters::COLORMATRIX_ENDTYPE);
 
 // feComposite
 const EnumData<FeCompositeOperator> CompositeOperatorData[COMPOSITE_ENDOPERATOR] = {
@@ -111,30 +111,30 @@ const EnumData<FeCompositeOperator> CompositeOperatorData[COMPOSITE_ENDOPERATOR]
 const EnumDataConverter<FeCompositeOperator> CompositeOperatorConverter(CompositeOperatorData, COMPOSITE_ENDOPERATOR);
 
 // feComponentTransfer
-const EnumData<Inkscape::Filters::FilterComponentTransferType>
-    ComponentTransferTypeData[Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR] = {
+const EnumData<Linea::Filters::FilterComponentTransferType>
+    ComponentTransferTypeData[Linea::Filters::COMPONENTTRANSFER_TYPE_ERROR] = {
         // clang-format off
-    {Inkscape::Filters::COMPONENTTRANSFER_TYPE_IDENTITY, _("Identity"), "identity"},
-    {Inkscape::Filters::COMPONENTTRANSFER_TYPE_TABLE,    _("Table Lookup"),    "table"},
-    {Inkscape::Filters::COMPONENTTRANSFER_TYPE_DISCRETE, _("Discrete Values"), "discrete"},
-    {Inkscape::Filters::COMPONENTTRANSFER_TYPE_LINEAR,   _("Linear"),   "linear"},
-    {Inkscape::Filters::COMPONENTTRANSFER_TYPE_GAMMA,    _("Gamma"),    "gamma"},
+    {Linea::Filters::COMPONENTTRANSFER_TYPE_IDENTITY, _("Identity"), "identity"},
+    {Linea::Filters::COMPONENTTRANSFER_TYPE_TABLE,    _("Table Lookup"),    "table"},
+    {Linea::Filters::COMPONENTTRANSFER_TYPE_DISCRETE, _("Discrete Values"), "discrete"},
+    {Linea::Filters::COMPONENTTRANSFER_TYPE_LINEAR,   _("Linear"),   "linear"},
+    {Linea::Filters::COMPONENTTRANSFER_TYPE_GAMMA,    _("Gamma"),    "gamma"},
         // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterComponentTransferType>
-    ComponentTransferTypeConverter(ComponentTransferTypeData, Inkscape::Filters::COMPONENTTRANSFER_TYPE_ERROR);
+const EnumDataConverter<Linea::Filters::FilterComponentTransferType>
+    ComponentTransferTypeConverter(ComponentTransferTypeData, Linea::Filters::COMPONENTTRANSFER_TYPE_ERROR);
 
 // feConvolveMatrix
-const EnumData<Inkscape::Filters::FilterConvolveMatrixEdgeMode>
-    ConvolveMatrixEdgeModeData[Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_ENDTYPE] = {
+const EnumData<Linea::Filters::FilterConvolveMatrixEdgeMode>
+    ConvolveMatrixEdgeModeData[Linea::Filters::CONVOLVEMATRIX_EDGEMODE_ENDTYPE] = {
         // clang-format off
-    {Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE, _("Duplicate"), "duplicate"},
-    {Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_WRAP,      _("Wrap"),      "wrap"},
-    {Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_NONE,      C_("Convolve matrix, edge mode", "None"),      "none"}
+    {Linea::Filters::CONVOLVEMATRIX_EDGEMODE_DUPLICATE, _("Duplicate"), "duplicate"},
+    {Linea::Filters::CONVOLVEMATRIX_EDGEMODE_WRAP,      _("Wrap"),      "wrap"},
+    {Linea::Filters::CONVOLVEMATRIX_EDGEMODE_NONE,      C_("Convolve matrix, edge mode", "None"),      "none"}
         // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterConvolveMatrixEdgeMode>
-    ConvolveMatrixEdgeModeConverter(ConvolveMatrixEdgeModeData, Inkscape::Filters::CONVOLVEMATRIX_EDGEMODE_ENDTYPE);
+const EnumDataConverter<Linea::Filters::FilterConvolveMatrixEdgeMode>
+    ConvolveMatrixEdgeModeConverter(ConvolveMatrixEdgeModeData, Linea::Filters::CONVOLVEMATRIX_EDGEMODE_ENDTYPE);
 
 // feDisplacementMap
 const EnumData<FilterDisplacementMapChannelSelector> DisplacementMapChannelData[DISPLACEMENTMAP_CHANNEL_ENDTYPE] = {
@@ -149,25 +149,25 @@ const EnumDataConverter<FilterDisplacementMapChannelSelector>
     DisplacementMapChannelConverter(DisplacementMapChannelData, DISPLACEMENTMAP_CHANNEL_ENDTYPE);
 
 // feMorphology
-const EnumData<Inkscape::Filters::FilterMorphologyOperator>
-    MorphologyOperatorData[Inkscape::Filters::MORPHOLOGY_OPERATOR_END] = {
+const EnumData<Linea::Filters::FilterMorphologyOperator>
+    MorphologyOperatorData[Linea::Filters::MORPHOLOGY_OPERATOR_END] = {
         // clang-format off
-    {Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE,  _("Erode"),   "erode"},
-    {Inkscape::Filters::MORPHOLOGY_OPERATOR_DILATE, _("Dilate"),  "dilate"}
+    {Linea::Filters::MORPHOLOGY_OPERATOR_ERODE,  _("Erode"),   "erode"},
+    {Linea::Filters::MORPHOLOGY_OPERATOR_DILATE, _("Dilate"),  "dilate"}
         // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterMorphologyOperator>
-    MorphologyOperatorConverter(MorphologyOperatorData, Inkscape::Filters::MORPHOLOGY_OPERATOR_END);
+const EnumDataConverter<Linea::Filters::FilterMorphologyOperator>
+    MorphologyOperatorConverter(MorphologyOperatorData, Linea::Filters::MORPHOLOGY_OPERATOR_END);
 
 // feTurbulence
-const EnumData<Inkscape::Filters::FilterTurbulenceType> TurbulenceTypeData[Inkscape::Filters::TURBULENCE_ENDTYPE] = {
+const EnumData<Linea::Filters::FilterTurbulenceType> TurbulenceTypeData[Linea::Filters::TURBULENCE_ENDTYPE] = {
     // clang-format off
-    {Inkscape::Filters::TURBULENCE_FRACTALNOISE, _("Fractal Noise"), "fractalNoise"},
-    {Inkscape::Filters::TURBULENCE_TURBULENCE,   _("Turbulence"),    "turbulence"}
+    {Linea::Filters::TURBULENCE_FRACTALNOISE, _("Fractal Noise"), "fractalNoise"},
+    {Linea::Filters::TURBULENCE_TURBULENCE,   _("Turbulence"),    "turbulence"}
     // clang-format on
 };
-const EnumDataConverter<Inkscape::Filters::FilterTurbulenceType>
-    TurbulenceTypeConverter(TurbulenceTypeData, Inkscape::Filters::TURBULENCE_ENDTYPE);
+const EnumDataConverter<Linea::Filters::FilterTurbulenceType>
+    TurbulenceTypeConverter(TurbulenceTypeData, Linea::Filters::TURBULENCE_ENDTYPE);
 
 // Light source
 const EnumData<LightSource> LightSourceData[LIGHT_ENDSOURCE] = {

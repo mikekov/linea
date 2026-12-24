@@ -33,7 +33,7 @@ constexpr double SCALE_DOWN(double v, double a, double b) {
     return (v - a) / (b - a);
 }
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 namespace CMS {
 class TransformColor;
 class GamutChecker;
@@ -220,6 +220,6 @@ public:
 };
 
 } // namespace Space
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_SPACES_BASE_H

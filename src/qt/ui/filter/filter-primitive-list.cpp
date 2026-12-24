@@ -26,8 +26,8 @@
 #include "ui/icon-names.h"
 #include "xml/repr.h"
 
-using namespace Inkscape;
-using namespace Inkscape::Filters;
+using namespace Linea;
+using namespace Linea::Filters;
 
 namespace Linea::UI {
 namespace {
@@ -546,7 +546,7 @@ void FilterPrimitiveList::setPrimitiveInput(SPFilterPrimitive* primitive, int in
             mergeNode->setAttribute("inkscape:collect", "always");
             mergeNode->setAttribute("in", value.toUtf8().constData());
             primitive->getRepr()->appendChild(mergeNode);
-            Inkscape::GC::release(mergeNode);
+            Linea::GC::release(mergeNode);
             primitive->requestModified(SP_OBJECT_MODIFIED_FLAG);
             DocumentUndo::done(
                 primitive->document, RC_("Undo", "Add merge node"), INKSCAPE_ICON("dialog-filters"));

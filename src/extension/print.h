@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_PRINT_H__
-#define INKSCAPE_EXTENSION_PRINT_H__
+#ifndef LINEA_EXTENSION_PRINT_H__
+#define LINEA_EXTENSION_PRINT_H__
 
 #include <2geom/affine.h>
 #include <2geom/generic-rect.h>
@@ -22,7 +22,7 @@
 class SPItem;
 class SPStyle;
 
-namespace Inkscape {
+namespace Linea {
 
 class Drawing;
 class DrawingItem;
@@ -32,12 +32,12 @@ namespace Extension {
 class Print : public Extension {
 public: /* TODO: These are public for the short term, but this should be fixed */
     SPItem* base;
-    Inkscape::Drawing* drawing;
-    Inkscape::DrawingItem* root;
+    Linea::Drawing* drawing;
+    Linea::DrawingItem* root;
     unsigned int dkey;
 
 public:
-    Print(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
+    Print(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
     ~Print() override;
 
     /* FALSE means user hit cancel */
@@ -63,5 +63,5 @@ public:
 };
 
 } // namespace Extension
-} // namespace Inkscape
-#endif /* INKSCAPE_EXTENSION_PRINT_H__ */
+} // namespace Linea
+#endif /* LINEA_EXTENSION_PRINT_H__ */

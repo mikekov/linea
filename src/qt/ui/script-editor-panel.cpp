@@ -219,7 +219,7 @@ void ScriptEditorPanel::runCurrentScript() {
     }
 
     if (_app.scriptEngine().modified() && _app.get_active_document()) {
-        Inkscape::DocumentUndo::done(_app.get_active_document(), RC_("Undo", "Run script"), "");
+        Linea::DocumentUndo::done(_app.get_active_document(), RC_("Undo", "Run script"), "");
     }
 }
 

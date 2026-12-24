@@ -8,12 +8,12 @@
 
 static auto read_special_name(const std::string& name) -> std::optional<int> {
     static const auto dict =
-        std::unordered_map<std::string, int>{{"SourceGraphic", Inkscape::Filters::NR_FILTER_SOURCEGRAPHIC},
-                                             {"SourceAlpha", Inkscape::Filters::NR_FILTER_SOURCEALPHA},
-                                             {"StrokePaint", Inkscape::Filters::NR_FILTER_STROKEPAINT},
-                                             {"FillPaint", Inkscape::Filters::NR_FILTER_FILLPAINT},
-                                             {"BackgroundImage", Inkscape::Filters::NR_FILTER_BACKGROUNDIMAGE},
-                                             {"BackgroundAlpha", Inkscape::Filters::NR_FILTER_BACKGROUNDALPHA}};
+        std::unordered_map<std::string, int>{{"SourceGraphic", Linea::Filters::NR_FILTER_SOURCEGRAPHIC},
+                                             {"SourceAlpha", Linea::Filters::NR_FILTER_SOURCEALPHA},
+                                             {"StrokePaint", Linea::Filters::NR_FILTER_STROKEPAINT},
+                                             {"FillPaint", Linea::Filters::NR_FILTER_FILLPAINT},
+                                             {"BackgroundImage", Linea::Filters::NR_FILTER_BACKGROUNDIMAGE},
+                                             {"BackgroundAlpha", Linea::Filters::NR_FILTER_BACKGROUNDALPHA}};
 
     if (auto it = dict.find(name); it != dict.end()) {
         return it->second;
@@ -23,7 +23,7 @@ static auto read_special_name(const std::string& name) -> std::optional<int> {
 }
 
 int SlotResolver::read(const std::optional<std::string>& name) const {
-    return name ? read(*name) : Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
+    return name ? read(*name) : Linea::Filters::NR_FILTER_SLOT_NOT_SET;
 }
 
 int SlotResolver::read(const std::string& name) const {
@@ -35,11 +35,11 @@ int SlotResolver::read(const std::string& name) const {
         return it->second;
     }
 
-    return Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
+    return Linea::Filters::NR_FILTER_SLOT_NOT_SET;
 }
 
 int SlotResolver::write(const std::optional<std::string>& name) {
-    return name ? write(*name) : Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
+    return name ? write(*name) : Linea::Filters::NR_FILTER_SLOT_NOT_SET;
 }
 
 int SlotResolver::write(const std::string& name) {

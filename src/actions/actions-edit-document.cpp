@@ -30,10 +30,10 @@
 void set_display_unit(Glib::ustring abbr, SPDocument* document) {
     // This does not modify the scale of the document, just the units
     document->getNamedView()->setDisplayUnit(abbr);
-    // Inkscape::XML::Node* repr = document->getNamedView()->getRepr();
+    // Linea::XML::Node* repr = document->getNamedView()->getRepr();
     // repr->setAttribute("inkscape:document-units", abbr);
     document->setModifiedSinceSave();
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Changed default display unit"), "");
+    Linea::DocumentUndo::done(document, RC_("Undo", "Changed default display unit"), "");
 }
 
 namespace {
@@ -67,7 +67,7 @@ void delete_all_guides(SPDocument* document) {
 void fit_canvas_drawing(SPDocument* document) {
     // Fit Page to Drawing
     if (fit_canvas_to_drawing(document)) {
-        Inkscape::DocumentUndo::done(document, RC_("Undo", "Fit Page to Drawing"), "");
+        Linea::DocumentUndo::done(document, RC_("Undo", "Fit Page to Drawing"), "");
     }
 }
 
@@ -76,7 +76,7 @@ void toggle_clip_to_page(SPDocument* document) {
     auto clip = !document->getNamedView()->clip_to_page;
     document->getNamedView()->change_bool_setting(SPAttr::INKSCAPE_CLIP_TO_PAGE_RENDERING, clip);
     document->setModifiedSinceSave();
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Clip to page"), "");
+    Linea::DocumentUndo::done(document, RC_("Undo", "Clip to page"), "");
 }
 
 bool is_clip_to_page_active(SPDocument* document) {

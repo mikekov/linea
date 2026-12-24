@@ -88,7 +88,7 @@ void LabelWidget::bind(Props::Binder& binder) {
         if (new_label == (current ? current : "")) return;
 
         item->setLabel(new_label.empty() ? nullptr : new_label.c_str());
-        Inkscape::DocumentUndo::done(item->document, RC_("Undo", "Set label"), "", tag);
+        Linea::DocumentUndo::done(item->document, RC_("Undo", "Set label"), "", tag);
     }));
 
     // Bind the description popup's title and description fields.

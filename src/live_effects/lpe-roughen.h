@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_ROUGHEN_H
-#define INKSCAPE_LPE_ROUGHEN_H
+#ifndef LINEA_LPE_ROUGHEN_H
+#define LINEA_LPE_ROUGHEN_H
 
 #include <memory>
 
@@ -22,7 +22,7 @@
 #include "live_effects/parameter/path.h"
 #include "live_effects/parameter/random.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum DivisionMethod { DM_SEGMENTS, DM_SIZE, DM_END };
@@ -62,6 +62,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

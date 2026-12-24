@@ -19,10 +19,10 @@
 #include "selection.h"
 #include "util/numeric/converters.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 ToggleButtonParam::ToggleButtonParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                                     Inkscape::UI::Widget::Registry* wr, Effect* effect, bool default_value,
+                                     Linea::UI::Widget::Registry* wr, Effect* effect, bool default_value,
                                      Glib::ustring inactive_label, const char* _icon_active, const char* _icon_inactive)
     : Parameter(label, tip, key, wr, effect)
     , value(default_value)
@@ -44,7 +44,7 @@ void ToggleButtonParam::param_set_default() {
 }
 
 bool ToggleButtonParam::param_readSVGValue(const gchar* strvalue) {
-    param_setValue(Inkscape::Util::read_bool(strvalue, defvalue));
+    param_setValue(Linea::Util::read_bool(strvalue, defvalue));
     return true; // not correct: if value is unacceptable, should return false!
 }
 
@@ -61,7 +61,7 @@ void ToggleButtonParam::param_update_default(bool default_value) {
 }
 
 void ToggleButtonParam::param_update_default(const gchar* default_value) {
-    param_update_default(Inkscape::Util::read_bool(default_value, defvalue));
+    param_update_default(Linea::Util::read_bool(default_value, defvalue));
 }
 
 QWidget* ToggleButtonParam::param_newWidget() {
@@ -115,10 +115,10 @@ void ToggleButtonParam::param_setValue(bool newvalue) {
 
 void ToggleButtonParam::toggled() {
     if (SP_ACTIVE_DESKTOP) {
-        Inkscape::Selection* selection = SP_ACTIVE_DESKTOP->getSelection();
+        Linea::Selection* selection = SP_ACTIVE_DESKTOP->getSelection();
         selection->emitModified();
     }
     _signal_toggled.emit();
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

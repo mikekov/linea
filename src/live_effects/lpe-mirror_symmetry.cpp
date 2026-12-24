@@ -38,7 +38,7 @@
 #include "style.h"
 #include "svg/svg.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<ModeType> ModeTypeData[] = {{MT_V, N_("Vertical page center"), "vertical"},
@@ -368,8 +368,8 @@ void LPEMirrorSymmetry::cloneD(SPObject* orig, SPObject* dest) {
             if (shape && !path) {
                 const char* id = dest->getAttribute("id").data();
                 const char* style = dest->getAttribute("style").data();
-                Inkscape::XML::Document* xml_doc = dest->document->getReprDoc();
-                Inkscape::XML::Node* dest_node = xml_doc->createElement("svg:path");
+                Linea::XML::Document* xml_doc = dest->document->getReprDoc();
+                Linea::XML::Node* dest_node = xml_doc->createElement("svg:path");
                 dest_node->setAttribute("id", id);
                 dest_node->setAttribute("style", style);
                 dest->updateRepr(xml_doc, dest_node, SP_OBJECT_WRITE_ALL);
@@ -385,30 +385,30 @@ void LPEMirrorSymmetry::cloneD(SPObject* orig, SPObject* dest) {
     }
 }
 
-Inkscape::XML::Node* LPEMirrorSymmetry::createPathBase(SPObject* elemref) {
+Linea::XML::Node* LPEMirrorSymmetry::createPathBase(SPObject* elemref) {
     SPDocument* document = getSPDoc();
     if (!document) {
         return nullptr;
     }
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
-    Inkscape::XML::Node* prev = elemref->getRepr();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Node* prev = elemref->getRepr();
     auto group = cast<SPGroup>(elemref);
     if (group) {
-        Inkscape::XML::Node* container = xml_doc->createElement("svg:g");
+        Linea::XML::Node* container = xml_doc->createElement("svg:g");
         container->setAttribute("transform", prev->attribute("transform").data());
         container->setAttribute("mask", prev->attribute("mask").data());
         container->setAttribute("clip-path", prev->attribute("clip-path").data());
         container->setAttribute("class", prev->attribute("class").data());
         const std::vector<SPItem*> item_list = group->item_list();
-        Inkscape::XML::Node* previous = nullptr;
+        Linea::XML::Node* previous = nullptr;
         for (auto sub_item : item_list) {
-            Inkscape::XML::Node* resultnode = createPathBase(sub_item);
+            Linea::XML::Node* resultnode = createPathBase(sub_item);
             container->addChild(resultnode, previous);
             previous = resultnode;
         }
         return container;
     }
-    Inkscape::XML::Node* resultnode = xml_doc->createElement("svg:path");
+    Linea::XML::Node* resultnode = xml_doc->createElement("svg:path");
     resultnode->setAttribute("transform", prev->attribute("transform").data());
     resultnode->setAttribute("mask", prev->attribute("mask").data());
     resultnode->setAttribute("clip-path", prev->attribute("clip-path").data());
@@ -421,7 +421,7 @@ void LPEMirrorSymmetry::toMirror(Geom::Affine transform) {
     if (!document) {
         return;
     }
-    // Inkscape::XML::Document *xml_doc = document->getReprDoc();
+    // Linea::XML::Document *xml_doc = document->getReprDoc();
     SPObject* elemref = nullptr;
     if (!is_load && container != sp_lpe_item->parent) {
         lpesatellites.read_from_SVG();
@@ -430,7 +430,7 @@ void LPEMirrorSymmetry::toMirror(Geom::Affine transform) {
     if (lpesatellites.data().size() && lpesatellites.data()[0]) {
         elemref = lpesatellites.data()[0]->getObject();
     }
-    Inkscape::XML::Node* phantom = nullptr;
+    Linea::XML::Node* phantom = nullptr;
     bool creation = false;
     if (elemref) {
         phantom = elemref->getRepr();
@@ -439,7 +439,7 @@ void LPEMirrorSymmetry::toMirror(Geom::Affine transform) {
         phantom = createPathBase(sp_lpe_item);
         reset = true;
         elemref = container->appendChildRepr(phantom);
-        Inkscape::GC::release(phantom);
+        Linea::GC::release(phantom);
     }
     cloneD(sp_lpe_item, elemref);
     reset = link_styles;
@@ -449,10 +449,10 @@ void LPEMirrorSymmetry::toMirror(Geom::Affine transform) {
         if (!creation) {
             lpesatellites.unlink(elemref);
         }
-        Inkscape::XML::Node *copy = phantom->duplicate(xml_doc);
+        Linea::XML::Node *copy = phantom->duplicate(xml_doc);
         copy->setAttribute("id", elemref->getId());
         lpesatellites.link(container->appendChildRepr(copy), 0);
-        Inkscape::GC::release(copy);
+        Linea::GC::release(copy);
         elemref->deleteObject();
         lpesatellites.write_to_SVG();
         lpesatellites.update_satellites();
@@ -677,4 +677,4 @@ void LPEMirrorSymmetry::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::v
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

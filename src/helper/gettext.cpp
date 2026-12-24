@@ -24,7 +24,7 @@
 
 #include "path-prefix.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /** does all required gettext initialization and takes care of the respective locale directory paths */
 void initialize_gettext() {
@@ -74,4 +74,4 @@ void bind_textdomain_codeset_console() {
 #endif
 }
 
-} // namespace Inkscape
+} // namespace Linea

@@ -55,7 +55,7 @@ class FontFactory
      * FreeType instance will come before us in the static destruction order and our destructor will crash.
      * Related - https://gitlab.com/inkscape/inkscape/-/issues/3765.
      */
-    : public Inkscape::Util::EnableSingleton<FontFactory> {
+    : public Linea::Util::EnableSingleton<FontFactory> {
 public:
     // Refresh pango font configuration
     void refreshConfig();
@@ -121,7 +121,7 @@ private:
     struct Compare {
         bool operator () (const PangoFontDescription* a, const PangoFontDescription* b) const;
     };
-    Inkscape::Util::cached_map<PangoFontDescription*, FontInstance, Hash, Compare> loaded;
+    Linea::Util::cached_map<PangoFontDescription*, FontInstance, Hash, Compare> loaded;
 
     // The following two commented out maps were an attempt to allow Inkscape to use font faces
     // that could not be distinguished by CSS values alone. In practice, they never were that

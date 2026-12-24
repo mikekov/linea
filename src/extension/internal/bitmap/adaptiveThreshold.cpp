@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void AdaptiveThreshold::applyEffect(Magick::Image* image) {
     image->adaptiveThreshold(_width, _height);
 }
 
-void AdaptiveThreshold::refreshParameters(Inkscape::Extension::Effect* module) {
+void AdaptiveThreshold::refreshParameters(Linea::Extension::Effect* module) {
     _width = module->get_param_int("width");
     _height = module->get_param_int("height");
     _offset = module->get_param_int("offset");
@@ -33,7 +33,7 @@ void AdaptiveThreshold::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void AdaptiveThreshold::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Adaptive Threshold") "</name>\n"
             "<id>org.inkscape.effect.bitmap.adaptiveThreshold</id>\n"
@@ -54,4 +54,4 @@ void AdaptiveThreshold::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

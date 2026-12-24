@@ -36,52 +36,52 @@ namespace {
 
 void select_all(SPDesktop* desktop) {
     // Select All
-    Inkscape::SelectionHelper::selectAll(desktop);
+    Linea::SelectionHelper::selectAll(desktop);
 }
 
 void select_all_layers(SPDesktop* desktop) {
     // Select All in All Layers
-    Inkscape::SelectionHelper::selectAllInAll(desktop);
+    Linea::SelectionHelper::selectAllInAll(desktop);
 }
 
 void select_same_fill_and_stroke(SPDesktop* desktop) {
     // Fill and Stroke
-    Inkscape::SelectionHelper::selectSameFillStroke(desktop);
+    Linea::SelectionHelper::selectSameFillStroke(desktop);
 }
 
 void select_same_fill(SPDesktop* desktop) {
     // Fill Color
-    Inkscape::SelectionHelper::selectSameFillColor(desktop);
+    Linea::SelectionHelper::selectSameFillColor(desktop);
 }
 
 void select_same_stroke_color(SPDesktop* desktop) {
     // Stroke Color
-    Inkscape::SelectionHelper::selectSameStrokeColor(desktop);
+    Linea::SelectionHelper::selectSameStrokeColor(desktop);
 }
 
 void select_same_stroke_style(SPDesktop* desktop) {
     // Stroke Style
-    Inkscape::SelectionHelper::selectSameStrokeStyle(desktop);
+    Linea::SelectionHelper::selectSameStrokeStyle(desktop);
 }
 
 void select_same_object_type(SPDesktop* desktop) {
     // Object Type
-    Inkscape::SelectionHelper::selectSameObjectType(desktop);
+    Linea::SelectionHelper::selectSameObjectType(desktop);
 }
 
 void select_invert(SPDesktop* desktop) {
     // Invert Selection
-    Inkscape::SelectionHelper::invert(desktop);
+    Linea::SelectionHelper::invert(desktop);
 }
 
 void select_invert_all(SPDesktop* desktop) {
     // Invert Selection
-    Inkscape::SelectionHelper::invertAllInAll(desktop);
+    Linea::SelectionHelper::invertAllInAll(desktop);
 }
 
 void select_none(SPDesktop* desktop) {
     // Deselect
-    Inkscape::SelectionHelper::selectNone(desktop);
+    Linea::SelectionHelper::selectNone(desktop);
 }
 
 const Glib::ustring SECTION = NC_("Action Section", "Select");

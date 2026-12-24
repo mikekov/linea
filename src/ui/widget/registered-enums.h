@@ -8,12 +8,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_REGISTERED_ENUMS_H
-#define INKSCAPE_UI_WIDGET_REGISTERED_ENUMS_H
+#ifndef LINEA_UI_WIDGET_REGISTERED_ENUMS_H
+#define LINEA_UI_WIDGET_REGISTERED_ENUMS_H
 
 #include "ui/widget/combo-enums.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -26,7 +26,7 @@ public:
     ~RegisteredEnum() override { _changed_connection.disconnect(); }
 
     RegisteredEnum(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                   const Util::EnumDataConverter<E>& c, Registry& wr, Inkscape::XML::Node* repr_in = nullptr,
+                   const Util::EnumDataConverter<E>& c, Registry& wr, Linea::XML::Node* repr_in = nullptr,
                    SPDocument* doc_in = nullptr, bool sorted = true)
         : RegisteredWidget<LabelledComboBoxEnum<E>>(label, tip, c, Glib::ustring{}, true, sorted) {
         RegisteredWidget<LabelledComboBoxEnum<E>>::init_parent(key, wr, repr_in, doc_in);
@@ -63,6 +63,6 @@ protected:
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

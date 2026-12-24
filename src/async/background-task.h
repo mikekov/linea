@@ -3,8 +3,8 @@
  * A \a background task that encapsulates worker thread and reports progress, results and state transitions in a
  * thread-safe manner.
  */
-#ifndef INKSCAPE_ASYNC_BACKGROUND_TASK_H
-#define INKSCAPE_ASYNC_BACKGROUND_TASK_H
+#ifndef LINEA_ASYNC_BACKGROUND_TASK_H
+#define LINEA_ASYNC_BACKGROUND_TASK_H
 
 #include <cassert>
 #include <chrono>
@@ -21,7 +21,7 @@
 #include "async/channel.h"
 #include "async/progress.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 
 // BackgroundTask object simplifies off-loading lengthy operations to a worker thread.
@@ -204,6 +204,6 @@ private:
 };
 
 } // namespace Async
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_ASYNC_BACKGROUND_TASK_H
+#endif // LINEA_ASYNC_BACKGROUND_TASK_H

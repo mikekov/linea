@@ -26,7 +26,7 @@
 class QObject;
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
@@ -72,7 +72,7 @@ private:
     // Returns true if a text scope was active and items were visited.
     bool forEachLeafItem(const std::function<void(SPObject*)>& fn);
 
-    Inkscape::Selection* _selection = nullptr;
+    Linea::Selection* _selection = nullptr;
     SPDesktop* _desktop = nullptr;
     SelectionState _current;
     ItemScope _textScope;

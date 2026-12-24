@@ -22,13 +22,13 @@
 #include "extension/extension.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-WidgetLabel::WidgetLabel(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+WidgetLabel::WidgetLabel(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxWidget(xml, ext) {
     // construct the text content by concatenating all (non-empty) text nodes,
     // removing all other nodes (e.g. comment nodes) and replacing <extension:br> elements with "<br/>"
-    Inkscape::XML::Node* cur_child = xml->firstChild();
+    Linea::XML::Node* cur_child = xml->firstChild();
     while (cur_child != nullptr) {
         if (cur_child->type() == XML::NodeType::TEXT_NODE && cur_child->content() != nullptr) {
             _value += cur_child->content();
@@ -111,4 +111,4 @@ QWidget* WidgetLabel::get_widget(sigc::signal<void()>* /*changeSignal*/) {
     return hbox;
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

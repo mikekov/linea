@@ -23,11 +23,11 @@ public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 };
 

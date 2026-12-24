@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Consolidates version info for Inkscape,
+ * Consolidates version info for Linea and Inkscape,
  * its various dependencies and the OS we're running on
  *//*
  * Authors:
@@ -29,7 +29,7 @@
 
 #include "inkscape-version.h" // Inkscape version
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Return Inkscape engine version string
@@ -151,7 +151,7 @@ unsigned short int inkscape_build_year() {
     return Inkscape::build_year;
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Linea {
 

@@ -21,7 +21,7 @@
 #include "ui/util.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 
 template <typename T>
 static auto ensure_nonnull(T&& t, const char* message) {
@@ -63,7 +63,7 @@ double svg_renderer::get_height_px() const {
     return _document.getHeight().value("px");
 }
 
-Inkscape::Pixbuf* svg_renderer::do_render(double device_scale) {
+Linea::Pixbuf* svg_renderer::do_render(double device_scale) {
     auto dpi = 96 * device_scale * _scale;
     auto area = *_document.preferredBounds();
 
@@ -104,4 +104,4 @@ void svg_renderer::set_scale(double scale) {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

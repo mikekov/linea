@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_ATTR_WIDGET_H
-#define INKSCAPE_UI_WIDGET_ATTR_WIDGET_H
+#ifndef LINEA_UI_WIDGET_ATTR_WIDGET_H
+#define LINEA_UI_WIDGET_ATTR_WIDGET_H
 
 #include "attributes.h"
 #include "gtkmm/adjustment.h"
@@ -18,7 +18,7 @@
 #include "svg/css-ostringstream.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -148,6 +148,6 @@ private:
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

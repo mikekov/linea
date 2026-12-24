@@ -129,7 +129,7 @@ void DescriptionWidget::setId() {
     _item->setAttribute("id", id);
     // todo: is this needed?
     _item->requestModified(SP_OBJECT_MODIFIED_FLAG);
-    Inkscape::DocumentUndo::done(_document, RC_("Undo", "Set object ID"), "");
+    Linea::DocumentUndo::done(_document, RC_("Undo", "Set object ID"), "");
 }
 
 } // namespace Linea::UI

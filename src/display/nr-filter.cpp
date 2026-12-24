@@ -49,7 +49,7 @@
 #include "svg/svg-length.h"
 // #include "sp-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 using Geom::X;
@@ -92,9 +92,9 @@ void Filter::update() {
     }
 }
 
-int Filter::render(const Inkscape::DrawingItem* item, DrawingContext& graphic, const DrawingSurface* bg,
+int Filter::render(const Linea::DrawingItem* item, DrawingContext& graphic, const DrawingSurface* bg,
                    RenderContext& rc) const {
-    // std::cout << "Filter::render() for: " << const_cast<Inkscape::DrawingItem *>(item)->name() << std::endl;
+    // std::cout << "Filter::render() for: " << const_cast<Linea::DrawingItem *>(item)->name() << std::endl;
     // std::cout << "  graphic drawing_scale: " << graphic.surface()->device_scale() << std::endl;
 
     if (primitives.empty()) {
@@ -180,7 +180,7 @@ void Filter::set_primitive_units(SPFilterUnits unit) {
     _primitive_units = unit;
 }
 
-void Filter::area_enlarge(Geom::IntRect& bbox, const Inkscape::DrawingItem* item) const {
+void Filter::area_enlarge(Geom::IntRect& bbox, const Linea::DrawingItem* item) const {
     for (const auto& i : primitives) {
         if (i) i->area_enlarge(bbox, item->ctm());
     }
@@ -266,7 +266,7 @@ Geom::OptRect Filter::filter_effect_area(const Geom::OptRect& bbox) const {
         minp[Y] = _region_y.computed;
         maxp[Y] = minp[Y] + _region_height.computed;
     } else {
-        g_warning("Error in Inkscape::Filters::Filter::filter_effect_area: unrecognized value of _filter_units");
+        g_warning("Error in Linea::Filters::Filter::filter_effect_area: unrecognized value of _filter_units");
     }
 
     Geom::OptRect area(minp, maxp);
@@ -385,4 +385,4 @@ std::pair<double, double> Filter::_filter_resolution(const Geom::Rect& area, con
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

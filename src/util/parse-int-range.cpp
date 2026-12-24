@@ -17,7 +17,7 @@
 #include <charconv>
 #include <glibmm/regex.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace {
 
 /// Extract the string view from a match. Should be in Glib::Regex.
@@ -99,4 +99,4 @@ std::set<unsigned> parseIntRange(const std::string& input, unsigned start, unsig
     return out;
 }
 
-} // namespace Inkscape
+} // namespace Linea

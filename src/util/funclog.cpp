@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "funclog.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 void FuncLog::exec() {
@@ -39,4 +39,4 @@ void FuncLog::movefrom(FuncLog& other) noexcept {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea

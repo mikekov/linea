@@ -29,14 +29,14 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeComposite::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeComposite::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::OPERATOR);
@@ -68,7 +68,7 @@ static FeCompositeOperator read_operator(const char* value) {
         return COMPOSITE_LIGHTER;
     }
 
-    std::cerr << "Inkscape::Filters::FilterCompositeOperator: Unimplemented operator: " << value << std::endl;
+    std::cerr << "Linea::Filters::FilterCompositeOperator: Unimplemented operator: " << value << std::endl;
     return COMPOSITE_DEFAULT;
 }
 
@@ -84,7 +84,7 @@ void SPFeComposite::set(SPAttr key, const char* value) {
         }
 
         case SPAttr::K1: {
-            double n_k = value ? Inkscape::Util::read_number(value) : 0.0;
+            double n_k = value ? Linea::Util::read_number(value) : 0.0;
             if (n_k != k1) {
                 k1 = n_k;
                 if (composite_operator == COMPOSITE_ARITHMETIC) requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -93,7 +93,7 @@ void SPFeComposite::set(SPAttr key, const char* value) {
         }
 
         case SPAttr::K2: {
-            double n_k = value ? Inkscape::Util::read_number(value) : 0.0;
+            double n_k = value ? Linea::Util::read_number(value) : 0.0;
             if (n_k != k2) {
                 k2 = n_k;
                 if (composite_operator == COMPOSITE_ARITHMETIC) requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -102,7 +102,7 @@ void SPFeComposite::set(SPAttr key, const char* value) {
         }
 
         case SPAttr::K3: {
-            double n_k = value ? Inkscape::Util::read_number(value) : 0.0;
+            double n_k = value ? Linea::Util::read_number(value) : 0.0;
             if (n_k != k3) {
                 k3 = n_k;
                 if (composite_operator == COMPOSITE_ARITHMETIC) requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -111,7 +111,7 @@ void SPFeComposite::set(SPAttr key, const char* value) {
         }
 
         case SPAttr::K4: {
-            double n_k = value ? Inkscape::Util::read_number(value) : 0.0;
+            double n_k = value ? Linea::Util::read_number(value) : 0.0;
             if (n_k != k4) {
                 k4 = n_k;
                 if (composite_operator == COMPOSITE_ARITHMETIC) requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -120,7 +120,7 @@ void SPFeComposite::set(SPAttr key, const char* value) {
         }
 
         case SPAttr::IN2: {
-            if (Inkscape::Util::assign(in2_name, value)) {
+            if (Linea::Util::assign(in2_name, value)) {
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
                 invalidate_parent_slots();
             }
@@ -133,12 +133,12 @@ void SPFeComposite::set(SPAttr key, const char* value) {
     }
 }
 
-Inkscape::XML::Node* SPFeComposite::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPFeComposite::write(Linea::XML::Document* doc, Linea::XML::Node* repr, guint flags) {
     if (!repr) {
         repr = doc->createElement("svg:feComposite");
     }
 
-    repr->setAttributeOrRemoveIfEmpty("in2", Inkscape::Util::to_cstr(in2_name));
+    repr->setAttributeOrRemoveIfEmpty("in2", Linea::Util::to_cstr(in2_name));
 
     const char* comp_op;
     switch (composite_operator) {
@@ -188,8 +188,8 @@ void SPFeComposite::resolve_slots(SlotResolver& resolver) {
     SPFilterPrimitive::resolve_slots(resolver);
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeComposite::build_renderer(Inkscape::DrawingItem*) const {
-    auto composite = std::make_unique<Inkscape::Filters::FilterComposite>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeComposite::build_renderer(Linea::DrawingItem*) const {
+    auto composite = std::make_unique<Linea::Filters::FilterComposite>();
     build_renderer_common(composite.get());
 
     composite->set_operator(composite_operator);

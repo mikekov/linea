@@ -40,11 +40,11 @@ std::unique_ptr<SPDocument> ink_file_new(const std::string& Template) {
     }
 
     // Remove all the template info from xml tree
-    Inkscape::XML::Node* myRoot = doc->getReprRoot();
+    Linea::XML::Node* myRoot = doc->getReprRoot();
     for (const auto name : {"inkscape:templateinfo", "inkscape:_templateinfo"}) // backwards-compatibility
     {
-        if (auto node = std::unique_ptr<Inkscape::XML::Node>{sp_repr_lookup_name(myRoot, name)}) {
-            Inkscape::DocumentUndo::ScopedInsensitive no_undo(doc.get());
+        if (auto node = std::unique_ptr<Linea::XML::Node>{sp_repr_lookup_name(myRoot, name)}) {
+            Linea::DocumentUndo::ScopedInsensitive no_undo(doc.get());
             sp_repr_unparent(node.get());
         }
     }
@@ -75,12 +75,12 @@ std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(const
     // TODO: It's useless to catch these exceptions here (and below) unless we do something with them.
     //       If we can't properly handle them (e.g. by showing a user-visible message) don't catch them!
     try {
-        doc = Inkscape::Extension::open(nullptr, path.c_str());
-    } catch (const Inkscape::Extension::Input::no_extension_found&) {
+        doc = Linea::Extension::open(nullptr, path.c_str());
+    } catch (const Linea::Extension::Input::no_extension_found&) {
         return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::ExtensionNotFound)};
-    } catch (const Inkscape::Extension::Input::open_failed&) {
+    } catch (const Linea::Extension::Input::open_failed&) {
         return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::OpenError)};
-    } catch (const Inkscape::Extension::Input::open_cancelled&) {
+    } catch (const Linea::Extension::Input::open_cancelled&) {
         return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::Cancelled)};
     }
 
@@ -88,12 +88,12 @@ std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(const
     // TODO: Why is this necessary? Shouldn't this be handled by the first call already?
     if (!doc) {
         try {
-            doc = Inkscape::Extension::open(Inkscape::Extension::db.get(SP_MODULE_KEY_INPUT_SVG), path.c_str());
-        } catch (const Inkscape::Extension::Input::no_extension_found&) {
+            doc = Linea::Extension::open(Linea::Extension::db.get(SP_MODULE_KEY_INPUT_SVG), path.c_str());
+        } catch (const Linea::Extension::Input::no_extension_found&) {
             return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::ExtensionNotFound)};
-        } catch (const Inkscape::Extension::Input::open_failed&) {
+        } catch (const Linea::Extension::Input::open_failed&) {
             return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::OpenError)};
-        } catch (const Inkscape::Extension::Input::open_cancelled&) {
+        } catch (const Linea::Extension::Input::open_cancelled&) {
             return {nullptr, Linea::IO::FileError(Linea::IO::OpenFailure::Cancelled)};
         }
     }
@@ -106,7 +106,7 @@ std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(const
     return {std::move(doc), Linea::IO::FileError()};
 }
 
-namespace Inkscape::IO {
+namespace Linea::IO {
 
 /**
  * Create a temporary filename, which is closed and deleted when deconstructed.
@@ -139,4 +139,4 @@ std::string find_original_file(const std::string& filepath, const std::string& n
     return "";
 }
 
-} // namespace Inkscape::IO
+} // namespace Linea::IO

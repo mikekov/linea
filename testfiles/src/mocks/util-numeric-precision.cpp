@@ -2,11 +2,11 @@
 
 #include "util/numeric/precision.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 int get_default_numeric_precision()
 {
     return 10;
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

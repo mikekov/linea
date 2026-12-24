@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_PAINT_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_PAINT_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_PAINT_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_PAINT_H__
 /* Change the 'PAINT' above to be your file name */
 
 /*
@@ -27,7 +27,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -58,9 +58,9 @@ namespace Filter {
         * Grain color (boolean, default true) -> colormatrix2 (values)
         * Grain blend (enum, default Normal) -> blend2 (mode)
 */
-class Chromolitho : public Inkscape::Extension::Internal::Filter::Filter {
+class Chromolitho : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Chromolitho()
@@ -72,7 +72,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Chromolitho") "</name>\n"
               "<id>org.inkscape.effect.filter.Chromolitho</id>\n"
@@ -126,7 +126,7 @@ public:
     };
 };
 
-const gchar* Chromolitho::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Chromolitho::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream b1in;
@@ -224,9 +224,9 @@ const gchar* Chromolitho::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Length (0.5->20, default 4) -> blur1 (stdDeviation x), blur2 (stdDeviation y)
     * Transparent (boolean, default false) -> composite 4 (in, true->composite3, false->blend)
 */
-class CrossEngraving : public Inkscape::Extension::Internal::Filter::Filter {
+class CrossEngraving : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     CrossEngraving()
@@ -238,7 +238,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Cross Engraving") "</name>\n"
               "<id>org.inkscape.effect.filter.CrossEngraving</id>\n"
@@ -262,7 +262,7 @@ public:
     };
 };
 
-const gchar* CrossEngraving::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* CrossEngraving::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream clean;
@@ -329,9 +329,9 @@ const gchar* CrossEngraving::get_filter_text(Inkscape::Extension::Extension* ext
 
 */
 
-class Drawing : public Inkscape::Extension::Internal::Filter::Filter {
+class Drawing : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Drawing()
@@ -343,7 +343,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Drawing") "</name>\n"
               "<id>org.inkscape.effect.filter.Drawing</id>\n"
@@ -387,7 +387,7 @@ public:
     };
 };
 
-const gchar* Drawing::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Drawing::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream simply;
@@ -481,9 +481,9 @@ const gchar* Drawing::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Level (0->10, default 3) -> component (tableValues)
     * Inverted (boolean, default false) -> component (tableValues)
 */
-class Electrize : public Inkscape::Extension::Internal::Filter::Filter {
+class Electrize : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Electrize()
@@ -495,7 +495,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Electrize") "</name>\n"
               "<id>org.inkscape.effect.filter.Electrize</id>\n"
@@ -520,7 +520,7 @@ public:
     };
 };
 
-const gchar* Electrize::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Electrize::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blur;
@@ -576,9 +576,9 @@ const gchar* Electrize::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Blend (enum [normal, multiply, screen], default normal) -> blend (mode)
     * Dark mode (boolean, default false) -> composite2 (true: in2="component2")
 */
-class NeonDraw : public Inkscape::Extension::Internal::Filter::Filter {
+class NeonDraw : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     NeonDraw()
@@ -590,7 +590,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Neon Draw") "</name>\n"
               "<id>org.inkscape.effect.filter.NeonDraw</id>\n"
@@ -620,7 +620,7 @@ public:
     };
 };
 
-const gchar* NeonDraw::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* NeonDraw::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blend;
@@ -685,9 +685,9 @@ const gchar* NeonDraw::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Background color (guint32, default rgb(99,89,46)) -> flood2 (flood-color, flood-opacity)
 */
 
-class PointEngraving : public Inkscape::Extension::Internal::Filter::Filter {
+class PointEngraving : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     PointEngraving()
@@ -699,7 +699,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Point Engraving") "</name>\n"
               "<id>org.inkscape.effect.filter.PointEngraving</id>\n"
@@ -749,7 +749,7 @@ public:
     };
 };
 
-const gchar* PointEngraving::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* PointEngraving::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream type;
@@ -836,9 +836,9 @@ const gchar* PointEngraving::get_filter_text(Inkscape::Extension::Extension* ext
     * Post-saturation (0.->1., default 1.) -> color2 (values)
     * Simulate antialiasing (boolean, default false) -> blur3 (true->stdDeviation=0.5, false->stdDeviation=0.01)
 */
-class Posterize : public Inkscape::Extension::Internal::Filter::Filter {
+class Posterize : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Posterize()
@@ -850,7 +850,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Poster Paint") "</name>\n"
               "<id>org.inkscape.effect.filter.Posterize</id>\n"
@@ -889,7 +889,7 @@ public:
     };
 };
 
-const gchar* Posterize::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Posterize::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream table;
@@ -965,9 +965,9 @@ const gchar* Posterize::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Levels (0->20, default 5) -> component1 (tableValues)
     * Blur (0.01->20., default 4.) -> blur1 (stdDeviation)
 */
-class PosterizeBasic : public Inkscape::Extension::Internal::Filter::Filter {
+class PosterizeBasic : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     PosterizeBasic()
@@ -979,7 +979,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Posterize Basic") "</name>\n"
               "<id>org.inkscape.effect.filter.PosterizeBasic</id>\n"
@@ -999,7 +999,7 @@ public:
     };
 };
 
-const gchar* PosterizeBasic::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* PosterizeBasic::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blur;
@@ -1034,7 +1034,7 @@ const gchar* PosterizeBasic::get_filter_text(Inkscape::Extension::Extension* ext
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'PAINT' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_PAINT_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_PAINT_H__ */

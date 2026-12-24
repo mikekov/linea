@@ -25,7 +25,7 @@
 #include "selection.h"
 #include "text-editing.h"
 
-namespace Inkscape {
+namespace Linea {
 
 SelCue::BoundingBoxPrefsObserver::BoundingBoxPrefsObserver(SelCue& sel_cue)
     : Observer("/tools/bounding_box")
@@ -196,7 +196,7 @@ void SelCue::_newTextBaselines() {
         if (pt) {
             auto canvas_item = make_canvasitem<CanvasItemCtrl>(
                 _desktop->getCanvasControls(), CANVAS_ITEM_CTRL_TYPE_SIZER, (*pt) * item->i2dt_affine());
-            canvas_item->set_size(Inkscape::HandleSize::XTINY);
+            canvas_item->set_size(Linea::HandleSize::XTINY);
             canvas_item->lower_to_bottom();
             canvas_item->set_visible(true);
             _text_baselines.emplace_back(std::move(canvas_item));
@@ -226,4 +226,4 @@ void SelCue::setBboxesSuppressed(bool suppressed) {
     _updateItemBboxes();
 }
 
-} // namespace Inkscape
+} // namespace Linea

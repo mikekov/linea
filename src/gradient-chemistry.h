@@ -27,10 +27,10 @@ class SPItem;
 class SPGradient;
 class SPDesktop;
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
 }
-using Inkscape::Colors::Color;
+using Linea::Colors::Color;
 
 namespace Linea {
 class Swatch;
@@ -50,7 +50,7 @@ SPGradient* sp_gradient_ensure_vector_normalized(SPGradient* gradient);
  * gr has to be a normalized vector.
  */
 SPGradient* sp_item_set_gradient(SPItem* item, SPGradient* gr, SPGradientType type,
-                                 Inkscape::PaintTarget fill_or_stroke);
+                                 Linea::PaintTarget fill_or_stroke);
 
 /*
  * Get default normalized gradient vector of document, create if there is none
@@ -63,7 +63,7 @@ SPGradient* sp_document_default_gradient_vector(SPDocument* document, const Colo
  * current fill or stroke color, or from desktop style if \a o is NULL or doesn't have style.
  */
 SPGradient* sp_gradient_vector_for_object(SPDocument* doc, SPDesktop* desktop, SPObject* o,
-                                          Inkscape::PaintTarget fill_or_stroke, bool singleStop = false);
+                                          Linea::PaintTarget fill_or_stroke, bool singleStop = false);
 
 void sp_object_ensure_fill_gradient_normalized(SPObject* object);
 void sp_object_ensure_stroke_gradient_normalized(SPObject* object);
@@ -95,7 +95,7 @@ void sp_gradient_transform_multiply(SPGradient* gradient, Geom::Affine postmul, 
 
 void sp_gradient_reverse_selected_gradients(SPDesktop* desktop);
 
-void sp_gradient_invert_selected_gradients(SPDesktop* desktop, Inkscape::PaintTarget fill_or_stroke);
+void sp_gradient_invert_selected_gradients(SPDesktop* desktop, Linea::PaintTarget fill_or_stroke);
 
 void sp_gradient_unset_swatch(SPDesktop* desktop, const std::string& id);
 
@@ -111,30 +111,30 @@ void sp_gradient_reverse_vector(SPGradient* gradient);
  * @param fill_or_stroke the gradient type (fill/stroke) to get.
  * @return the specified gradient if set, null otherwise.
  */
-SPGradient* getGradient(SPItem* item, Inkscape::PaintTarget fill_or_stroke);
+SPGradient* getGradient(SPItem* item, Linea::PaintTarget fill_or_stroke);
 
 void sp_item_gradient_set_coords(SPItem* item, GrPointType point_type, unsigned int point_i, Geom::Point p_desk,
-                                 Inkscape::PaintTarget fill_or_stroke, bool write_repr, bool scale);
+                                 Linea::PaintTarget fill_or_stroke, bool write_repr, bool scale);
 
 /**
  * Returns the position of point point_type of the gradient applied to item (either fill_or_stroke),
  * in desktop coordinates.
  */
 Geom::Point getGradientCoords(SPItem* item, GrPointType point_type, unsigned int point_i,
-                              Inkscape::PaintTarget fill_or_stroke);
+                              Linea::PaintTarget fill_or_stroke);
 
-SPGradient* sp_item_gradient_get_vector(SPItem* item, Inkscape::PaintTarget fill_or_stroke);
-SPGradientSpread sp_item_gradient_get_spread(SPItem* item, Inkscape::PaintTarget fill_or_stroke);
+SPGradient* sp_item_gradient_get_vector(SPItem* item, Linea::PaintTarget fill_or_stroke);
+SPGradientSpread sp_item_gradient_get_spread(SPItem* item, Linea::PaintTarget fill_or_stroke);
 
 SPStop* sp_item_gradient_get_stop(SPItem* item, GrPointType point_type, guint point_i,
-                                  Inkscape::PaintTarget fill_or_stroke);
+                                  Linea::PaintTarget fill_or_stroke);
 
 void sp_item_gradient_stop_set_style(SPItem* item, GrPointType point_type, unsigned int point_i,
-                                     Inkscape::PaintTarget fill_or_stroke, SPCSSAttr* stop);
+                                     Linea::PaintTarget fill_or_stroke, SPCSSAttr* stop);
 Color sp_item_gradient_stop_query_style(SPItem* item, GrPointType point_type, unsigned int point_i,
-                                        Inkscape::PaintTarget fill_or_stroke);
-void sp_item_gradient_reverse_vector(SPItem* item, Inkscape::PaintTarget fill_or_stroke);
-void sp_item_gradient_invert_vector_color(SPItem* item, Inkscape::PaintTarget fill_or_stroke);
+                                        Linea::PaintTarget fill_or_stroke);
+void sp_item_gradient_reverse_vector(SPItem* item, Linea::PaintTarget fill_or_stroke);
+void sp_item_gradient_invert_vector_color(SPItem* item, Linea::PaintTarget fill_or_stroke);
 
 // Apply gradient (or swatch) to given item; pass nullptr to create a new gradient and apply it.
 // Returns the working gradient assigned to the item.

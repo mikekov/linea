@@ -18,7 +18,7 @@
 namespace Ui {
 class PageProperties;
 }
-namespace Inkscape::Util {
+namespace Linea::Util {
 class Unit;
 }
 
@@ -31,7 +31,7 @@ class UnitTracker;
 /**
  * Page properties widget.
  *
- * Mirrors Inkscape::UI::Widget::PageProperties but uses Qt6 widgets.
+ * Mirrors Linea::UI::Widget::PageProperties but uses Qt6 widgets.
  * The widget is driven externally: the owner calls set_color(),
  * set_check(), set_dimension() and set_unit() when the document changes,
  * and connects the signals below to write changes back.
@@ -52,7 +52,7 @@ public:
     // ---- incoming setters (called by the owner when the document changes) ----
 
     enum class Color { Background, Desk, Border };
-    void setColor(Color element, const Inkscape::Colors::Color& color);
+    void setColor(Color element, const Linea::Colors::Color& color);
 
     enum class Check {
         Border,
@@ -80,11 +80,11 @@ public:
     void setCanvasTheme(Theme theme);
 
 Q_SIGNALS:
-    void colorChanged(const Inkscape::Colors::Color& color, PageProperties::Color element);
+    void colorChanged(const Linea::Colors::Color& color, PageProperties::Color element);
     void checkToggled(bool checked, PageProperties::Check element);
     // unit pointer is valid only for PageSize / PageTemplate dimensions
-    void dimensionChanged(double x, double y, const Inkscape::Util::Unit* unit, PageProperties::Dimension dimension);
-    void unitChanged(const Inkscape::Util::Unit* unit, PageProperties::Units which);
+    void dimensionChanged(double x, double y, const Linea::Util::Unit* unit, PageProperties::Dimension dimension);
+    void unitChanged(const Linea::Util::Unit* unit, PageProperties::Units which);
     void canvasThemeChanged(PageProperties::Theme theme);
     void resizeToFit();
     void originChanged(bool originOnCurrentPage);
@@ -113,7 +113,7 @@ private:
     void changedLinkedValue(bool widthChanging, NumberEdit* wedit, NumberEdit* hedit);
     void updatePageSize(bool templateSelected = false);
     void swapWidthHeight();
-    void updatePreviewColor(Color element, const Inkscape::Colors::Color& color);
+    void updatePreviewColor(Color element, const Linea::Colors::Color& color);
     void setPageOpacity(double opacity);
     void syncPageOpacityButtons(double opacity);
     ColorPicker* getColorPicker(Color element);
@@ -124,13 +124,13 @@ private:
     std::unique_ptr<UnitTracker> _pageUnitsTracker;
     std::unique_ptr<UnitTracker> _displayUnitsTracker;
 
-    const Inkscape::Util::Unit* _currentPageUnit = nullptr;
+    const Linea::Util::Unit* _currentPageUnit = nullptr;
     double _sizeRatio = 1.0;
     bool _lockedSizeRatio = false;
     bool _scaleIsUniform = true;
     bool _lockedContentScale = false;
     OperationBlocker _update;
-    std::vector<Inkscape::PaperSize> _pageSizes;
+    std::vector<Linea::PaperSize> _pageSizes;
 };
 
 } // namespace Linea::UI

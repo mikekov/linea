@@ -24,7 +24,7 @@
 #include "selection.h"
 #include "ui/widget/canvas.h" // To get window (perverse!)
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 /** \brief  Create an execution environment that will allow the effect
@@ -50,8 +50,8 @@ ExecutionEnv::ExecutionEnv(Effect* effect, SPDesktop* desktop, Implementation::I
     }
     if (document) {
         // Temporarily prevent undo in this scope
-        Inkscape::DocumentUndo::ScopedInsensitive pauseUndo(document);
-        Inkscape::Selection* selection = desktop->getSelection();
+        Linea::DocumentUndo::ScopedInsensitive pauseUndo(document);
+        Linea::Selection* selection = desktop->getSelection();
         if (selection) {
             // Make sure all selected objects have an ID attribute
             selection->enforceIds();
@@ -149,7 +149,7 @@ void ExecutionEnv::undo() {
 }
 
 void ExecutionEnv::commit() {
-    DocumentUndo::done(document, Inkscape::Util::Internal::ContextString(_effect->get_name()), "");
+    DocumentUndo::done(document, Linea::Util::Internal::ContextString(_effect->get_name()), "");
     Effect::set_last_effect(_effect);
     _effect->get_imp()->commitDocument();
     killDocCache();
@@ -174,7 +174,7 @@ void ExecutionEnv::run() {
         }
         auto selection = _desktop->getSelection();
         // Save selection state
-        _selectionState = std::make_unique<Inkscape::SelectionState>(selection->getState());
+        _selectionState = std::make_unique<Linea::SelectionState>(selection->getState());
         if (_show_working) {
             _desktop->setWaitingCursor();
         }
@@ -212,4 +212,4 @@ bool ExecutionEnv::wait() {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

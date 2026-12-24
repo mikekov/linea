@@ -12,7 +12,7 @@
 
 #include <QSignalBlocker>
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 UnitMenu::UnitMenu(QWidget* parent)
     : QComboBox(parent)
@@ -135,4 +135,4 @@ Glib::ustring UnitMenu::get_selected_string() const {
     return currentText().toStdString();
 }
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

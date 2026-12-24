@@ -11,7 +11,7 @@
 #include "colors/spaces/base.h"
 #include "colors/spaces/enum.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 const auto oklab_space = Manager::get().find(Space::Type::OKLAB);
 const auto oklch_space = Manager::get().find(Space::Type::OKLCH);
@@ -181,4 +181,4 @@ bool out_of_gamut(const Color& color, const std::shared_ptr<Space::AnySpace>& sp
     }
 }
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors

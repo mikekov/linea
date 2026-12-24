@@ -3,8 +3,8 @@
  * Thread-safe dispatcher using Qt's event loop for async operations.
  * Replaces Glib::Dispatcher for Qt-based applications.
  */
-#ifndef INKSCAPE_ASYNC_QT_DISPATCHER_H
-#define INKSCAPE_ASYNC_QT_DISPATCHER_H
+#ifndef LINEA_ASYNC_QT_DISPATCHER_H
+#define LINEA_ASYNC_QT_DISPATCHER_H
 
 #include <QMetaObject>
 #include <QMutex>
@@ -12,7 +12,7 @@
 #include <functional>
 #include <memory>
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 
 /**
@@ -52,6 +52,6 @@ private:
 };
 
 } // namespace Async
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_ASYNC_QT_DISPATCHER_H
+#endif // LINEA_ASYNC_QT_DISPATCHER_H

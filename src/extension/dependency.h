@@ -8,16 +8,16 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_DEPENDENCY_H__
-#define INKSCAPE_EXTENSION_DEPENDENCY_H__
+#ifndef LINEA_EXTENSION_DEPENDENCY_H__
+#define LINEA_EXTENSION_DEPENDENCY_H__
 
 #include <glibmm/ustring.h>
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 class Extension;
 
@@ -49,7 +49,7 @@ private:
     static constexpr const char* UNCHECKED = "---unchecked---";
 
     /** \brief  The XML representation of the dependency. */
-    Inkscape::XML::Node* _repr;
+    Linea::XML::Node* _repr;
     /** \brief  The string that is in the XML tags pulled out. */
     const gchar* _string = nullptr;
     /** \brief  The description of the dependency for the users. */
@@ -73,7 +73,7 @@ private:
     const Extension* _extension;
 
 public:
-    Dependency(Inkscape::XML::Node* in_repr, const Extension* extension, type_t type = TYPE_FILE);
+    Dependency(Linea::XML::Node* in_repr, const Extension* extension, type_t type = TYPE_FILE);
     virtual ~Dependency();
     bool check();
     const gchar* get_name();
@@ -82,6 +82,6 @@ public:
     Glib::ustring info_string();
 }; /* class Dependency */
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
-#endif /* INKSCAPE_EXTENSION_DEPENDENCY_H__ */
+#endif /* LINEA_EXTENSION_DEPENDENCY_H__ */

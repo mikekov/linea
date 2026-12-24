@@ -12,7 +12,7 @@
 
 #include "base.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 // RGB gamuts a color can be tested against
 enum class Gamut { sRGB, DisplayP3, Rec2020 };
@@ -38,6 +38,6 @@ std::array<double, 3> linear_srgb_to(const std::array<double, 3>& linear_srgb, G
 // gamut's linear RGB: >= 0 inside, < 0 outside
 double gamut_margin(const std::array<double, 3>& linear_srgb, Gamut gamut);
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_SPACES_GAMUT_H

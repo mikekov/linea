@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout::ScanlineMaker - text layout engine shape measurers
+ * Linea::Text::Layout::ScanlineMaker - text layout engine shape measurers
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -19,7 +19,7 @@
 
 class Shape;
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 /** \brief private to Layout. Generates lists of chunks within a shape.
@@ -169,6 +169,6 @@ private:
 };
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // LAYOUT_TNG_SCANLINE_MAKER_H

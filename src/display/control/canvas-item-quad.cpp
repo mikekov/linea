@@ -21,7 +21,7 @@
 #include "display/cairo-utils.h"
 #include "helper/geom.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create an null control quad.
@@ -98,7 +98,7 @@ void CanvasItemQuad::_update(bool) {
 /**
  * Render quad to screen via Cairo.
  */
-void CanvasItemQuad::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemQuad::_render(Linea::CanvasItemBuffer& buf) const {
     // Document to canvas
     Geom::Point p0 = _p0 * affine();
     Geom::Point p1 = _p1 * affine();
@@ -144,4 +144,4 @@ void CanvasItemQuad::set_inverted(bool inverted) {
     });
 }
 
-} // namespace Inkscape
+} // namespace Linea

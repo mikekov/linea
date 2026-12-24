@@ -29,7 +29,7 @@ class SPMask;
 typedef struct _PangoFont PangoFont;
 typedef struct _PangoLayout PangoLayout;
 
-namespace Inkscape {
+namespace Linea {
 class Pixbuf;
 
 namespace Extension::Internal {
@@ -160,7 +160,7 @@ public:
 
     bool renderPathVector(const Geom::PathVector& pathv, const SPStyle* style, const Geom::OptRect& pbox,
                           CairoPaintOrder order = STROKE_OVER_FILL);
-    bool renderImage(const Inkscape::Pixbuf* pb, const Geom::Affine& image_transform, const SPStyle* style);
+    bool renderImage(const Linea::Pixbuf* pb, const Geom::Affine& image_transform, const SPStyle* style);
     bool renderGlyphtext(PangoFont* font, const Geom::Affine& font_matrix, const std::vector<CairoGlyphInfo>& glyphtext,
                          const SPStyle* style, bool second_pass = false);
 
@@ -251,6 +251,6 @@ private:
 };
 
 } // namespace Extension::Internal
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // !EXTENSION_INTERNAL_CAIRO_RENDER_CONTEXT_H_SEEN

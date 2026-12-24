@@ -42,7 +42,7 @@
 #define debug(f, a...) /**/
 #endif
 
-static void build_string_from_root(Inkscape::XML::Node* root, Glib::ustring* retString);
+static void build_string_from_root(Linea::XML::Node* root, Glib::ustring* retString);
 
 /* TRef base class */
 static void sp_tref_href_changed(SPObject* old_ref, SPObject* ref, SPTRef* tref);
@@ -58,7 +58,7 @@ SPTRef::SPTRef()
 
 SPTRef::~SPTRef() {}
 
-void SPTRef::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPTRef::build(SPDocument* document, Linea::XML::Node* repr) {
     SPItem::build(document, repr);
 
     this->readAttr(SPAttr::XLINK_HREF);
@@ -105,9 +105,9 @@ void SPTRef::set(SPAttr key, const gchar* value) {
             href = g_strdup(value);
 
             try {
-                uriOriginalRef.attach(Inkscape::URI(value));
+                uriOriginalRef.attach(Linea::URI(value));
                 uriOriginalRef.updateObserver();
-            } catch (const Inkscape::BadURIException& e) {
+            } catch (const Linea::BadURIException& e) {
                 g_warning("%s", e.what());
                 uriOriginalRef.detach();
             }
@@ -160,7 +160,7 @@ void SPTRef::modified(unsigned int flags) {
     }
 }
 
-Inkscape::XML::Node* SPTRef::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPTRef::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     debug("0x%p", this);
 
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
@@ -173,7 +173,7 @@ Inkscape::XML::Node* SPTRef::write(Inkscape::XML::Document* xml_doc, Inkscape::X
         auto uri = uriOriginalRef.getURI()->str();
         auto uri_string = uri.c_str();
         debug("uri_string=%s", uri_string);
-        Inkscape::setHrefAttribute(*repr, uri_string);
+        Linea::setHrefAttribute(*repr, uri_string);
     }
 
     SPItem::write(xml_doc, repr, flags);
@@ -356,9 +356,9 @@ void sp_tref_update_text(SPTRef* tref) {
         }
 
         // Create the node and SPString to be the tref's child
-        Inkscape::XML::Document* xml_doc = tref->document->getReprDoc();
+        Linea::XML::Document* xml_doc = tref->document->getReprDoc();
 
-        Inkscape::XML::Node* newStringRepr = xml_doc->createTextNode(charData.c_str());
+        Linea::XML::Node* newStringRepr = xml_doc->createTextNode(charData.c_str());
         tref->stringChild = SPFactory::createObject(NodeTraits::get_type_string(*newStringRepr));
 
         // Add this SPString as a child of the tref
@@ -366,7 +366,7 @@ void sp_tref_update_text(SPTRef* tref) {
         sp_object_unref(tref->stringChild, nullptr);
         (tref->stringChild)->invoke_build(tref->document, newStringRepr, FALSE);
 
-        Inkscape::GC::release(newStringRepr);
+        Linea::GC::release(newStringRepr);
     }
 }
 
@@ -374,10 +374,10 @@ void sp_tref_update_text(SPTRef* tref) {
  * Using depth-first search, build up a string by concatenating all SPStrings
  * found in the tree starting at the root
  */
-static void build_string_from_root(Inkscape::XML::Node* root, Glib::ustring* retString) {
+static void build_string_from_root(Linea::XML::Node* root, Glib::ustring* retString) {
     if (root && retString) {
         // Stop and concatenate when a SPString is found
-        if (root->type() == Inkscape::XML::NodeType::TEXT_NODE) {
+        if (root->type() == Linea::XML::NodeType::TEXT_NODE) {
             *retString += (root->content());
 
             debug("%s", retString->c_str());
@@ -385,7 +385,7 @@ static void build_string_from_root(Inkscape::XML::Node* root, Glib::ustring* ret
             // Otherwise, continue searching down the tree (with the assumption that no children nodes
             // of a SPString are actually legal)
         } else {
-            Inkscape::XML::Node* childNode;
+            Linea::XML::Node* childNode;
             for (childNode = root->firstChild(); childNode; childNode = childNode->next()) {
                 build_string_from_root(childNode, retString);
             }
@@ -409,22 +409,22 @@ SPObject* sp_tref_convert_to_tspan(SPObject* obj) {
         auto tref = cast<SPTRef>(obj);
 
         if (tref && tref->stringChild) {
-            Inkscape::XML::Node* tref_repr = tref->getRepr();
-            Inkscape::XML::Node* tref_parent = tref_repr->parent();
+            Linea::XML::Node* tref_repr = tref->getRepr();
+            Linea::XML::Node* tref_parent = tref_repr->parent();
 
             SPDocument* document = tref->document;
-            Inkscape::XML::Document* xml_doc = document->getReprDoc();
+            Linea::XML::Document* xml_doc = document->getReprDoc();
 
-            Inkscape::XML::Node* new_tspan_repr = xml_doc->createElement("svg:tspan");
+            Linea::XML::Node* new_tspan_repr = xml_doc->createElement("svg:tspan");
 
             // Add the new tspan element just after the current tref
             tref_parent->addChild(new_tspan_repr, tref_repr);
-            Inkscape::GC::release(new_tspan_repr);
+            Linea::GC::release(new_tspan_repr);
 
             new_tspan = document->getObjectByRepr(new_tspan_repr);
 
             // Create a new string child for the tspan
-            Inkscape::XML::Node* new_string_repr = tref->stringChild->getRepr()->duplicate(xml_doc);
+            Linea::XML::Node* new_string_repr = tref->stringChild->getRepr()->duplicate(xml_doc);
             new_tspan_repr->addChild(new_string_repr, nullptr);
 
             // SPObject * new_string_child = document->getObjectByRepr(new_string_repr);
@@ -436,7 +436,7 @@ SPObject* sp_tref_convert_to_tspan(SPObject* obj) {
 
             // Hold onto our SPObject and repr for now.
             sp_object_ref(tref);
-            Inkscape::GC::anchor(tref_repr);
+            Linea::GC::anchor(tref_repr);
 
             // Remove ourselves, not propagating delete events to avoid a
             // chain-reaction with other elements that might reference us.
@@ -444,7 +444,7 @@ SPObject* sp_tref_convert_to_tspan(SPObject* obj) {
 
             // Give the copy our old id and let go of our old repr.
             new_tspan_repr->setAttribute("id", tref_repr->attribute("id").data());
-            Inkscape::GC::release(tref_repr);
+            Linea::GC::release(tref_repr);
 
             // Establish the succession and let go of our object.
             tref->setSuccessor(new_tspan);

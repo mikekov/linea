@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_PTS_TO_ELLIPSE_H
-#define INKSCAPE_LPE_PTS_TO_ELLIPSE_H
+#ifndef LINEA_LPE_PTS_TO_ELLIPSE_H
+#define LINEA_LPE_PTS_TO_ELLIPSE_H
 
 /** \file
  * LPE "Points to Ellipse" implementation
@@ -24,7 +24,7 @@
 // struct gsl_vector;
 // struct gsl_permutation;
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum EllipseMethod {
@@ -90,6 +90,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

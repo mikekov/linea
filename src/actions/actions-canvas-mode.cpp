@@ -33,7 +33,7 @@ namespace {
 /**
  * Toggle a render modifier flag on/off.
  */
-void canvas_render_modifier_toggle(SPDesktop* desktop, Inkscape::RenderModifier flag) {
+void canvas_render_modifier_toggle(SPDesktop* desktop, Linea::RenderModifier flag) {
     if (!desktop) return;
     auto canvas = desktop->getCanvas();
     canvas->setRenderModifiers(canvas->renderModifiers() ^ flag);
@@ -41,12 +41,12 @@ void canvas_render_modifier_toggle(SPDesktop* desktop, Inkscape::RenderModifier 
 
 bool get_canvas_no_filters(SPDesktop* desktop) {
     auto canvas = desktop ? desktop->getCanvas() : nullptr;
-    return canvas && (canvas->renderModifiers() & Inkscape::RenderModifier::NO_FILTERS);
+    return canvas && (canvas->renderModifiers() & Linea::RenderModifier::NO_FILTERS);
 }
 
 bool get_canvas_enhanced_lines(SPDesktop* desktop) {
     auto canvas = desktop ? desktop->getCanvas() : nullptr;
-    return canvas && (canvas->renderModifiers() & Inkscape::RenderModifier::VISIBLE_HAIRLINES);
+    return canvas && (canvas->renderModifiers() & Linea::RenderModifier::VISIBLE_HAIRLINES);
 }
 
 /**
@@ -56,7 +56,7 @@ void canvas_display_mode_toggle(SPDesktop* desktop) {
     if (!desktop) return;
 
     auto canvas = desktop->getCanvas();
-    if (canvas->renderMode() == Inkscape::RenderMode::NORMAL) {
+    if (canvas->renderMode() == Linea::RenderMode::NORMAL) {
         canvas->setOutlineRenderMode();
     } else {
         canvas->setNormalRenderMode();
@@ -84,7 +84,7 @@ void canvas_display_mode_outline(SPDesktop* desktop) {
 void
 canvas_split_mode(int value, LineaWindow *win)
 {
-    if (value < 0 || value >= (int)Inkscape::SplitMode::size) {
+    if (value < 0 || value >= (int)Linea::SplitMode::size) {
         show_output("canvas_split_mode: value out of bound! : " + Glib::ustring::format(value));
         return;
     }
@@ -105,18 +105,18 @@ canvas_split_mode(int value, LineaWindow *win)
     int old_value = -1;
     saction->get_state(old_value);
     if (value == old_value) {
-        value = (int)Inkscape::SplitMode::NORMAL;
+        value = (int)Linea::SplitMode::NORMAL;
     }
 
     saction->change_state(value);
 
     SPDesktop* dt = win->get_desktop();
     auto canvas = dt->getCanvas();
-    canvas->set_split_mode(Inkscape::SplitMode(value));
+    canvas->set_split_mode(Linea::SplitMode(value));
 }
 #endif
 
-void canvas_split_mode(SPDesktop* desktop, Inkscape::SplitMode mode) {
+void canvas_split_mode(SPDesktop* desktop, Linea::SplitMode mode) {
     if (!desktop) return;
     auto canvas = desktop->getCanvas();
     canvas->set_split_mode(mode);
@@ -127,7 +127,7 @@ void canvas_split_mode(SPDesktop* desktop, Inkscape::SplitMode mode) {
  */
 void canvas_color_mode_gray(SPDesktop* desktop) {
     if (!desktop) return;
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     gdouble r = prefs->getDoubleLimited("/options/rendering/grayscale/red-factor", 0.21, 0.0, 1.0);
     gdouble g = prefs->getDoubleLimited("/options/rendering/grayscale/green-factor", 0.72, 0.0, 1.0);
     gdouble b = prefs->getDoubleLimited("/options/rendering/grayscale/blue-factor", 0.072, 0.0, 1.0);
@@ -142,11 +142,11 @@ void canvas_color_mode_toggle(SPDesktop* desktop) {
     if (!desktop) return;
     auto canvas = desktop->getCanvas();
     auto mode = canvas->get_color_mode();
-    canvas->set_color_mode(mode == Inkscape::ColorMode::GRAYSCALE ? Inkscape::ColorMode::NORMAL
-                                                                  : Inkscape::ColorMode::GRAYSCALE);
+    canvas->set_color_mode(mode == Linea::ColorMode::GRAYSCALE ? Linea::ColorMode::NORMAL
+                                                                  : Linea::ColorMode::GRAYSCALE);
 }
 
-static Inkscape::CanvasItemDrawing* get_drawing(SPDesktop* desktop) {
+static Linea::CanvasItemDrawing* get_drawing(SPDesktop* desktop) {
     return desktop ? desktop->getCanvasDrawing() : nullptr;
 }
 /**
@@ -204,7 +204,7 @@ void canvas_color_manage_toggle(SPDesktop* desktop) {
     auto state = !canvas->get_cms_active();
 
     // Save value as a preference
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setBool("/options/displayprofile/enable", state);
 
     canvas->set_cms_active(state);
@@ -222,20 +222,20 @@ static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop*>>({
     {"canvas-display-mode-outline",         N_("Set Outline Display Mode"),            SECTION,    N_("Show only object outlines"), nullptr,
         [](auto desktop) { canvas_display_mode_outline(desktop); }},
     {"canvas-display-mode-no-filters",      N_("Display No Filters"),         SECTION,    N_("Do not render filters (for speed)"), nullptr,
-        [](auto desktop) { canvas_render_modifier_toggle(desktop, Inkscape::RenderModifier::NO_FILTERS); }, get_canvas_no_filters},
+        [](auto desktop) { canvas_render_modifier_toggle(desktop, Linea::RenderModifier::NO_FILTERS); }, get_canvas_no_filters},
     {"canvas-display-mode-enhanced-lines",  N_("Display Enhanced Thin Lines"), SECTION,    N_("Ensure all strokes are displayed on screen as at least 1 pixel wide"), nullptr,
-        [](auto desktop) { canvas_render_modifier_toggle(desktop, Inkscape::RenderModifier::VISIBLE_HAIRLINES); }, get_canvas_enhanced_lines},
+        [](auto desktop) { canvas_render_modifier_toggle(desktop, Linea::RenderModifier::VISIBLE_HAIRLINES); }, get_canvas_enhanced_lines},
     {"canvas-display-mode-toggle",          N_("Toggle Outline Mode"),              SECTION,    N_("Toggle between normal and outline modes"), nullptr,
         [](auto desktop) { canvas_display_mode_toggle(desktop); }},
 
 #if 0
     // those can be eliminated
     {"canvas-split-mode-off",               N_("Split Mode: Normal"),               SECTION,    N_("Do not split canvas"), nullptr,
-        [](auto desktop) { canvas_split_mode(desktop, Inkscape::SplitMode::NORMAL); }},
+        [](auto desktop) { canvas_split_mode(desktop, Linea::SplitMode::NORMAL); }},
     {"canvas-split-mode-on",                N_("Split Mode: Split"),                SECTION,    N_("Render part of the canvas in outline mode"), nullptr,
-        [](auto desktop) { canvas_split_mode(desktop, Inkscape::SplitMode::SPLIT); }},
+        [](auto desktop) { canvas_split_mode(desktop, Linea::SplitMode::SPLIT); }},
     {"canvas-split-mode-xray",             N_("Split Mode: X-Ray"),                SECTION,    N_("Render a circular area in outline mode"), nullptr,
-        [](auto desktop) { canvas_split_mode(desktop, Inkscape::SplitMode::XRAY); }},
+        [](auto desktop) { canvas_split_mode(desktop, Linea::SplitMode::XRAY); }},
 
     // ToDo: restore when they actually do something useful, or just eliminate them
     {"canvas-color-mode",                  N_("Color Mode"),                       SECTION,    N_("Toggle between normal and grayscale modes"), nullptr,

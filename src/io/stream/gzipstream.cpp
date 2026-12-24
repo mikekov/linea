@@ -23,7 +23,7 @@
 #include <cstring>
 #include <string>
 
-namespace Inkscape {
+namespace Linea {
 namespace IO {
 
 // #########################################################################
@@ -401,7 +401,7 @@ int GzipOutputStream::put(char ch) {
 }
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
 // #########################################################################
 // # E N D    O F    F I L E

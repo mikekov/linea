@@ -90,4 +90,4 @@ void convert_coord(double& x, double& y, double& z, const Geom::Affine& trans);
 
 } /* namespace NR */
 
-#endif /* SEEN_INKSCAPE_NR_3DUTILS_H */
+#endif /* SEEN_LINEA_NR_3DUTILS_H */

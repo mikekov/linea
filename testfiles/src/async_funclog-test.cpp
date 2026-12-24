@@ -2,7 +2,7 @@
 #include <vector>
 #include <gtest/gtest.h>
 #include "util/funclog.h"
-using namespace Inkscape::Util;
+using namespace Linea::Util;
 
 static int counter;
 

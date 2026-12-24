@@ -15,7 +15,7 @@
 
 #include "display/nr-filter-primitive.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterSlot;
@@ -44,6 +44,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_MORPHOLOGY_H

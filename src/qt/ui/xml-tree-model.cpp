@@ -34,7 +34,7 @@ namespace Linea::UI {
 
 /************ XmlTreeItem ************/
 
-XmlTreeItem::XmlTreeItem(Inkscape::XML::Node* node, XmlTreeItem* parent)
+XmlTreeItem::XmlTreeItem(Linea::XML::Node* node, XmlTreeItem* parent)
     : _node(node)
     , _parent(parent) {}
 
@@ -79,7 +79,7 @@ void XmlTreeItem::clearChildren() {
 
 /************ NodeWatcher ************/
 
-class NodeWatcher : public Inkscape::XML::NodeObserver {
+class NodeWatcher : public Linea::XML::NodeObserver {
 public:
     NodeWatcher() = delete;
     NodeWatcher(XmlTreeModel* model, XmlTreeItem* item);
@@ -87,35 +87,35 @@ public:
 
 private:
     void updateRow();
-    void addChild(Inkscape::XML::Node* child, Inkscape::XML::Node* prev);
-    void removeChild(Inkscape::XML::Node* child);
-    void moveChild(Inkscape::XML::Node* child, Inkscape::XML::Node* prev);
-    XmlTreeItem* findChildItem(Inkscape::XML::Node* node) const;
+    void addChild(Linea::XML::Node* child, Linea::XML::Node* prev);
+    void removeChild(Linea::XML::Node* child);
+    void moveChild(Linea::XML::Node* child, Linea::XML::Node* prev);
+    XmlTreeItem* findChildItem(Linea::XML::Node* node) const;
 
     // NodeObserver interface
-    void notifyChildAdded(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) override {
+    void notifyChildAdded(Linea::XML::Node& node, Linea::XML::Node& child, Linea::XML::Node* prev) override {
         assert(_item->node() == &node);
         addChild(&child, prev);
     }
 
-    void notifyChildRemoved(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node*) override {
+    void notifyChildRemoved(Linea::XML::Node& node, Linea::XML::Node& child, Linea::XML::Node*) override {
         assert(_item->node() == &node);
         removeChild(&child);
     }
 
-    void notifyChildOrderChanged(Inkscape::XML::Node& parent, Inkscape::XML::Node& child,
-                                 Inkscape::XML::Node* /* old parent */, Inkscape::XML::Node* new_prev) override {
+    void notifyChildOrderChanged(Linea::XML::Node& parent, Linea::XML::Node& child,
+                                 Linea::XML::Node* /* old parent */, Linea::XML::Node* new_prev) override {
         assert(_item->node() == &parent);
         moveChild(&child, new_prev);
     }
 
-    void notifyContentChanged(Inkscape::XML::Node& /* node */, Inkscape::Util::ptr_shared /* old_content */,
-                              Inkscape::Util::ptr_shared /* new_content */) override {
+    void notifyContentChanged(Linea::XML::Node& /* node */, Linea::Util::ptr_shared /* old_content */,
+                              Linea::Util::ptr_shared /* new_content */) override {
         updateRow();
     }
 
-    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark key, Inkscape::Util::ptr_shared,
-                                Inkscape::Util::ptr_shared) override {
+    void notifyAttributeChanged(Linea::XML::Node& node, GQuark key, Linea::Util::ptr_shared,
+                                Linea::Util::ptr_shared) override {
         // Only worry about 'id' or 'inkscape::label' changes
         const auto attribute = g_quark_to_string(key);
         if (std::strcmp(attribute, "id") == 0 || std::strcmp(attribute, "inkscape:label") == 0) {
@@ -123,14 +123,14 @@ private:
         }
     }
 
-    void notifyElementNameChanged(Inkscape::XML::Node& /* node */, GQuark /* old_code */,
+    void notifyElementNameChanged(Linea::XML::Node& /* node */, GQuark /* old_code */,
                                   GQuark /* new_code */) override {
         updateRow();
     }
 
     XmlTreeModel* _model;
     XmlTreeItem* _item;
-    std::unordered_map<Inkscape::XML::Node*, std::unique_ptr<NodeWatcher>> _childWatchers;
+    std::unordered_map<Linea::XML::Node*, std::unique_ptr<NodeWatcher>> _childWatchers;
 };
 
 NodeWatcher::NodeWatcher(XmlTreeModel* model, XmlTreeItem* item)
@@ -165,7 +165,7 @@ void NodeWatcher::updateRow() {
     }
 }
 
-void NodeWatcher::addChild(Inkscape::XML::Node* child, Inkscape::XML::Node* prev) {
+void NodeWatcher::addChild(Linea::XML::Node* child, Linea::XML::Node* prev) {
     // Find insertion position
     int row = 0;
     if (prev) {
@@ -189,7 +189,7 @@ void NodeWatcher::addChild(Inkscape::XML::Node* child, Inkscape::XML::Node* prev
     _model->endInsertRows();
 }
 
-void NodeWatcher::removeChild(Inkscape::XML::Node* child) {
+void NodeWatcher::removeChild(Linea::XML::Node* child) {
     auto it = _childWatchers.find(child);
     if (it == _childWatchers.end()) {
         return;
@@ -213,7 +213,7 @@ void NodeWatcher::removeChild(Inkscape::XML::Node* child) {
     _model->endRemoveRows();
 }
 
-void NodeWatcher::moveChild(Inkscape::XML::Node* child, Inkscape::XML::Node* prev) {
+void NodeWatcher::moveChild(Linea::XML::Node* child, Linea::XML::Node* prev) {
     // Find current row
     int oldRow = -1;
     const auto& children = _item->children();
@@ -268,7 +268,7 @@ void NodeWatcher::moveChild(Inkscape::XML::Node* child, Inkscape::XML::Node* pre
     _model->endMoveRows();
 }
 
-XmlTreeItem* NodeWatcher::findChildItem(Inkscape::XML::Node* node) const {
+XmlTreeItem* NodeWatcher::findChildItem(Linea::XML::Node* node) const {
     for (const auto& child : _item->children()) {
         if (child->node() == node) {
             return child.get();
@@ -332,7 +332,7 @@ void XmlTreeModel::emitMarkupChanged(XmlTreeItem* item) {
     }
 }
 
-Inkscape::XML::Node* XmlTreeModel::nodeForIndex(const QModelIndex& index) const {
+Linea::XML::Node* XmlTreeModel::nodeForIndex(const QModelIndex& index) const {
     if (!index.isValid()) {
         return nullptr;
     }
@@ -340,14 +340,14 @@ Inkscape::XML::Node* XmlTreeModel::nodeForIndex(const QModelIndex& index) const 
     return item ? item->node() : nullptr;
 }
 
-QModelIndex XmlTreeModel::indexForNode(Inkscape::XML::Node* node) const {
+QModelIndex XmlTreeModel::indexForNode(Linea::XML::Node* node) const {
     if (!_rootItem || !node) {
         return QModelIndex();
     }
 
     // Find the item by traversing from root
-    std::function<XmlTreeItem*(XmlTreeItem*, Inkscape::XML::Node*)> findNode;
-    findNode = [&](XmlTreeItem* parent, Inkscape::XML::Node* target) -> XmlTreeItem* {
+    std::function<XmlTreeItem*(XmlTreeItem*, Linea::XML::Node*)> findNode;
+    findNode = [&](XmlTreeItem* parent, Linea::XML::Node* target) -> XmlTreeItem* {
         for (const auto& child : parent->children()) {
             if (child->node() == target) {
                 return child.get();
@@ -374,7 +374,7 @@ QModelIndex XmlTreeModel::indexForNode(Inkscape::XML::Node* node) const {
     return QModelIndex();
 }
 
-void XmlTreeModel::selectNode(QTreeView* view, Inkscape::XML::Node* node, bool edit) {
+void XmlTreeModel::selectNode(QTreeView* view, Linea::XML::Node* node, bool edit) {
     if (!view) {
         return;
     }
@@ -471,7 +471,7 @@ QVariant XmlTreeModel::data(const QModelIndex& index, int role) const {
         return QVariant();
     }
 
-    using Inkscape::XML::NodeType;
+    using Linea::XML::NodeType;
 
     // Build display text
     QString plainText;
@@ -507,7 +507,7 @@ QVariant XmlTreeModel::data(const QModelIndex& index, int role) const {
         case NodeType::COMMENT_NODE:
         case NodeType::PI_NODE: {
             QString content;
-            if (auto* simpleNode = dynamic_cast<Inkscape::XML::SimpleNode*>(node)) {
+            if (auto* simpleNode = dynamic_cast<Linea::XML::SimpleNode*>(node)) {
                 if (simpleNode->content()) {
                     content = QString::fromUtf8(simpleNode->content());
                 }
@@ -623,11 +623,11 @@ bool XmlTreeModel::dropMimeData(const QMimeData* data, Qt::DropAction action, in
     }
 
     QByteArray encoded = data->data("application/x-inkscape-xmlnode");
-    if (encoded.size() != sizeof(Inkscape::XML::Node*)) {
+    if (encoded.size() != sizeof(Linea::XML::Node*)) {
         return false;
     }
 
-    auto* draggedNode = *reinterpret_cast<Inkscape::XML::Node**>(encoded.data());
+    auto* draggedNode = *reinterpret_cast<Linea::XML::Node**>(encoded.data());
     if (!draggedNode) {
         return false;
     }
@@ -639,7 +639,7 @@ bool XmlTreeModel::dropMimeData(const QMimeData* data, Qt::DropAction action, in
     }
 
     // Only drop into element nodes
-    if (dropNode->type() != Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (dropNode->type() != Linea::XML::NodeType::ELEMENT_NODE) {
         return false;
     }
 

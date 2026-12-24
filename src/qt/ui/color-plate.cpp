@@ -20,8 +20,8 @@
 
 namespace Linea::UI {
 
-using namespace Inkscape::Colors;
-using namespace Inkscape::Colors::Space;
+using namespace Linea::Colors;
+using namespace Linea::Colors::Space;
 
 constexpr double RING_SIZE = 8;
 constexpr double RING_THICKNESS = 1.5;

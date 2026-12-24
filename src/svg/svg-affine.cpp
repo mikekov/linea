@@ -24,11 +24,11 @@
 #include "util/numeric/precision.h"
 
 std::string sp_svg_transform_write(const Geom::Affine& transform) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     // this must be a bit grater than EPSILON
     double e = 1e-5 * transform.descrim();
-    int prec = Inkscape::Util::get_default_numeric_precision();
+    int prec = Linea::Util::get_default_numeric_precision();
     int min_exp = prefs->getInt("/options/svgoutput/minimumexponent", -8);
 
     // Special case: when all fields of the affine are zero,

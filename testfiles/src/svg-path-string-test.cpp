@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Test Inkscape::SVG::PathString
+ * Test Linea::SVG::PathString
  */
 /*
  * Authors:
@@ -18,12 +18,12 @@
 #include "svg/svg.h"
 #include "test-utils.h"
 
-using namespace Inkscape::SVG;
+using namespace Linea::SVG;
 
 struct PathFormatCase : traced_data
 {
     std::string const expected;
-    Inkscape::SVG::PATHSTRING_FORMAT const format;
+    Linea::SVG::PATHSTRING_FORMAT const format;
     int const precision;
     int const minexp;
     bool const force_repeat = false;
@@ -37,12 +37,12 @@ class PathStringBasicTest : public testing::TestWithParam<PathFormatCase>
 {
 protected:
     // dummy defaults, avoid default constructor which reads options from preferences
-    Inkscape::SVG::PathString formatter{Inkscape::SVG::PATHSTRING_ABSOLUTE, 1, 1, true};
+    Linea::SVG::PathString formatter{Linea::SVG::PATHSTRING_ABSOLUTE, 1, 1, true};
 
     void SetUp() override
     {
         auto const &arg = GetParam();
-        formatter = Inkscape::SVG::PathString(arg.format, arg.precision, arg.minexp, arg.force_repeat);
+        formatter = Linea::SVG::PathString(arg.format, arg.precision, arg.minexp, arg.force_repeat);
     }
 };
 
@@ -83,13 +83,13 @@ TEST_P(PathStringBasicMove, PathStringBasicMove)
 }
 INSTANTIATE_TEST_SUITE_P(
     PathStringBasicMove, PathStringBasicMove,
-    testing::Values(_P(PathFormatCase, "M 12,13 M 15.1,18.7", Inkscape::SVG::PATHSTRING_ABSOLUTE, 4, -8, true),
-                    _P(PathFormatCase, "m 12,13 m 3.1,5.7", Inkscape::SVG::PATHSTRING_RELATIVE, 4, -8, true),
-                    _P(PathFormatCase, "m 12,13 m 3.1,5.7", Inkscape::SVG::PATHSTRING_OPTIMIZE, 4, -8, true),
+    testing::Values(_P(PathFormatCase, "M 12,13 M 15.1,18.7", Linea::SVG::PATHSTRING_ABSOLUTE, 4, -8, true),
+                    _P(PathFormatCase, "m 12,13 m 3.1,5.7", Linea::SVG::PATHSTRING_RELATIVE, 4, -8, true),
+                    _P(PathFormatCase, "m 12,13 m 3.1,5.7", Linea::SVG::PATHSTRING_OPTIMIZE, 4, -8, true),
                     // M M doesn't get merged see explanation in line test
-                    _P(PathFormatCase, "M 12,13 M 15.1,18.7", Inkscape::SVG::PATHSTRING_ABSOLUTE, 4, -8, false),
-                    _P(PathFormatCase, "m 12,13 m 3.1,5.7", Inkscape::SVG::PATHSTRING_RELATIVE, 4, -8, false),
-                    _P(PathFormatCase, "m 12,13 m 3.1,5.7", Inkscape::SVG::PATHSTRING_OPTIMIZE, 4, -8, false)));
+                    _P(PathFormatCase, "M 12,13 M 15.1,18.7", Linea::SVG::PATHSTRING_ABSOLUTE, 4, -8, false),
+                    _P(PathFormatCase, "m 12,13 m 3.1,5.7", Linea::SVG::PATHSTRING_RELATIVE, 4, -8, false),
+                    _P(PathFormatCase, "m 12,13 m 3.1,5.7", Linea::SVG::PATHSTRING_OPTIMIZE, 4, -8, false)));
 
 class PathStringBasicLine : public PathStringBasicTest
 {

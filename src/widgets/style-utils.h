@@ -15,10 +15,10 @@
 
 #include "desktop-style.h"
 
-namespace Inkscape {
+namespace Linea {
 inline bool is_query_style_updateable(const int style) {
     return (style == QUERY_STYLE_MULTIPLE_DIFFERENT || style == QUERY_STYLE_NOTHING);
 }
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_DIALOGS_STYLE_UTILS_H

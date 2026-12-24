@@ -17,8 +17,8 @@
 #include <doc-per-case-test.h>
 #include <src/xml/simple-document.h>
 
-using namespace Inkscape;
-using namespace Inkscape::XML;
+using namespace Linea;
+using namespace Linea::XML;
 
 class SPObjectTest: public DocPerCaseTest {
 public:

@@ -37,9 +37,9 @@
 #include "viewbox.h"        // for SPViewBox
 #include "xml/document.h"   // for Document
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
-} // namespace Inkscape
+} // namespace Linea
 
 SPRoot::SPRoot()
     : SPGroup()
@@ -60,7 +60,7 @@ void SPRoot::unset_x_and_y() {
     this->y.unset(SVGLength::PERCENT, 0.0, 0.0);
 }
 
-void SPRoot::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPRoot::build(SPDocument* document, Linea::XML::Node* repr) {
     // XML Tree being used directly here while it shouldn't be.
     if (this->getRepr()->attribute("version").missing()) {
         repr->setAttribute("version", SVG_VERSION);
@@ -100,15 +100,15 @@ void SPRoot::release() {
 void SPRoot::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::VERSION:
-            if (auto version = Inkscape::Version::from_string(value)) {
+            if (auto version = Linea::Version::from_string(value)) {
                 svg_version = *version;
             } else {
-                svg_version = *Inkscape::Version::from_string(SVG_VERSION);
+                svg_version = *Linea::Version::from_string(SVG_VERSION);
             }
             break;
 
         case SPAttr::INKSCAPE_VERSION:
-            if (auto version = Inkscape::Version::from_string(value)) {
+            if (auto version = Linea::Version::from_string(value)) {
                 inkscape_version = *version;
             }
             break;
@@ -170,7 +170,7 @@ void SPRoot::set(SPAttr key, const gchar* value) {
     }
 }
 
-void SPRoot::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPRoot::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPGroup::child_added(child, ref);
 
     SPObject* co = this->document->getObjectByRepr(child);
@@ -190,7 +190,7 @@ void SPRoot::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
     }
 }
 
-void SPRoot::remove_child(Inkscape::XML::Node* child) {
+void SPRoot::remove_child(Linea::XML::Node* child) {
     if (this->defs && (this->defs->getRepr() == child)) {
         SPObject* iter = nullptr;
 
@@ -276,14 +276,14 @@ void SPRoot::update(SPCtx* ctx, guint flags) {
     SPItemCtx rctx = *ictx;
     rctx.viewport =
         Geom::Rect::from_xywh(this->x.computed, this->y.computed, this->width.computed, this->height.computed);
-    rctx = get_rctx(&rctx, Inkscape::Util::Quantity::convert(1, this->document->getDisplayUnit(), "px"));
+    rctx = get_rctx(&rctx, Linea::Util::Quantity::convert(1, this->document->getDisplayUnit(), "px"));
 
     /* And invoke parent method */
     SPGroup::update((SPCtx*)&rctx, flags);
 
     /* As last step set additional transform of drawing group */
     for (auto& v : views) {
-        auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+        auto g = cast<Linea::DrawingGroup>(v.drawingitem.get());
         g->setChildTransform(c2p);
     }
 }
@@ -297,7 +297,7 @@ void SPRoot::modified(unsigned int flags) {
     }
 }
 
-Inkscape::XML::Node* SPRoot::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPRoot::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:svg");
     }
@@ -337,11 +337,11 @@ Inkscape::XML::Node* SPRoot::write(Inkscape::XML::Document* xml_doc, Inkscape::X
     return repr;
 }
 
-Inkscape::DrawingItem* SPRoot::show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) {
-    Inkscape::DrawingItem* ai = SPGroup::show(drawing, key, flags);
+Linea::DrawingItem* SPRoot::show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) {
+    Linea::DrawingItem* ai = SPGroup::show(drawing, key, flags);
 
     if (ai) {
-        auto g = cast<Inkscape::DrawingGroup>(ai);
+        auto g = cast<Linea::DrawingGroup>(ai);
         g->setChildTransform(this->c2p);
     }
 

@@ -83,7 +83,7 @@ std::string absolutizePath(SPDocument* doc, const std::string& filename) {
 bool unConflictFilename(SPDocument* doc, std::string& filename, const std::string extension) {
     std::string path = absolutizePath(doc, filename);
     std::string test_filename = path + extension;
-    if (!Inkscape::IO::file_test(test_filename.c_str(), G_FILE_TEST_EXISTS)) {
+    if (!Linea::IO::file_test(test_filename.c_str(), G_FILE_TEST_EXISTS)) {
         filename = test_filename;
         return true;
     }
@@ -93,7 +93,7 @@ bool unConflictFilename(SPDocument* doc, std::string& filename, const std::strin
         } else {
             test_filename = path + " copy " + std::to_string(i) + extension;
         }
-        if (!Inkscape::IO::file_test(test_filename.c_str(), G_FILE_TEST_EXISTS)) {
+        if (!Linea::IO::file_test(test_filename.c_str(), G_FILE_TEST_EXISTS)) {
             filename = test_filename;
             return true;
         }
@@ -117,9 +117,9 @@ bool checkOrCreateDirectory(const std::string& filename) {
     std::string dirname = Glib::path_get_dirname(path);
 
     if (dirname.empty() ||
-        !Inkscape::IO::file_test(dirname.c_str(), (GFileTest)(G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR))) {
+        !Linea::IO::file_test(dirname.c_str(), (GFileTest)(G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR))) {
         if (g_mkdir_with_parents(dirname.c_str(), S_IRWXU) != 0) {
-            Glib::ustring safeDir = Inkscape::IO::sanitizeString(dirname.c_str());
+            Glib::ustring safeDir = Linea::IO::sanitizeString(dirname.c_str());
             auto error =
                 Glib::ustring::compose(_("Directory <b>%1</b> does not exist and can't be created.\n"), safeDir);
             exportError(desktop, error);
@@ -136,9 +136,9 @@ bool checkOrCreateDirectory(const std::string& filename) {
  * Value is in UTF8 encoding
  */
 bool exportRaster(const Geom::Rect& area, const unsigned long int& width, const unsigned long int& height,
-                  const float& dpi, const Inkscape::Colors::Color& bgcolor, const Glib::ustring& filename,
+                  const float& dpi, const Linea::Colors::Color& bgcolor, const Glib::ustring& filename,
                   bool overwrite, unsigned (*callback)(float, void*), void* data,
-                  Inkscape::Extension::Output* extension, std::vector<const SPItem*>* items) {
+                  Linea::Extension::Output* extension, std::vector<const SPItem*>* items) {
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (!desktop) return false;
     SPDocument* doc = desktop->getDocument();
@@ -199,7 +199,7 @@ bool exportRaster(const Geom::Rect& area, const unsigned long int& width, const 
     bool failed = result == EXPORT_ERROR; // || prog_dialog->get_stopped();
 
     if (failed) {
-        Glib::ustring safeFile = Inkscape::IO::sanitizeString(Glib::filename_to_utf8(path).c_str());
+        Glib::ustring safeFile = Linea::IO::sanitizeString(Glib::filename_to_utf8(path).c_str());
         Glib::ustring error = Glib::ustring::compose(_("Could not export to filename <b>%1</b>.\n"), safeFile);
 
         exportError(desktop, error);
@@ -208,24 +208,24 @@ bool exportRaster(const Geom::Rect& area, const unsigned long int& width, const 
         // Don't ask for preferences on every run.
         try {
             extension->export_raster(doc, png_filename, path.c_str(), false);
-        } catch (Inkscape::Extension::Output::save_failed& e) {
+        } catch (Linea::Extension::Output::save_failed& e) {
             return false;
         }
     } else {
         // Extensions have their own error popup, so this only tracks failures in the png step
-        desktop->messageStack()->flash(Inkscape::INFORMATION_MESSAGE, _("Export aborted."));
+        desktop->messageStack()->flash(Linea::INFORMATION_MESSAGE, _("Export aborted."));
         return false;
     }
 
-    Glib::ustring safeFile = Inkscape::IO::sanitizeString(path.c_str());
-    desktop->messageStack()->flashF(Inkscape::INFORMATION_MESSAGE, _("Drawing exported to <b>%s</b>."),
+    Glib::ustring safeFile = Linea::IO::sanitizeString(path.c_str());
+    desktop->messageStack()->flashF(Linea::INFORMATION_MESSAGE, _("Drawing exported to <b>%s</b>."),
                                     safeFile.c_str());
 
     unlink(png_filename.c_str());
     return true;
 }
 
-bool exportVector(Inkscape::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
+bool exportVector(Linea::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
                   bool overwrite, const Geom::Rect& area) {
     doc->ensureUpToDate();
     doc->getPageManager().disablePages();
@@ -235,7 +235,7 @@ bool exportVector(Inkscape::Extension::Output* extension, SPDocument* doc, const
     return exportVector(extension, doc, filename, overwrite, {}, page);
 }
 
-bool exportVector(Inkscape::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
+bool exportVector(Linea::Extension::Output* extension, SPDocument* doc, const Glib::ustring& filename,
                   bool overwrite, const std::vector<const SPItem*>& items, const SPPage* page) {
     std::vector<const SPPage*> pages;
     if (page) pages.push_back(page);
@@ -248,7 +248,7 @@ bool exportVector(Inkscape::Extension::Output* extension, SPDocument* doc, const
  * @arg filename Filename. Path is absolute or relative to the current document.
  * Value is in UTF8 encoding.
  */
-bool exportVector(Inkscape::Extension::Output* extension, SPDocument* copy_doc, const Glib::ustring& filename,
+bool exportVector(Linea::Extension::Output* extension, SPDocument* copy_doc, const Glib::ustring& filename,
                   bool overwrite, const std::vector<const SPItem*>& items, const std::vector<const SPPage*>& pages) {
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (!desktop) return false;
@@ -264,7 +264,7 @@ bool exportVector(Inkscape::Extension::Output* extension, SPDocument* copy_doc, 
     }
 
     std::string path = absolutizePath(copy_doc, Glib::filename_from_utf8(filename));
-    Glib::ustring safeFile = Inkscape::IO::sanitizeString(path.c_str());
+    Glib::ustring safeFile = Linea::IO::sanitizeString(path.c_str());
 
     // Do the over-write protection now
     if (!overwrite && !sp_ui_overwrite_file(path)) {
@@ -315,7 +315,7 @@ bool exportVector(Inkscape::Extension::Output* extension, SPDocument* copy_doc, 
     // Page export ALWAYS restricts, even if nothing would be on the page.
     if (!objects.empty() || !pages.empty()) {
         std::vector<SPObject*> objects_to_export;
-        Inkscape::ObjectSet object_set(copy_doc);
+        Linea::ObjectSet object_set(copy_doc);
         for (auto& object : objects) {
             auto _id = object->getId();
             if (!_id || (!obj_ids.empty() && obj_ids.find(_id) == obj_ids.end())) {
@@ -350,8 +350,8 @@ bool exportVector(Inkscape::Extension::Output* extension, SPDocument* copy_doc, 
 
     try {
         extension->save(copy_doc, path.c_str());
-    } catch (Inkscape::Extension::Output::save_failed& e) {
-        Glib::ustring safeFile = Inkscape::IO::sanitizeString(path.c_str());
+    } catch (Linea::Extension::Output::save_failed& e) {
+        Glib::ustring safeFile = Linea::IO::sanitizeString(path.c_str());
         Glib::ustring error = Glib::ustring::compose(_("Could not export to filename <b>%1</b>.\n"), safeFile);
 
         exportError(desktop, error);
@@ -359,7 +359,7 @@ bool exportVector(Inkscape::Extension::Output* extension, SPDocument* copy_doc, 
         return false;
     }
 
-    desktop->messageStack()->flashF(Inkscape::INFORMATION_MESSAGE, _("Drawing exported to <b>%s</b>."),
+    desktop->messageStack()->flashF(Linea::INFORMATION_MESSAGE, _("Drawing exported to <b>%s</b>."),
                                     safeFile.c_str());
     return true;
 }
@@ -412,7 +412,7 @@ std::string prependDirectory(const std::string& name, const std::string& orig, S
         }
     }
     if (directory.empty() || directory == ".") {
-        directory = Inkscape::IO::Resource::homedir_path();
+        directory = Linea::IO::Resource::homedir_path();
     }
 
     return Glib::build_filename(directory, name);
@@ -429,15 +429,15 @@ std::string defaultFilename(SPDocument* doc, const std::string& filename_entry_t
     return filename;
 }
 
-void set_export_bg_color(SPObject* object, const Inkscape::Colors::Color& color) {
+void set_export_bg_color(SPObject* object, const Linea::Colors::Color& color) {
     if (object) {
         object->setAttribute("inkscape:export-bgcolor", color.toString());
     }
 }
 
-Inkscape::Colors::Color get_export_bg_color(SPObject* object, const Inkscape::Colors::Color& default_color) {
+Linea::Colors::Color get_export_bg_color(SPObject* object, const Linea::Colors::Color& default_color) {
     if (object) {
-        if (auto c = Inkscape::Colors::Color::parse(object->getAttribute("inkscape:export-bgcolor").data())) {
+        if (auto c = Linea::Colors::Color::parse(object->getAttribute("inkscape:export-bgcolor").data())) {
             return *c;
         }
     }
@@ -519,9 +519,9 @@ std::vector<std::string> exportSelection(SPDesktop* desktop, const std::vector<E
     }
 
     // page color from the named view; export-bgcolor attribute may override it
-    Inkscape::Colors::Color bgcolor(Inkscape::Colors::Space::Type::RGB, {0, 0, 0, 0});
+    Linea::Colors::Color bgcolor(Linea::Colors::Space::Type::RGB, {0, 0, 0, 0});
     if (auto nv = doc->getReprNamedView()) {
-        if (auto c = Inkscape::Colors::Color::parse(nv->attribute("pagecolor").data())) {
+        if (auto c = Linea::Colors::Color::parse(nv->attribute("pagecolor").data())) {
             bgcolor = *c;
         }
     }

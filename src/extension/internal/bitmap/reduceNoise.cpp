@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -26,7 +26,7 @@ void ReduceNoise::applyEffect(Magick::Image* image) {
         image->reduceNoise();
 }
 
-void ReduceNoise::refreshParameters(Inkscape::Extension::Effect* module) {
+void ReduceNoise::refreshParameters(Linea::Extension::Effect* module) {
     _order = module->get_param_int("order");
 }
 
@@ -34,7 +34,7 @@ void ReduceNoise::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void ReduceNoise::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Reduce Noise") "</name>\n"
             "<id>org.inkscape.effect.bitmap.reduceNoise</id>\n"
@@ -53,4 +53,4 @@ void ReduceNoise::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

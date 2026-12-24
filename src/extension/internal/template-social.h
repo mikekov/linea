@@ -15,13 +15,13 @@
 
 #include "extension/internal/template-base.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 class TemplateSocial : public TemplateBase {
 public:
     static void init();
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* EXTENSION_INTERNAL_TEMPLATE_SOCIAL_H */

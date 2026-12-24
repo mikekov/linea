@@ -35,7 +35,7 @@ class SPPattern;
 class SPGaussianBlur;
 class KnotHolder;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 class Effect;
 }
 
@@ -47,7 +47,7 @@ public:
     virtual ~KnotHolderEntity();
 
     void create(SPDesktop* desktop, SPItem* item, KnotHolder* parent,
-                Inkscape::CanvasItemCtrlType type = Inkscape::CANVAS_ITEM_CTRL_TYPE_DEFAULT,
+                Linea::CanvasItemCtrlType type = Linea::CANVAS_ITEM_CTRL_TYPE_DEFAULT,
                 const Glib::ustring& name = "unknown", const char* tip = "", uint32_t color = 0xffffff00);
 
     /* the get/set/click handlers are virtual functions; each handler class for a knot
@@ -66,7 +66,7 @@ public:
     // private:
     Geom::Point snap_knot_position(const Geom::Point& p, unsigned state);
     Geom::Point snap_knot_position_constrained(const Geom::Point& p,
-                                               const Inkscape::Snapper::SnapConstraint& constraint, unsigned state);
+                                               const Linea::Snapper::SnapConstraint& constraint, unsigned state);
 
     SPKnot* knot = nullptr;
     SPItem* item = nullptr;
@@ -78,8 +78,8 @@ private:
     sigc::scoped_connection _moved_connection;
     sigc::scoped_connection _click_connection;
     sigc::scoped_connection _ungrabbed_connection;
-    Inkscape::Modifiers::Modifier* mod_move_no_snapping =
-        Inkscape::Modifiers::Modifier::get(Inkscape::Modifiers::Type::MOVE_NO_SNAPPING);
+    Linea::Modifiers::Modifier* mod_move_no_snapping =
+        Linea::Modifiers::Modifier::get(Linea::Modifiers::Type::MOVE_NO_SNAPPING);
 };
 
 // LPEs
@@ -133,7 +133,7 @@ public:
 
 private:
     /// Extra visual element to show the pattern editing area
-    CanvasItemPtr<Inkscape::CanvasItemQuad> _quad;
+    CanvasItemPtr<Linea::CanvasItemQuad> _quad;
 };
 
 class PatternKnotHolderEntityAngle : public PatternKnotHolderEntity {
@@ -228,7 +228,7 @@ private:
     Geom::Point _pos() const;
 
     int _dir;
-    CanvasItemPtr<Inkscape::CanvasItemCurve> _line;
+    CanvasItemPtr<Linea::CanvasItemCurve> _line;
     sigc::scoped_connection _watch_filter;
     sigc::scoped_connection _watch_blur;
 };

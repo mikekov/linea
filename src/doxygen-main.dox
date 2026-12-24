@@ -19,7 +19,7 @@
  *
  * This namespace contains all code internal to %Inkscape.
  */
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Some STL-style algorithms.
@@ -141,7 +141,7 @@ namespace Util {}
  */
 namespace XML {}
 
-} // namespace Inkscape
+} // namespace Linea
 
 /** \mainpage Inkscape Source Code Documentation
  * While the standard doxygen documentation can be accessed through the links
@@ -195,7 +195,7 @@ namespace XML {}
  */
 
 /** \page ObjectTree Object Tree Classes and Files
- * Inkscape::ObjectHierarchy [\ref object-hierarchy.cpp, \ref object-hierarchy.h]
+ * Linea::ObjectHierarchy [\ref object-hierarchy.cpp, \ref object-hierarchy.h]
  * - SPObject [\ref sp-object.cpp, \ref sp-object.h, \ref shape-editor-knotholders.cpp, \ref sp-object-repr.cpp]
  *   - SPDefs [\ref sp-defs.cpp, \ref sp-defs.h]
  *   - SPFlowline [\ref sp-flowdiv.cpp, \ref sp-flowdiv.h]
@@ -249,7 +249,7 @@ namespace XML {}
 /** \page Tools Tools Related Classes and Files
  *
  * SelCue [\ref selcue.cpp, \ref selcue.h, \ref rubberband.cpp]
- * Inkscape::Selection [\ref selection.cpp, \ref selection.h, \ref selection-chemistry.cpp]
+ * Linea::Selection [\ref selection.cpp, \ref selection.h, \ref selection-chemistry.cpp]
  * SPSelTrans [\ref seltrans.cpp, \ref seltrans.h]
  *
  * \section Event Context Class Hierarchy
@@ -278,7 +278,7 @@ namespace XML {}
  */
 /** \page UI User Interface Classes and Files
  *
- * - Inkscape::UI::View::View [\ref ui/view/view.cpp, \ref ui/view/view.h]
+ * - Linea::UI::View::View [\ref ui/view/view.cpp, \ref ui/view/view.h]
  *   - SPDesktop [\ref desktop.cpp, \ref desktop-events.cpp, \ref desktop-handles.cpp, \ref desktop-style.cpp, \ref desktop.h, \ref desktop-events.h, \ref desktop-handles.h, \ref desktop-style.h]
  *   - SPSVGView [\ref svg-view.cpp, \ref svg-view.h]
  *
@@ -290,8 +290,8 @@ namespace XML {}
  * SPKnotHolder [\ref knotholder.cpp, \ref knotholder.h, \ref knot-holder-entity.h]
  *
  * [\ref layer-fns.cpp, \ref selection-describer.h]
- * Inkscape::MessageContext [\ref message-context.h]
- * Inkscape::MessageStack [\ref message-stack.h, \ref message.h]
+ * Linea::MessageContext [\ref message-context.h]
+ * Linea::MessageStack [\ref message-stack.h, \ref message.h]
  *
  * Snapper, GridSnapper, GuideSnapper [\ref snap.cpp, \ref snap.h]
  *
@@ -310,7 +310,7 @@ namespace XML {}
  * Media [\ref media.cpp, \ref media.h]
  * [\ref attributes.cpp, \ref attributes.h]
  *
- * - Inkscape::URIReference [\ref uri-references.cpp, \ref uri-references.h]
+ * - Linea::URIReference [\ref uri-references.cpp, \ref uri-references.h]
  *   - SPClipPathReference [\ref sp-clippath.h]
  *   - SPGradientReference [\ref sp-gradient-reference.h]
  *   - SPMarkerReference [\ref marker.h]
@@ -325,20 +325,20 @@ namespace XML {}
 /** \page OtherServices Classes and Files From Other Services
  * [\ref inkview.cpp, \ref slideshow.cpp]
  *
- * Inkscape::GC
+ * Linea::GC
  *
  * [\ref prefs-utils.cpp] [\ref print.cpp]
  *
- * - Inkscape::GZipBuffer [\ref streams-gzip.h]
- * - Inkscape::JarBuffer [\ref streams-jar.h]
- * - Inkscape::ZlibBuffer [\ref streams-zlib.h]
- * - Inkscape::URIHandle [\ref streams-handles.h]
- *   - Inkscape::FileHandle
+ * - Linea::GZipBuffer [\ref streams-gzip.h]
+ * - Linea::JarBuffer [\ref streams-jar.h]
+ * - Linea::ZlibBuffer [\ref streams-zlib.h]
+ * - Linea::URIHandle [\ref streams-handles.h]
+ *   - Linea::FileHandle
  * [\ref dir-util.cpp] [\ref file.cpp]
- * Inkscape::URI [\ref uri.h, \ref extract-uri.cpp, \ref uri-references.cpp]
- * Inkscape::BadURIException [\ref bad-uri-exception.h]
+ * Linea::URI [\ref uri.h, \ref extract-uri.cpp, \ref uri-references.cpp]
+ * Linea::BadURIException [\ref bad-uri-exception.h]
  *
- * Inkscape::Whiteboard::UndoStackObserver [\ref undo-stack-observer.cpp, \ref composite-undo-stack-observer.cpp]
+ * Linea::Whiteboard::UndoStackObserver [\ref undo-stack-observer.cpp, \ref composite-undo-stack-observer.cpp]
  * [\ref document-undo.cpp]
  *
  * {\ref dialogs/} [\ref decimal-round.h] [\ref enums.h]

@@ -12,15 +12,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_TESTING_MOCKS_XML_DOCUMENT_H
-#define INKSCAPE_TESTING_MOCKS_XML_DOCUMENT_H
+#ifndef LINEA_TESTING_MOCKS_XML_DOCUMENT_H
+#define LINEA_TESTING_MOCKS_XML_DOCUMENT_H
 
 #include <gmock/gmock.h>
 
 #include "testfiles/src/mocks/xml-node-mock.h"
 #include "xml/document.h"
 
-namespace Inkscape::XML::Mock {
+namespace Linea::XML::Mock {
 
 struct Document
     : Mock::Node
@@ -97,5 +97,5 @@ struct Document
     MOCK_CONST_METHOD1(duplicate, XML::Document *(XML::Document *));
     MOCK_METHOD0(logger, NodeObserver *());
 };
-} // namespace Inkscape::XML::Mock
-#endif // INKSCAPE_TESTING_MOCKS_XML_DOCUMENT_H
+} // namespace Linea::XML::Mock
+#endif // LINEA_TESTING_MOCKS_XML_DOCUMENT_H

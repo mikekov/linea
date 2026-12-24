@@ -34,9 +34,9 @@
 #include "ui/widget/canvas.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 enum PickMode { PICK_VISIBLE, PICK_ACTUAL };
 
@@ -128,7 +128,7 @@ bool DropperTool::root_handler(const CanvasEvent& event) {
         auto selection = _desktop->getSelection();
         g_assert(selection);
 
-        std::optional<Inkscape::Colors::Color> apply_color;
+        std::optional<Linea::Colors::Color> apply_color;
         for (const auto& obj : selection->objects()) {
             if (obj->style) {
                 if (!stroke && obj->style->fill.set) {
@@ -358,7 +358,7 @@ bool DropperTool::root_handler(const CanvasEvent& event) {
                                     "color under mouse to clipboard"),
                                   mod_dropper_stroke->get_label().c_str(), mod_dropper_invert->get_label().c_str());
 
-        defaultMessageContext()->setF(Inkscape::NORMAL_MESSAGE, "<b>%s%s</b>%s. %s", color->toString(false).c_str(),
+        defaultMessageContext()->setF(Linea::NORMAL_MESSAGE, "<b>%s%s</b>%s. %s", color->toString(false).c_str(),
                                       pick == PICK_VISIBLE ? "" : alphastr, where, message);
 
         g_free(where);
@@ -382,4 +382,4 @@ bool DropperTool::root_handler(const CanvasEvent& event) {
     return ret;
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

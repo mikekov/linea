@@ -52,7 +52,7 @@ SPTSpan::SPTSpan()
 
 SPTSpan::~SPTSpan() = default;
 
-void SPTSpan::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPTSpan::build(SPDocument* doc, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::X);
     this->readAttr(SPAttr::Y);
     this->readAttr(SPAttr::DX);
@@ -95,7 +95,7 @@ void SPTSpan::set(SPAttr key, const gchar* value) {
                     Glib::RefPtr<Glib::Regex> regex = Glib::Regex::create("visibility\\s*:\\s*hidden;*");
                     Glib::ustring stripped =
                         regex->replace_literal(style, 0, "", static_cast<Glib::Regex::MatchFlags>(0));
-                    Inkscape::XML::Node* repr = getRepr();
+                    Linea::XML::Node* repr = getRepr();
                     repr->setAttributeOrRemoveIfEmpty("style", stripped);
                 }
                 // Fall through
@@ -168,7 +168,7 @@ Geom::OptRect SPTSpan::bbox(const Geom::Affine& transform, SPItem::BBoxType type
                         sp_text_get_length_upto(this, nullptr) - 1);
 }
 
-Inkscape::XML::Node* SPTSpan::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPTSpan::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:tspan");
     }
@@ -176,10 +176,10 @@ Inkscape::XML::Node* SPTSpan::write(Inkscape::XML::Document* xml_doc, Inkscape::
     this->attributes.writeTo(repr);
 
     if (flags & SP_OBJECT_WRITE_BUILD) {
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         for (auto& child : children) {
-            Inkscape::XML::Node* c_repr = nullptr;
+            Linea::XML::Node* c_repr = nullptr;
 
             if (is<SPTSpan>(&child) || is<SPTRef>(&child)) {
                 c_repr = child.updateRepr(xml_doc, nullptr, flags);
@@ -196,7 +196,7 @@ Inkscape::XML::Node* SPTSpan::write(Inkscape::XML::Document* xml_doc, Inkscape::
 
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild((*i), nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {
@@ -244,7 +244,7 @@ SPTextPath::~SPTextPath() {
     delete this->sourcePath;
 }
 
-void SPTextPath::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPTextPath::build(SPDocument* doc, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::X);
     this->readAttr(SPAttr::Y);
     this->readAttr(SPAttr::DX);
@@ -307,8 +307,8 @@ void SPTextPath::set(SPAttr key, const gchar* value) {
 }
 
 void SPTextPath::setStartOffset(double offset) {
-    const auto precision = Inkscape::Util::get_default_numeric_precision();
-    auto val = Inkscape::ustring::format_classic(std::fixed, std::setprecision(precision), offset, "%");
+    const auto precision = Linea::Util::get_default_numeric_precision();
+    auto val = Linea::ustring::format_classic(std::fixed, std::setprecision(precision), offset, "%");
     setAttribute("startOffset", val);
 }
 
@@ -391,7 +391,7 @@ void SPTextPath::modified(unsigned int flags) {
     }
 }
 
-Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPTextPath::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:textPath");
     }
@@ -404,7 +404,7 @@ Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document* xml_doc, Inkscap
 
     if (this->startOffset._set) {
         if (this->startOffset.unit == SVGLength::PERCENT) {
-            Inkscape::SVGOStringStream os;
+            Linea::SVGOStringStream os;
             os << (this->startOffset.computed * 100.0) << "%";
             this->setAttribute("startOffset", os.str());
         } else {
@@ -415,14 +415,14 @@ Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document* xml_doc, Inkscap
     }
 
     if (this->sourcePath->sourceHref) {
-        Inkscape::setHrefAttribute(*repr, this->sourcePath->sourceHref);
+        Linea::setHrefAttribute(*repr, this->sourcePath->sourceHref);
     }
 
     if (flags & SP_OBJECT_WRITE_BUILD) {
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
 
         for (auto& child : children) {
-            Inkscape::XML::Node* c_repr = nullptr;
+            Linea::XML::Node* c_repr = nullptr;
 
             if (is<SPTSpan>(&child) || is<SPTRef>(&child)) {
                 c_repr = child.updateRepr(xml_doc, nullptr, flags);
@@ -439,7 +439,7 @@ Inkscape::XML::Node* SPTextPath::write(Inkscape::XML::Document* xml_doc, Inkscap
 
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {
@@ -469,7 +469,7 @@ void sp_textpath_to_text(SPObject* tp) {
     SPObject* text = tp->parent;
 
     // make a list of textpath children
-    std::vector<Inkscape::XML::Node*> tp_reprs;
+    std::vector<Linea::XML::Node*> tp_reprs;
 
     for (auto& o : tp->children) {
         tp_reprs.push_back(o.getRepr());
@@ -477,7 +477,7 @@ void sp_textpath_to_text(SPObject* tp) {
 
     for (auto i = tp_reprs.rbegin(); i != tp_reprs.rend(); ++i) {
         // make a copy of each textpath child
-        Inkscape::XML::Node* copy = (*i)->duplicate(text->getRepr()->document());
+        Linea::XML::Node* copy = (*i)->duplicate(text->getRepr()->document());
         // remove the old repr from under textpath
         tp->getRepr()->removeChild(*i);
         // put its copy under text

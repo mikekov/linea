@@ -9,7 +9,7 @@
 #include "ctrl-handle-manager.h"
 #include "ui/widget/canvas.h"
 
-namespace Inkscape {
+namespace Linea {
 
 CanvasItemContext::CanvasItemContext(UI::Widget::Canvas* canvas)
     : _canvas(canvas)
@@ -44,4 +44,4 @@ CanvasItemContext::~CanvasItemContext() {
     drain_obsolete();
 }
 
-} // namespace Inkscape
+} // namespace Linea

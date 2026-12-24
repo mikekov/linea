@@ -21,11 +21,11 @@
 #include "libnrtype/style-attachments.h"
 #include "sp-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class DrawingGroup;
 
-} // namespace Inkscape
+} // namespace Linea
 
 class SPFlowtext final : public SPItem {
 public:
@@ -38,7 +38,7 @@ public:
 
     /** Converts the flowroot in into a \<text\> tree, keeping all the formatting and positioning,
     but losing the automatic wrapping ability. */
-    Inkscape::XML::Node* getAsText();
+    Linea::XML::Node* getAsText();
 
     // TODO check if these should return SPRect instead of SPItem
 
@@ -51,11 +51,11 @@ public:
     bool has_internal_frame() const;
 
     // semiprivate:  (need to be accessed by the C-style functions still)
-    Inkscape::Text::Layout layout;
-    std::unordered_map<unsigned, Inkscape::Text::StyleAttachments> view_style_attachments;
+    Linea::Text::Layout layout;
+    std::unordered_map<unsigned, Linea::Text::StyleAttachments> view_style_attachments;
 
     /** discards the drawing objects representing this text. */
-    void _clearFlow(Inkscape::DrawingGroup* in_arena);
+    void _clearFlow(Linea::DrawingGroup* in_arena);
 
     double par_indent;
 
@@ -77,11 +77,11 @@ private:
     std::unique_ptr<Shape> _buildExclusionShape() const;
 
 public:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
 
     void set(SPAttr key, const char* value) override;
     ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
@@ -91,17 +91,17 @@ public:
     void modified(unsigned int flags) override;
     void fix_overflow_flowregion(bool inverse);
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 
     Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const override;
     void print(SPPrintContext* ctx) override;
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
     void hide(unsigned int key) override;
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
 };
 
 SPItem* create_flowtext_with_internal_frame(SPGroup* parent, SPCSSAttr* css, Geom::Rect rect_doc);

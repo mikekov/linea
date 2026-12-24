@@ -9,12 +9,12 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_TRACE_QUANTIZE_H
-#define INKSCAPE_TRACE_QUANTIZE_H
+#ifndef LINEA_TRACE_QUANTIZE_H
+#define LINEA_TRACE_QUANTIZE_H
 
 #include "imagemap.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 /**
@@ -23,6 +23,6 @@ namespace Trace {
 IndexedMap rgbMapQuantize(const RgbMap& rgbmap, int nrColors);
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TRACE_QUANTIZE_H
+#endif // LINEA_TRACE_QUANTIZE_H

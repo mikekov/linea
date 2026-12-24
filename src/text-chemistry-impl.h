@@ -20,11 +20,11 @@
 
 Glib::ustring text_relink_shapes_str(const gchar* prop, const std::map<Glib::ustring, Glib::ustring>& old_to_new);
 
-inline Inkscape::XML::Node* text_obj_or_node_to_node(SPObject* obj) {
+inline Linea::XML::Node* text_obj_or_node_to_node(SPObject* obj) {
     return obj->getRepr();
 }
 
-inline Inkscape::XML::Node* text_obj_or_node_to_node(Inkscape::XML::Node* node) {
+inline Linea::XML::Node* text_obj_or_node_to_node(Linea::XML::Node* node) {
     return node;
 }
 
@@ -47,7 +47,7 @@ text_refs_t text_categorize_refs(SPDocument* doc, InIter begin, InIter end, text
     // Visit all shape references, detect the refs, and put internal and
     // external ids in int_ext.
     for (auto it = begin; it != end; ++it) {
-        sp_repr_visit_descendants(text_obj_or_node_to_node(*it), [doc, &idVisitor](Inkscape::XML::Node* crnt) {
+        sp_repr_visit_descendants(text_obj_or_node_to_node(*it), [doc, &idVisitor](Linea::XML::Node* crnt) {
             if (!(crnt->name() && strcmp("svg:text", crnt->name()) == 0)) {
                 return true;
             }
@@ -74,7 +74,7 @@ text_refs_t text_categorize_refs(SPDocument* doc, InIter begin, InIter end, text
     // Visit all root elements, recursively and see which ones are in int_ext,
     // therefore discovering the internal ids.
     for (auto it = begin; it != end; ++it) {
-        sp_repr_visit_descendants(text_obj_or_node_to_node(*it), [which, &res, &int_ext](Inkscape::XML::Node* crnt) {
+        sp_repr_visit_descendants(text_obj_or_node_to_node(*it), [which, &res, &int_ext](Linea::XML::Node* crnt) {
             auto id = crnt->attribute("id").data();
             auto find_iter = id ? int_ext.find(id) : int_ext.end();
             if (find_iter != int_ext.end()) {
@@ -112,7 +112,7 @@ void text_relink_refs(const text_refs_t& refs, InIterOrig origBegin, InIterOrig 
     std::map<Glib::ustring, Glib::ustring> old_to_new;
     for (auto itOrig = origBegin, itCopy = copyBegin; itOrig != origEnd; ++itOrig, ++itCopy) {
         sp_repr_visit_descendants(text_obj_or_node_to_node(*itOrig), text_obj_or_node_to_node(*itCopy),
-                                  [&all_refs, &old_to_new](Inkscape::XML::Node* a, Inkscape::XML::Node* b) {
+                                  [&all_refs, &old_to_new](Linea::XML::Node* a, Linea::XML::Node* b) {
                                       if (a->attribute("id") && all_refs.find(a->attribute("id").data()) != all_refs.end()) {
                                           old_to_new[a->attribute("id").data()] = b->attribute("id").data();
                                           return false;
@@ -127,7 +127,7 @@ void text_relink_refs(const text_refs_t& refs, InIterOrig origBegin, InIterOrig 
     }
     // relink references
     for (auto itOrig = origBegin, itCopy = copyBegin; itOrig != origEnd; ++itOrig, ++itCopy) {
-        sp_repr_visit_descendants(text_obj_or_node_to_node(*itCopy), [&old_to_new](Inkscape::XML::Node* crnt) {
+        sp_repr_visit_descendants(text_obj_or_node_to_node(*itCopy), [&old_to_new](Linea::XML::Node* crnt) {
             if (strcmp("svg:text", crnt->name()) == 0) {
                 SPCSSAttr* css = sp_repr_css_attr(crnt, "style");
                 for (auto&& prop : {"shape-inside", "shape-subtract"}) {

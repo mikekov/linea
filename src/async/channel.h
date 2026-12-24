@@ -2,8 +2,8 @@
 /** \file Channel
  * Thread-safe communication channel for asyncs.
  */
-#ifndef INKSCAPE_ASYNC_CHANNEL_H
-#define INKSCAPE_ASYNC_CHANNEL_H
+#ifndef LINEA_ASYNC_CHANNEL_H
+#define LINEA_ASYNC_CHANNEL_H
 
 #include <memory>
 #include <mutex>
@@ -12,7 +12,7 @@
 #include "async/qt-dispatcher.h"
 #include "util/funclog.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 namespace Channel {
 namespace detail {
@@ -176,6 +176,6 @@ inline std::pair<Source, Dest> create() {
 
 } // namespace Channel
 } // namespace Async
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_ASYNC_CHANNEL_H
+#endif // LINEA_ASYNC_CHANNEL_H

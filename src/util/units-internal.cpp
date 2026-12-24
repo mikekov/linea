@@ -10,11 +10,11 @@
 #include "io/resource.h"
 #include "util/units.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 std::string UnitTable::getUnitsFilename() {
-    using namespace Inkscape::IO::Resource;
+    using namespace Linea::IO::Resource;
     return get_filename(UIS, "units.xml", false, true);
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

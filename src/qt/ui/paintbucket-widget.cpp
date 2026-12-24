@@ -16,7 +16,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
+using Linea::Preferences;
 
 PaintbucketWidget::PaintbucketWidget(QWidget* parent)
     : QWidget(parent)
@@ -25,7 +25,7 @@ PaintbucketWidget::PaintbucketWidget(QWidget* parent)
     setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
 
     _ui->channelCombo->setHeaderType(IconComboBox::LabelOnly);
-    const auto& channels = Inkscape::UI::Tools::FloodTool::channel_list;
+    const auto& channels = Linea::UI::Tools::FloodTool::channel_list;
     for (int i = 0; i < static_cast<int>(channels.size()); ++i) {
         _ui->channelCombo->addRow({}, QString::fromUtf8(_(channels[i])), i);
     }
@@ -45,10 +45,10 @@ PaintbucketWidget::PaintbucketWidget(QWidget* parent)
     configure(_ui->thresholdSpin, "/tools/paintbucket/threshold", 5, 0, 100, 0, 1);
     configure(_ui->offsetSpin, "/tools/paintbucket/offset", 0, -10000, 10000, 2, 0.1);
 
-    _tracker = std::make_unique<UnitTracker>(Inkscape::Util::UNIT_TYPE_LINEAR, this);
+    _tracker = std::make_unique<UnitTracker>(Linea::Util::UNIT_TYPE_LINEAR, this);
     _tracker->addSpinBox(_ui->offsetSpin);
     _tracker->attachPopup(_ui->unitsButton);
-    auto updateUnitUi = [this](const Inkscape::Util::Unit* unit) {
+    auto updateUnitUi = [this](const Linea::Util::Unit* unit) {
         if (!unit) return;
         const auto abbr = QString::fromStdString(unit->abbr.raw());
         _ui->offsetSpin->setSuffix(QString(" %1").arg(abbr));
@@ -64,7 +64,7 @@ PaintbucketWidget::PaintbucketWidget(QWidget* parent)
     updateUnitUi(_tracker->getActiveUnit());
 
     _ui->autoGapCombo->setHeaderType(IconComboBox::LabelOnly);
-    const auto& gaps = Inkscape::UI::Tools::FloodTool::gap_list;
+    const auto& gaps = Linea::UI::Tools::FloodTool::gap_list;
     for (int i = 0; i < static_cast<int>(gaps.size()); ++i) {
         _ui->autoGapCombo->addRow({}, QString::fromUtf8(g_dpgettext2(nullptr, "Flood autogap", gaps[i])), i);
     }
@@ -83,7 +83,7 @@ void PaintbucketWidget::setDesktop(SPDesktop* desktop) {
 }
 
 void PaintbucketWidget::resetDefaults() {
-    _ui->channelCombo->setActiveById(Inkscape::UI::Tools::FLOOD_CHANNELS_RGB);
+    _ui->channelCombo->setActiveById(Linea::UI::Tools::FLOOD_CHANNELS_RGB);
     _ui->thresholdSpin->setValue(15);
     _ui->offsetSpin->setValue(0);
     _tracker->setActiveUnitByAbbr("px");

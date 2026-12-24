@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_SLICE_H
-#define INKSCAPE_LPE_SLICE_H
+#ifndef LINEA_LPE_SLICE_H
+#define LINEA_LPE_SLICE_H
 
 /** \file
  * LPE <mirror_symmetry> implementation: mirrors a path with respect to a given line.
@@ -26,7 +26,7 @@
 #include "live_effects/parameter/point.h"
 #include "live_effects/parameter/satellitearray.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPESlice
@@ -51,7 +51,7 @@ public:
     bool haschildslice(SPItem* item);
     std::vector<std::pair<Geom::Line, size_t>> getSplitLines();
     void cloneD(SPObject* orig, SPObject* dest, bool is_original);
-    Inkscape::XML::Node* createPathBase(SPObject* elemref);
+    Linea::XML::Node* createPathBase(SPObject* elemref);
     Geom::PathVector cutter(const Geom::PathVector& path_in);
     void originalDtoD(const SPShape* shape, Geom::PathVector* curve);
     void originalDtoD(SPItem* item);
@@ -82,6 +82,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

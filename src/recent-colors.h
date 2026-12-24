@@ -20,7 +20,7 @@
 
 class SPDocument;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
 
@@ -44,7 +44,7 @@ public:
     // Record an applied color/swatch. undo_key is the key passed to
     // DocumentUndo::maybeDone for this change; nullptr marks a discrete
     // (non-coalescing) action which always pushes a new entry.
-    void noteColor(const Inkscape::Colors::Color& color, const char* undo_key);
+    void noteColor(const Linea::Colors::Color& color, const char* undo_key);
     void noteSwatch(const Swatch& swatch, const char* undo_key);
 
     // Follow a swatch rename so stored references keep resolving.
@@ -57,14 +57,14 @@ public:
 
     // Finalize the head, drop swatches that no longer resolve, and write
     // the list to (or remove it from) the given namedview repr.
-    void save(Inkscape::XML::Node& namedview);
+    void save(Linea::XML::Node& namedview);
 
     // Emitted whenever the list changes (note/rename).
     sigc::signal<void()>& signal_changed() { return _signal_changed; }
 
 private:
     // A flat color (opaque) or a swatch's custom property name (with "--").
-    using Entry = std::variant<Inkscape::Colors::Color, std::string>;
+    using Entry = std::variant<Linea::Colors::Color, std::string>;
 
     // Stable identity of an entry, doubling as its serialization: the
     // color's opaque string form, or the swatch's var() reference.

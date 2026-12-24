@@ -33,17 +33,17 @@
     @param opaque   Set items opacity to 1 (used by Cairo renderer for filtered objects rendered as bitmaps).
     @return The created GdkPixbuf structure or nullptr if rendering failed.
 */
-Inkscape::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::Rect& area, double dpi,
+Linea::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::Rect& area, double dpi,
                                               std::vector<const SPItem*> items, bool opaque,
                                               const uint32_t* checkerboard_color, double device_scale,
-                                              std::optional<Inkscape::Antialiasing> antialias) {
+                                              std::optional<Linea::Antialiasing> antialias) {
     // Geometry
     if (area.hasZeroArea()) {
         return nullptr;
     }
 
     Geom::Point origin = area.min();
-    double scale_factor = Inkscape::Util::Quantity::convert(dpi, "px", "in");
+    double scale_factor = Linea::Util::Quantity::convert(dpi, "px", "in");
     Geom::Affine affine = Geom::Translate(-origin) * Geom::Scale(scale_factor, scale_factor);
 
     int width = std::ceil(scale_factor * area.width());
@@ -54,7 +54,7 @@ Inkscape::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::
     unsigned dkey = SPItem::display_key_new(1);
 
     // Drawing
-    Inkscape::Drawing drawing; // New drawing for offscreen rendering.
+    Linea::Drawing drawing; // New drawing for offscreen rendering.
     drawing.setRoot(document->getRoot()->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY));
     auto invoke_hide_guard = scope_exit([&] { document->getRoot()->invoke_hide(dkey); });
     drawing.root()->setTransform(affine);
@@ -89,7 +89,7 @@ Inkscape::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::
         return nullptr;
     }
 
-    Inkscape::DrawingContext dc(surface, Geom::Point(0, 0));
+    Linea::DrawingContext dc(surface, Geom::Point(0, 0));
 
     if (checkerboard_color) {
         auto pattern = ink_cairo_pattern_create_checkerboard(*checkerboard_color);
@@ -102,11 +102,11 @@ Inkscape::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::
     }
 
     // render items
-    drawing.render(dc, final_area, Inkscape::DrawingItem::RENDER_BYPASS_CACHE);
+    drawing.render(dc, final_area, Linea::DrawingItem::RENDER_BYPASS_CACHE);
 
     if (device_scale != 1.0) {
         cairo_surface_set_device_scale(surface, device_scale, device_scale);
     }
 
-    return new Inkscape::Pixbuf(surface);
+    return new Linea::Pixbuf(surface);
 }

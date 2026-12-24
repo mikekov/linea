@@ -26,14 +26,14 @@ namespace {
 
 // construct font name from Pango face and family;
 // return font name as it is recorded in the font itself, as far as Pango allows it
-QString get_full_name(const Inkscape::FontInfo& font_info) {
-    return QString::fromUtf8(Inkscape::get_full_font_name(font_info.ff, font_info.face).raw());
+QString get_full_name(const Linea::FontInfo& font_info) {
+    return QString::fromUtf8(Linea::get_full_font_name(font_info.ff, font_info.face).raw());
 }
 
 // compare fontspecs ignoring their variable-font variations suffix
 bool same_font(const QString& lhs, const QString& rhs) {
-    return Inkscape::get_fontspec_without_variants(Glib::ustring(lhs.toUtf8().constData())) ==
-           Inkscape::get_fontspec_without_variants(Glib::ustring(rhs.toUtf8().constData()));
+    return Linea::get_fontspec_without_variants(Glib::ustring(lhs.toUtf8().constData())) ==
+           Linea::get_fontspec_without_variants(Glib::ustring(rhs.toUtf8().constData()));
 }
 
 } // namespace
@@ -72,7 +72,7 @@ FontList::FontList(QWidget* parent)
     });
 
     setGetSubitemCountFunc([this](int index) {
-        if (_order == Inkscape::FontOrder::ByFamily) {
+        if (_order == Linea::FontOrder::ByFamily) {
             int count = size_t(index) < _fontFamilies.size() ? _fontFamilies[index].size() : 0;
             // don't expand single-font families
             return count > 1 ? count : 0;
@@ -92,8 +92,8 @@ FontList::FontList(QWidget* parent)
 
 FontList::~FontList() = default;
 
-const Inkscape::FontInfo* FontList::getFontInfo(const ItemIndex& index) const {
-    if (_order != Inkscape::FontOrder::ByFamily) {
+const Linea::FontInfo* FontList::getFontInfo(const ItemIndex& index) const {
+    if (_order != Linea::FontOrder::ByFamily) {
         if (size_t(index.itemIndex) >= _displayFonts.size()) return nullptr;
 
         return &_displayFonts[index.itemIndex];
@@ -101,7 +101,7 @@ const Inkscape::FontInfo* FontList::getFontInfo(const ItemIndex& index) const {
         if (size_t(index.itemIndex) >= _fontFamilies.size()) return nullptr;
 
         const auto& family = _fontFamilies[index.itemIndex];
-        auto idx = Inkscape::get_family_font_index(family);
+        auto idx = Linea::get_family_font_index(family);
         return &family[idx];
     } else {
         if (size_t(index.parentIndex) >= _fontFamilies.size()) return nullptr;
@@ -115,7 +115,7 @@ const Inkscape::FontInfo* FontList::getFontInfo(const ItemIndex& index) const {
     return nullptr;
 }
 
-void FontList::setFontOrder(Inkscape::FontOrder order) {
+void FontList::setFontOrder(Linea::FontOrder order) {
     if (_order != order) {
         _order = order;
         // text filtering is order-dependent (family vs full font names)
@@ -123,7 +123,7 @@ void FontList::setFontOrder(Inkscape::FontOrder order) {
     }
 }
 
-Inkscape::FontOrder FontList::fontOrder() const {
+Linea::FontOrder FontList::fontOrder() const {
     return _order;
 }
 
@@ -161,7 +161,7 @@ bool FontList::showFontName() const {
     return _showFontName;
 }
 
-void FontList::setFonts(const std::vector<std::vector<Inkscape::FontInfo>>& fontFamilies) {
+void FontList::setFonts(const std::vector<std::vector<Linea::FontInfo>>& fontFamilies) {
     _sourceFamilies = fontFamilies;
     tagFontFaces();
     rebuildFontList();
@@ -182,7 +182,7 @@ void FontList::setCurrentFont(const QString& fontspec) {
         return;
     }
 
-    if (_order == Inkscape::FontOrder::ByFamily) {
+    if (_order == Linea::FontOrder::ByFamily) {
         int familyIndex = findFamilyIndex(fontspec);
         if (familyIndex < 0) return;
 
@@ -214,8 +214,8 @@ void FontList::refresh() {
 
 void FontList::loadFonts() {
     _fontConnection =
-        Inkscape::FontDiscovery::get().connect_to_fonts([this](const Inkscape::FontDiscovery::MessageType& msg) {
-            if (auto result = Inkscape::Async::Msg::get_result(msg)) {
+        Linea::FontDiscovery::get().connect_to_fonts([this](const Linea::FontDiscovery::MessageType& msg) {
+            if (auto result = Linea::Async::Msg::get_result(msg)) {
                 _sourceFamilies.clear();
                 for (auto& family : **result) {
                     if (!family.empty()) {
@@ -233,12 +233,12 @@ void FontList::updateDisplayFonts() {
     _displayFontspecs.clear();
     // TODO
 
-    if (_order == Inkscape::FontOrder::ByFamily) {
+    if (_order == Linea::FontOrder::ByFamily) {
         setExpanderEnabled(true);
         setItemCount(_fontFamilies.size());
     } else {
         _displayFonts = _allFonts;
-        Inkscape::sort_fonts(_displayFonts, _order, true);
+        Linea::sort_fonts(_displayFonts, _order, true);
         // _displayItems.resize(_displayFonts.size(), {-1, -1});
         setExpanderEnabled(false);
         setItemCount(_displayFonts.size());
@@ -246,7 +246,7 @@ void FontList::updateDisplayFonts() {
 
     // _displayFontspecs.reserve(_displayFonts.size());
     // for (auto& info : _displayFonts) {
-    //     auto spec = Inkscape::get_inkscape_fontspec(info.ff, info.face, info.variations);
+    //     auto spec = Linea::get_inkscape_fontspec(info.ff, info.face, info.variations);
     //     _displayFontspecs.push_back(QString::fromUtf8(spec.raw()));
     // }
 
@@ -264,7 +264,7 @@ void FontList::updateDisplayFonts() {
 int FontList::findFamilyIndex(const QString& fontspec) const {
     for (int i = 0; i < static_cast<int>(_fontFamilies.size()); ++i) {
         for (auto& info : _fontFamilies[i]) {
-            auto spec = Inkscape::get_inkscape_fontspec(info.ff, info.face, info.variations);
+            auto spec = Linea::get_inkscape_fontspec(info.ff, info.face, info.variations);
             if (same_font(QString::fromUtf8(spec.raw()), fontspec)) {
                 return i;
             }
@@ -292,8 +292,8 @@ int FontList::findStyleRow(const QString& fontspec) const {
     return -1;
 }
 
-QString FontList::fontspecOf(const Inkscape::FontInfo& info) const {
-    return QString::fromUtf8(Inkscape::get_inkscape_fontspec(info.ff, info.face, info.variations).raw());
+QString FontList::fontspecOf(const Linea::FontInfo& info) const {
+    return QString::fromUtf8(Linea::get_inkscape_fontspec(info.ff, info.face, info.variations).raw());
 }
 
 void FontList::onItemSelected(const ItemIndex& index) {
@@ -312,12 +312,12 @@ void FontList::drawRow(QPainter* painter, const ItemIndex& row, const QRect& rec
     auto info = getFontInfo(row);
     if (!info) return;
 
-    if (_order != Inkscape::FontOrder::ByFamily) {
+    if (_order != Linea::FontOrder::ByFamily) {
         auto indented = rect.adjusted(10, 0, 0, 0);
         drawFontRow(painter, *info, DrawFullName, 0, indented, selected);
     } else if (row.isTopLevel()) {
         const auto& family = _fontFamilies[row.itemIndex];
-        auto familyFont = Inkscape::get_family_font(family);
+        auto familyFont = Linea::get_family_font(family);
         auto count = static_cast<int>(family.size());
         drawFontRow(painter, familyFont, DrawFamily, count > 1 ? count : 0, rect, selected);
     } else {
@@ -367,7 +367,7 @@ void FontList::drawSample(QPainter* painter, const QFont& font, const QFontMetri
     }
 }
 
-void FontList::drawFontRow(QPainter* painter, const Inkscape::FontInfo& info, DrawMode mode, int count,
+void FontList::drawFontRow(QPainter* painter, const Linea::FontInfo& info, DrawMode mode, int count,
                            const QRect& rect, bool selected) {
     auto familyName = QString::fromUtf8(info.ff->get_name().raw());
     auto styleName = info.face ? QString::fromUtf8(info.face->get_name().raw()) : QString();
@@ -435,14 +435,14 @@ void FontList::rebuildFontList() {
     _allFonts.clear();
 
     for (auto& family : _sourceFamilies) {
-        std::vector<Inkscape::FontInfo> faces;
+        std::vector<Linea::FontInfo> faces;
         for (auto& info : family) {
             if (_faceFilter && !_faceFilter(info)) {
                 continue;
             }
             // in flat mode the text filter applies to each font's full name;
             // family grouping checks the representative font instead (see below)
-            if (_order != Inkscape::FontOrder::ByFamily && !_textFilter.isEmpty() &&
+            if (_order != Linea::FontOrder::ByFamily && !_textFilter.isEmpty() &&
                 !get_full_name(info).contains(_textFilter, Qt::CaseInsensitive)) {
                 continue;
             }
@@ -450,8 +450,8 @@ void FontList::rebuildFontList() {
         }
         if (faces.empty()) continue;
 
-        if (_order == Inkscape::FontOrder::ByFamily && !_textFilter.isEmpty()) {
-            int rep = Inkscape::get_family_font_index(faces);
+        if (_order == Linea::FontOrder::ByFamily && !_textFilter.isEmpty()) {
+            int rep = Linea::get_family_font_index(faces);
             if (rep < 0 || !get_full_name(faces[rep]).contains(_textFilter, Qt::CaseInsensitive)) {
                 continue;
             }
@@ -461,13 +461,13 @@ void FontList::rebuildFontList() {
         _fontFamilies.push_back(std::move(faces));
     }
 
-    Inkscape::sort_font_families(_fontFamilies, true);
+    Linea::sort_font_families(_fontFamilies, true);
     updateDisplayFonts();
     Q_EMIT fontCountChanged(fontCount(), totalFontCount());
 }
 
 void FontList::tagFontFaces() {
-    auto& tags = Inkscape::FontTags::get();
+    auto& tags = Linea::FontTags::get();
     for (auto& family : _sourceFamilies) {
         for (auto& font : family) {
             auto kind = font.family_kind >> 8;
@@ -515,11 +515,11 @@ void FontList::navigateToMatchingFont(const QString& text) {
     int parent = -1;
     int style = -1;
 
-    if (_order == Inkscape::FontOrder::ByFamily) {
+    if (_order == Linea::FontOrder::ByFamily) {
         // find the first font that starts with the given text
         for (int i = 0; i < _fontFamilies.size(); ++i) {
             const auto& family = _fontFamilies[i];
-            int idx = Inkscape::get_family_font_index(family);
+            int idx = Linea::get_family_font_index(family);
             if (idx < 0) continue;
 
             if (get_full_name(family[idx]).startsWith(text, Qt::CaseInsensitive)) {

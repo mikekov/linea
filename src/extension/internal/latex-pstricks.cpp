@@ -30,7 +30,7 @@
 #include "style.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -43,12 +43,12 @@ PrintLatex::~PrintLatex() {
     if (_stream) fclose(_stream);
 }
 
-unsigned int PrintLatex::setup(Inkscape::Extension::Print* /*mod*/) {
+unsigned int PrintLatex::setup(Linea::Extension::Print* /*mod*/) {
     return TRUE;
 }
 
-unsigned int PrintLatex::begin(Inkscape::Extension::Print* mod, SPDocument* doc) {
-    Inkscape::SVGOStringStream os;
+unsigned int PrintLatex::begin(Linea::Extension::Print* mod, SPDocument* doc) {
+    Linea::SVGOStringStream os;
     int res;
     FILE* osf = nullptr;
     const gchar* fn = nullptr;
@@ -69,8 +69,8 @@ unsigned int PrintLatex::begin(Inkscape::Extension::Print* mod, SPDocument* doc)
     if (fn != nullptr) {
         while (isspace(*fn))
             fn += 1;
-        Inkscape::IO::dump_fopen_call(fn, "K");
-        osf = Inkscape::IO::fopen_utf8name(fn, "w+");
+        Linea::IO::dump_fopen_call(fn, "K");
+        osf = Linea::IO::fopen_utf8name(fn, "w+");
         if (!osf) {
             fprintf(stderr, "inkscape: fopen(%s): %s\n", fn, strerror(errno));
             g_free(local_fn);
@@ -116,7 +116,7 @@ unsigned int PrintLatex::begin(Inkscape::Extension::Print* mod, SPDocument* doc)
     return fprintf(_stream, "%s", os.str().c_str());
 }
 
-unsigned int PrintLatex::finish(Inkscape::Extension::Print* /*mod*/) {
+unsigned int PrintLatex::finish(Linea::Extension::Print* /*mod*/) {
     if (_stream) {
         fprintf(_stream, "\\end{pspicture}\n");
 
@@ -129,7 +129,7 @@ unsigned int PrintLatex::finish(Inkscape::Extension::Print* /*mod*/) {
     return 0;
 }
 
-unsigned int PrintLatex::bind(Inkscape::Extension::Print* /*mod*/, const Geom::Affine& transform, float /*opacity*/) {
+unsigned int PrintLatex::bind(Linea::Extension::Print* /*mod*/, const Geom::Affine& transform, float /*opacity*/) {
     if (!m_tr_stack.empty()) {
         Geom::Affine tr_top = m_tr_stack.top();
         m_tr_stack.push(transform * tr_top);
@@ -140,12 +140,12 @@ unsigned int PrintLatex::bind(Inkscape::Extension::Print* /*mod*/, const Geom::A
     return 1;
 }
 
-unsigned int PrintLatex::release(Inkscape::Extension::Print* /*mod*/) {
+unsigned int PrintLatex::release(Linea::Extension::Print* /*mod*/) {
     m_tr_stack.pop();
     return 1;
 }
 
-unsigned int PrintLatex::fill(Inkscape::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
+unsigned int PrintLatex::fill(Linea::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
                               const Geom::Affine& transform, const SPStyle* style, const Geom::OptRect& /*pbox*/,
                               const Geom::OptRect& /*dbox*/, const Geom::OptRect& /*bbox*/) {
     if (!_stream) {
@@ -153,7 +153,7 @@ unsigned int PrintLatex::fill(Inkscape::Extension::Print* /*mod*/, const Geom::P
     }
 
     if (style->fill.isColor()) {
-        Inkscape::SVGOStringStream os;
+        Linea::SVGOStringStream os;
         float fill_opacity;
 
         os.setf(std::ios::fixed);
@@ -178,7 +178,7 @@ unsigned int PrintLatex::fill(Inkscape::Extension::Print* /*mod*/, const Geom::P
     return 0;
 }
 
-unsigned int PrintLatex::stroke(Inkscape::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
+unsigned int PrintLatex::stroke(Linea::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
                                 const Geom::Affine& transform, const SPStyle* style, const Geom::OptRect& /*pbox*/,
                                 const Geom::OptRect& /*dbox*/, const Geom::OptRect& /*bbox*/) {
     if (!_stream) {
@@ -186,7 +186,7 @@ unsigned int PrintLatex::stroke(Inkscape::Extension::Print* /*mod*/, const Geom:
     }
 
     if (style->stroke.isColor()) {
-        Inkscape::SVGOStringStream os;
+        Linea::SVGOStringStream os;
         Geom::Affine tr_stack = m_tr_stack.top();
         const double scale = tr_stack.descrim();
         os.setf(std::ios::fixed);
@@ -268,7 +268,7 @@ void PrintLatex::print_2geomcurve(SVGOStringStream& os, const Geom::Curve& c) {
     }
 }
 
-bool PrintLatex::textToPath(Inkscape::Extension::Print* ext) {
+bool PrintLatex::textToPath(Linea::Extension::Print* ext) {
     return ext->get_param_bool("textToPath");
 }
 
@@ -277,7 +277,7 @@ bool PrintLatex::textToPath(Inkscape::Extension::Print* ext) {
 void PrintLatex::init() {
     /* SVG in */
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("LaTeX Print") "</name>\n"
             "<id>" SP_MODULE_KEY_PRINT_LATEX "</id>\n"
@@ -290,4 +290,4 @@ void PrintLatex::init() {
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */

@@ -15,7 +15,7 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 /**
@@ -68,6 +68,6 @@ inline int clamp_alpha(const int val, const int alpha) {
 #define CLAMP_D_TO_U8_ALPHA(v, a) (unsigned char)clamp_alpha((int)round((v)), (a))
 
 } /* namespace Filters */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
-#endif /* SEEN_INKSCAPE_NR_FILTER_UTILS_H */
+#endif /* SEEN_LINEA_NR_FILTER_UTILS_H */

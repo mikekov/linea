@@ -19,7 +19,7 @@
 
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 namespace Xml {
 class Node;
 }
@@ -29,7 +29,7 @@ namespace Extension {
 /** \brief  A box widget */
 class WidgetBox : public InxWidget {
 public:
-    WidgetBox(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    WidgetBox(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
 
     QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
@@ -41,6 +41,6 @@ private:
 };
 
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 #endif /* SEEN_INK_EXTENSION_WIDGET_BOX_H */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Heavily inspired by Inkscape::XML::CompositeNodeObserver.
+ * Heavily inspired by Linea::XML::CompositeNodeObserver.
  *
  * Authors:
  * David Yip <yipdw@rose-hulman.edu>
@@ -16,7 +16,7 @@
 
 #include "xml/event.h"
 
-namespace Inkscape {
+namespace Linea {
 
 void CompositeUndoStackObserver::add(UndoStackObserver& observer) {
     if (!this->_iterating) {
@@ -138,4 +138,4 @@ void CompositeUndoStackObserver::_unlock() {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

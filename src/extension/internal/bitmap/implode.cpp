@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void Implode::applyEffect(Magick::Image* image) {
     image->implode(_factor);
 }
 
-void Implode::refreshParameters(Inkscape::Extension::Effect* module) {
+void Implode::refreshParameters(Linea::Extension::Effect* module) {
     _factor = module->get_param_float("factor");
 }
 
@@ -31,7 +31,7 @@ void Implode::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Implode::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Implode") "</name>\n"
             "<id>org.inkscape.effect.bitmap.implode</id>\n"
@@ -50,4 +50,4 @@ void Implode::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

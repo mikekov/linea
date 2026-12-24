@@ -10,8 +10,8 @@
     important for implementing the extensions themselves.  This file
     contains the base class for all of that.
 */
-#ifndef SEEN_INKSCAPE_EXTENSION_IMPLEMENTATION_H
-#define SEEN_INKSCAPE_EXTENSION_IMPLEMENTATION_H
+#ifndef SEEN_LINEA_EXTENSION_IMPLEMENTATION_H
+#define SEEN_LINEA_EXTENSION_IMPLEMENTATION_H
 
 #include <memory>
 #include <vector>
@@ -29,7 +29,7 @@ class SPPage;
 class SPStyle;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -79,9 +79,9 @@ public:
     virtual ~Implementation() = default;
 
     // ----- Basic functions for all Extension -----
-    virtual bool load(Inkscape::Extension::Extension* /*module*/) { return true; }
+    virtual bool load(Linea::Extension::Extension* /*module*/) { return true; }
 
-    virtual void unload(Inkscape::Extension::Extension* /*module*/) {}
+    virtual void unload(Linea::Extension::Extension* /*module*/) {}
 
     /**
      * Create a new document cache object.
@@ -92,12 +92,12 @@ public:
      * @return A new document cache that is valid as long as the document
      *         is not changed.
      */
-    virtual ImplementationDocumentCache* newDocCache(Inkscape::Extension::Extension* /*ext*/, SPDesktop* /*desktop*/) {
+    virtual ImplementationDocumentCache* newDocCache(Linea::Extension::Extension* /*ext*/, SPDesktop* /*desktop*/) {
         return nullptr;
     }
 
     /** Verify any dependencies. */
-    virtual bool check(Inkscape::Extension::Extension* /*module*/) { return true; }
+    virtual bool check(Linea::Extension::Extension* /*module*/) { return true; }
 
     virtual bool cancelProcessing() { return true; }
     virtual void commitDocument() {}
@@ -106,23 +106,23 @@ public:
     virtual bool custom_gui() const { return false; }
 
     // ---- Template and Page functions -----
-    virtual std::unique_ptr<SPDocument> new_from_template(Inkscape::Extension::Template*);
+    virtual std::unique_ptr<SPDocument> new_from_template(Linea::Extension::Template*);
     virtual void get_template_presets(const Template* tmod, TemplatePresets& presets) const {};
-    virtual void resize_to_template(Inkscape::Extension::Template* tmod, SPDocument* doc, SPPage* page) {};
-    virtual bool match_template_size(Inkscape::Extension::Template* tmod, double width, double height) { return false; }
+    virtual void resize_to_template(Linea::Extension::Template* tmod, SPDocument* doc, SPPage* page) {};
+    virtual bool match_template_size(Linea::Extension::Template* tmod, double width, double height) { return false; }
 
     // ----- Input functions -----
     /**
      * Open a file.
      * @param filename File path. Value is in platform-native encoding (see Glib::filename_to_utf8).
      */
-    virtual std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* module, const char* filename,
+    virtual std::unique_ptr<SPDocument> open(Linea::Extension::Input* module, const char* filename,
                                              bool is_importing);
 
     // ----- Output functions -----
     /** Find out information about the file. */
-    virtual void save(Inkscape::Extension::Output* /*module*/, SPDocument* /*doc*/, const gchar* /*filename*/) {
-        throw Inkscape::Extension::Output::save_failed(); // flag the lack of implementation to the user
+    virtual void save(Linea::Extension::Output* /*module*/, SPDocument* /*doc*/, const gchar* /*filename*/) {
+        throw Linea::Extension::Output::save_failed(); // flag the lack of implementation to the user
     }
     /**
      * Convert from PNG to raster format.
@@ -134,26 +134,26 @@ public:
      * @param filename Path to output file.
      *             Value is in platform-native encoding (see Glib::filename_to_utf8).
      */
-    virtual void export_raster(Inkscape::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
+    virtual void export_raster(Linea::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
                                const gchar* filename) {}
 
     // ----- Effect functions -----
     /** Find out information about the file. */
-    virtual QWidget* prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* desktop,
+    virtual QWidget* prefs_effect(Linea::Extension::Effect* module, SPDesktop* desktop,
                                   sigc::signal<void()>* changeSignal, ImplementationDocumentCache* docCache);
-    virtual void effect(Inkscape::Extension::Effect* /*module*/, ExecutionEnv* /*executionEnv*/, SPDesktop* /*desktop*/,
+    virtual void effect(Linea::Extension::Effect* /*module*/, ExecutionEnv* /*executionEnv*/, SPDesktop* /*desktop*/,
                         ImplementationDocumentCache* /*docCache*/);
-    virtual void effect(Inkscape::Extension::Effect* /*module*/, ExecutionEnv* /*executionEnv*/, SPDocument* document) {
+    virtual void effect(Linea::Extension::Effect* /*module*/, ExecutionEnv* /*executionEnv*/, SPDocument* document) {
     }
 
-    virtual bool apply_filter(Inkscape::Extension::Effect* module, SPItem* item) { return false; }
+    virtual bool apply_filter(Linea::Extension::Effect* module, SPItem* item) { return false; }
 
     // ----- Print functions -----
-    virtual unsigned setup(Inkscape::Extension::Print* /*module*/) { return 0; }
-    virtual unsigned set_preview(Inkscape::Extension::Print* /*module*/) { return 0; }
+    virtual unsigned setup(Linea::Extension::Print* /*module*/) { return 0; }
+    virtual unsigned set_preview(Linea::Extension::Print* /*module*/) { return 0; }
 
-    virtual unsigned begin(Inkscape::Extension::Print* /*module*/, SPDocument* /*doc*/) { return 0; }
-    virtual unsigned finish(Inkscape::Extension::Print* /*module*/) { return 0; }
+    virtual unsigned begin(Linea::Extension::Print* /*module*/, SPDocument* /*doc*/) { return 0; }
+    virtual unsigned finish(Linea::Extension::Print* /*module*/) { return 0; }
 
     /**
      * Tell the printing engine whether text should be text or path.
@@ -162,7 +162,7 @@ public:
      * \retval true  Render the text as a path
      * \retval false Render text using the text function (above)
      */
-    virtual bool textToPath(Inkscape::Extension::Print* /*ext*/) { return false; }
+    virtual bool textToPath(Linea::Extension::Print* /*ext*/) { return false; }
 
     /**
      * Get "fontEmbedded" param, i.e. tell the printing engine whether fonts should be embedded.
@@ -171,34 +171,34 @@ public:
      *              to install fonts to have the interpreter read the document correctly
      * \retval false Do not embed fonts
      */
-    virtual bool fontEmbedded(Inkscape::Extension::Print* /*ext*/) { return false; }
+    virtual bool fontEmbedded(Linea::Extension::Print* /*ext*/) { return false; }
 
     // ----- Rendering methods -----
-    virtual unsigned bind(Inkscape::Extension::Print* /*module*/, const Geom::Affine& /*transform*/,
+    virtual unsigned bind(Linea::Extension::Print* /*module*/, const Geom::Affine& /*transform*/,
                           float /*opacity*/) {
         return 0;
     }
-    virtual unsigned release(Inkscape::Extension::Print* /*module*/) { return 0; }
-    virtual unsigned fill(Inkscape::Extension::Print* /*module*/, const Geom::PathVector& /*pathv*/,
+    virtual unsigned release(Linea::Extension::Print* /*module*/) { return 0; }
+    virtual unsigned fill(Linea::Extension::Print* /*module*/, const Geom::PathVector& /*pathv*/,
                           const Geom::Affine& /*ctm*/, const SPStyle* /*style*/, const Geom::OptRect& /*pbox*/,
                           const Geom::OptRect& /*dbox*/, const Geom::OptRect& /*bbox*/) {
         return 0;
     }
-    virtual unsigned stroke(Inkscape::Extension::Print* /*module*/, const Geom::PathVector& /*pathv*/,
+    virtual unsigned stroke(Linea::Extension::Print* /*module*/, const Geom::PathVector& /*pathv*/,
                             const Geom::Affine& /*transform*/, const SPStyle* /*style*/, const Geom::OptRect& /*pbox*/,
                             const Geom::OptRect& /*dbox*/, const Geom::OptRect& /*bbox*/) {
         return 0;
     }
-    virtual unsigned image(Inkscape::Extension::Print* /*module*/, unsigned char* /*px*/, unsigned int /*w*/,
+    virtual unsigned image(Linea::Extension::Print* /*module*/, unsigned char* /*px*/, unsigned int /*w*/,
                            unsigned int /*h*/, unsigned int /*rs*/, const Geom::Affine& /*transform*/,
                            const SPStyle* /*style*/) {
         return 0;
     }
-    virtual unsigned text(Inkscape::Extension::Print* /*module*/, const char* /*text*/, const Geom::Point& /*p*/,
+    virtual unsigned text(Linea::Extension::Print* /*module*/, const char* /*text*/, const Geom::Point& /*p*/,
                           const SPStyle* /*style*/) {
         return 0;
     }
-    virtual void processPath(Inkscape::XML::Node* /*node*/) {}
+    virtual void processPath(Linea::XML::Node* /*node*/) {}
 
     /**
      * If detach = true, when saving to a file, don't store URIs relative to the filename
@@ -208,6 +208,6 @@ public:
 
 } // namespace Implementation
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_EXTENSION_IMPLEMENTATION_H
+#endif // SEEN_LINEA_EXTENSION_IMPLEMENTATION_H

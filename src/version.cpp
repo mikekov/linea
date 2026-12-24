@@ -18,7 +18,7 @@
 
 #include <sstream>
 
-namespace Inkscape {
+namespace Linea {
 Version::Version()
     : _string_representation{"0.0"} {}
 
@@ -67,4 +67,4 @@ const std::string& Version::str() const {
     }
     return _string_representation;
 }
-} // namespace Inkscape
+} // namespace Linea

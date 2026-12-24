@@ -20,7 +20,7 @@
 #include "object/sp-lpe-item.h"
 #include "ui/tools/lpe-tool.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<EndType> EndTypeData[] = {
@@ -76,4 +76,4 @@ Geom::PathVector LPELineSegment::doEffect_path(const Geom::PathVector& path_in) 
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

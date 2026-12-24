@@ -18,7 +18,7 @@
 #include "selection-chemistry.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 ZoomTool::ZoomTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/zoom", "zoom-in.svg")
@@ -170,4 +170,4 @@ bool ZoomTool::root_handler(const CanvasEvent& event) {
     return ret || ToolBase::root_handler(event);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

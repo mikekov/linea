@@ -5,8 +5,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_GLGRAPHICS_H
-#define INKSCAPE_UI_WIDGET_CANVAS_GLGRAPHICS_H
+#ifndef LINEA_UI_WIDGET_CANVAS_GLGRAPHICS_H
+#define LINEA_UI_WIDGET_CANVAS_GLGRAPHICS_H
 
 #include <memory>
 #include <mutex>
@@ -16,7 +16,7 @@
 #include "graphics.h"
 #include "texturecache.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 class Stores;
 class Prefs;
@@ -161,6 +161,6 @@ private:
     float shadow_size = 0;
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_GLGRAPHICS_H
+#endif // LINEA_UI_WIDGET_CANVAS_GLGRAPHICS_H

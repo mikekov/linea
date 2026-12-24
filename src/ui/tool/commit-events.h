@@ -12,7 +12,7 @@
 #ifndef SEEN_UI_TOOL_COMMIT_EVENTS_H
 #define SEEN_UI_TOOL_COMMIT_EVENTS_H
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 /// This is used to provide sensible messages on the undo stack.
@@ -36,6 +36,6 @@ enum CommitEvent {
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

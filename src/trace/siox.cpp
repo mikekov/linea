@@ -17,7 +17,7 @@
 #include "async/progress.h"
 #include "trace/imagemap-gdk.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 // ########################################################################
@@ -699,4 +699,4 @@ void Siox::fillColorRegions() {
 }
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea

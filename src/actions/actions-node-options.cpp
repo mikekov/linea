@@ -13,7 +13,7 @@
 #include "linea-window.h"
 #include "preferences.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 namespace {
 

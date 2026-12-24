@@ -25,7 +25,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace TtC {
@@ -97,23 +97,23 @@ LPETangentToCurve::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& 
 
 void LPETangentToCurve::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item){
     {KnotHolderEntity* e = new TtC::KnotHolderEntityAttachPt(this);
-e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TangentToCurvePT",
+e->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TangentToCurvePT",
           _("Adjust the point of attachment of the tangent"));
 knotholder->add(e);
 } // namespace LivePathEffect
 {
     KnotHolderEntity* e = new TtC::KnotHolderEntityLeftEnd(this);
-    e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TangentToCurveLeftEnd",
+    e->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TangentToCurveLeftEnd",
               _("Adjust the <b>left</b> end of the tangent"));
     knotholder->add(e);
 }
 {
     KnotHolderEntity* e = new TtC::KnotHolderEntityRightEnd(this);
-    e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TangetToCurveRightEnd",
+    e->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TangetToCurveRightEnd",
               _("Adjust the <b>right</b> end of the tangent"));
     knotholder->add(e);
 }
-}; // namespace Inkscape
+}; // namespace Linea
 
 namespace TtC {
 
@@ -169,4 +169,4 @@ Geom::Point KnotHolderEntityRightEnd::knot_get() const {
 } // namespace TtC
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

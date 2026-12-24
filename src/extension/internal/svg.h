@@ -36,20 +36,20 @@
             "<param name=\"do_not_ask\" gui-description='" N_("Hide the dialog next time and always apply the same actions.") "' gui-text=\"" N_("Hold down 'Shift' key to ask again") "\" type=\"bool\" >false</param>\n"
 // clang-format on
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-class Svg : public Inkscape::Extension::Implementation::Implementation {
+class Svg : public Linea::Extension::Implementation::Implementation {
 public:
     void setDetachBase(bool detach) override { m_detachbase = detach; }
 
-    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const char* filename) override;
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) override;
+    void save(Linea::Extension::Output* mod, SPDocument* doc, const char* filename) override;
+    std::unique_ptr<SPDocument> open(Linea::Extension::Input* mod, const char* uri, bool is_importing) override;
     static void init();
 
 private:
     bool m_detachbase = false;
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif // SEEN_EXTENSION_INTERNAL_SVG_H

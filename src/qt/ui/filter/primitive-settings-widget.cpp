@@ -95,7 +95,7 @@ AttributeSpec subregion() {
 }
 
 template <typename E>
-AttributeSpec choice(const char* name, const Inkscape::Util::EnumDataConverter<E>& converter) {
+AttributeSpec choice(const char* name, const Linea::Util::EnumDataConverter<E>& converter) {
     QStringList labels;
     QStringList values;
     for (unsigned int index = 0; index < converter._length; ++index) {
@@ -206,7 +206,7 @@ QString labelFor(const QString& attribute) {
     return label.left(1).toUpper() + label.mid(1);
 }
 
-QString defaultValueFor(const QString& element, const QString& attribute, Inkscape::XML::Node* repr) {
+QString defaultValueFor(const QString& element, const QString& attribute, Linea::XML::Node* repr) {
     if (element == QStringLiteral("feConvolveMatrix") &&
         (attribute == QStringLiteral("targetX") || attribute == QStringLiteral("targetY"))) {
         const auto order = QString::fromUtf8(repr ? repr->attribute("order").value_or("") : "");
@@ -558,7 +558,7 @@ void PrimitiveSettingsWidget::addSettings() {
                 });
             editor = combo;
         } else if (spec.type == ControlType::Color) {
-            const auto parsed = Inkscape::Colors::Color::parse(value.toStdString());
+            const auto parsed = Linea::Colors::Color::parse(value.toStdString());
             // *-color attributes carry no alpha; the matching *-opacity
             // attribute is edited by its own row. Undo is handled by the
             // primitiveChanged -> maybeDone path, not the picker's own steps.
@@ -567,7 +567,7 @@ void PrimitiveSettingsWidget::addSettings() {
                 parsed ? *parsed : spec.default_color, false, false, this);
             connect(
                 picker, &ColorPicker::colorChanged, this,
-                [this, attribute](const Inkscape::Colors::Color& color) {
+                [this, attribute](const Linea::Colors::Color& color) {
                     setAttribute(attribute, QString::fromStdString(color.toString(false)));
                 });
             editor = picker;

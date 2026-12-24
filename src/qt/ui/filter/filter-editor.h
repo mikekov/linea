@@ -34,7 +34,7 @@ class LightSourceSettingsWidget;
 class NumberEdit;
 } // namespace Linea::UI
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
@@ -59,7 +59,7 @@ public:
 
     void setDesktop(SPDesktop* desktop);
     void setDocument(SPDocument* document);
-    void setSelection(Inkscape::Selection* selection);
+    void setSelection(Linea::Selection* selection);
     SPFilter* selectedFilter() const;
     void selectFilter(SPFilter* filter);
     SPFilterPrimitive* selectedPrimitive() const;
@@ -97,9 +97,9 @@ private:
     std::unique_ptr<Ui::FilterEditor> _ui;
     SPDesktop* _desktop = nullptr;
     SPDocument* _document = nullptr;
-    Inkscape::Selection* _selection = nullptr;
-    Inkscape::SPWeakPtr<SPFilter> _selectedFilter;
-    Inkscape::SPWeakPtr<SPFilterPrimitive> _selectedPrimitive;
+    Linea::Selection* _selection = nullptr;
+    Linea::SPWeakPtr<SPFilter> _selectedFilter;
+    Linea::SPWeakPtr<SPFilterPrimitive> _selectedPrimitive;
     bool _updating = false;
     sigc::scoped_connection _resourceChanged;
     sigc::scoped_connection _documentDestroyed;

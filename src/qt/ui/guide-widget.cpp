@@ -57,11 +57,11 @@ void GuideWidget::setLabel(const QString& label) {
     _ui->labelEdit->setText(label);
 }
 
-Inkscape::Colors::Color GuideWidget::color() const {
+Linea::Colors::Color GuideWidget::color() const {
     return _ui->colorButton->getCurrentColor();
 }
 
-void GuideWidget::setColor(const Inkscape::Colors::Color& color) {
+void GuideWidget::setColor(const Linea::Colors::Color& color) {
     _ui->colorButton->setColor(color);
 }
 
@@ -107,7 +107,7 @@ void GuideWidget::onLabelChanged(const QString& label) {
     Q_EMIT labelChanged(label);
 }
 
-void GuideWidget::onColorChanged(const Inkscape::Colors::Color& color) {
+void GuideWidget::onColorChanged(const Linea::Colors::Color& color) {
     Q_EMIT colorChanged(color);
 }
 

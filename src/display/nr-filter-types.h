@@ -10,7 +10,7 @@
 #ifndef SEEN_NR_FILTER_TYPES_H
 #define SEEN_NR_FILTER_TYPES_H
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 enum FilterPrimitiveType {
@@ -44,8 +44,8 @@ enum FilterSlotType {
     NR_FILTER_STROKEPAINT = -7,
     NR_FILTER_UNNAMED_SLOT = -8
 };
-/* Unnamed slot is for Inkscape::Filters::FilterSlot internal use. Passing it as
- * parameter to Inkscape::Filters::FilterSlot accessors may have unforeseen consequences. */
+/* Unnamed slot is for Linea::Filters::FilterSlot internal use. Passing it as
+ * parameter to Linea::Filters::FilterSlot accessors may have unforeseen consequences. */
 
 enum FilterQuality {
     FILTER_QUALITY_BEST = 2,
@@ -56,6 +56,6 @@ enum FilterQuality {
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_TYPES_H

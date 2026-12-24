@@ -22,17 +22,17 @@
 #include "extension/output.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
-class PngOutput : public Inkscape::Extension::Implementation::Implementation {
+class PngOutput : public Linea::Extension::Implementation::Implementation {
 public:
     PngOutput() {};
 
-    bool check(Inkscape::Extension::Extension* module) override { return true; };
+    bool check(Linea::Extension::Extension* module) override { return true; };
 
-    void export_raster(Inkscape::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
+    void export_raster(Linea::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
                        const gchar* filename) override;
 
     static void init();
@@ -42,6 +42,6 @@ private:
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* EXTENSION_INTERNAL_PNG_OUTPUT_H */

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_HELPER_GEOM_NODETYPE_H
-#define INKSCAPE_HELPER_GEOM_NODETYPE_H
+#ifndef LINEA_HELPER_GEOM_NODETYPE_H
+#define LINEA_HELPER_GEOM_NODETYPE_H
 
 /**
  * @file
@@ -41,4 +41,4 @@ NodeType get_nodetype(const Curve& c_incoming, const Curve& c_outgoing);
 
 } // namespace Geom
 
-#endif // INKSCAPE_HELPER_GEOM_NODETYPE_H
+#endif // LINEA_HELPER_GEOM_NODETYPE_H

@@ -26,16 +26,16 @@
 class SPBox3D;
 class Persp3D;
 
-namespace Inkscape {
+namespace Linea {
 class ObjectSet;
 }
 
-class Persp3DNodeObserver : public Inkscape::XML::NodeObserver {
+class Persp3DNodeObserver : public Linea::XML::NodeObserver {
     friend class Persp3D;
     ~Persp3DNodeObserver() override = default; // can only exist as a direct base of Persp3D
 
-    void notifyAttributeChanged(Inkscape::XML::Node&, GQuark, Inkscape::Util::ptr_shared,
-                                Inkscape::Util::ptr_shared) final;
+    void notifyAttributeChanged(Linea::XML::Node&, GQuark, Linea::Util::ptr_shared,
+                                Linea::Util::ptr_shared) final;
 };
 
 class Persp3DImpl {
@@ -63,18 +63,18 @@ public:
     std::unique_ptr<Persp3DImpl> perspective_impl;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
 
     void set(SPAttr key, const char* value) override;
 
     void update(SPCtx* ctx, unsigned int flags) override;
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 
 public:
     // FIXME: Make more of these inline!
-    static Persp3D* get_from_repr(Inkscape::XML::Node* repr) {
+    static Persp3D* get_from_repr(Linea::XML::Node* repr) {
         return cast<Persp3D>(SP_ACTIVE_DOCUMENT->getObjectByRepr(repr));
     }
     Proj::Pt2 get_VP(Proj::Axis axis) const { return perspective_impl->tmat.column(axis); }
@@ -107,7 +107,7 @@ public:
     static Persp3D* document_first_persp(SPDocument* document);
     static Persp3D* create_copy(const Persp3D& copy_from);
 
-    bool has_all_boxes_in_selection(Inkscape::ObjectSet* set) const;
+    bool has_all_boxes_in_selection(Linea::ObjectSet* set) const;
 
     void print_debugging_info() const;
     static void print_debugging_info_all(SPDocument* doc);

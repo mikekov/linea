@@ -19,7 +19,7 @@
 #include "colors/spaces/enum.h"
 #include "utils.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 namespace Space {
 class AnySpace;
 } // namespace Space
@@ -156,6 +156,6 @@ int get_hue_channel(Space::Type type);
 int get_saturation_channel(Space::Type type);
 int get_value_channel(Space::Type type);
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_COLOR_H

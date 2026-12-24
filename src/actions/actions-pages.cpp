@@ -28,20 +28,20 @@ namespace {
 void page_new(SPDesktop* desktop) {
     auto document = desktop->getDocument();
     document->getPageManager().selectPage(document->getPageManager().newPage());
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "New Automatic Page"), INKSCAPE_ICON("tool-pages"));
+    Linea::DocumentUndo::done(document, RC_("Undo", "New Automatic Page"), INKSCAPE_ICON("tool-pages"));
 }
 
 void page_delete(SPDesktop* desktop) {
     auto document = desktop->getDocument();
     // Delete page's content if move_objects is checked.
     document->getPageManager().deletePage(document->getPageManager().move_objects());
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Delete Page"), INKSCAPE_ICON("tool-pages"));
+    Linea::DocumentUndo::done(document, RC_("Undo", "Delete Page"), INKSCAPE_ICON("tool-pages"));
 }
 
 void page_duplicate(SPDesktop* desktop) {
     auto document = desktop->getDocument();
     document->getPageManager().selectPage(document->getPageManager().duplicatePage());
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Duplicate Page"), INKSCAPE_ICON("tool-pages"));
+    Linea::DocumentUndo::done(document, RC_("Undo", "Duplicate Page"), INKSCAPE_ICON("tool-pages"));
 }
 
 void page_new_and_center(SPDesktop* desktop) {
@@ -64,7 +64,7 @@ void page_backward(SPDesktop* desktop) {
     auto& page_manager = document->getPageManager();
     if (auto page = page_manager.getSelected()) {
         if (page->setPageIndex(page->getPageIndex() - 1, page_manager.move_objects())) {
-            Inkscape::DocumentUndo::done(document, RC_("Undo", "Shift Page Backwards"), INKSCAPE_ICON("tool-pages"));
+            Linea::DocumentUndo::done(document, RC_("Undo", "Shift Page Backwards"), INKSCAPE_ICON("tool-pages"));
         }
     }
 }
@@ -74,18 +74,18 @@ void page_forward(SPDesktop* desktop) {
     auto& page_manager = document->getPageManager();
     if (auto page = page_manager.getSelected()) {
         if (page->setPageIndex(page->getPageIndex() + 1, page_manager.move_objects())) {
-            Inkscape::DocumentUndo::done(document, RC_("Undo", "Shift Page Forwards"), INKSCAPE_ICON("tool-pages"));
+            Linea::DocumentUndo::done(document, RC_("Undo", "Shift Page Forwards"), INKSCAPE_ICON("tool-pages"));
         }
     }
 }
 
 void toggle_move_objects(SPDesktop* desktop) {
-    Inkscape::Preferences::get()->setBool("/tools/pages/move_objects", !Inkscape::PageManager::move_objects());
+    Linea::Preferences::get()->setBool("/tools/pages/move_objects", !Linea::PageManager::move_objects());
     desktop->getDocument()->setModifiedSinceSave();
 }
 
 bool get_move_objects(SPDesktop*) {
-    return Inkscape::PageManager::move_objects();
+    return Linea::PageManager::move_objects();
 }
 
 const ActionGroup pageActionGroup = {"pages", N_("Page"), ActionScope::Document};

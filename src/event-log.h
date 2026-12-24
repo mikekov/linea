@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EVENT_LOG_H
-#define INKSCAPE_EVENT_LOG_H
+#ifndef LINEA_EVENT_LOG_H
+#define LINEA_EVENT_LOG_H
 
 #include <QAbstractItemModel>
 #include <QString>
@@ -23,7 +23,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * A simple log for maintaining a history of committed, undone and redone events along with their
@@ -118,6 +118,6 @@ private:
     void _moveToNext();
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_EVENT_LOG_H
+#endif // LINEA_EVENT_LOG_H

@@ -87,8 +87,8 @@
 #include "xml/rebase-hrefs.h"
 #include "xml/sp-css-attr.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::Util::UnitTable;
+using Linea::DocumentUndo;
+using Linea::Util::UnitTable;
 
 // Higher number means lower priority.
 // constexpr auto SP_DOCUMENT_UPDATE_PRIORITY = G_PRIORITY_HIGH_IDLE - 2;
@@ -113,7 +113,7 @@ SPDocument::SPDocument()
     , document_filename(nullptr)
     , document_base(nullptr)
     , document_name(nullptr)
-    , console_output_undo_observer{Inkscape::create_console_output_observer()}
+    , console_output_undo_observer{Linea::create_console_output_observer()}
     , object_id_counter(1)
     , _router(std::make_unique<Avoid::Router>(Avoid::PolyLineRouting | Avoid::OrthogonalRouting))
     , current_persp3d(nullptr)
@@ -121,8 +121,8 @@ SPDocument::SPDocument()
     , _activexmltree(nullptr) {
     // This is kept here so that members are not accessed before they are initialized
 
-    _event_log = std::make_unique<Inkscape::EventLog>(this);
-    _selection = std::make_unique<Inkscape::Selection>(this);
+    _event_log = std::make_unique<Linea::EventLog>(this);
+    _selection = std::make_unique<Linea::Selection>(this);
 
     // Penalise libavoid for choosing paths with needless extra segments.
     // This results in much better looking orthogonal connector paths.
@@ -147,10 +147,10 @@ SPDocument::SPDocument()
     // add_actions_undo_document(this);
     // add_document_actions_effect(this);
 
-    _page_manager = std::make_unique<Inkscape::PageManager>(this);
-    _cms_manager = std::make_unique<Inkscape::Colors::DocumentCMS>(this);
+    _page_manager = std::make_unique<Linea::PageManager>(this);
+    _cms_manager = std::make_unique<Linea::Colors::DocumentCMS>(this);
 
-    _style_sheet = std::make_unique<Inkscape::Css::DocumentStyleSheet>([this] { onStyleSheetChanged(); });
+    _style_sheet = std::make_unique<Linea::Css::DocumentStyleSheet>([this] { onStyleSheetChanged(); });
 }
 
 SPDocument::~SPDocument() {
@@ -173,7 +173,7 @@ SPDocument::~SPDocument() {
         root = nullptr;
     }
 
-    if (rdoc) Inkscape::GC::release(rdoc);
+    if (rdoc) Linea::GC::release(rdoc);
 
     /* Free resources */
     resources.clear();
@@ -209,7 +209,7 @@ int SPDocument::get_new_doc_number() {
     return ++doc_count;
 }
 
-Inkscape::XML::Node* SPDocument::getReprNamedView() {
+Linea::XML::Node* SPDocument::getReprNamedView() {
     return sp_repr_lookup_name(rroot, "sodipodi:namedview");
 }
 
@@ -230,7 +230,7 @@ SPNamedView* SPDocument::getNamedView() {
     if (!xml) {
         xml = rdoc->createElement("sodipodi:namedview");
         rroot->addChildAtPos(xml, 0);
-        Inkscape::GC::release(xml);
+        Linea::GC::release(xml);
     }
     auto nv = getObjectByRepr(xml);
     return cast<SPNamedView>(nv);
@@ -326,12 +326,12 @@ void SPDocument::collectOrphans() {
     }
 }
 
-std::unique_ptr<SPDocument> SPDocument::createDoc(Inkscape::XML::Document* rdoc, const char* filename,
+std::unique_ptr<SPDocument> SPDocument::createDoc(Linea::XML::Document* rdoc, const char* filename,
                                                   const char* document_base, const char* document_name,
                                                   SPDocument* parent) {
     auto document = std::make_unique<SPDocument>();
 
-    Inkscape::XML::Node* rroot = rdoc->root();
+    Linea::XML::Node* rroot = rdoc->root();
 
     document->rdoc = rdoc;
     document->rroot = rroot;
@@ -413,9 +413,9 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(Inkscape::XML::Document* rdoc,
 
     // Defs
     if (!document->root->defs) {
-        Inkscape::XML::Node* r = rdoc->createElement("svg:defs");
+        Linea::XML::Node* r = rdoc->createElement("svg:defs");
         rroot->addChild(r, nullptr);
-        Inkscape::GC::release(r);
+        Linea::GC::release(r);
         g_assert(document->root->defs);
     }
 
@@ -437,8 +437,8 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(Inkscape::XML::Document* rdoc,
     // Move to separate function?
 
     /** Fix baseline spacing (pre-92 files) **/
-    const Inkscape::Version lowest_version{0, 1};
-    Inkscape::Version& docver = document->root->inkscape_version;
+    const Linea::Version lowest_version{0, 1};
+    Linea::Version& docver = document->root->inkscape_version;
     if (!sp_no_convert_text_baseline_spacing && docver.isInsideRangeExclusive(lowest_version, {0, 92})) {
         sp_file_convert_text_baseline_spacing(document.get());
     }
@@ -477,7 +477,7 @@ std::unique_ptr<SPDocument> SPDocument::createDoc(Inkscape::XML::Document* rdoc,
             document->getRoot()->updateRepr(SP_OBJECT_CHILD_MODIFIED_FLAG);
         }
     }
-    /** Fix dpi (pre-92 files). With GUI fixed in Inkscape::Application::fix_document. **/
+    /** Fix dpi (pre-92 files). With GUI fixed in Linea::Application::fix_document. **/
     if (!(INKSCAPE.use_gui()) && docver.isInsideRangeExclusive(lowest_version, {0, 92})) {
         sp_file_convert_dpi(document.get());
     }
@@ -513,12 +513,12 @@ std::unique_ptr<SPDocument> SPDocument::copy() const {
  * \param rootMode how to handle imported object root
  * \param layerMode
  */
-void SPDocument::import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inkscape::XML::Node* after_node,
-                        Geom::Affine transform, std::vector<Inkscape::XML::Node*>* pasted_objects_result,
+void SPDocument::import(SPDocument& input_doc, Linea::XML::Node* parent, Linea::XML::Node* after_node,
+                        Geom::Affine transform, std::vector<Linea::XML::Node*>* pasted_objects_result,
                         ImportRoot rootMode, ImportLayersMode layerMode) {
     auto& output_doc = *this;
     prevent_id_clashes(&input_doc, &output_doc);
-    Inkscape::XML::rebase_hrefs(&input_doc, output_doc.getDocumentBase(), false);
+    Linea::XML::rebase_hrefs(&input_doc, output_doc.getDocumentBase(), false);
     sp_file_fix_lpe(&input_doc);
     output_doc.importDefs(&input_doc);
 
@@ -527,7 +527,7 @@ void SPDocument::import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inks
         after_node = nullptr;
     }
     auto place_to_add = parent;
-    Inkscape::XML::Node* newgroup = nullptr;
+    Linea::XML::Node* newgroup = nullptr;
     if (rootMode != ImportRoot::None) {
         newgroup = output_doc.getReprDoc()->createElement("svg:g");
         if (after_node) {
@@ -535,7 +535,7 @@ void SPDocument::import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inks
         } else {
             parent->appendChild(newgroup);
         }
-        Inkscape::GC::release(newgroup);
+        Linea::GC::release(newgroup);
         place_to_add = newgroup;
         after_node = nullptr;
     }
@@ -551,8 +551,8 @@ void SPDocument::import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inks
         sp_repr_css_attr_unref(style);
     }
 
-    std::vector<Inkscape::XML::Node*> pasted_objects;
-    for (Inkscape::XML::Node* obj = root->firstChild(); obj; obj = obj->next()) {
+    std::vector<Linea::XML::Node*> pasted_objects;
+    for (Linea::XML::Node* obj = root->firstChild(); obj; obj = obj->next()) {
         // Don't copy metadata, defs, named views and internal clipboard contents to the document
         auto tag = obj->name();
         if (!strcmp(tag, "svg:defs") || // imported by import_defs
@@ -564,20 +564,20 @@ void SPDocument::import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inks
         if (!strcmp(tag, "svg:style")) {
             auto copy = obj->duplicate(output_doc.getReprDoc());
             output_doc.getRoot()->appendChildRepr(copy);
-            Inkscape::GC::release(copy);
+            Linea::GC::release(copy);
             continue;
         }
 
-        Inkscape::XML::Node* obj_copy = obj->duplicate(output_doc.getReprDoc());
+        Linea::XML::Node* obj_copy = obj->duplicate(output_doc.getReprDoc());
         if (after_node) {
             place_to_add->addChild(obj_copy, after_node);
             after_node = obj_copy;
         } else {
             place_to_add->appendChild(obj_copy);
         }
-        Inkscape::GC::release(obj_copy);
+        Linea::GC::release(obj_copy);
 
-        sp_repr_visit_descendants(obj_copy, [&layerMode, &output_doc](Inkscape::XML::Node* node) {
+        sp_repr_visit_descendants(obj_copy, [&layerMode, &output_doc](Linea::XML::Node* node) {
             auto tag = node->name();
             if (layerMode == ImportLayersMode::ToGroup && !strcmp(tag, "svg:g")) {
                 // convert layers to groups, and make sure they are unlocked
@@ -600,18 +600,18 @@ void SPDocument::import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inks
 
     // Fixup objects referencing objects that didn't get copied, for example copying <use> without original.
     // When the original gets erased, clones get properly unlinked and replaced by the content of original.
-    std::vector<Inkscape::XML::Node*> pasted_objects_not;
+    std::vector<Linea::XML::Node*> pasted_objects_not;
     if (auto clipboard = sp_repr_lookup_name(root, "inkscape:clipboard", 1)) {
-        for (Inkscape::XML::Node* obj = clipboard->firstChild(); obj; obj = obj->next()) {
+        for (Linea::XML::Node* obj = clipboard->firstChild(); obj; obj = obj->next()) {
             if (output_doc.getObjectById(obj->attribute("id").data())) continue;
-            Inkscape::XML::Node* obj_copy = obj->duplicate(output_doc.getReprDoc());
+            Linea::XML::Node* obj_copy = obj->duplicate(output_doc.getReprDoc());
             place_to_add->appendChild(obj_copy);
-            Inkscape::GC::release(obj_copy);
+            Linea::GC::release(obj_copy);
             pasted_objects_not.push_back(obj_copy);
         }
     }
     output_doc.ensureUpToDate();
-    Inkscape::ObjectSet object_set(&output_doc);
+    Linea::ObjectSet object_set(&output_doc);
     object_set.setReprList(pasted_objects_not);
     object_set.deleteItems(true);
 
@@ -688,7 +688,7 @@ void SPDocument::rebase(const gchar* file, bool keep_namedview) {
         g_warning("Error on rebase_doc: no file.");
         return;
     }
-    Inkscape::XML::Document* new_xmldoc = sp_repr_read_file(file, SP_SVG_NS_URI);
+    Linea::XML::Document* new_xmldoc = sp_repr_read_file(file, SP_SVG_NS_URI);
 
     if (new_xmldoc) {
         rebase(new_xmldoc, keep_namedview);
@@ -710,16 +710,16 @@ void SPDocument::rebase(const gchar* file, bool keep_namedview) {
     Then, it copies all the element in the new XML::Document into the root of document.
     keep a diferent approach for namedview to not erase it and merge new value
 */
-void SPDocument::rebase(Inkscape::XML::Document* new_xmldoc, bool keep_namedview) {
+void SPDocument::rebase(Linea::XML::Document* new_xmldoc, bool keep_namedview) {
     if (new_xmldoc == nullptr) {
         g_warning("Error on rebase_doc: NULL pointer input.");
         return;
     }
     emitReconstructionStart();
-    Inkscape::XML::Document* origin_xmldoc = getReprDoc();
-    Inkscape::XML::Node* namedview = nullptr;
-    for (Inkscape::XML::Node* child = origin_xmldoc->root()->lastChild(); child != nullptr;) {
-        Inkscape::XML::Node* prevchild = child->prev();
+    Linea::XML::Document* origin_xmldoc = getReprDoc();
+    Linea::XML::Node* namedview = nullptr;
+    for (Linea::XML::Node* child = origin_xmldoc->root()->lastChild(); child != nullptr;) {
+        Linea::XML::Node* prevchild = child->prev();
         if (!g_strcmp0(child->name(), "sodipodi:namedview") && keep_namedview) {
             namedview = child;
         } else {
@@ -727,13 +727,13 @@ void SPDocument::rebase(Inkscape::XML::Document* new_xmldoc, bool keep_namedview
         }
         child = prevchild;
     }
-    for (Inkscape::XML::Node* child = new_xmldoc->root()->firstChild(); child != nullptr; child = child->next()) {
+    for (Linea::XML::Node* child = new_xmldoc->root()->firstChild(); child != nullptr; child = child->next()) {
         if (!g_strcmp0(child->name(), "sodipodi:namedview") && keep_namedview) {
             namedview->mergeFrom(child, "id", true, true);
         } else {
-            Inkscape::XML::Node* new_child = child->duplicate(origin_xmldoc);
+            Linea::XML::Node* new_child = child->duplicate(origin_xmldoc);
             origin_xmldoc->root()->appendChild(new_child);
-            Inkscape::GC::release(new_child);
+            Linea::GC::release(new_child);
         }
     }
     // Copy svg root attributes
@@ -818,12 +818,12 @@ void SPDocument::update_lpobjs() {
  * appears in document list.
  */
 std::unique_ptr<SPDocument> SPDocument::createNewDoc(const char* filename, bool make_new, SPDocument* parent) {
-    Inkscape::XML::Document* rdoc = nullptr;
+    Linea::XML::Document* rdoc = nullptr;
     gchar* document_base = nullptr;
     gchar* document_name = nullptr;
 
     if (filename) {
-        Inkscape::XML::Node* rroot;
+        Linea::XML::Node* rroot;
         /* Try to fetch repr from file */
         rdoc = sp_repr_read_file(filename, SP_SVG_NS_URI);
         /* If file cannot be loaded, return NULL without warning */
@@ -873,7 +873,7 @@ std::unique_ptr<SPDocument> SPDocument::createNewDocFromMem(std::span<const char
     }
 
     if (std::strcmp(rdoc->root()->name(), "svg:svg") != 0) {
-        Inkscape::GC::release(rdoc);
+        Linea::GC::release(rdoc);
         return {};
     }
 
@@ -888,7 +888,7 @@ std::unique_ptr<SPDocument> SPDocument::createNewDocFromMem(std::span<const char
 }
 
 /// guaranteed not to return nullptr
-const Inkscape::Util::Unit* SPDocument::getDisplayUnit() {
+const Linea::Util::Unit* SPDocument::getDisplayUnit() {
     if (auto nv = getNamedView()) {
         return nv->getDisplayUnit();
     }
@@ -948,28 +948,28 @@ void SPDocument::scaleContentBy(const Geom::Scale& delta) {
 
 // Avoid calling root->updateRepr() twice by combining setting width and height.
 // (As done on every delete as clipboard calls this via fitToRect())
-void SPDocument::setWidthAndHeight(const Inkscape::Util::Quantity& width, const Inkscape::Util::Quantity& height,
+void SPDocument::setWidthAndHeight(const Linea::Util::Quantity& width, const Linea::Util::Quantity& height,
                                    bool changeSize) {
     const auto& unit_table = UnitTable::get();
-    const Inkscape::Util::Unit* old_width_units = unit_table.getUnit("px");
+    const Linea::Util::Unit* old_width_units = unit_table.getUnit("px");
     if (root->width.unit) old_width_units = unit_table.getUnit(root->width.unit);
     gdouble old_width_converted; // old width converted to new units
     if (root->width.unit == SVGLength::PERCENT)
-        old_width_converted = Inkscape::Util::Quantity::convert(root->width.computed, "px", width.unit);
+        old_width_converted = Linea::Util::Quantity::convert(root->width.computed, "px", width.unit);
     else
-        old_width_converted = Inkscape::Util::Quantity::convert(root->width.value, old_width_units, width.unit);
+        old_width_converted = Linea::Util::Quantity::convert(root->width.value, old_width_units, width.unit);
 
     root->width.computed = width.value("px");
     root->width.value = width.quantity;
     root->width.unit = (SVGLength::Unit)width.unit->svgUnit();
 
-    const Inkscape::Util::Unit* old_height_units = unit_table.getUnit("px");
+    const Linea::Util::Unit* old_height_units = unit_table.getUnit("px");
     if (root->height.unit) old_height_units = unit_table.getUnit(root->height.unit);
     gdouble old_height_converted; // old height converted to new units
     if (root->height.unit == SVGLength::PERCENT)
-        old_height_converted = Inkscape::Util::Quantity::convert(root->height.computed, "px", height.unit);
+        old_height_converted = Linea::Util::Quantity::convert(root->height.computed, "px", height.unit);
     else
-        old_height_converted = Inkscape::Util::Quantity::convert(root->height.value, old_height_units, height.unit);
+        old_height_converted = Linea::Util::Quantity::convert(root->height.value, old_height_units, height.unit);
 
     root->height.computed = height.value("px");
     root->height.value = height.quantity;
@@ -984,9 +984,9 @@ void SPDocument::setWidthAndHeight(const Inkscape::Util::Quantity& width, const 
     root->updateRepr();
 }
 
-Inkscape::Util::Quantity SPDocument::getWidth() const {
+Linea::Util::Quantity SPDocument::getWidth() const {
     const auto& unit_table = UnitTable::get();
-    g_return_val_if_fail(this->root != nullptr, Inkscape::Util::Quantity(0.0, unit_table.getUnit("")));
+    g_return_val_if_fail(this->root != nullptr, Linea::Util::Quantity(0.0, unit_table.getUnit("")));
 
     gdouble result = root->width.value;
     SVGLength::Unit u = root->width.unit;
@@ -997,18 +997,18 @@ Inkscape::Util::Quantity SPDocument::getWidth() const {
     if (u == SVGLength::NONE) {
         u = SVGLength::PX;
     }
-    return Inkscape::Util::Quantity(result, unit_table.getUnit(u));
+    return Linea::Util::Quantity(result, unit_table.getUnit(u));
 }
 
-void SPDocument::setWidth(const Inkscape::Util::Quantity& width, bool changeSize) {
+void SPDocument::setWidth(const Linea::Util::Quantity& width, bool changeSize) {
     const auto& unit_table = UnitTable::get();
-    const Inkscape::Util::Unit* old_width_units = unit_table.getUnit("px");
+    const Linea::Util::Unit* old_width_units = unit_table.getUnit("px");
     if (root->width.unit) old_width_units = unit_table.getUnit(root->width.unit);
     gdouble old_width_converted; // old width converted to new units
     if (root->width.unit == SVGLength::PERCENT)
-        old_width_converted = Inkscape::Util::Quantity::convert(root->width.computed, "px", width.unit);
+        old_width_converted = Linea::Util::Quantity::convert(root->width.computed, "px", width.unit);
     else
-        old_width_converted = Inkscape::Util::Quantity::convert(root->width.value, old_width_units, width.unit);
+        old_width_converted = Linea::Util::Quantity::convert(root->width.value, old_width_units, width.unit);
 
     root->width.computed = width.value("px");
     root->width.value = width.quantity;
@@ -1022,9 +1022,9 @@ void SPDocument::setWidth(const Inkscape::Util::Quantity& width, bool changeSize
     root->updateRepr();
 }
 
-Inkscape::Util::Quantity SPDocument::getHeight() const {
+Linea::Util::Quantity SPDocument::getHeight() const {
     const auto& unit_table = UnitTable::get();
-    g_return_val_if_fail(this->root != nullptr, Inkscape::Util::Quantity(0.0, unit_table.getUnit("")));
+    g_return_val_if_fail(this->root != nullptr, Linea::Util::Quantity(0.0, unit_table.getUnit("")));
 
     gdouble result = root->height.value;
     SVGLength::Unit u = root->height.unit;
@@ -1035,18 +1035,18 @@ Inkscape::Util::Quantity SPDocument::getHeight() const {
     if (u == SVGLength::NONE) {
         u = SVGLength::PX;
     }
-    return Inkscape::Util::Quantity(result, unit_table.getUnit(u));
+    return Linea::Util::Quantity(result, unit_table.getUnit(u));
 }
 
-void SPDocument::setHeight(const Inkscape::Util::Quantity& height, bool changeSize) {
+void SPDocument::setHeight(const Linea::Util::Quantity& height, bool changeSize) {
     const auto& unit_table = UnitTable::get();
-    const Inkscape::Util::Unit* old_height_units = unit_table.getUnit("px");
+    const Linea::Util::Unit* old_height_units = unit_table.getUnit("px");
     if (root->height.unit) old_height_units = unit_table.getUnit(root->height.unit);
     gdouble old_height_converted; // old height converted to new units
     if (root->height.unit == SVGLength::PERCENT)
-        old_height_converted = Inkscape::Util::Quantity::convert(root->height.computed, "px", height.unit);
+        old_height_converted = Linea::Util::Quantity::convert(root->height.computed, "px", height.unit);
     else
-        old_height_converted = Inkscape::Util::Quantity::convert(root->height.value, old_height_units, height.unit);
+        old_height_converted = Linea::Util::Quantity::convert(root->height.value, old_height_units, height.unit);
 
     root->height.computed = height.value("px");
     root->height.value = height.quantity;
@@ -1117,7 +1117,7 @@ Geom::OptRect SPDocument::pageBounds() {
  * \param (unused)
  */
 void SPDocument::fitToRect(const Geom::Rect& rect, bool) {
-    using namespace Inkscape::Util;
+    using namespace Linea::Util;
 
     const auto& unit_table = UnitTable::get();
     const Unit* nv_units = unit_table.getUnit("px");
@@ -1195,16 +1195,16 @@ void SPDocument::do_change_filename(const gchar* const filename, const bool reba
     }
 
     // Update saveable repr attributes.
-    Inkscape::XML::Node* repr = getReprRoot();
+    Linea::XML::Node* repr = getReprRoot();
 
     // Changing filename in the document repr must not be not undoable.
     {
         DocumentUndo::ScopedInsensitive _no_undo(this);
 
         if (rebase) {
-            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            Linea::Preferences* prefs = Linea::Preferences::get();
             bool use_sodipodi_absref = prefs->getBool("/options/svgoutput/usesodipodiabsref", false);
-            Inkscape::XML::rebase_hrefs(this, new_document_base, use_sodipodi_absref);
+            Linea::XML::rebase_hrefs(this, new_document_base, use_sodipodi_absref);
         }
 
         if (strncmp(new_document_name, "ink_ext_XXXXXX", 14)) // do not use temporary filenames
@@ -1383,7 +1383,7 @@ std::vector<SPObject*> SPDocument::getObjectsBySelector(const Glib::ustring& sel
 
     static CRSelEng* sel_eng = nullptr;
     if (!sel_eng) {
-        sel_eng = cr_sel_eng_new(&Inkscape::XML::croco_node_iface);
+        sel_eng = cr_sel_eng_new(&Linea::XML::croco_node_iface);
     }
 
     auto cr_selector = cr_selector_parse_from_buf(reinterpret_cast<const guchar*>(selector.c_str()), CR_UTF_8);
@@ -1416,7 +1416,7 @@ std::string SPDocument::generate_unique_id(const char* prefix) {
     return result;
 }
 
-void SPDocument::bindObjectToRepr(Inkscape::XML::Node* repr, SPObject* object) {
+void SPDocument::bindObjectToRepr(Linea::XML::Node* repr, SPObject* object) {
     if (object) {
         auto ret = reprdef.emplace(repr, object);
         g_assert(ret.second);
@@ -1428,7 +1428,7 @@ void SPDocument::bindObjectToRepr(Inkscape::XML::Node* repr, SPObject* object) {
     object_bound_signal.emit();
 }
 
-SPObject* SPDocument::getObjectByRepr(Inkscape::XML::Node* repr) const {
+SPObject* SPDocument::getObjectByRepr(Linea::XML::Node* repr) const {
     if (!repr) return nullptr;
     auto it = reprdef.find(repr);
     return it == reprdef.end() ? nullptr : it->second;
@@ -1539,7 +1539,7 @@ void SPDocument::updateCssVariables() {
     css_variables.clear();
     if (!root) return;
 
-    static CRSelEng* sel_eng = cr_sel_eng_new(&Inkscape::XML::croco_node_iface);
+    static CRSelEng* sel_eng = cr_sel_eng_new(&Linea::XML::croco_node_iface);
 
     CRPropList* props = nullptr;
     CRStatus status = cr_sel_eng_get_matched_properties_from_cascade(sel_eng, style_cascade, root->getRepr(), &props);
@@ -1629,8 +1629,8 @@ void SPDocument::setupViewport(SPItemCtx* ctx) {
     if (root->viewBox_set) { // if set, take from viewBox
         ctx->viewport = root->viewBox;
     } else { // as a last resort, set size to A4
-        ctx->viewport = Geom::Rect::from_xywh(0, 0, Inkscape::Util::Quantity::convert(210, "mm", "px"),
-                                              Inkscape::Util::Quantity::convert(297, "mm", "px"));
+        ctx->viewport = Geom::Rect::from_xywh(0, 0, Linea::Util::Quantity::convert(210, "mm", "px"),
+                                              Linea::Util::Quantity::convert(297, "mm", "px"));
     }
     ctx->i2vp = Geom::identity();
 }
@@ -2022,18 +2022,18 @@ void SPDocument::setModifiedSinceSave(bool modified) {
  * @pre @c clipdoc != NULL and pasting into the active document is possible.
  */
 void SPDocument::importDefs(SPDocument* source) {
-    Inkscape::XML::Node* root = source->getReprRoot();
-    Inkscape::XML::Node* target_defs = this->getDefs()->getRepr();
-    std::vector<const Inkscape::XML::Node*> defsNodes = sp_repr_lookup_name_many(root, "svg:defs");
+    Linea::XML::Node* root = source->getReprRoot();
+    Linea::XML::Node* target_defs = this->getDefs()->getRepr();
+    std::vector<const Linea::XML::Node*> defsNodes = sp_repr_lookup_name_many(root, "svg:defs");
 
     prevent_id_clashes(source, this);
 
     for (auto& defsNode : defsNodes) {
-        _importDefsNode(source, const_cast<Inkscape::XML::Node*>(defsNode), target_defs);
+        _importDefsNode(source, const_cast<Linea::XML::Node*>(defsNode), target_defs);
     }
 }
 
-void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, Inkscape::XML::Node* target_defs) {
+void SPDocument::_importDefsNode(SPDocument* source, Linea::XML::Node* defs, Linea::XML::Node* target_defs) {
     int stagger = 0;
 
     /*  Note, "clipboard" throughout the comments means "the document that is either the clipboard
@@ -2075,8 +2075,8 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
     std::string DuplicateDefString = "RESERVED_FOR_INKSCAPE_DUPLICATE_DEF";
 
     /* First pass: remove duplicates in clipboard of definitions in document */
-    for (Inkscape::XML::Node* def = defs->firstChild(); def; def = def->next()) {
-        if (def->type() != Inkscape::XML::NodeType::ELEMENT_NODE) continue;
+    for (Linea::XML::Node* def = defs->firstChild(); def; def = def->next()) {
+        if (def->type() != Linea::XML::NodeType::ELEMENT_NODE) continue;
         /* If this  clipboard has been pasted into one document, and is now being pasted into another,
         or pasted again into the same, it will already have been processed.  If we detect that then
         skip the rest of this pass. */
@@ -2123,15 +2123,15 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
     }
 
     /* Second pass: remove duplicates in clipboard of earlier definitions in clipboard */
-    for (Inkscape::XML::Node* def = defs->firstChild(); def; def = def->next()) {
-        if (def->type() != Inkscape::XML::NodeType::ELEMENT_NODE) continue;
+    for (Linea::XML::Node* def = defs->firstChild(); def; def = def->next()) {
+        if (def->type() != Linea::XML::NodeType::ELEMENT_NODE) continue;
         Glib::ustring defid = def->attribute("id").c_str();
         if (defid.find(DuplicateDefString) != Glib::ustring::npos) continue; // this one already handled
         SPObject* src = source->getObjectByRepr(def);
         auto s_lpeobj = cast<LivePathEffectObject>(src);
         auto s_gr = cast<SPGradient>(src);
         if (src && (s_gr || s_lpeobj)) {
-            for (Inkscape::XML::Node* laterDef = def->next(); laterDef; laterDef = laterDef->next()) {
+            for (Linea::XML::Node* laterDef = def->next(); laterDef; laterDef = laterDef->next()) {
                 SPObject* trg = source->getObjectByRepr(laterDef);
                 auto t_gr = cast<SPGradient>(trg);
                 if (trg && (src != trg) && s_gr && t_gr) {
@@ -2166,8 +2166,8 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
     }
 
     /* Final pass: copy over those parts which are not duplicates  */
-    for (Inkscape::XML::Node* def = defs->firstChild(); def; def = def->next()) {
-        if (def->type() != Inkscape::XML::NodeType::ELEMENT_NODE) continue;
+    for (Linea::XML::Node* def = defs->firstChild(); def; def = def->next()) {
+        if (def->type() != Linea::XML::NodeType::ELEMENT_NODE) continue;
 
         /* Ignore duplicate defs marked in the first pass */
         Glib::ustring defid = def->attribute("id").c_str();
@@ -2204,20 +2204,20 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
         }
 
         if (!duplicate) {
-            Inkscape::XML::Node* dup = def->duplicate(this->getReprDoc());
+            Linea::XML::Node* dup = def->duplicate(this->getReprDoc());
             target_defs->appendChild(dup);
-            Inkscape::GC::release(dup);
+            Linea::GC::release(dup);
         }
     }
 }
 
 // Signals ------------------------------
 
-void SPDocument::addUndoObserver(Inkscape::UndoStackObserver& observer) {
+void SPDocument::addUndoObserver(Linea::UndoStackObserver& observer) {
     this->undoStackObservers.add(observer);
 }
 
-void SPDocument::removeUndoObserver(Inkscape::UndoStackObserver& observer) {
+void SPDocument::removeUndoObserver(Linea::UndoStackObserver& observer) {
     this->undoStackObservers.remove(observer);
 }
 

@@ -20,7 +20,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<MarkDirType> MarkDirData[] = {
@@ -128,21 +128,21 @@ Geom::Piecewise<Geom::D2<Geom::SBasis>> LPERuler::ruler_mark(const Geom::Point& 
     SPDocument* document = getSPDoc();
     if (document) {
         if (legacy) {
-            real_mark_length = Inkscape::Util::Quantity::convert(real_mark_length, unit.get_abbreviation(),
+            real_mark_length = Linea::Util::Quantity::convert(real_mark_length, unit.get_abbreviation(),
                                                                  document->getWidth().unit->abbr.c_str());
         } else {
-            real_mark_length = Inkscape::Util::Quantity::convert(real_mark_length, unit.get_abbreviation(), "px") /
+            real_mark_length = Linea::Util::Quantity::convert(real_mark_length, unit.get_abbreviation(), "px") /
                                document->getDocumentScale()[Geom::X];
         }
     }
     double real_minor_mark_length = minor_mark_length;
     if (document) {
         if (legacy) {
-            real_minor_mark_length = Inkscape::Util::Quantity::convert(real_minor_mark_length, unit.get_abbreviation(),
+            real_minor_mark_length = Linea::Util::Quantity::convert(real_minor_mark_length, unit.get_abbreviation(),
                                                                        document->getWidth().unit->abbr.c_str());
         } else {
             real_minor_mark_length =
-                Inkscape::Util::Quantity::convert(real_minor_mark_length, unit.get_abbreviation(), "px") /
+                Linea::Util::Quantity::convert(real_minor_mark_length, unit.get_abbreviation(), "px") /
                 document->getDocumentScale()[Geom::X];
         }
     }
@@ -236,12 +236,12 @@ LPERuler::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) 
             if (!punit.empty() && prev_unit != punit) {
                 //_document->getDocumentScale().inverse()
                 mark_distance.param_set_value(
-                    Inkscape::Util::Quantity::convert(mark_distance, prev_unit.c_str(), punit.c_str()));
-                offset.param_set_value(Inkscape::Util::Quantity::convert(offset, prev_unit.c_str(), punit.c_str()));
+                    Linea::Util::Quantity::convert(mark_distance, prev_unit.c_str(), punit.c_str()));
+                offset.param_set_value(Linea::Util::Quantity::convert(offset, prev_unit.c_str(), punit.c_str()));
                 minor_mark_length.param_set_value(
-                    Inkscape::Util::Quantity::convert(minor_mark_length, prev_unit.c_str(), punit.c_str()));
+                    Linea::Util::Quantity::convert(minor_mark_length, prev_unit.c_str(), punit.c_str()));
                 mark_length.param_set_value(
-                    Inkscape::Util::Quantity::convert(mark_length, prev_unit.c_str(), punit.c_str()));
+                    Linea::Util::Quantity::convert(mark_length, prev_unit.c_str(), punit.c_str()));
                 write = true;
             }
         } else {
@@ -249,12 +249,12 @@ LPERuler::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) 
             prev_unit = unit.get_abbreviation();
             if (!punit.empty() && prev_unit != punit) {
                 mark_distance.param_set_value(
-                    Inkscape::Util::Quantity::convert(mark_distance, punit, unit.get_abbreviation()));
-                offset.param_set_value(Inkscape::Util::Quantity::convert(offset, punit, unit.get_abbreviation()));
+                    Linea::Util::Quantity::convert(mark_distance, punit, unit.get_abbreviation()));
+                offset.param_set_value(Linea::Util::Quantity::convert(offset, punit, unit.get_abbreviation()));
                 minor_mark_length.param_set_value(
-                    Inkscape::Util::Quantity::convert(minor_mark_length, punit, unit.get_abbreviation()));
+                    Linea::Util::Quantity::convert(minor_mark_length, punit, unit.get_abbreviation()));
                 mark_length.param_set_value(
-                    Inkscape::Util::Quantity::convert(mark_length, punit, unit.get_abbreviation()));
+                    Linea::Util::Quantity::convert(mark_length, punit, unit.get_abbreviation()));
                 write = true;
             }
         }
@@ -268,20 +268,20 @@ LPERuler::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) 
     double real_mark_distance = mark_distance;
     if (document) {
         if (legacy) {
-            real_mark_distance = Inkscape::Util::Quantity::convert(real_mark_distance, unit.get_abbreviation(),
+            real_mark_distance = Linea::Util::Quantity::convert(real_mark_distance, unit.get_abbreviation(),
                                                                    document->getWidth().unit->abbr.c_str());
         } else {
-            real_mark_distance = Inkscape::Util::Quantity::convert(real_mark_distance, unit.get_abbreviation(), "px") /
+            real_mark_distance = Linea::Util::Quantity::convert(real_mark_distance, unit.get_abbreviation(), "px") /
                                  document->getDocumentScale()[Geom::X];
         }
     }
     double real_offset = offset;
     if (document) {
         if (legacy) {
-            real_offset = Inkscape::Util::Quantity::convert(real_offset, unit.get_abbreviation(),
+            real_offset = Linea::Util::Quantity::convert(real_offset, unit.get_abbreviation(),
                                                             document->getWidth().unit->abbr.c_str());
         } else {
-            real_offset = Inkscape::Util::Quantity::convert(real_offset, unit.get_abbreviation(), "px") /
+            real_offset = Linea::Util::Quantity::convert(real_offset, unit.get_abbreviation(), "px") /
                           document->getDocumentScale()[Geom::X];
         }
     }
@@ -330,4 +330,4 @@ LPERuler::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2_in) 
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

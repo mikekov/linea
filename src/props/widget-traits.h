@@ -145,7 +145,7 @@ struct WidgetTraits<UnitEdit> {
         double display = prop.value;
         if (w.strategy == UnitStrategy::ConvertFromPx) {
             if (auto u = w.tracker->getActiveUnit()) {
-                display = Inkscape::Util::Quantity::convert(prop.value, "px", u);
+                display = Linea::Util::Quantity::convert(prop.value, "px", u);
             }
         }
         w.widget->setMixedMode(false);
@@ -158,7 +158,7 @@ struct WidgetTraits<UnitEdit> {
                                     auto u = tracker->getActiveUnit();
                                     int css_unit = u ? Linea::unit_to_css_unit(u) : SP_CSS_UNIT_PX;
                                     if (strategy == UnitStrategy::ConvertFromPx) {
-                                        double px = u ? Inkscape::Util::Quantity::convert(display, u, "px") : display;
+                                        double px = u ? Linea::Util::Quantity::convert(display, u, "px") : display;
                                         fn({px, SP_CSS_UNIT_PX});
                                     } else {
                                         fn({display, css_unit});

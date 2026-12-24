@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_BENDPATH_H
-#define INKSCAPE_LPE_BENDPATH_H
+#ifndef LINEA_LPE_BENDPATH_H
+#define LINEA_LPE_BENDPATH_H
 
 /*
- * Inkscape::LPEPathAlongPath
+ * Linea::LPEPathAlongPath
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  * Copyright (C) Steren Giannini 2008 <steren.giannini@gmail.com>
@@ -24,7 +24,7 @@
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/path.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Toolbar {
 class PencilToolbar;
@@ -57,7 +57,7 @@ public:
     PathParam bend_path;
 
     friend class BeP::KnotHolderEntityWidthBendPath;
-    friend class Inkscape::UI::Toolbar::PencilToolbar;
+    friend class Linea::UI::Toolbar::PencilToolbar;
 
 protected:
     double original_height;
@@ -79,6 +79,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

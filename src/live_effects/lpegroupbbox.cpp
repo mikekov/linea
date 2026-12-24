@@ -13,7 +13,7 @@
 #include "object/sp-lpe-item.h"
 #include "object/sp-mask.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 /**
@@ -78,4 +78,4 @@ void GroupBBoxEffect::original_bbox(const SPLPEItem* lpeitem, bool absolute, boo
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

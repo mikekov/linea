@@ -12,7 +12,7 @@
 
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 std::pair<const char*, const char*> getHrefAttribute(const XML::Node&);
 void setHrefAttribute(XML::Node&, Util::const_char_ptr);
-} // namespace Inkscape
+} // namespace Linea

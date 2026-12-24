@@ -47,7 +47,7 @@
 #include "livarot/Path.h"
 #include "livarot/Shape.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 LPESlice::LPESlice(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
@@ -374,7 +374,7 @@ bool LPESlice::split(SPItem* item, Geom::PathVector* curve, std::vector<std::pai
 
     if (!elemref && item->getId()) {
         Glib::ustring elemref_id = Glib::ustring("slice-");
-        elemref_id += Inkscape::ustring::format_classic(slicer[splitindex].second);
+        elemref_id += Linea::ustring::format_classic(slicer[splitindex].second);
         elemref_id += "-";
         Glib::ustring clean_id = item->getId();
         // First check is to allow effects on "satellites"
@@ -394,12 +394,12 @@ bool LPESlice::split(SPItem* item, Geom::PathVector* curve, std::vector<std::pai
             lpesatellites.link(elemref, objindex);
         } else {
             reset = true;
-            Inkscape::XML::Node* phantom = createPathBase(item);
+            Linea::XML::Node* phantom = createPathBase(item);
             if (!container) {
                 return splited;
             }
             elemref = container->appendChildRepr(phantom);
-            Inkscape::GC::release(phantom);
+            Linea::GC::release(phantom);
             lpesatellites.link(elemref, objindex);
         }
     }
@@ -450,29 +450,29 @@ std::vector<std::pair<Geom::Line, size_t>> LPESlice::getSplitLines() {
     return splitlines;
 }
 
-Inkscape::XML::Node* LPESlice::createPathBase(SPObject* elemref) {
+Linea::XML::Node* LPESlice::createPathBase(SPObject* elemref) {
     SPDocument* document = getSPDoc();
     if (!document) {
         return nullptr;
     }
-    Inkscape::XML::Document* xml_doc = getSPDoc()->getReprDoc();
-    Inkscape::XML::Node* prev = elemref->getRepr();
+    Linea::XML::Document* xml_doc = getSPDoc()->getReprDoc();
+    Linea::XML::Node* prev = elemref->getRepr();
     auto group = cast<SPGroup>(elemref);
     if (group) {
-        Inkscape::XML::Node* container = xml_doc->createElement("svg:g");
+        Linea::XML::Node* container = xml_doc->createElement("svg:g");
         container->setAttribute("transform", prev->attribute("transform").data());
         container->setAttribute("mask", prev->attribute("mask").data());
         container->setAttribute("clip-path", prev->attribute("clip-path").data());
         const std::vector<SPItem*> item_list = group->item_list();
-        Inkscape::XML::Node* previous = nullptr;
+        Linea::XML::Node* previous = nullptr;
         for (auto sub_item : item_list) {
-            Inkscape::XML::Node* resultnode = createPathBase(sub_item);
+            Linea::XML::Node* resultnode = createPathBase(sub_item);
             container->addChild(resultnode, previous);
             previous = resultnode;
         }
         return container;
     }
-    Inkscape::XML::Node* resultnode = xml_doc->createElement("svg:path");
+    Linea::XML::Node* resultnode = xml_doc->createElement("svg:path");
     resultnode->setAttribute("transform", prev->attribute("transform").data());
     resultnode->setAttribute("mask", prev->attribute("mask").data());
     resultnode->setAttribute("clip-path", prev->attribute("clip-path").data());
@@ -881,4 +881,4 @@ void LPESlice::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geo
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

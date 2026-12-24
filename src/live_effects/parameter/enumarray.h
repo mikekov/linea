@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_ENUMARRAY_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_ENUMARRAY_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_ENUMARRAY_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_ENUMARRAY_H
 
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -21,14 +21,14 @@
 #include "live_effects/parameter/parameter.h"
 #include "util/enums.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 typedef unsigned E;
 class EnumArrayParam : public ArrayParam<Glib::ustring> {
 public:
     EnumArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                   const Util::EnumDataConverter<E>& c, Inkscape::UI::Widget::Registry* wr, Effect* effect,
+                   const Util::EnumDataConverter<E>& c, Linea::UI::Widget::Registry* wr, Effect* effect,
                    E default_value, bool visible = true, size_t n = 0, bool sort = true)
         : ArrayParam<Glib::ustring>(label, tip, key, wr, effect, n)
         , defvalue(default_value) {
@@ -104,6 +104,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_ENUMARRAY_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_ENUMARRAY_H

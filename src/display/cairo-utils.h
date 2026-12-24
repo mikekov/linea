@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_DISPLAY_CAIRO_UTILS_H
-#define SEEN_INKSCAPE_DISPLAY_CAIRO_UTILS_H
+#ifndef SEEN_LINEA_DISPLAY_CAIRO_UTILS_H
+#define SEEN_LINEA_DISPLAY_CAIRO_UTILS_H
 
 #include <QImage>
 #include <vector>
@@ -27,7 +27,7 @@ enum SPColorInterpolation : std::uint_least8_t {
     SP_CSS_COLOR_INTERPOLATION_LINEARRGB
 };
 
-namespace Inkscape {
+namespace Linea {
 namespace Colors {
 class Color;
 }
@@ -40,7 +40,7 @@ public:
 
     explicit Pixbuf(cairo_surface_t* s);
     explicit Pixbuf(QImage image);
-    Pixbuf(const Inkscape::Pixbuf& other);
+    Pixbuf(const Linea::Pixbuf& other);
     ~Pixbuf();
 
     Pixbuf* cropTo(const Geom::IntRect& area) const;
@@ -85,26 +85,26 @@ private:
     PixelFormat _pixel_format = PF_RGBA8888;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 SPColorInterpolation get_cairo_surface_ci(cairo_surface_t* surface);
 void set_cairo_surface_ci(cairo_surface_t* surface, SPColorInterpolation cif);
 void copy_cairo_surface_ci(cairo_surface_t* in, cairo_surface_t* out);
 void convert_cairo_surface_ci(cairo_surface_t* surface, SPColorInterpolation cif);
 
-void ink_cairo_set_source_color(cairo_t* ctx, const Inkscape::Colors::Color& c, bool to_srgb = true);
-void ink_cairo_set_source_color(Cairo::RefPtr<Cairo::Context>& ctx, const Inkscape::Colors::Color& c,
+void ink_cairo_set_source_color(cairo_t* ctx, const Linea::Colors::Color& c, bool to_srgb = true);
+void ink_cairo_set_source_color(Cairo::RefPtr<Cairo::Context>& ctx, const Linea::Colors::Color& c,
                                 bool to_srgb = true);
-void ink_cairo_pattern_add_color_stop(cairo_pattern_t* ptn, double offset, const Inkscape::Colors::Color& color,
+void ink_cairo_pattern_add_color_stop(cairo_pattern_t* ptn, double offset, const Linea::Colors::Color& color,
                                       bool to_srgb = true);
-cairo_pattern_t* ink_cairo_pattern_create(const Inkscape::Colors::Color& color, bool to_srgb = true);
+cairo_pattern_t* ink_cairo_pattern_create(const Linea::Colors::Color& color, bool to_srgb = true);
 
 void ink_cairo_transform(cairo_t* ct, const Geom::Affine& m);
 void ink_cairo_pattern_set_matrix(cairo_pattern_t* cp, const Geom::Affine& m);
 void ink_cairo_set_hairline(cairo_t* ct);
 void ink_cairo_pattern_set_dither(cairo_pattern_t* pattern, bool enabled);
 void ink_cairo_mesh_pattern_set_corner_color(cairo_pattern_t* pattern, unsigned corner_num,
-                                             Inkscape::Colors::Color color);
+                                             Linea::Colors::Color color);
 
 void ink_matrix_to_2geom(Geom::Affine&, const cairo_matrix_t&);
 Geom::Affine ink_matrix_to_2geom(const cairo_matrix_t& cairo_matrix);
@@ -121,7 +121,7 @@ void ink_cairo_surface_blit(cairo_surface_t* src, cairo_surface_t* dest);
 int ink_cairo_surface_get_width(cairo_surface_t* surface);
 int ink_cairo_surface_get_height(cairo_surface_t* surface);
 guint32 ink_cairo_pattern_get_argb32(cairo_pattern_t* pattern);
-Inkscape::Colors::Color ink_cairo_surface_average_color(cairo_surface_t* surface, cairo_surface_t* mask = nullptr);
+Linea::Colors::Color ink_cairo_surface_average_color(cairo_surface_t* surface, cairo_surface_t* mask = nullptr);
 
 double srgb_to_linear(const double c);
 int ink_cairo_surface_srgb_to_linear(cairo_surface_t* surface);
@@ -180,7 +180,7 @@ inline double srgb_to_linear(const double c) {
     }
 }
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Display {
 
@@ -203,6 +203,6 @@ inline guint AssembleARGB32(guint32 a, guint32 r, guint32 g, guint32 b) {
 
 } // namespace Display
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_DISPLAY_CAIRO_UTILS_H
+#endif // SEEN_LINEA_DISPLAY_CAIRO_UTILS_H

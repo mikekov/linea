@@ -101,8 +101,8 @@ void DecorationOptions::setupConnections() {
         if (!checked) return;
         _ui->decorationColor->setEnabled(true);
     });
-    _ui->decorationColor->connectChanged([this](const Inkscape::Colors::Color& color) {
-        Q_EMIT decorationColorChanged(std::optional<Inkscape::Colors::Color>(color));
+    _ui->decorationColor->connectChanged([this](const Linea::Colors::Color& color) {
+        Q_EMIT decorationColorChanged(std::optional<Linea::Colors::Color>(color));
     });
 }
 
@@ -157,11 +157,11 @@ void DecorationOptions::setThickness(const DecorationThicknessState& state, bool
     }
 }
 
-void DecorationOptions::setDecorationColor(const std::optional<Inkscape::Colors::Color>& color, bool mixed) {
+void DecorationOptions::setDecorationColor(const std::optional<Linea::Colors::Color>& color, bool mixed) {
     const QSignalBlocker bDefault(_ui->decorColorDefault);
     const QSignalBlocker bCustom(_ui->decorColorCustom);
 
-    _ui->decorationColor->setColor(color.value_or(Inkscape::Colors::Color::transparent()));
+    _ui->decorationColor->setColor(color.value_or(Linea::Colors::Color::transparent()));
     if (mixed) {
         _ui->decorColorDefault->setChecked(false);
         _ui->decorColorCustom->setChecked(false);
@@ -207,7 +207,7 @@ void DecorationOptions::bind(Props::Binder& binder) {
         }
     });
     binder.track(connect(this, &DecorationOptions::decorationColorChanged,
-                         [editor = binder.editor()](const std::optional<Inkscape::Colors::Color>& color) {
+                         [editor = binder.editor()](const std::optional<Linea::Colors::Color>& color) {
                              editor->set(Props::decoration_color, color);
                          }));
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** \file
- * A few non-inline functions of the C facade to Inkscape::XML::Node.
+ * A few non-inline functions of the C facade to Linea::XML::Node.
  */
 
 /*
@@ -26,23 +26,23 @@
 #include "xml/simple-document.h"
 #include "xml/text-node.h"
 
-using Inkscape::Util::share_string;
+using Linea::Util::share_string;
 
 /// Returns new document having as first child a node named rootname.
-Inkscape::XML::Document* sp_repr_document_new(const char* rootname) {
-    Inkscape::XML::Document* doc = new Inkscape::XML::SimpleDocument();
+Linea::XML::Document* sp_repr_document_new(const char* rootname) {
+    Linea::XML::Document* doc = new Linea::XML::SimpleDocument();
     if (!strcmp(rootname, "svg:svg")) {
         doc->setAttribute("version", "1.0");
         doc->setAttribute("standalone", "no");
-        // Inkscape::XML::Node *comment = doc->createComment(" Created with Inkscape (http://www.inkscape.org/) ");
-        Inkscape::XML::Node* comment = doc->createComment(" Created with Linea ");
+        // Linea::XML::Node *comment = doc->createComment(" Created with Inkscape (http://www.inkscape.org/) ");
+        Linea::XML::Node* comment = doc->createComment(" Created with Linea ");
         doc->appendChild(comment);
-        Inkscape::GC::release(comment);
+        Linea::GC::release(comment);
     }
 
-    Inkscape::XML::Node* root = doc->createElement(rootname);
+    Linea::XML::Node* root = doc->createElement(rootname);
     doc->appendChild(root);
-    Inkscape::GC::release(root);
+    Linea::GC::release(root);
 
     return doc;
 }

@@ -17,12 +17,12 @@
 #include "extension/system.h"
 #include "extension/template.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 /**
  * Return the width and height of the new page with the orientation.
  */
-Geom::Point TemplatePaper::get_template_size(Inkscape::Extension::Template* tmod) const {
+Geom::Point TemplatePaper::get_template_size(Linea::Extension::Template* tmod) const {
     std::string orient = tmod->get_param_optiongroup("orientation", "port");
     double min = tmod->get_param_float("min");
     double max = tmod->get_param_float("max");
@@ -37,7 +37,7 @@ Geom::Point TemplatePaper::get_template_size(Inkscape::Extension::Template* tmod
 
 void TemplatePaper::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">"
             "<id>org.inkscape.template.paper</id>"
             "<name>" N_("Paper Sizes") "</name>"
@@ -119,4 +119,4 @@ void TemplatePaper::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

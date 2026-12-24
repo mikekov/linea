@@ -10,14 +10,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_GC_CORE_H
-#define SEEN_INKSCAPE_GC_CORE_H
+#ifndef SEEN_LINEA_GC_CORE_H
+#define SEEN_LINEA_GC_CORE_H
 
 #include <cstdlib>
 #include <new>
 #include <gc.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace GC {
 
 enum ScanPolicy { SCANNED, ATOMIC };
@@ -81,11 +81,11 @@ inline void init() {
 void request_early_collection();
 
 } // namespace GC
-} // namespace Inkscape
+} // namespace Linea
 
-inline void* operator new (std::size_t size, Inkscape::GC::ScanPolicy scan, Inkscape::GC::CollectionPolicy collect,
-                           Inkscape::GC::CleanupFunc cleanup = nullptr, void* data = nullptr) {
-    using namespace Inkscape::GC;
+inline void* operator new (std::size_t size, Linea::GC::ScanPolicy scan, Linea::GC::CollectionPolicy collect,
+                           Linea::GC::CleanupFunc cleanup = nullptr, void* data = nullptr) {
+    using namespace Linea::GC;
 
     void* mem;
     if (collect == AUTO) {
@@ -110,27 +110,27 @@ inline void* operator new (std::size_t size, Inkscape::GC::ScanPolicy scan, Inks
     return mem;
 }
 
-inline void* operator new (std::size_t size, Inkscape::GC::ScanPolicy scan, Inkscape::GC::CleanupFunc cleanup = nullptr,
+inline void* operator new (std::size_t size, Linea::GC::ScanPolicy scan, Linea::GC::CleanupFunc cleanup = nullptr,
                            void* data = nullptr) {
-    return operator new (size, scan, Inkscape::GC::AUTO, cleanup, data);
+    return operator new (size, scan, Linea::GC::AUTO, cleanup, data);
 }
 
-inline void* operator new[] (std::size_t size, Inkscape::GC::ScanPolicy scan, Inkscape::GC::CollectionPolicy collect,
-                             Inkscape::GC::CleanupFunc cleanup = nullptr, void* data = nullptr) {
+inline void* operator new[] (std::size_t size, Linea::GC::ScanPolicy scan, Linea::GC::CollectionPolicy collect,
+                             Linea::GC::CleanupFunc cleanup = nullptr, void* data = nullptr) {
     return operator new (size, scan, collect, cleanup, data);
 }
 
-inline void* operator new[] (std::size_t size, Inkscape::GC::ScanPolicy scan,
-                             Inkscape::GC::CleanupFunc cleanup = nullptr, void* data = nullptr) {
-    return operator new[] (size, scan, Inkscape::GC::AUTO, cleanup, data);
+inline void* operator new[] (std::size_t size, Linea::GC::ScanPolicy scan,
+                             Linea::GC::CleanupFunc cleanup = nullptr, void* data = nullptr) {
+    return operator new[] (size, scan, Linea::GC::AUTO, cleanup, data);
 }
 
-inline void operator delete (void* mem, Inkscape::GC::Delete) {
-    Inkscape::GC::Core::free(mem);
+inline void operator delete (void* mem, Linea::GC::Delete) {
+    Linea::GC::Core::free(mem);
 }
 
-inline void operator delete[] (void* mem, Inkscape::GC::Delete) {
-    operator delete (mem, Inkscape::GC::GC);
+inline void operator delete[] (void* mem, Linea::GC::Delete) {
+    operator delete (mem, Linea::GC::GC);
 }
 
 #endif

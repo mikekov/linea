@@ -29,14 +29,14 @@
 #include "timer.h"
 #include "xml/node.h"
 
-/* Inkscape::Extension::Effect */
+/* Linea::Extension::Effect */
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 Effect* Effect::_last_effect = nullptr;
 
-Effect::Effect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory,
+Effect::Effect(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory,
                std::string* file_name)
     : Extension(in_repr, std::move(implementation), base_directory)
     , _menu_node(nullptr)
@@ -49,7 +49,7 @@ Effect::Effect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation
     //     return;
     // }
 
-    // if (!Inkscape::Application::exists()) {
+    // if (!Linea::Application::exists()) {
     //     return;
     // }
 
@@ -64,7 +64,7 @@ Effect::Effect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation
     no_live_preview = false;
 
     if (repr != nullptr) {
-        for (Inkscape::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
+        for (Linea::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
             // look for "effect"
             if (strcmp(child->name(), INKSCAPE_EXTENSION_NS "effect")) continue;
 
@@ -138,7 +138,7 @@ std::string Effect::get_sanitized_id() const {
     return id;
 }
 
-void Effect::get_menu(Inkscape::XML::Node* pattern, std::list<Glib::ustring>& sub_menu_list) const {
+void Effect::get_menu(Linea::XML::Node* pattern, std::list<Glib::ustring>& sub_menu_list) const {
     if (!pattern) {
         return;
     }
@@ -175,7 +175,7 @@ Effect::~Effect() {
         if (_menu_node->parent()) {
             _menu_node->parent()->removeChild(_menu_node);
         }
-        Inkscape::GC::release(_menu_node);
+        Linea::GC::release(_menu_node);
     }
     return;
 }
@@ -231,7 +231,7 @@ void Effect::effect(SPDesktop* desktop, SPDocument* document) {
         } else {
             executionEnv.cancel();
         }
-    } catch (Inkscape::Extension::Output::lost_document) {
+    } catch (Linea::Extension::Output::lost_document) {
     }
     timer->unlock();
 }
@@ -249,15 +249,15 @@ void Effect::set_last_effect(Effect* in_effect) {
     }
 }
 
-Inkscape::XML::Node* Effect::find_menu(Inkscape::XML::Node* menustruct, const gchar* name) {
+Linea::XML::Node* Effect::find_menu(Linea::XML::Node* menustruct, const gchar* name) {
     if (menustruct == nullptr) return nullptr;
-    for (Inkscape::XML::Node* child = menustruct; child != nullptr; child = child->next()) {
+    for (Linea::XML::Node* child = menustruct; child != nullptr; child = child->next()) {
         if (!strcmp(child->name(), name)) {
             return child;
         }
-        Inkscape::XML::Node* firstchild = child->firstChild();
+        Linea::XML::Node* firstchild = child->firstChild();
         if (firstchild != nullptr) {
-            Inkscape::XML::Node* found = find_menu(firstchild, name);
+            Linea::XML::Node* found = find_menu(firstchild, name);
             if (found) {
                 return found;
             }
@@ -292,7 +292,7 @@ std::string Effect::find_icon_file(const std::string& default_dir) const {
         } else {
             // fallback 1: try the same name as extension file, but with ".svg" instead of ".inx"
             if (!_file_name.empty()) {
-                auto ext = Inkscape::IO::get_file_extension(_file_name);
+                auto ext = Linea::IO::get_file_extension(_file_name);
                 auto filename = _file_name.substr(0, _file_name.size() - ext.size());
                 auto path = Glib::build_filename(dir, filename + ".svg");
                 if (Glib::file_test(path, Glib::FileTest::IS_REGULAR)) {
@@ -343,4 +343,4 @@ bool Effect::apply_filter(SPItem* item) {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

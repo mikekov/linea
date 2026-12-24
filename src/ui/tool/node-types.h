@@ -13,7 +13,7 @@
 #ifndef SEEN_UI_TOOL_NODE_TYPES_H
 #define SEEN_UI_TOOL_NODE_TYPES_H
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 /** Types of nodes supported in the node tool. */
@@ -35,6 +35,6 @@ enum SegmentType {
 enum class AlignTargetNode { LAST_NODE, FIRST_NODE, MID_NODE, MIN_NODE, MAX_NODE };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -36,7 +36,7 @@ SPClipPath::SPClipPath() {
 
 SPClipPath::~SPClipPath() = default;
 
-void SPClipPath::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPClipPath::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPObjectGroup::build(doc, repr);
 
     readAttr(SPAttr::STYLE);
@@ -84,7 +84,7 @@ void SPClipPath::set(SPAttr key, const char* value) {
     }
 }
 
-void SPClipPath::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPClipPath::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObjectGroup::child_added(child, ref);
 
     if (auto item = cast<SPItem>(document->getObjectByRepr(child))) {
@@ -131,7 +131,7 @@ void SPClipPath::modified(unsigned flags) {
     }
 }
 
-Inkscape::XML::Node* SPClipPath::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) {
+Linea::XML::Node* SPClipPath::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, unsigned flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:clipPath");
     }
@@ -141,8 +141,8 @@ Inkscape::XML::Node* SPClipPath::write(Inkscape::XML::Document* xml_doc, Inkscap
     return repr;
 }
 
-Inkscape::DrawingItem* SPClipPath::show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
-    views.emplace_back(make_drawingitem<Inkscape::DrawingGroup>(drawing), bbox, key);
+Linea::DrawingItem* SPClipPath::show(Linea::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
+    views.emplace_back(make_drawingitem<Linea::DrawingGroup>(drawing), bbox, key);
     auto& v = views.back();
     auto root = v.drawingitem.get();
 
@@ -273,7 +273,7 @@ const SPText* SPClipPath::getTextObject() const {
 }
 
 // Create a mask element (using passed elements), add it to <defs>
-const char* SPClipPath::create(std::vector<Inkscape::XML::Node*>& reprs, SPDocument* document) {
+const char* SPClipPath::create(std::vector<Linea::XML::Node*>& reprs, SPDocument* document) {
     auto defsrepr = document->getDefs()->getRepr();
 
     auto xml_doc = document->getReprDoc();
@@ -288,7 +288,7 @@ const char* SPClipPath::create(std::vector<Inkscape::XML::Node*>& reprs, SPDocum
         clip_path_object->appendChildRepr(node);
     }
 
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     return id;
 }
 

@@ -47,7 +47,7 @@
 #define g_warning_once g_warning
 #endif
 
-using Inkscape::CSSOStringStream;
+using Linea::CSSOStringStream;
 
 static constexpr int BMAX = 8192;
 
@@ -566,9 +566,9 @@ void SPStyle::clear() {
     cloned = false;
 }
 
-// Matches void sp_style_read(SPStyle *style, SPObject *object, Inkscape::XML::Node *repr)
-void SPStyle::read(SPObject* object, Inkscape::XML::Node* repr) {
-    // std::cout << "SPStyle::read( SPObject, Inkscape::XML::Node ): Entrance: "
+// Matches void sp_style_read(SPStyle *style, SPObject *object, Linea::XML::Node *repr)
+void SPStyle::read(SPObject* object, Linea::XML::Node* repr) {
+    // std::cout << "SPStyle::read( SPObject, Linea::XML::Node ): Entrance: "
     //           << (object?(object->getId()?object->getId():"id null"):"object null") << " "
     //           << (repr?(repr->name()?repr->name():"no name"):"repr null")
     //           << std::endl;
@@ -639,7 +639,7 @@ void SPStyle::readFromObject(SPObject* object) {
 
     g_return_if_fail(object != nullptr);
 
-    Inkscape::XML::Node* repr = object->getRepr();
+    Linea::XML::Node* repr = object->getRepr();
     g_return_if_fail(repr != nullptr);
 
     read(object, repr);
@@ -652,22 +652,22 @@ void SPStyle::readFromObject(SPObject* object) {
 void SPStyle::readFromPrefs(const Glib::ustring& path) {
     g_return_if_fail(!path.empty());
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     // not optimal: we reconstruct the node based on the prefs, then pass it to
     // sp_style_read for actual processing.
-    Inkscape::XML::SimpleDocument* tempdoc = new Inkscape::XML::SimpleDocument;
-    Inkscape::XML::Node* tempnode = tempdoc->createElement("prefs");
+    Linea::XML::SimpleDocument* tempdoc = new Linea::XML::SimpleDocument;
+    Linea::XML::Node* tempnode = tempdoc->createElement("prefs");
 
-    std::vector<Inkscape::Preferences::Entry> attrs = prefs->getAllEntries(path);
+    std::vector<Linea::Preferences::Entry> attrs = prefs->getAllEntries(path);
     for (auto& attr : attrs) {
         tempnode->setAttribute(attr.getEntryName(), attr.getString());
     }
 
     read(nullptr, tempnode);
 
-    Inkscape::GC::release(tempnode);
-    Inkscape::GC::release(tempdoc);
+    Linea::GC::release(tempnode);
+    Linea::GC::release(tempdoc);
     delete tempdoc;
 }
 
@@ -949,7 +949,7 @@ void SPStyle::_mergeDecl(const CRDeclaration* const decl, const SPStyleSrc& sour
 
             // Add "!important" rule if necessary as this is not handled by cr_term_to_string().
             const gchar* important = decl->important ? " !important" : "";
-            Inkscape::CSSOStringStream os;
+            Linea::CSSOStringStream os;
             os << resolved.c_str() << important;
 
             readIfUnset(prop_idx, os.str().c_str(), source);
@@ -1240,7 +1240,7 @@ void sp_style_stroke_paint_server_ref_changed(SPObject* old_ref, SPObject* ref, 
 }
 
 static CRSelEng* sp_repr_sel_eng() {
-    CRSelEng* const ret = cr_sel_eng_new(&Inkscape::XML::croco_node_iface);
+    CRSelEng* const ret = cr_sel_eng_new(&Linea::XML::croco_node_iface);
 
     /** \todo
      * Check whether we need to register any pseudo-class handlers.
@@ -1261,7 +1261,7 @@ static CRSelEng* sp_repr_sel_eng() {
 
 // The following functions should be incorporated into SPIPaint. FIXME
 // Called in: style.cpp, style-internal.cpp
-void sp_style_set_ipaint_to_uri(SPStyle* style, SPIPaint* paint, const Inkscape::URI* uri, SPDocument* document) {
+void sp_style_set_ipaint_to_uri(SPStyle* style, SPIPaint* paint, const Linea::URI* uri, SPDocument* document) {
     if (!paint->href) {
         if (style->object) {
             // Should not happen as href should have been created in SPIPaint. (TODO: Removed code duplication.)
@@ -1290,7 +1290,7 @@ void sp_style_set_ipaint_to_uri(SPStyle* style, SPIPaint* paint, const Inkscape:
 
         try {
             paint->href->attach(*uri);
-        } catch (Inkscape::BadURIException& e) {
+        } catch (Linea::BadURIException& e) {
             g_warning("%s", e.what());
             paint->href->detach();
         }
@@ -1300,7 +1300,7 @@ void sp_style_set_ipaint_to_uri(SPStyle* style, SPIPaint* paint, const Inkscape:
 // Called in: style.cpp, style-internal.cpp
 void sp_style_set_ipaint_to_uri_string(SPStyle* style, SPIPaint* paint, const gchar* uri) {
     try {
-        const Inkscape::URI IURI(uri);
+        const Linea::URI IURI(uri);
         sp_style_set_ipaint_to_uri(style, paint, &IURI, style->document);
     } catch (...) {
         g_warning("URI failed to parse: %s", uri);
@@ -1308,7 +1308,7 @@ void sp_style_set_ipaint_to_uri_string(SPStyle* style, SPIPaint* paint, const gc
 }
 
 // Called in: desktop-style.cpp
-void sp_style_set_to_uri(SPStyle* style, bool isfill, const Inkscape::URI* uri) {
+void sp_style_set_to_uri(SPStyle* style, bool isfill, const Linea::URI* uri) {
     sp_style_set_ipaint_to_uri(style, style->getFillOrStroke(isfill), uri, style->document);
 }
 
@@ -1364,19 +1364,19 @@ double sp_style_css_size_px_to_units(double size, int unit, double font_size) {
             unit_size = size;
             break;
         case SP_CSS_UNIT_PT:
-            unit_size = Inkscape::Util::Quantity::convert(size, "px", "pt");
+            unit_size = Linea::Util::Quantity::convert(size, "px", "pt");
             break;
         case SP_CSS_UNIT_PC:
-            unit_size = Inkscape::Util::Quantity::convert(size, "px", "pc");
+            unit_size = Linea::Util::Quantity::convert(size, "px", "pc");
             break;
         case SP_CSS_UNIT_MM:
-            unit_size = Inkscape::Util::Quantity::convert(size, "px", "mm");
+            unit_size = Linea::Util::Quantity::convert(size, "px", "mm");
             break;
         case SP_CSS_UNIT_CM:
-            unit_size = Inkscape::Util::Quantity::convert(size, "px", "cm");
+            unit_size = Linea::Util::Quantity::convert(size, "px", "cm");
             break;
         case SP_CSS_UNIT_IN:
-            unit_size = Inkscape::Util::Quantity::convert(size, "px", "in");
+            unit_size = Linea::Util::Quantity::convert(size, "px", "in");
             break;
         case SP_CSS_UNIT_EM:
             unit_size = size / font_size;
@@ -1440,7 +1440,7 @@ void sp_style_set_property_url(SPObject* item, const gchar* property, SPObject* 
     sp_style_set_property_url_on_repr(item->getRepr(), property, linked, recursive);
 }
 
-void sp_style_set_property_url_on_repr(Inkscape::XML::Node* repr, const gchar* property, SPObject* linked,
+void sp_style_set_property_url_on_repr(Linea::XML::Node* repr, const gchar* property, SPObject* linked,
                                        bool recursive) {
     if (repr == nullptr) return;
 
@@ -1615,9 +1615,9 @@ SPCSSAttr* sp_css_attr_unset_uris(SPCSSAttr* css) {
     return css;
 }
 
-std::string sp_color_to_css(Inkscape::Colors::Color color) {
-    if (Inkscape::Preferences::get()->getBool("/options/svgoutput/rgb_hex_colors", false)) {
-        if (auto rgb = color.converted(Inkscape::Colors::Space::Type::RGB)) {
+std::string sp_color_to_css(Linea::Colors::Color color) {
+    if (Linea::Preferences::get()->getBool("/options/svgoutput/rgb_hex_colors", false)) {
+        if (auto rgb = color.converted(Linea::Colors::Space::Type::RGB)) {
             color = std::move(*rgb);
         }
     }
@@ -1642,7 +1642,7 @@ static void sp_css_attr_scale_property_single(SPCSSAttr* css, const gchar* prope
             // 'e' matches 'em' or 'ex'
             return;
         }
-        Inkscape::CSSOStringStream os;
+        Linea::CSSOStringStream os;
         os << wd << units; // reattach units
         sp_repr_css_set_property(css, property, os.str().c_str());
     }
@@ -1655,7 +1655,7 @@ static void sp_css_attr_scale_property_single(SPCSSAttr* css, const gchar* prope
 static void sp_css_attr_scale_property_list(SPCSSAttr* css, const gchar* property, double ex) {
     const gchar* string = sp_repr_css_property(css, property, nullptr);
     if (string) {
-        Inkscape::CSSOStringStream os;
+        Linea::CSSOStringStream os;
         gchar** a = g_strsplit(string, ",", 10000);
         bool first = true;
         for (gchar** i = a; i != nullptr; i++) {

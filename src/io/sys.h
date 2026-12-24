@@ -27,7 +27,7 @@
 ## U T I L I T Y
 #####################*/
 
-namespace Inkscape::IO {
+namespace Linea::IO {
 
 void dump_fopen_call(const char* utf8name, const char* id);
 
@@ -60,6 +60,6 @@ void remove_file_extension(std::string& path);
  */
 void swap_file_extension(std::string& path, const std::string& new_ext);
 
-} // namespace Inkscape::IO
+} // namespace Linea::IO
 
 #endif // SEEN_SYS_H

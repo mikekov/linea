@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void Wave::applyEffect(Magick::Image* image) {
     image->wave(_amplitude, _wavelength);
 }
 
-void Wave::refreshParameters(Inkscape::Extension::Effect* module) {
+void Wave::refreshParameters(Linea::Extension::Effect* module) {
     _amplitude = module->get_param_float("amplitude");
     _wavelength = module->get_param_float("wavelength");
 }
@@ -32,7 +32,7 @@ void Wave::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Wave::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Wave") "</name>\n"
             "<id>org.inkscape.effect.bitmap.wave</id>\n"
@@ -52,4 +52,4 @@ void Wave::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

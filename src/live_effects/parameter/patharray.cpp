@@ -27,10 +27,10 @@
 #include "svg/stringstream.h"
 #include "ui/clipboard.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 PathArrayParam::PathArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                               Inkscape::UI::Widget::Registry* wr, Effect* effect)
+                               Linea::UI::Widget::Registry* wr, Effect* effect)
     : Parameter(label, tip, key, wr, effect) {
     // refresh widgets on load to allow to remove the
     // memory leak calling initui here
@@ -136,10 +136,10 @@ void PathArrayParam::setPathVector(SPObject* linked_obj, guint /*flags*/, PathAn
             for (const auto& i : lpelist) {
                 if (const auto lpeobj = i->lpeobject) {
                     const auto lpe = lpeobj->get_lpe();
-                    if (auto bspline = dynamic_cast<Inkscape::LivePathEffect::LPEBSpline*>(lpe)) {
+                    if (auto bspline = dynamic_cast<Linea::LivePathEffect::LPEBSpline*>(lpe)) {
                         Geom::PathVector hp;
                         LivePathEffect::sp_bspline_do_effect(*curve, 0, hp, bspline->uniform);
-                    } else if (dynamic_cast<Inkscape::LivePathEffect::LPESpiro*>(lpe)) {
+                    } else if (dynamic_cast<Linea::LivePathEffect::LPESpiro*>(lpe)) {
                         LivePathEffect::sp_spiro_do_effect(*curve);
                     }
                 }
@@ -236,7 +236,7 @@ bool PathArrayParam::param_readSVGValue(const char* const strvalue) {
 }
 
 Glib::ustring PathArrayParam::param_getSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     bool foundOne = false;
     for (const auto& iter : _vector) {
         if (foundOne) {
@@ -260,4 +260,4 @@ void PathArrayParam::update() {
     }
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

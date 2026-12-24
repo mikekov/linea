@@ -12,8 +12,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_H
-#define INKSCAPE_UI_WIDGET_CANVAS_H
+#ifndef LINEA_UI_WIDGET_CANVAS_H
+#define LINEA_UI_WIDGET_CANVAS_H
 
 // clang-format off
 #include <epoxy/gl.h>
@@ -44,7 +44,7 @@ class QInputMethodEvent;
 QT_END_NAMESPACE
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItem;
 class CanvasItemCatchall;
@@ -81,7 +81,7 @@ public:
     SPDesktop* get_desktop() const { return _desktop; }
 
     // Drawing
-    void set_drawing(Inkscape::Drawing* drawing);
+    void set_drawing(Linea::Drawing* drawing);
 
     // Canvas item root
     CanvasItemGroup* get_canvas_item_root() const;
@@ -160,13 +160,13 @@ public:
     //  Rendering modes
     void setNormalRenderMode();
     void setOutlineRenderMode();
-    void setRenderModifiers(Inkscape::RenderModifier modifiers);
-    void set_color_mode(Inkscape::ColorMode mode);
-    void set_split_mode(Inkscape::SplitMode mode);
-    Inkscape::RenderMode renderMode() const { return _render_mode; }
-    Inkscape::RenderModifier renderModifiers() const { return _render_modifiers; }
-    Inkscape::ColorMode get_color_mode() const { return _color_mode; }
-    Inkscape::SplitMode get_split_mode() const { return _split_mode; }
+    void setRenderModifiers(Linea::RenderModifier modifiers);
+    void set_color_mode(Linea::ColorMode mode);
+    void set_split_mode(Linea::SplitMode mode);
+    Linea::RenderMode renderMode() const { return _render_mode; }
+    Linea::RenderModifier renderModifiers() const { return _render_modifiers; }
+    Linea::ColorMode get_color_mode() const { return _color_mode; }
+    Linea::SplitMode get_split_mode() const { return _split_mode; }
     void set_clip_to_page_mode(bool clip);
     void set_antialiasing_enabled(bool enabled);
 
@@ -209,13 +209,13 @@ public:
     void repaint_overlay() { queue_draw(); } // Repaint overlay items without scheduling a content re-render.
 
     // Callback run on destructor of any canvas item
-    void canvas_item_destructed(Inkscape::CanvasItem* item);
+    void canvas_item_destructed(Linea::CanvasItem* item);
 
     // State
-    Inkscape::CanvasItem* get_current_canvas_item() const { return _current_canvas_item; }
-    void set_current_canvas_item(Inkscape::CanvasItem* item) { _current_canvas_item = item; }
-    Inkscape::CanvasItem* get_grabbed_canvas_item() const { return _grabbed_canvas_item; }
-    void set_grabbed_canvas_item(Inkscape::CanvasItem* item, EventMask mask) {
+    Linea::CanvasItem* get_current_canvas_item() const { return _current_canvas_item; }
+    void set_current_canvas_item(Linea::CanvasItem* item) { _current_canvas_item = item; }
+    Linea::CanvasItem* get_grabbed_canvas_item() const { return _grabbed_canvas_item; }
+    void set_grabbed_canvas_item(Linea::CanvasItem* item, EventMask mask) {
         _grabbed_canvas_item = item;
         _grabbed_event_mask = mask;
     }
@@ -332,7 +332,7 @@ private:
     SPDesktop* _desktop = nullptr;
 
     // Drawing
-    Inkscape::Drawing* _drawing = nullptr;
+    Linea::Drawing* _drawing = nullptr;
 
     // Geometry
 
@@ -340,10 +340,10 @@ private:
     Geom::Affine _affine;         ///< The affine that we have been requested to draw at.
 
     // Rendering modes
-    Inkscape::RenderMode _render_mode = Inkscape::RenderMode::NORMAL;
-    Inkscape::RenderModifier _render_modifiers = Inkscape::RenderModifier::NONE;
-    Inkscape::SplitMode _split_mode = Inkscape::SplitMode::NORMAL;
-    Inkscape::ColorMode _color_mode = Inkscape::ColorMode::NORMAL;
+    Linea::RenderMode _render_mode = Linea::RenderMode::NORMAL;
+    Linea::RenderModifier _render_modifiers = Linea::RenderModifier::NONE;
+    Linea::SplitMode _split_mode = Linea::SplitMode::NORMAL;
+    Linea::ColorMode _color_mode = Linea::ColorMode::NORMAL;
     bool _antialiasing_enabled = true;
 
     // CMS
@@ -378,18 +378,18 @@ private:
     bool _is_dragging;       ///< Used in selection-chemistry to block undo/redo.
     int _state;              ///< Last known modifier/button state, in INK_*_MASK space (see ui/modifier-masks.h).
 
-    Inkscape::CanvasItem* _current_canvas_item;     ///< Item containing cursor, nullptr if none.
-    Inkscape::CanvasItem* _current_canvas_item_new; ///< Item to become _current_item, nullptr if none.
-    Inkscape::CanvasItem* _grabbed_canvas_item;     ///< Item that holds a pointer grab; nullptr if none.
+    Linea::CanvasItem* _current_canvas_item;     ///< Item containing cursor, nullptr if none.
+    Linea::CanvasItem* _current_canvas_item_new; ///< Item to become _current_item, nullptr if none.
+    Linea::CanvasItem* _grabbed_canvas_item;     ///< Item that holds a pointer grab; nullptr if none.
     EventMask _grabbed_event_mask;
 
     // Drawing
     bool _need_update = true; // Set true so setting CanvasItem bounds are calculated at least once.
 
     // Split view
-    Inkscape::SplitDirection _split_direction;
+    Linea::SplitDirection _split_direction;
     Geom::Point _split_frac;
-    Inkscape::SplitDirection _hover_direction;
+    Linea::SplitDirection _hover_direction;
     bool _split_dragging;
     Geom::IntPoint _split_drag_start;
 
@@ -409,6 +409,6 @@ private:
 
 } // namespace UI::Widget
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_H
+#endif // LINEA_UI_WIDGET_CANVAS_H

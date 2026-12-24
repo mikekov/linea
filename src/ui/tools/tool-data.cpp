@@ -6,7 +6,7 @@
 
 #include "ui/modifiers.h"
 
-namespace Modifiers = Inkscape::Modifiers;
+namespace Modifiers = Linea::Modifiers;
 
 enum {
     PREFS_PAGE_TOOLS,

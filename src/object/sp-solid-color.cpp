@@ -25,7 +25,7 @@ SPSolidColor::SPSolidColor()
 
 SPSolidColor::~SPSolidColor() = default;
 
-void SPSolidColor::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPSolidColor::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPPaintServer::build(doc, repr);
 
     this->readAttr(SPAttr::STYLE);
@@ -58,7 +58,7 @@ void SPSolidColor::update(SPCtx* ctx, guint flags) {
  * Virtual set: set attribute to value.
  */
 
-Inkscape::XML::Node* SPSolidColor::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPSolidColor::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:solidColor");
     }
@@ -68,6 +68,6 @@ Inkscape::XML::Node* SPSolidColor::write(Inkscape::XML::Document* xml_doc, Inksc
     return repr;
 }
 
-const Inkscape::Colors::Color SPSolidColor::getSolidColor() const {
+const Linea::Colors::Color SPSolidColor::getSolidColor() const {
     return style->solid_color.getColor().withOpacity(style->solid_opacity.asDouble());
 }

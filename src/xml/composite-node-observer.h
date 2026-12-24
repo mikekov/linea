@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::XML::CompositeNodeObserver - combine multiple observers
+ * Linea::XML::CompositeNodeObserver - combine multiple observers
  *//*
  * Authors: see git history
  *
@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_COMPOSITE_NODE_OBSERVER_H
-#define SEEN_INKSCAPE_XML_COMPOSITE_NODE_OBSERVER_H
+#ifndef SEEN_LINEA_XML_COMPOSITE_NODE_OBSERVER_H
+#define SEEN_LINEA_XML_COMPOSITE_NODE_OBSERVER_H
 
 #include <vector>
 
@@ -19,7 +19,7 @@
 #include "inkgc/gc-managed.h"
 #include "xml/node-observer.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
@@ -43,7 +43,7 @@ public:
         NodeObserver* observer;
         bool marked; //< if marked for removal
     };
-    using ObserverRecordList = std::vector<ObserverRecord, Inkscape::GC::Alloc<ObserverRecord, Inkscape::GC::ATOMIC>>;
+    using ObserverRecordList = std::vector<ObserverRecord, Linea::GC::Alloc<ObserverRecord, Linea::GC::ATOMIC>>;
 
     CompositeNodeObserver()
         : _iterating(0)
@@ -86,6 +86,6 @@ private:
 };
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

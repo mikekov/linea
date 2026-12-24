@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::DocumentSubset - view of a document including only a subset
+ * Linea::DocumentSubset - view of a document including only a subset
  *                            of nodes
  *
  * Copyright 2006  MenTaLguY  <mental@rydia.net>
@@ -15,7 +15,7 @@
 
 #include "object/sp-object.h"
 
-namespace Inkscape {
+namespace Linea {
 
 struct DocumentSubset::Relations {
     typedef std::vector<SPObject*> Siblings;
@@ -353,4 +353,4 @@ sigc::connection DocumentSubset::connectRemoved(sigc::slot<void(SPObject*)> slot
     return _relations->removed_signal.connect(slot);
 }
 
-} // namespace Inkscape
+} // namespace Linea

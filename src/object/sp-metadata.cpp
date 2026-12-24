@@ -40,9 +40,9 @@ SPMetadata::~SPMetadata() = default;
 
 namespace {
 
-void strip_ids_recursively(Inkscape::XML::Node* node) {
-    using Inkscape::XML::NodeSiblingIterator;
-    if (node->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+void strip_ids_recursively(Linea::XML::Node* node) {
+    using Linea::XML::NodeSiblingIterator;
+    if (node->type() == Linea::XML::NodeType::ELEMENT_NODE) {
         node->removeAttribute("id");
     }
     for (NodeSiblingIterator iter = node->firstChild(); iter; ++iter) {
@@ -72,8 +72,8 @@ std::string corel_layer_get_label(const SPGroup& layer) {
 }
 } // namespace
 
-void SPMetadata::build(SPDocument* doc, Inkscape::XML::Node* repr) {
-    using Inkscape::XML::NodeSiblingIterator;
+void SPMetadata::build(SPDocument* doc, Linea::XML::Node* repr) {
+    using Linea::XML::NodeSiblingIterator;
 
     debug("0x%08x", (unsigned int)this);
 
@@ -127,7 +127,7 @@ void SPMetadata::update(SPCtx* /*ctx*/, unsigned int flags) {
     //    SPObject::onUpdate(ctx, flags);
 }
 
-Inkscape::XML::Node* SPMetadata::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPMetadata::write(Linea::XML::Document* doc, Linea::XML::Node* repr, guint flags) {
     debug("0x%08x", (unsigned int)this);
 
     if (repr != this->getRepr()) {

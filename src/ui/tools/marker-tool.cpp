@@ -20,18 +20,18 @@
 #include "ui/shape-editor.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 MarkerTool::MarkerTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/marker", "select.svg")
     , mod_select_force_drag(Modifiers::Modifier::get(Modifiers::Type::SELECT_FORCE_DRAG)) {
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     sel_changed_connection.disconnect();
     sel_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &MarkerTool::selection_changed));
     selection_changed(selection);
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/marker/selcue")) enableSelectionCue();
     if (prefs->getBool("/tools/marker/gradientdrag")) enableGrDrag();
 }
@@ -51,8 +51,8 @@ MarkerTool::~MarkerTool() {
 - if a matching item is found, loads the corresponding marker on the shape into the shape-editor and exits the loop
 - forces user to only edit one marker at a time
 */
-void MarkerTool::selection_changed(Inkscape::Selection* selection) {
-    using namespace Inkscape::UI;
+void MarkerTool::selection_changed(Linea::Selection* selection) {
+    using namespace Linea::UI;
 
     g_assert(_desktop != nullptr);
 
@@ -273,4 +273,4 @@ ShapeRecord MarkerTool::get_marker_transform(SPShape* shape, SPItem* parent_item
     return sr;
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

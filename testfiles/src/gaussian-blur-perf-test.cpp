@@ -2,7 +2,7 @@
 /*
  * Gaussian blur rendering benchmark.
  *
- * Renders an SVG document through Inkscape::Drawing (the real filter path,
+ * Renders an SVG document through Linea::Drawing (the real filter path,
  * including subsampling and threading) and reports render times.
  *
  * This is a measurement tool, not a regression test: it never fails on
@@ -55,7 +55,7 @@
 #include "display/drawing-surface.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace {
 
@@ -91,8 +91,8 @@ double env_or(const char* name, double fallback) {
 
 TEST(GaussianBlurPerf, RenderDocument)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
 
     const double scale = env_or("LINEA_BLUR_SCALE", 4.0);
@@ -113,7 +113,7 @@ TEST(GaussianBlurPerf, RenderDocument)
 
     doc->ensureUpToDate();
 
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     SPRoot* root = doc->getRoot();
     unsigned dkey = SPItem::display_key_new(1);
     DrawingItem* rootitem = root->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY);
@@ -218,4 +218,4 @@ TEST(GaussianBlurPerf, RenderDocument)
     root->invoke_hide(dkey);
 }
 
-} // namespace Inkscape
+} // namespace Linea

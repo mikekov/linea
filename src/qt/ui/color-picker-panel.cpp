@@ -37,7 +37,7 @@
 
 namespace Linea::UI {
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 std::unique_ptr<ColorPickerPanel> ColorPickerPanel::create(Space::Type space, bool show_plate,
                                                            std::shared_ptr<ColorHolder> color, QWidget* parent) {
@@ -110,7 +110,7 @@ void ColorPickerPanel::buildBottomBar() {
     // color space selector — a push button with a popup menu
     _spacesMenu = std::make_unique<QMenu>(this);
     QAction* current = nullptr;
-    for (auto&& meta : Inkscape::Colors::Manager::get().spaces(Space::Traits::Picker)) {
+    for (auto&& meta : Linea::Colors::Manager::get().spaces(Space::Traits::Picker)) {
         auto type = meta->getType();
         auto text = QString::fromStdString(meta->getShortName());
         auto icon = QIcon(QString(":/icons/%1").arg(QString::fromStdString(meta->getIcon())));
@@ -131,7 +131,7 @@ void ColorPickerPanel::buildBottomBar() {
 }
 
 void ColorPickerPanel::createColorPage(Space::Type type, ColorPlateType plateType) {
-    auto space = Inkscape::Colors::Manager::get().find(type);
+    auto space = Linea::Colors::Manager::get().find(type);
 
     auto allChannels = plateType == ColorPlateType::None;
     _page = new ColorPage(space, _colorSet, this, ColorPage::ChannelLayout::Segments, allChannels);
@@ -209,7 +209,7 @@ void ColorPickerPanel::setDesktop(SPDesktop* desktop) {
     }
 }
 
-void ColorPickerPanel::setColor(const Inkscape::Colors::Color& color) {
+void ColorPickerPanel::setColor(const Linea::Colors::Color& color) {
     _colorSet->set(color);
 }
 
@@ -402,7 +402,7 @@ void ColorPickerPanel::pickColor() {
 
     // Start a detached "one-click" dropper: the current tool stays active, the desktop routes canvas
     // input to the dropper and discards it after a pick, on cancel, or when the document/desktop goes away.
-    auto tool = std::make_unique<Inkscape::UI::Tools::DropperTool>(desktop, true);
+    auto tool = std::make_unique<Linea::UI::Tools::DropperTool>(desktop, true);
     _pickTool = tool.get();
     _colorPicking = tool->onetimepick_signal.connect([this](auto& color) {
         _colorSet->set(color);
@@ -413,7 +413,7 @@ void ColorPickerPanel::pickColor() {
 
     // pick cursor app-wide while the pick is active; the tool's own canvas
     // cursor is the same fixed dropper icon in pickOnly mode, so nothing is lost
-    QApplication::setOverrideCursor(Inkscape::load_svg_cursor_qt("dropper-tool.svg", devicePixelRatioF()));
+    QApplication::setOverrideCursor(Linea::load_svg_cursor_qt("dropper-tool.svg", devicePixelRatioF()));
 }
 
 void ColorPickerPanel::endPick() {
@@ -433,16 +433,16 @@ void ColorPickerPanel::cancelPick() {
 
 bool get_show_plate_preference(const std::string& pref_path_base, bool def) {
     Glib::ustring path(pref_path_base);
-    return Inkscape::Preferences::get()->getBool(path + "/show-color-plate", def);
+    return Linea::Preferences::get()->getBool(path + "/show-color-plate", def);
 }
 
 void set_show_plate_preference(const std::string& pref_path_base, bool show) {
     Glib::ustring path(pref_path_base);
-    Inkscape::Preferences::get()->setBool(path + "/show-color-plate", show);
+    Linea::Preferences::get()->setBool(path + "/show-color-plate", show);
 }
 
 PlateGamut get_plate_gamut_preference() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     PlateGamut gamut;
     const auto name = prefs->getString("/colorselector/plate/gamut", "p3");
     if (name == "p3") {

@@ -16,7 +16,7 @@
 
 #include "snapper.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class SnapCandidatePoint;
 
@@ -27,11 +27,11 @@ class LineSnapper : public Snapper {
 public:
     LineSnapper(SnapManager* sm, const Geom::Coord d);
 
-    void freeSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p, const Geom::OptRect& bbox_to_snap,
+    void freeSnap(IntermSnapResults& isr, const Linea::SnapCandidatePoint& p, const Geom::OptRect& bbox_to_snap,
                   const std::vector<const SPObject*>* it,
-                  std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes) const override;
+                  std::vector<Linea::SnapCandidatePoint>* unselected_nodes) const override;
 
-    void constrainedSnap(IntermSnapResults& isr, const Inkscape::SnapCandidatePoint& p,
+    void constrainedSnap(IntermSnapResults& isr, const Linea::SnapCandidatePoint& p,
                          const Geom::OptRect& bbox_to_snap, const SnapConstraint& c,
                          const std::vector<const SPObject*>* it,
                          std::vector<SnapCandidatePoint>* unselected_nodes) const override;
@@ -75,6 +75,6 @@ private:
                                   bool constrained_snap) const = 0;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !SEEN_LINE_SNAPPER_H */

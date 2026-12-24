@@ -21,14 +21,14 @@
 
 class SPDocument;
 class SPItem;
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 class Output;
 } // namespace Extension
 namespace Colors {
 class Color;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 enum class ExportAreaType {
     Unset,
@@ -46,15 +46,15 @@ public:
 private:
     ExportAreaType export_area_type{ExportAreaType::Unset};
     Glib::ustring export_area{};
-    Inkscape::Colors::Color get_bgcolor(SPDocument* doc);
+    Linea::Colors::Color get_bgcolor(SPDocument* doc);
     std::string get_filename_out(std::string filename_in = "", std::string object_id = "");
     int do_export_svg(SPDocument* doc, const std::string& filename_in);
-    int do_export_vector(SPDocument* doc, const std::string& filename_in, Inkscape::Extension::Output& extension);
+    int do_export_vector(SPDocument* doc, const std::string& filename_in, Linea::Extension::Output& extension);
     int do_export_png(SPDocument* doc, const std::string& filename_in);
     int do_export_ps_pdf(SPDocument* doc, const std::string& filename_in, const std::string& mime_type);
     int do_export_ps_pdf(SPDocument* doc, const std::string& filename_in, const std::string& mime_type,
-                         Inkscape::Extension::Output& extension);
-    int do_export_extension(SPDocument* doc, const std::string& filename_in, Inkscape::Extension::Output* extension);
+                         Linea::Extension::Output& extension);
+    int do_export_extension(SPDocument* doc, const std::string& filename_in, Linea::Extension::Output* extension);
     Glib::ustring export_type_current;
     void do_export_png_now(SPDocument* doc, const std::string& filename_out, Geom::Rect area, double dpi_in,
                            const std::vector<const SPItem*>& items);

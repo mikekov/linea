@@ -22,11 +22,11 @@
 #include "qt/ui/object-picker-button.h"
 #include "selection.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 OriginalSatelliteParam::OriginalSatelliteParam(const Glib::ustring& label, const Glib::ustring& tip,
-                                               const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
+                                               const Glib::ustring& key, Linea::UI::Widget::Registry* wr,
                                                Effect* effect)
     : SatelliteParam(label, tip, key, wr, effect) {}
 
@@ -73,10 +73,10 @@ void OriginalSatelliteParam::on_select_original_button_click() {
     if (desktop == nullptr || original == nullptr) {
         return;
     }
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
     selection->clear();
     selection->set(original);
 }
 
 } /* namespace LivePathEffect */
-} /* namespace Inkscape */
+} /* namespace Linea */

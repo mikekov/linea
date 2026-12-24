@@ -42,7 +42,7 @@
 
 // static constexpr auto SP_SELECTION_UPDATE_PRIORITY = G_PRIORITY_HIGH_IDLE + 1;
 
-namespace Inkscape {
+namespace Linea {
 
 Selection::Selection(SPDesktop* desktop)
     : ObjectSet(desktop) {}
@@ -163,12 +163,12 @@ SPObject* Selection::activeContext() {
     return _desktop->layerManager().currentLayer();
 }
 
-std::vector<Inkscape::SnapCandidatePoint> Selection::getSnapPoints(const SnapPreferences* snapprefs) const {
-    std::vector<Inkscape::SnapCandidatePoint> p;
+std::vector<Linea::SnapCandidatePoint> Selection::getSnapPoints(const SnapPreferences* snapprefs) const {
+    std::vector<Linea::SnapCandidatePoint> p;
 
     if (snapprefs != nullptr) {
         SnapPreferences snapprefs_dummy = *snapprefs; // create a local copy of the snapping prefs
-        snapprefs_dummy.setTargetSnappable(Inkscape::SNAPTARGET_ROTATION_CENTER,
+        snapprefs_dummy.setTargetSnappable(Linea::SNAPTARGET_ROTATION_CENTER,
                                            false); // locally disable snapping to the item center
         auto items = const_cast<Selection*>(this)->items();
         for (auto this_item : items) {
@@ -176,7 +176,7 @@ std::vector<Inkscape::SnapCandidatePoint> Selection::getSnapPoints(const SnapPre
 
             // Include the transformation origin for snapping
             // For a selection or group only the overall center is considered, not for each item individually
-            if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_ROTATION_CENTER)) {
+            if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_ROTATION_CENTER)) {
                 p.emplace_back(this_item->getCenter(), SNAPSOURCE_ROTATION_CENTER);
             }
         }
@@ -266,7 +266,7 @@ void Selection::rotateAnchored(double angle_degrees, double zoom) {
     }
 }
 
-SPObject* Selection::_objectForXMLNode(Inkscape::XML::Node* repr) const {
+SPObject* Selection::_objectForXMLNode(Linea::XML::Node* repr) const {
     g_return_val_if_fail(repr != nullptr, NULL);
     auto object = _document->getObjectByRepr(repr);
     assert(object == _document->getObjectById(repr->attribute("id").data()));
@@ -316,9 +316,9 @@ SelectionState Selection::getState() {
 
     // If node tool is active, get selected nodes
     if (SPDesktop* desktop = this->desktop()) {
-        if (auto tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
+        if (auto tool = dynamic_cast<Linea::UI::Tools::NodeTool*>(desktop->getTool())) {
             for (const auto point : tool->_selected_nodes->_points_list) {
-                const auto node = dynamic_cast<const Inkscape::UI::Node*>(point);
+                const auto node = dynamic_cast<const Linea::UI::Node*>(point);
                 if (!node) continue;
 
                 const auto& nodeList = node->nodeList();
@@ -363,9 +363,9 @@ void Selection::setState(const SelectionState& state) {
     SPDesktop* desktop = this->desktop();
     SPDocument* document = SP_ACTIVE_DOCUMENT;
     SPDefs* defs = document->getDefs();
-    Inkscape::UI::Tools::NodeTool* tool = nullptr;
+    Linea::UI::Tools::NodeTool* tool = nullptr;
     if (desktop) {
-        if (auto nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
+        if (auto nt = dynamic_cast<Linea::UI::Tools::NodeTool*>(desktop->getTool())) {
             tool = nt;
         }
     }
@@ -390,7 +390,7 @@ void Selection::setState(const SelectionState& state) {
     cps->clear();
     if (!point) return;
 
-    const auto node = dynamic_cast<const Inkscape::UI::Node*>(point);
+    const auto node = dynamic_cast<const Linea::UI::Node*>(point);
     if (!node) return;
 
     const auto& sp = node->nodeList().subpathList();
@@ -411,4 +411,4 @@ void Selection::setState(const SelectionState& state) {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

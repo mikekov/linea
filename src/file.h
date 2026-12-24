@@ -30,11 +30,11 @@ class SPDocument;
 class SPObject;
 class SPRoot;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 class Extension;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Gtk {
 class Window;
@@ -111,7 +111,7 @@ bool sp_file_save_template(LineaWindow& parentWindow, Glib::ustring name, Glib::
 bool sp_file_save_document(LineaWindow& parentWindow, SPDocument* document);
 
 /* Do the saveas dialog with a document as the parameter */
-bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Inkscape::Extension::FileSaveMethod save_method);
+bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Linea::Extension::FileSaveMethod save_method);
 
 /*######################
 ## I M P O R T
@@ -129,7 +129,7 @@ void file_import_pages(SPDocument* this_doc, SPDocument* that_doc);
 /**
  * Imports a resource
  */
-SPObject* file_import(SPDocument* in_doc, const std::string& path, Inkscape::Extension::Extension* key,
+SPObject* file_import(SPDocument* in_doc, const std::string& path, Linea::Extension::Extension* key,
                       std::optional<Geom::Point> drop_pos = std::nullopt);
 
 #endif // SEEN_SP_FILE_H

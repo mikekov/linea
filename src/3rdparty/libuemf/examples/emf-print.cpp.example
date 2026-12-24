@@ -60,12 +60,12 @@
 #include "splivarot.h"             // pieces for union on shapes
 #include "2geom/svg-path-parser.h" // to get from SVG text to Geom::Path
 #include "display/canvas-bpath.h"  // for SPWindRule
-#include "display/cairo-utils.h"  // for Inkscape::Pixbuf::PF_CAIRO
+#include "display/cairo-utils.h"  // for Linea::Pixbuf::PF_CAIRO
 
 #include "emf-print.h"
 
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -113,13 +113,13 @@ PrintEmf::PrintEmf()
 }
 
 
-unsigned int PrintEmf::setup(Inkscape::Extension::Print * /*mod*/)
+unsigned int PrintEmf::setup(Linea::Extension::Print * /*mod*/)
 {
     return TRUE;
 }
 
 
-unsigned int PrintEmf::begin(Inkscape::Extension::Print *mod, SPDocument *doc)
+unsigned int PrintEmf::begin(Linea::Extension::Print *mod, SPDocument *doc)
 {
     U_SIZEL         szlDev, szlMm;
     U_RECTL         rclBounds, rclFrame;
@@ -127,7 +127,7 @@ unsigned int PrintEmf::begin(Inkscape::Extension::Print *mod, SPDocument *doc)
     gchar const    *utf8_fn = mod->get_param_string("destination");
 
     // Typically PX2WORLD is 1200/90, using inkscape's default dpi
-    PX2WORLD             = 1200.0 / Inkscape::Util::Quantity::convert(1.0, "in", "px");
+    PX2WORLD             = 1200.0 / Linea::Util::Quantity::convert(1.0, "in", "px");
     FixPPTCharPos        = mod->get_param_bool("FixPPTCharPos");
     FixPPTDashLine       = mod->get_param_bool("FixPPTDashLine");
     FixPPTGrad2Polys     = mod->get_param_bool("FixPPTGrad2Polys");
@@ -144,14 +144,14 @@ unsigned int PrintEmf::begin(Inkscape::Extension::Print *mod, SPDocument *doc)
     // width and height in px
     _width  = doc->getWidth().value("px");
     _height = doc->getHeight().value("px");
-    _doc_unit_scale = Inkscape::Util::Quantity::convert(1, &doc->getSVGUnit(), "px");
+    _doc_unit_scale = Linea::Util::Quantity::convert(1, &doc->getSVGUnit(), "px");
 
     // initialize a few global variables
     hbrush = hbrushOld = hpen = 0;
     htextalignment = U_TA_BASELINE | U_TA_LEFT;
     use_stroke = use_fill = simple_shape = usebk = false;
 
-    Inkscape::XML::Node *nv = sp_repr_lookup_name(doc->rroot, "sodipodi:namedview");
+    Linea::XML::Node *nv = sp_repr_lookup_name(doc->rroot, "sodipodi:namedview");
     if (nv) {
         const char *p1 = nv->attribute("pagecolor");
         char *p2;
@@ -179,7 +179,7 @@ unsigned int PrintEmf::begin(Inkscape::Extension::Print *mod, SPDocument *doc)
         }
     }
 
-    d *= Geom::Scale(Inkscape::Util::Quantity::convert(1, "px", "in"));
+    d *= Geom::Scale(Linea::Util::Quantity::convert(1, "px", "in"));
 
     float dwInchesX = d.width();
     float dwInchesY = d.height();
@@ -253,7 +253,7 @@ unsigned int PrintEmf::begin(Inkscape::Extension::Print *mod, SPDocument *doc)
 
         char *oldlocale = g_strdup(setlocale(LC_NUMERIC, NULL));
         setlocale(LC_NUMERIC, "C");
-        snprintf(buff, sizeof(buff) - 1, "Drawing=%.1lfx%.1lfpx, %.1lfx%.1lfmm", _width, _height, Inkscape::Util::Quantity::convert(dwInchesX, "in", "mm"), Inkscape::Util::Quantity::convert(dwInchesY, "in", "mm"));
+        snprintf(buff, sizeof(buff) - 1, "Drawing=%.1lfx%.1lfpx, %.1lfx%.1lfmm", _width, _height, Linea::Util::Quantity::convert(dwInchesX, "in", "mm"), Linea::Util::Quantity::convert(dwInchesY, "in", "mm"));
         setlocale(LC_NUMERIC, oldlocale);
         g_free(oldlocale);
         rec = textcomment_set(buff);
@@ -302,7 +302,7 @@ unsigned int PrintEmf::begin(Inkscape::Extension::Print *mod, SPDocument *doc)
 }
 
 
-unsigned int PrintEmf::finish(Inkscape::Extension::Print * /*mod*/)
+unsigned int PrintEmf::finish(Linea::Extension::Print * /*mod*/)
 {
     do_clip_if_present(NULL);  // Terminate any open clip.
     char *rec;
@@ -326,7 +326,7 @@ unsigned int PrintEmf::finish(Inkscape::Extension::Print * /*mod*/)
 
 
 unsigned int PrintEmf::comment(
-    Inkscape::Extension::Print * /*module*/,
+    Linea::Extension::Print * /*module*/,
     const char * /*comment*/)
 {
     if (!et) {
@@ -347,7 +347,7 @@ int PrintEmf::create_brush(SPStyle const *style, PU_COLORREF fcolor)
     U_LOGBRUSH    lb;
     uint32_t      brush, fmode;
     MFDrawMode    fill_mode;
-    Inkscape::Pixbuf *pixbuf;
+    Linea::Pixbuf *pixbuf;
     uint32_t      brushStyle;
     int           hatchType;
     U_COLORREF    hatchColor;
@@ -482,7 +482,7 @@ int PrintEmf::create_brush(SPStyle const *style, PU_COLORREF fcolor)
         colortype = U_BCBM_COLOR32;
         (void) RGBA_to_DIB(&px, &cbPx, &ct, &numCt,  rgba_px,  width, height, width * 4, colortype, 0, 1);
         // pixbuf can be either PF_CAIRO or PF_GDK, and these have R and B bytes swapped
-        if (pixbuf->pixelFormat() == Inkscape::Pixbuf::PF_CAIRO) { swapRBinRGBA(px, width * height); }
+        if (pixbuf->pixelFormat() == Linea::Pixbuf::PF_CAIRO) { swapRBinRGBA(px, width * height); }
         Bmih = bitmapinfoheader_set(width, height, 1, colortype, U_BI_RGB, 0, PXPERMETER, PXPERMETER, numCt, 0);
         Bmi = bitmapinfo_set(Bmih, ct);
         rec = createdibpatternbrushpt_set(&brush, eht, U_DIB_RGB_COLORS, Bmi, cbPx, px);
@@ -543,7 +543,7 @@ int PrintEmf::create_pen(SPStyle const *style, const Geom::Affine &transform)
     int                  linejoin  = 0;
     uint32_t             pen;
     uint32_t             brushStyle;
-    Inkscape::Pixbuf    *pixbuf;
+    Linea::Pixbuf    *pixbuf;
     int                  hatchType;
     U_COLORREF           hatchColor;
     U_COLORREF           bkColor;
@@ -584,7 +584,7 @@ int PrintEmf::create_pen(SPStyle const *style, const Geom::Affine &transform)
                 colortype = U_BCBM_COLOR32;
                 (void) RGBA_to_DIB(&px, &cbPx, &ct, &numCt,  rgba_px,  width, height, width * 4, colortype, 0, 1);
                 // pixbuf can be either PF_CAIRO or PF_GDK, and these have R and B bytes swapped
-                if (pixbuf->pixelFormat() == Inkscape::Pixbuf::PF_CAIRO) { swapRBinRGBA(px, width * height); }
+                if (pixbuf->pixelFormat() == Linea::Pixbuf::PF_CAIRO) { swapRBinRGBA(px, width * height); }
                 Bmih = bitmapinfoheader_set(width, height, 1, colortype, U_BI_RGB, 0, PXPERMETER, PXPERMETER, numCt, 0);
                 Bmi = bitmapinfo_set(Bmih, ct);
             } else { // pattern
@@ -1102,7 +1102,7 @@ Geom::PathVector PrintEmf::merge_PathVector_with_shape(Geom::PathVector const &c
 }
 
 unsigned int PrintEmf::fill(
-    Inkscape::Extension::Print * /*mod*/,
+    Linea::Extension::Print * /*mod*/,
     Geom::PathVector const &pathv, Geom::Affine const & /*transform*/, SPStyle const *style,
     Geom::OptRect const &/*pbox*/, Geom::OptRect const &/*dbox*/, Geom::OptRect const &/*bbox*/)
 {
@@ -1407,7 +1407,7 @@ unsigned int PrintEmf::fill(
 
 
 unsigned int PrintEmf::stroke(
-    Inkscape::Extension::Print * /*mod*/,
+    Linea::Extension::Print * /*mod*/,
     Geom::PathVector const &pathv, const Geom::Affine &/*transform*/, const SPStyle *style,
     Geom::OptRect const &/*pbox*/, Geom::OptRect const &/*dbox*/, Geom::OptRect const &/*bbox*/)
 {
@@ -1693,7 +1693,7 @@ bool PrintEmf::print_simple_shape(Geom::PathVector const &pathv, const Geom::Aff
 */
 
 unsigned int PrintEmf::image(
-    Inkscape::Extension::Print * /* module */,  /** not used */
+    Linea::Extension::Print * /* module */,  /** not used */
     unsigned char *rgba_px,   /** array of pixel values, Gdk::Pixbuf bitmap format */
     unsigned int w,      /** width of bitmap */
     unsigned int h,      /** height of bitmap */
@@ -1952,7 +1952,7 @@ unsigned int PrintEmf::print_pathv(Geom::PathVector const &pathv, const Geom::Af
 }
 
 
-unsigned int PrintEmf::text(Inkscape::Extension::Print * /*mod*/, char const *text, Geom::Point const &p,
+unsigned int PrintEmf::text(Linea::Extension::Print * /*mod*/, char const *text, Geom::Point const &p,
                             SPStyle const *const style)
 {
     if (!et) {
@@ -2170,7 +2170,7 @@ void PrintEmf::init(void)
     _load_ppt_fontfix_data();
 
     /* EMF print */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
         "<name>Enhanced Metafile Print</name>\n"
         "<id>org.inkscape.print.emf</id>\n"
@@ -2191,7 +2191,7 @@ void PrintEmf::init(void)
 
 }  /* namespace Internal */
 }  /* namespace Extension */
-}  /* namespace Inkscape */
+}  /* namespace Linea */
 
 
 /*

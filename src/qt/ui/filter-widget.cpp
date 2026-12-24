@@ -45,24 +45,24 @@
 #include "util/filter-utils.h"
 #include "widget-utils.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 namespace Linea::UI {
 
 namespace {
 
 /// Look up an extension effect by ID. Returns nullptr if not found or not an Effect.
-Inkscape::Extension::Effect* lookupEffect(const QString& id) {
+Linea::Extension::Effect* lookupEffect(const QString& id) {
     if (id.isEmpty()) return nullptr;
 
-    auto ext = Inkscape::Extension::db.get(id.toUtf8().constData());
-    return dynamic_cast<Inkscape::Extension::Effect*>(ext);
+    auto ext = Linea::Extension::db.get(id.toUtf8().constData());
+    return dynamic_cast<Linea::Extension::Effect*>(ext);
 }
 
 /// Populate a tree item as an extension filter leaf: display name (with a
 /// trailing "..." when the effect takes parameters), the effect's ID in
 /// UserRole, and -1 in UserRole+1 to mark it as an extension (not built-in).
-void setExtensionLeaf(QTreeWidgetItem* item, Inkscape::Extension::Effect* effect) {
+void setExtensionLeaf(QTreeWidgetItem* item, Linea::Extension::Effect* effect) {
     if (!item || !effect) return;
 
     auto name = QString::fromUtf8(effect->get_name());
@@ -647,7 +647,7 @@ void FilterWidget::populateAddPopup() {
     // Extension filters, organized into categories by get_menu_list() path.
     std::map<QString, QTreeWidgetItem*> categoryNodes;
 
-    for (auto effect : Inkscape::Extension::db.get_effect_list()) {
+    for (auto effect : Linea::Extension::db.get_effect_list()) {
         if (!effect->is_filter_effect()) continue;
         if (effect->hidden_from_menu()) continue;
 

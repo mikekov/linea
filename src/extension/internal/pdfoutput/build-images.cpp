@@ -28,7 +28,7 @@
 #include "xml/href-attribute-helper.h"
 #include "xml/repr.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 static CapyPDF_Image_Interpolation get_interpolation(SPImageRendering rendering) {
     switch (rendering) {
@@ -65,7 +65,7 @@ void DrawContext::paint_raster(const SPImage* image) {
     auto img_width = image->pixbuf->width();
     auto img_height = image->pixbuf->height();
 
-    auto href = Inkscape::getHrefAttribute(*image->getRepr()).second;
+    auto href = Linea::getHrefAttribute(*image->getRepr()).second;
     auto [base64, base64_type] = extract_uri_data(href);
     std::optional<CapyPDF_ImageId> raster_id;
     std::unique_ptr<SPDocument> svg;
@@ -74,7 +74,7 @@ void DrawContext::paint_raster(const SPImage* image) {
     const char* decoded = nullptr;
 
     if (base64_type == Base64Data::NONE) {
-        // We don't use Inkscape::URI for base64 because if it's memory limits
+        // We don't use Linea::URI for base64 because if it's memory limits
         try {
             auto uri = image->getURI();
             if (uri.getMimeType() == "image/svg+xml") {
@@ -84,7 +84,7 @@ void DrawContext::paint_raster(const SPImage* image) {
                 // be loaded multiple times in the same document.
                 raster_id = _doc.get_image(uri.toNativeFilename(), props);
             }
-        } catch (const Inkscape::BadURIException& e) {
+        } catch (const Linea::BadURIException& e) {
             g_warning("Couldn't read image: %s", e.what());
         } catch (const std::exception& e) {
             g_warning("Could not add image file to PDF: %s", e.what());
@@ -225,4 +225,4 @@ void DrawContext::paint_item_to_raster(const SPItem* item, const Geom::Affine& t
     _ctx.cmd_Q();
 }
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder

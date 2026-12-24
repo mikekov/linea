@@ -20,7 +20,7 @@
 #include "object/sp-paint-server.h"
 #include "style.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 /**
  * Get the blend mode for capyPDF output.
@@ -465,4 +465,4 @@ void DrawContext::set_paint_style(const StyleMap& map, const SPStyle* style, con
     }
 }
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder

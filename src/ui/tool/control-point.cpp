@@ -19,7 +19,7 @@
 #include "ui/widget/canvas.h" // autoscroll
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 ControlPoint* ControlPoint::mouseovered_point = nullptr;
 
@@ -37,10 +37,10 @@ bool ControlPoint::_drag_initiated = false;
 bool ControlPoint::_event_grab = false;
 
 ControlPoint::ControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor,
-                           Inkscape::CanvasItemCtrlType type, Inkscape::CanvasItemGroup* group)
+                           Linea::CanvasItemCtrlType type, Linea::CanvasItemGroup* group)
     : _desktop(d)
     , _position(initial_pos) {
-    _canvas_item_ctrl = make_canvasitem<Inkscape::CanvasItemCtrl>(group ? group : _desktop->getCanvasControls(), type);
+    _canvas_item_ctrl = make_canvasitem<Linea::CanvasItemCtrl>(group ? group : _desktop->getCanvasControls(), type);
     _canvas_item_ctrl->set_name("CanvasItemCtrl:ControlPoint");
     _canvas_item_ctrl->set_anchor(anchor);
 
@@ -119,7 +119,7 @@ void ControlPoint::_setSize(unsigned int size) {
     _canvas_item_ctrl->_set_size(size);
 }
 
-void ControlPoint::_setControlType(Inkscape::CanvasItemCtrlType type) {
+void ControlPoint::_setControlType(Linea::CanvasItemCtrlType type) {
     _canvas_item_ctrl->set_type(type);
 }
 
@@ -358,7 +358,7 @@ bool ControlPoint::_updateTip(unsigned state) {
     //  modifiers are pressed together -- see Handle::_getTip for an example of the trickiness).
     Glib::ustring tip = _getTip(state);
     if (!tip.empty()) {
-        _desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE, tip.data());
+        _desktop->getTool()->defaultMessageContext()->set(Linea::NORMAL_MESSAGE, tip.data());
         return true;
     } else {
         _desktop->getTool()->defaultMessageContext()->clear();
@@ -372,7 +372,7 @@ bool ControlPoint::_updateDragTip(const MotionEvent& event) {
     }
     Glib::ustring tip = _getDragTip(event);
     if (!tip.empty()) {
-        _desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE, tip.data());
+        _desktop->getTool()->defaultMessageContext()->set(Linea::NORMAL_MESSAGE, tip.data());
         return true;
     } else {
         _desktop->getTool()->defaultMessageContext()->clear();
@@ -493,4 +493,4 @@ bool ControlPoint::doubleclicked(const ButtonReleaseEvent& /*event*/) {
     return false;
 }
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI

@@ -17,7 +17,7 @@
 class QObject;
 class SPCSSAttr;
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
 }
 namespace Linea::Props {
@@ -29,7 +29,7 @@ namespace Linea::UI {
 class PaintSelector;
 
 /// CSS attribute fragment setting fill/stroke to a flat color.
-boost::intrusive_ptr<SPCSSAttr> makePaintCss(bool fill, const Inkscape::Colors::Color& color);
+boost::intrusive_ptr<SPCSSAttr> makePaintCss(bool fill, const Linea::Colors::Color& color);
 
 /// Sync a PaintSelector's UI from the current paint properties:
 /// placeholder on mixed values, paint mode + fill-rule icon otherwise.

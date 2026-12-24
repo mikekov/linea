@@ -14,7 +14,7 @@
 
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -26,7 +26,7 @@ class ParamInt : public InxParameter {
 public:
     enum AppearanceMode { DEFAULT, FULL };
 
-    ParamInt(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    ParamInt(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
 
     /** Returns \c _value. */
     int get() const { return _value; }
@@ -54,6 +54,6 @@ private:
 };
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* INK_EXTENSION_PARAMINT_H_SEEN */

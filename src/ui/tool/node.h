@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_NODE_H
-#define INKSCAPE_UI_TOOL_NODE_H
+#ifndef LINEA_UI_TOOL_NODE_H
+#define LINEA_UI_TOOL_NODE_H
 
 #include <2geom/path-sink.h>
 
@@ -20,7 +20,7 @@
 #include "ui/tool/node-types.h"
 
 class SPDesktop;
-namespace Inkscape {
+namespace Linea {
 class CanvasItemGroup;
 class CanvasItemCurve;
 class CanvasItemBpath;
@@ -49,9 +49,9 @@ struct ListNode {
 struct NodeSharedData {
     SPDesktop* desktop;
     ControlPointSelection* selection;
-    Inkscape::CanvasItemGroup* node_group;
-    Inkscape::CanvasItemGroup* handle_group;
-    Inkscape::CanvasItemGroup* handle_line_group;
+    Linea::CanvasItemGroup* node_group;
+    Linea::CanvasItemGroup* handle_group;
+    Linea::CanvasItemGroup* handle_line_group;
 };
 
 class Handle : public ControlPoint {
@@ -81,7 +81,7 @@ protected:
     Handle(const NodeSharedData& data, const Geom::Point& initial_pos, Node* parent);
 
     virtual void handle_2button_press();
-    bool _eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
+    bool _eventHandler(Linea::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
     void dragged(Geom::Point& new_pos, const MotionEvent& event) override;
     bool grabbed(const MotionEvent& event) override;
     void ungrabbed(const ButtonReleaseEvent* event) override;
@@ -203,9 +203,9 @@ public:
 
     // temporarily public
     /** Customized event handler to catch scroll events needed for selection grow/shrink. */
-    bool _eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
+    bool _eventHandler(Linea::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
 
-    Inkscape::SnapCandidatePoint snapCandidatePoint();
+    Linea::SnapCandidatePoint snapCandidatePoint();
 
 protected:
     void dragged(Geom::Point& new_pos, const MotionEvent& event) override;
@@ -238,8 +238,8 @@ private:
     const Node* _next() const;
     Node* _prev();
     const Node* _prev() const;
-    Inkscape::SnapSourceType _snapSourceType() const;
-    Inkscape::SnapTargetType _snapTargetType() const;
+    Linea::SnapSourceType _snapSourceType() const;
+    Linea::SnapTargetType _snapTargetType() const;
     inline PathManipulator& _pm();
     inline PathManipulator& _pm() const;
 
@@ -514,6 +514,6 @@ NodeIterator<N>& NodeIterator<N>::retreat() {
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOL_NODE_H
+#endif // LINEA_UI_TOOL_NODE_H

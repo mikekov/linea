@@ -31,7 +31,7 @@
 #include "ui/widget/canvas.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create the drawing. One per window!
@@ -57,7 +57,7 @@ CanvasItemDrawing::CanvasItemDrawing(CanvasItemGroup* group)
 
 CanvasItemDrawing::~CanvasItemDrawing() = default;
 
-void CanvasItemDrawing::set_active(Inkscape::DrawingItem* active) {
+void CanvasItemDrawing::set_active(Linea::DrawingItem* active) {
     if (active) {
         _active_item = {active->key(), active};
     } else {
@@ -74,7 +74,7 @@ static auto default_numthreads() {
  * Update the Drawing object with all the required settings from prefs
  */
 void CanvasItemDrawing::_loadPrefs() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     // Preference is stored in MiB; convert to bytes, taking care not to overflow.
     _drawing->setCacheBudget((size_t{1} << 20) * prefs->getIntLimited("/options/renderingcache/size", 64, 0, 4096));
@@ -114,7 +114,7 @@ void CanvasItemDrawing::_loadPrefs() {
                     [this](auto& entry) { _cursor_tolerance = entry.getDouble(1.0); });
 
     _pref_tracker =
-        Inkscape::Preferences::PreferencesObserver::create("/options", [actions = std::move(actions)](auto& entry) {
+        Linea::Preferences::PreferencesObserver::create("/options", [actions = std::move(actions)](auto& entry) {
             auto it = actions.find(entry.getPath());
             if (it == actions.end()) return;
             it->second(entry);
@@ -223,9 +223,9 @@ void CanvasItemDrawing::_update(bool) {
 /**
  * Render drawing to screen via Cairo.
  */
-void CanvasItemDrawing::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemDrawing::_render(Linea::CanvasItemBuffer& buf) const {
     if (_preview_scale == 1.0 || buf.outline_pass) {
-        auto dc = Inkscape::DrawingContext(buf.cr->cobj(), buf.rect.min());
+        auto dc = Linea::DrawingContext(buf.cr->cobj(), buf.rect.min());
         _drawing->render(dc, buf.rect, buf.outline_pass * DrawingItem::RENDER_OUTLINE);
         return;
     }
@@ -291,7 +291,7 @@ void CanvasItemDrawing::_ensure_preview_store(const Geom::IntRect& needed) const
 
     for (int i = 0; i < dirty->get_num_rectangles(); i++) {
         const auto rect = cairo_to_geom(dirty->get_rectangle(i));
-        auto dc = Inkscape::DrawingContext(_preview_surface->cobj(), _preview_rect.min());
+        auto dc = Linea::DrawingContext(_preview_surface->cobj(), _preview_rect.min());
         dc.save();
         dc.rectangle(rect);
         dc.clip();
@@ -433,4 +433,4 @@ unsigned CanvasItemDrawing::get_flags() const {
     return _sticky * DrawingItem::PICK_STICKY | _pick_outline * DrawingItem::PICK_OUTLINE;
 }
 
-} // namespace Inkscape
+} // namespace Linea

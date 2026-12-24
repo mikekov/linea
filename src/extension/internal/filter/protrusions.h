@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_PROTRUSIONS_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_PROTRUSIONS_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_PROTRUSIONS_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_PROTRUSIONS_H__
 /* Change the 'PROTRUSIONS' above to be your file name */
 
 /*
@@ -22,7 +22,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -32,9 +32,9 @@ namespace Filter {
 
     Snow has fallen on object.
 */
-class Snow : public Inkscape::Extension::Internal::Filter::Filter {
+class Snow : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Snow()
@@ -47,7 +47,7 @@ public:
 public:
     static void init() {
         // clang-format off
-		Inkscape::Extension::build_from_mem(
+		Linea::Extension::build_from_mem(
 			"<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
 				"<name>" N_("Snow Crest") "</name>\n"
 				"<id>org.inkscape.effect.filter.snow</id>\n"
@@ -66,7 +66,7 @@ public:
     };
 };
 
-const gchar* Snow::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Snow::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream drift;
@@ -96,7 +96,7 @@ const gchar* Snow::get_filter_text(Inkscape::Extension::Extension* ext) {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'PROTRUSIONS' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_PROTRUSIONS_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_PROTRUSIONS_H__ */

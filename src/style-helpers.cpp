@@ -14,18 +14,18 @@
 #include "xml/node.h"
 #include "xml/repr.h"
 
-namespace Inkscape::Css {
+namespace Linea::Css {
 
-bool is_style_element(const Inkscape::XML::Node& node) {
-    return node.type() == Inkscape::XML::NodeType::ELEMENT_NODE && !std::strcmp(node.name(), "svg:style");
+bool is_style_element(const Linea::XML::Node& node) {
+    return node.type() == Linea::XML::NodeType::ELEMENT_NODE && !std::strcmp(node.name(), "svg:style");
 }
 
-Inkscape::XML::Node* first_style_element(SPDocument* document) {
+Linea::XML::Node* first_style_element(SPDocument* document) {
     if (!document) return nullptr;
     return sp_repr_lookup_name(document->getReprRoot(), "svg:style", 1);
 }
 
-Inkscape::XML::Node* ensure_style_element(SPDocument* document) {
+Linea::XML::Node* ensure_style_element(SPDocument* document) {
     if (!document) return nullptr;
     if (auto elem = first_style_element(document)) {
         return elem;
@@ -34,17 +34,17 @@ Inkscape::XML::Node* ensure_style_element(SPDocument* document) {
     auto root = document->getReprRoot();
     auto elem = document->getReprDoc()->createElement("svg:style");
     root->addChild(elem, nullptr);
-    Inkscape::GC::release(elem);
+    Linea::GC::release(elem);
     return elem;
 }
 
-void set_style_text(SPDocument* document, Inkscape::XML::Node* elem, const char* text) {
+void set_style_text(SPDocument* document, Linea::XML::Node* elem, const char* text) {
     if (!document || !elem) return;
 
     bool written = false;
     for (auto child = elem->firstChild(); child;) {
         auto next = child->next();
-        if (child->type() == Inkscape::XML::NodeType::TEXT_NODE) {
+        if (child->type() == Linea::XML::NodeType::TEXT_NODE) {
             if (written) {
                 elem->removeChild(child);
             } else {
@@ -57,60 +57,60 @@ void set_style_text(SPDocument* document, Inkscape::XML::Node* elem, const char*
     if (!written) {
         auto textNode = document->getReprDoc()->createTextNode(text);
         elem->appendChild(textNode);
-        Inkscape::GC::release(textNode);
+        Linea::GC::release(textNode);
     }
 }
 
-StyleRootWatcher::StyleRootWatcher(Inkscape::XML::Node* root, std::function<void()> on_change)
+StyleRootWatcher::StyleRootWatcher(Linea::XML::Node* root, std::function<void()> on_change)
     : _root(root)
     , _on_change(std::move(on_change)) {
     if (!_root) return;
-    Inkscape::GC::anchor(_root);
+    Linea::GC::anchor(_root);
     _root->addObserver(*this);
 }
 
 StyleRootWatcher::~StyleRootWatcher() {
     if (!_root) return;
     _root->removeObserver(*this);
-    Inkscape::GC::release(_root);
+    Linea::GC::release(_root);
 }
 
-void StyleRootWatcher::notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
+void StyleRootWatcher::notifyChildAdded(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) {
     if (is_style_element(child)) _on_change();
 }
 
-void StyleRootWatcher::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
+void StyleRootWatcher::notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) {
     if (is_style_element(child)) _on_change();
 }
 
-void StyleRootWatcher::notifyElementNameChanged(Inkscape::XML::Node&, GQuark, GQuark) {
+void StyleRootWatcher::notifyElementNameChanged(Linea::XML::Node&, GQuark, GQuark) {
     _on_change();
 }
 
-StyleSubtreeWatcher::StyleSubtreeWatcher(Inkscape::XML::Node* elem, std::function<void()> on_change)
+StyleSubtreeWatcher::StyleSubtreeWatcher(Linea::XML::Node* elem, std::function<void()> on_change)
     : _elem(elem)
     , _on_change(std::move(on_change)) {
     if (!_elem) return;
-    Inkscape::GC::anchor(_elem);
+    Linea::GC::anchor(_elem);
     _elem->addSubtreeObserver(*this);
 }
 
 StyleSubtreeWatcher::~StyleSubtreeWatcher() {
     if (!_elem) return;
     _elem->removeSubtreeObserver(*this);
-    Inkscape::GC::release(_elem);
+    Linea::GC::release(_elem);
 }
 
-void StyleSubtreeWatcher::notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*) {
+void StyleSubtreeWatcher::notifyChildAdded(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*) {
     _on_change();
 }
 
-void StyleSubtreeWatcher::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*) {
+void StyleSubtreeWatcher::notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*) {
     _on_change();
 }
 
-void StyleSubtreeWatcher::notifyContentChanged(Inkscape::XML::Node&, Inkscape::Util::ptr_shared,
-                                               Inkscape::Util::ptr_shared) {
+void StyleSubtreeWatcher::notifyContentChanged(Linea::XML::Node&, Linea::Util::ptr_shared,
+                                               Linea::Util::ptr_shared) {
     _on_change();
 }
 
@@ -511,4 +511,4 @@ bool remove_root_custom_property(std::string& css, std::string_view name) {
     return true;
 }
 
-} // namespace Inkscape::Css
+} // namespace Linea::Css

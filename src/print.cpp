@@ -68,7 +68,7 @@ void sp_print_document(Gtk::Window& parentWindow, SPDocument* doc) {
     (void)base;
 
     // QT TODO: GTK print dialog not available in Qt port
-    // Inkscape::UI::Dialog::Print printop(doc,base);
+    // Linea::UI::Dialog::Print printop(doc,base);
     // Gtk::PrintOperation::Result res = printop.run(Gtk::PrintOperation::Action::PRINT_DIALOG, parentWindow);
     // (void)res; // TODO handle this
 }
@@ -76,7 +76,7 @@ void sp_print_document(Gtk::Window& parentWindow, SPDocument* doc) {
 void sp_print_document_to_file(SPDocument* doc, const gchar* filename) {
     doc->ensureUpToDate();
 
-    Inkscape::Extension::Print* mod = Inkscape::Extension::get_print(SP_MODULE_KEY_PRINT_PS);
+    Linea::Extension::Print* mod = Linea::Extension::get_print(SP_MODULE_KEY_PRINT_PS);
     SPPrintContext context;
     const gchar* oldconst = mod->get_param_string("destination");
     gchar* oldoutput = g_strdup(oldconst);
@@ -88,7 +88,7 @@ void sp_print_document_to_file(SPDocument* doc, const gchar* filename) {
     /* fixme: This has to go into module constructor somehow */
     /* Create new drawing */
     mod->base = doc->getRoot();
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     mod->dkey = SPItem::display_key_new(1);
     mod->root = (mod->base)->invoke_show(drawing, mod->dkey, SP_ITEM_SHOW_DISPLAY);
     drawing.setRoot(mod->root);

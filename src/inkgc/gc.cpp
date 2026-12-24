@@ -20,7 +20,7 @@
 
 #include "inkgc/gc-core.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace GC {
 
 namespace {
@@ -200,7 +200,7 @@ const Ops& get_ops() {
 }
 
 void die_because_not_initialized() {
-    g_error("Attempt to use GC allocator before call to Inkscape::GC::init()");
+    g_error("Attempt to use GC allocator before call to Linea::GC::init()");
 }
 
 void* stub_malloc(std::size_t) {
@@ -302,4 +302,4 @@ void request_early_collection() {
 }
 
 } // namespace GC
-} // namespace Inkscape
+} // namespace Linea

@@ -44,10 +44,10 @@ public:
     explicit ColorPaletteWidget(QWidget* parent = nullptr);
 
     /// Load colors from a palette file.
-    void setPaletteData(Inkscape::UI::Dialog::PaletteFileData data);
+    void setPaletteData(Linea::UI::Dialog::PaletteFileData data);
 
     /// Set the basic colors shown at the top of the palette.
-    void setBasicColors(std::vector<Inkscape::UI::Dialog::PaletteFileData::ColorItem> basics);
+    void setBasicColors(std::vector<Linea::UI::Dialog::PaletteFileData::ColorItem> basics);
 
     /// Set the swatch colors shown between the basics and the palette grid.
     void setSwatchColors(std::vector<Linea::Swatch> swatches);
@@ -86,7 +86,7 @@ Q_SIGNALS:
 private:
     /// Resolved item at a grid cell: a document swatch, a palette color, or an empty gap cell.
     using CellEntry =
-        std::variant<std::monostate, const Linea::Swatch*, const Inkscape::UI::Dialog::PaletteFileData::ColorItem*>;
+        std::variant<std::monostate, const Linea::Swatch*, const Linea::UI::Dialog::PaletteFileData::ColorItem*>;
 
     /// Width of one column of cells (tile + gap).
     int columnPitch() const;
@@ -105,17 +105,17 @@ private:
     void updateGrid();
 
     void paintColor(QPainter* painter, const Geom::IntRect& rect,
-                    const Inkscape::UI::Dialog::PaletteFileData::ColorItem& item, bool swatch = false) const;
-    QString colorTooltip(const Inkscape::UI::Dialog::PaletteFileData::ColorItem& item) const;
-    void emitColorClicked(const Inkscape::UI::Dialog::PaletteFileData::ColorItem& item, Qt::KeyboardModifiers modifiers,
+                    const Linea::UI::Dialog::PaletteFileData::ColorItem& item, bool swatch = false) const;
+    QString colorTooltip(const Linea::UI::Dialog::PaletteFileData::ColorItem& item) const;
+    void emitColorClicked(const Linea::UI::Dialog::PaletteFileData::ColorItem& item, Qt::KeyboardModifiers modifiers,
                           Qt::MouseButtons buttons);
 
     SimpleGrid* _grid = nullptr;
     SimpleGrid* _basicGrid = nullptr;
     QVBoxLayout* _layout = nullptr;
     Alignment _alignment = Alignment::Horizontal;
-    Inkscape::UI::Dialog::PaletteFileData _palette;
-    std::vector<Inkscape::UI::Dialog::PaletteFileData::ColorItem> _basics;
+    Linea::UI::Dialog::PaletteFileData _palette;
+    std::vector<Linea::UI::Dialog::PaletteFileData::ColorItem> _basics;
     std::vector<Linea::Swatch> _swatches;
     int _tileSize = 15;
     int _gap = 1;

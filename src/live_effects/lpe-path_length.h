@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_PATH_LENGTH_H
-#define INKSCAPE_LPE_PATH_LENGTH_H
+#ifndef LINEA_LPE_PATH_LENGTH_H
+#define LINEA_LPE_PATH_LENGTH_H
 
 /** \file
  * LPE <path_length> implementation.
@@ -20,7 +20,7 @@
 #include "live_effects/parameter/text.h"
 #include "live_effects/parameter/unit.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEPathLength : public Effect {
@@ -41,6 +41,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

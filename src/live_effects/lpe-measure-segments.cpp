@@ -51,7 +51,7 @@
 #include "xml/sp-css-attr.h"
 
 using namespace Geom;
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<OrientationMethod> OrientationMethodData[] = {
@@ -170,7 +170,7 @@ LPEMeasureSegments::LPEMeasureSegments(LivePathEffectObject* lpeobject)
     registerParameter(&centers);
     registerParameter(&maxmin);
     registerParameter(&helpdata);
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     Glib::ustring format_value = prefs->getString("/live_effects/measure-line/format");
     if (format_value.empty()) {
@@ -304,15 +304,15 @@ void LPEMeasureSegments::createArrowMarker(Glib::ustring mode) {
     sp_repr_css_set_property_double(css, "fill-opacity", coloropacity.get_value()->getOpacity());
     sp_repr_css_set_property_string(css, "stroke", "none");
 
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
     SPObject* elemref = nullptr;
-    Inkscape::XML::Node* arrow = nullptr;
+    Linea::XML::Node* arrow = nullptr;
     if ((elemref = document->getObjectById(mode.c_str()))) {
-        Inkscape::XML::Node* arrow = elemref->getRepr();
+        Linea::XML::Node* arrow = elemref->getRepr();
         if (arrow) {
             arrow->setAttribute("sodipodi:insensitive", "true");
             arrow->removeAttribute("transform");
-            Inkscape::XML::Node* arrow_data = arrow->firstChild();
+            Linea::XML::Node* arrow_data = arrow->firstChild();
             if (arrow_data) {
                 arrow_data->removeAttribute("transform");
                 sp_repr_css_change(arrow_data, css, "style");
@@ -333,7 +333,7 @@ void LPEMeasureSegments::createArrowMarker(Glib::ustring mode) {
 
         arrow->setAttribute("sodipodi:insensitive", "true");
         /* Create <path> */
-        Inkscape::XML::Node* arrow_path = xml_doc->createElement("svg:path");
+        Linea::XML::Node* arrow_path = xml_doc->createElement("svg:path");
         if (std::strcmp(mode.c_str(), "ArrowDIN-start") == 0) {
             arrow_path->setAttribute("d", "M -8,0 8,-2.11 8,2.11 z");
         } else if (std::strcmp(mode.c_str(), "ArrowDIN-end") == 0) {
@@ -352,9 +352,9 @@ void LPEMeasureSegments::createArrowMarker(Glib::ustring mode) {
         arrow_path->setAttribute("id", arrowpath);
         sp_repr_css_change(arrow_path, css, "style");
         arrow->addChild(arrow_path, nullptr);
-        Inkscape::GC::release(arrow_path);
+        Linea::GC::release(arrow_path);
         elemref = document->getDefs()->appendChildRepr(arrow);
-        Inkscape::GC::release(arrow);
+        Linea::GC::release(arrow);
     }
     sp_repr_css_attr_unref(css);
     items.push_back(mode);
@@ -366,17 +366,17 @@ void LPEMeasureSegments::createTextLabel(Geom::Point& pos, size_t counter, doubl
     if (!document || !sp_lpe_item || !sp_lpe_item->getId()) {
         return;
     }
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
     Glib::ustring lpobjid = this->lpeobj->getId();
     Glib::ustring itemid = sp_lpe_item->getId();
     Glib::ustring id = Glib::ustring("text-on-");
-    id += Inkscape::ustring::format_classic(counter);
+    id += Linea::ustring::format_classic(counter);
     id += "-";
     id += lpobjid;
     SPObject* elemref = nullptr;
-    Inkscape::XML::Node* rtext = nullptr;
-    Inkscape::XML::Node* rtspan = nullptr;
-    Inkscape::XML::Node* rstring = nullptr;
+    Linea::XML::Node* rtext = nullptr;
+    Linea::XML::Node* rtspan = nullptr;
+    Linea::XML::Node* rstring = nullptr;
     elemref = document->getObjectById(id.c_str());
     if (elemref) {
         if (!is<SPText>(elemref)) {
@@ -416,17 +416,17 @@ void LPEMeasureSegments::createTextLabel(Geom::Point& pos, size_t counter, doubl
         rtspan->removeAttribute("x");
         rtspan->removeAttribute("y");
         elemref = document->getRoot()->appendChildRepr(rtext);
-        Inkscape::GC::release(rtext);
+        Linea::GC::release(rtext);
         rtext->addChild(rtspan, nullptr);
-        Inkscape::GC::release(rtspan);
+        Linea::GC::release(rtspan);
         rstring = xml_doc->createTextNode("");
         rtspan->addChild(rstring, nullptr);
-        Inkscape::GC::release(rstring);
+        Linea::GC::release(rstring);
     }
     SPCSSAttr* css = sp_repr_css_attr_new();
     auto fontbutton_str = fontbutton.param_getSVGValue();
     Linea::fill_css_from_fontspec(css, fontbutton_str);
-    auto font_size = Inkscape::ustring::format_classic(fontsize, "px");
+    auto font_size = Linea::ustring::format_classic(fontsize, "px");
     sp_repr_css_set_property_string(css, "fill", color.toString(false));
     sp_repr_css_set_property_double(css, "fill-opacity", color.getOpacity());
     sp_repr_css_set_property(css, "font-size", font_size.c_str());
@@ -439,10 +439,10 @@ void LPEMeasureSegments::createTextLabel(Geom::Point& pos, size_t counter, doubl
     rtspan->removeAttribute("transform");
     sp_repr_css_attr_unref(css);
     if (legacy) {
-        length = Inkscape::Util::Quantity::convert(length, document->getDisplayUnit()->abbr.c_str(),
+        length = Linea::Util::Quantity::convert(length, document->getDisplayUnit()->abbr.c_str(),
                                                    unit.get_abbreviation());
     } else {
-        length = Inkscape::Util::Quantity::convert(length, "px", unit.get_abbreviation()) *
+        length = Linea::Util::Quantity::convert(length, "px", unit.get_abbreviation()) *
                  getSPDoc()->getDocumentScale()[Geom::X];
     }
     std::stringstream length_str;
@@ -475,7 +475,7 @@ void LPEMeasureSegments::createTextLabel(Geom::Point& pos, size_t counter, doubl
 
     if (showindex) {
         label_value =
-            Glib::ustring("[") + Inkscape::ustring::format_classic(counter) + Glib::ustring("] ") + label_value;
+            Glib::ustring("[") + Linea::ustring::format_classic(counter) + Glib::ustring("] ") + label_value;
     }
     if (!valid) {
         label_value = Glib::ustring(_("Non Uniform Scale"));
@@ -518,12 +518,12 @@ void LPEMeasureSegments::createLine(Geom::Point start, Geom::Point end, Glib::us
     Glib::ustring lpobjid = this->lpeobj->getId();
     Glib::ustring itemid = sp_lpe_item->getId();
     Glib::ustring id = name;
-    id += Inkscape::ustring::format_classic(counter);
+    id += Linea::ustring::format_classic(counter);
     id += "-";
     id += lpobjid;
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
     SPObject* elemref = document->getObjectById(id.c_str());
-    Inkscape::XML::Node* line = nullptr;
+    Linea::XML::Node* line = nullptr;
     if (!main) {
         Geom::Ray ray(start, end);
         Geom::Coord angle = ray.angle();
@@ -593,14 +593,14 @@ void LPEMeasureSegments::createLine(Geom::Point start, Geom::Point end, Glib::us
     }
     double stroke_width;
     if (legacy) {
-        stroke_width = Inkscape::Util::Quantity::convert(line_width, unit.get_abbreviation(),
+        stroke_width = Linea::Util::Quantity::convert(line_width, unit.get_abbreviation(),
                                                          document->getDisplayUnit()->abbr.c_str());
     } else {
         stroke_width =
-            Inkscape::Util::Quantity::convert(line_width, "mm", "px") / getSPDoc()->getDocumentScale()[Geom::X];
+            Linea::Util::Quantity::convert(line_width, "mm", "px") / getSPDoc()->getDocumentScale()[Geom::X];
     }
     style += "stroke-width:";
-    style += Inkscape::ustring::format_classic(stroke_width);
+    style += Linea::ustring::format_classic(stroke_width);
 
     SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_attr_add_from_string(css, style.c_str());
@@ -611,7 +611,7 @@ void LPEMeasureSegments::createLine(Geom::Point start, Geom::Point end, Glib::us
 
     if (!elemref) {
         elemref = document->getRoot()->appendChildRepr(line);
-        Inkscape::GC::release(line);
+        Linea::GC::release(line);
     }
 }
 
@@ -624,14 +624,14 @@ void LPEMeasureSegments::doOnApply(const SPLPEItem* lpeitem) {
     }
     SPDocument* document = getSPDoc();
     DocumentUndo::ScopedInsensitive _no_undo(document);
-    Inkscape::XML::Node* styleNode = nullptr;
-    Inkscape::XML::Node* textNode = nullptr;
-    Inkscape::XML::Node* root = document->getReprRoot();
+    Linea::XML::Node* styleNode = nullptr;
+    Linea::XML::Node* textNode = nullptr;
+    Linea::XML::Node* root = document->getReprRoot();
     for (unsigned i = 0; i < root->childCount(); ++i) {
         if (Glib::ustring(root->nthChild(i)->name()) == "svg:style") {
             styleNode = root->nthChild(i);
             for (unsigned j = 0; j < styleNode->childCount(); ++j) {
-                if (styleNode->nthChild(j)->type() == Inkscape::XML::NodeType::TEXT_NODE) {
+                if (styleNode->nthChild(j)->type() == Linea::XML::NodeType::TEXT_NODE) {
                     textNode = styleNode->nthChild(j);
                 }
             }
@@ -640,7 +640,7 @@ void LPEMeasureSegments::doOnApply(const SPLPEItem* lpeitem) {
                 std::cerr << "LPEMeasureSegments::doOnApply(): No text node!" << std::endl;
                 textNode = document->getReprDoc()->createTextNode("");
                 styleNode->appendChild(textNode);
-                Inkscape::GC::release(textNode);
+                Linea::GC::release(textNode);
             }
         }
     }
@@ -650,10 +650,10 @@ void LPEMeasureSegments::doOnApply(const SPLPEItem* lpeitem) {
         styleNode = document->getReprDoc()->createElement("svg:style");
         textNode = document->getReprDoc()->createTextNode("");
         root->addChild(styleNode, nullptr);
-        Inkscape::GC::release(styleNode);
+        Linea::GC::release(styleNode);
 
         styleNode->appendChild(textNode);
-        Inkscape::GC::release(textNode);
+        Linea::GC::release(textNode);
     }
     // To fix old measuring files pre 1.0
     Glib::ustring styleContent = Glib::ustring(textNode->content());
@@ -728,9 +728,9 @@ std::vector<Point> getNodes(SPItem* item, Geom::Affine transform, bool onbbox, b
             current_nodes = transformNodes(c->nodes(), transform);
         }
     } else if ((text || flowtext) && !bboxonly) {
-        Inkscape::Text::Layout::iterator iter = te_get_layout(item)->begin();
+        Linea::Text::Layout::iterator iter = te_get_layout(item)->begin();
         do {
-            Inkscape::Text::Layout::iterator iter_next = iter;
+            Linea::Text::Layout::iterator iter_next = iter;
             iter_next.nextGlyph(); // iter_next is one glyph ahead from iter
             if (iter == iter_next) {
                 break;
@@ -771,7 +771,7 @@ std::vector<Point> getNodes(SPItem* item, Geom::Affine transform, bool onbbox, b
 static void extractFirstPoint(Geom::Point& dest, const Glib::ustring& lpobjid, const char* const prefix, const gint idx,
                               SPDocument* const document) {
     Glib::ustring id = Glib::ustring(prefix);
-    id += Inkscape::ustring::format_classic(idx);
+    id += Linea::ustring::format_classic(idx);
     id += "-";
     id += lpobjid;
     auto path = cast<SPPath>(document->getObjectById(id));
@@ -905,10 +905,10 @@ void LPEMeasureSegments::doBeforeEffect(const SPLPEItem* lpeitem) {
             }
             double dproj;
             if (legacy) {
-                dproj = Inkscape::Util::Quantity::convert(distance_projection, document->getDisplayUnit()->abbr.c_str(),
+                dproj = Linea::Util::Quantity::convert(distance_projection, document->getDisplayUnit()->abbr.c_str(),
                                                           unit.get_abbreviation());
             } else {
-                dproj = Inkscape::Util::Quantity::convert(distance_projection, "mm", "px") *
+                dproj = Linea::Util::Quantity::convert(distance_projection, "mm", "px") *
                         getSPDoc()->getDocumentScale()[Geom::X];
             }
             Geom::Coord xpos = maxdistance + dproj;
@@ -961,10 +961,10 @@ void LPEMeasureSegments::doBeforeEffect(const SPLPEItem* lpeitem) {
         Pango::FontDescription fontdesc(fontdesc_ustring);
         double newfontsize = fontdesc.get_size() / (double)Pango::SCALE;
         if (legacy) {
-            fontsize = Inkscape::Util::Quantity::convert(newfontsize, "pt", document->getDisplayUnit()->abbr.c_str());
+            fontsize = Linea::Util::Quantity::convert(newfontsize, "pt", document->getDisplayUnit()->abbr.c_str());
         } else {
             fontsize =
-                Inkscape::Util::Quantity::convert(newfontsize, "pt", "px") / getSPDoc()->getDocumentScale()[Geom::X];
+                Linea::Util::Quantity::convert(newfontsize, "pt", "px") / getSPDoc()->getDocumentScale()[Geom::X];
         }
         if (newfontsize != prevfontsize) {
             fontsizechanged = true;
@@ -1024,22 +1024,22 @@ void LPEMeasureSegments::doBeforeEffect(const SPLPEItem* lpeitem) {
                     extractFirstPoint(end_stored, lpobjid, "infoline-on-end-", counter, document);
                     extractFirstPoint(next_stored, lpobjid, "infoline-on-start-", counter + 1, document);
                     Glib::ustring infoline_on_start = "infoline-on-start-";
-                    infoline_on_start += Inkscape::ustring::format_classic(counter);
+                    infoline_on_start += Linea::ustring::format_classic(counter);
                     infoline_on_start += "-";
                     infoline_on_start += lpobjid;
 
                     Glib::ustring infoline_on_end = "infoline-on-end-";
-                    infoline_on_end += Inkscape::ustring::format_classic(counter);
+                    infoline_on_end += Linea::ustring::format_classic(counter);
                     infoline_on_end += "-";
                     infoline_on_end += lpobjid;
 
                     Glib::ustring infoline = "infoline-";
-                    infoline += Inkscape::ustring::format_classic(counter);
+                    infoline += Linea::ustring::format_classic(counter);
                     infoline += "-";
                     infoline += lpobjid;
 
                     Glib::ustring texton = "text-on-";
-                    texton += Inkscape::ustring::format_classic(counter);
+                    texton += Linea::ustring::format_classic(counter);
                     texton += "-";
                     texton += lpobjid;
                     items.push_back(infoline_on_start);
@@ -1182,10 +1182,10 @@ void LPEMeasureSegments::doBeforeEffect(const SPLPEItem* lpeitem) {
                         createTextLabel(pos, counter, length, angle, remove, true);
                     }
                     if (legacy) {
-                        arrow_gap = 8 * Inkscape::Util::Quantity::convert(line_width, unit.get_abbreviation(),
+                        arrow_gap = 8 * Linea::Util::Quantity::convert(line_width, unit.get_abbreviation(),
                                                                           document->getDisplayUnit()->abbr.c_str());
                     } else {
-                        arrow_gap = 8 * Inkscape::Util::Quantity::convert(line_width, "mm", "px") /
+                        arrow_gap = 8 * Linea::Util::Quantity::convert(line_width, "mm", "px") /
                                     getSPDoc()->getDocumentScale()[Geom::X];
                     }
                     if (flip_side) {
@@ -1259,7 +1259,7 @@ void LPEMeasureSegments::processObjects(LPEAction lpe_action) {
     for (auto id : items) {
         SPObject* elemref = nullptr;
         if ((elemref = document->getObjectById(id.c_str()))) {
-            Inkscape::XML::Node* elemnode = elemref->getRepr();
+            Linea::XML::Node* elemnode = elemref->getRepr();
             auto item = cast<SPItem>(elemref);
             SPCSSAttr* css;
             Glib::ustring css_str;
@@ -1307,4 +1307,4 @@ void LPEMeasureSegments::processObjects(LPEAction lpe_action) {
 }
 
 }; // namespace LivePathEffect
-}; /* namespace Inkscape */
+}; /* namespace Linea */

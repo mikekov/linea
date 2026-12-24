@@ -13,12 +13,12 @@
 
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Return the RGB color profile, this is static for all RGB sub-types
  */
-const std::shared_ptr<Inkscape::Colors::CMS::Profile> LinearRGB::getProfile() const {
+const std::shared_ptr<Linea::Colors::CMS::Profile> LinearRGB::getProfile() const {
     static std::shared_ptr<Colors::CMS::Profile> linearrgb_profile = Colors::CMS::Profile::create_linearrgb();
     return linearrgb_profile;
 }
@@ -36,4 +36,4 @@ std::string LinearRGB::toString(std::span<const double> values, bool opacity) co
     return os;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

@@ -20,7 +20,7 @@ ExtensionSelector::ExtensionSelector(QWidget* parent)
     populate();
 }
 
-Inkscape::Extension::Output* ExtensionSelector::selectedExtension() const {
+Linea::Extension::Output* ExtensionSelector::selectedExtension() const {
     const auto id = getActiveRowId();
     if (id < 0 || id >= static_cast<int>(_extensions.size())) {
         return nullptr;
@@ -30,8 +30,8 @@ Inkscape::Extension::Output* ExtensionSelector::selectedExtension() const {
 }
 
 void ExtensionSelector::populate() {
-    Inkscape::Extension::DB::OutputList extensions;
-    Inkscape::Extension::db.get_output_list(extensions);
+    Linea::Extension::DB::OutputList extensions;
+    Linea::Extension::db.get_output_list(extensions);
 
     int id = 0;
     for (auto extension : extensions) {

@@ -13,13 +13,13 @@
  * Can be replaced when Apple Clang supports std::format.
  */
 
-#ifndef SEEN_INKSCAPE_USTRING_FORMAT_H
-#define SEEN_INKSCAPE_USTRING_FORMAT_H
+#ifndef SEEN_LINEA_USTRING_FORMAT_H
+#define SEEN_LINEA_USTRING_FORMAT_H
 
 #include <sstream>
 #include <glibmm/ustring.h>
 
-namespace Inkscape::ustring {
+namespace Linea::ustring {
 
 template <typename... T>
 inline Glib::ustring format_classic(const T&... args) {
@@ -29,6 +29,6 @@ inline Glib::ustring format_classic(const T&... args) {
     return ss.str();
 }
 
-} // namespace Inkscape::ustring
+} // namespace Linea::ustring
 
-#endif // SEEN_INKSCAPE_USTRING_FORMAT_H
+#endif // SEEN_LINEA_USTRING_FORMAT_H

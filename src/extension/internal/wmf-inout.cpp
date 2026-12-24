@@ -52,24 +52,24 @@ constexpr auto PRINT_WMF = "org.inkscape.print.wmf";
 #define U_PS_JOIN_MASK (U_PS_JOIN_BEVEL | U_PS_JOIN_MITER | U_PS_JOIN_ROUND)
 #endif
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 static bool clipset = false;
 static uint32_t BLTmode = 0;
 
-bool Wmf::check(Inkscape::Extension::Extension*) {
-    return Inkscape::Extension::db.get(PRINT_WMF);
+bool Wmf::check(Linea::Extension::Extension*) {
+    return Linea::Extension::db.get(PRINT_WMF);
 }
 
 void Wmf::print_document_to_file(SPDocument* doc, const gchar* filename) {
-    Inkscape::Extension::Print* mod;
+    Linea::Extension::Print* mod;
     SPPrintContext context;
     const gchar* oldconst;
     gchar* oldoutput;
 
     doc->ensureUpToDate();
 
-    mod = Inkscape::Extension::get_print(PRINT_WMF);
+    mod = Linea::Extension::get_print(PRINT_WMF);
     oldconst = mod->get_param_string("destination");
     oldoutput = g_strdup(oldconst);
     mod->set_param_string("destination", filename);
@@ -79,7 +79,7 @@ void Wmf::print_document_to_file(SPDocument* doc, const gchar* filename) {
     /* fixme: This has to go into module constructor somehow */
     /* Create new arena */
     mod->base = doc->getRoot();
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     mod->dkey = SPItem::display_key_new(1);
     mod->root = mod->base->invoke_show(drawing, mod->dkey, SP_ITEM_SHOW_DISPLAY);
     drawing.setRoot(mod->root);
@@ -89,7 +89,7 @@ void Wmf::print_document_to_file(SPDocument* doc, const gchar* filename) {
         mod->base->invoke_hide(mod->dkey);
         mod->base = nullptr;
         mod->root = nullptr;
-        throw Inkscape::Extension::Output::save_failed();
+        throw Linea::Extension::Output::save_failed();
     }
     mod->base->invoke_print(&context);
     mod->finish();
@@ -105,10 +105,10 @@ void Wmf::print_document_to_file(SPDocument* doc, const gchar* filename) {
     return;
 }
 
-void Wmf::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
-    Inkscape::Extension::Extension* ext;
+void Wmf::save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+    Linea::Extension::Extension* ext;
 
-    ext = Inkscape::Extension::db.get(PRINT_WMF);
+    ext = Linea::Extension::db.get(PRINT_WMF);
     if (ext == nullptr) return;
 
     bool new_val = mod->get_param_bool("textToPath");
@@ -1560,7 +1560,7 @@ int Wmf::myMetaFileProc(const char* contents, unsigned int length, PWMF_CALLBACK
         d->ulCornerInY = Placeable.Dst.top;
 
         d->E2IdirY = 1.0; // assume MM_ANISOTROPIC, if not, this will be changed later
-        d->D2PscaleX = d->D2PscaleY = Inkscape::Util::Quantity::convert(1, "in", "px") / (double)Placeable.Inch;
+        d->D2PscaleX = d->D2PscaleY = Linea::Util::Quantity::convert(1, "in", "px") / (double)Placeable.Inch;
         trinfo_load_qe(d->tri, d->D2PscaleX); /* quantization error that will affect text positions */
 
         // drawing size in Inkscape pixels
@@ -1586,8 +1586,8 @@ int Wmf::myMetaFileProc(const char* contents, unsigned int length, PWMF_CALLBACK
                                                                                                    // sodipodi:role
         tmp_outdef << "  version=\"1.0\"\n";
 
-        tmp_outdef << "  width=\"" << Inkscape::Util::Quantity::convert(d->PixelsOutX, "px", "mm") << "mm\"\n"
-                   << "  height=\"" << Inkscape::Util::Quantity::convert(d->PixelsOutY, "px", "mm") << "mm\">\n";
+        tmp_outdef << "  width=\"" << Linea::Util::Quantity::convert(d->PixelsOutX, "px", "mm") << "mm\"\n"
+                   << "  height=\"" << Linea::Util::Quantity::convert(d->PixelsOutY, "px", "mm") << "mm\">\n";
         d->outdef += tmp_outdef.str().c_str();
         d->outdef += "<defs>"; // temporary end of header
 
@@ -3052,7 +3052,7 @@ void Wmf::free_wmf_strings(WMF_STRINGS name) {
     name.size = 0;
 }
 
-std::unique_ptr<SPDocument> Wmf::open(Inkscape::Extension::Input*, const char* uri, bool) {
+std::unique_ptr<SPDocument> Wmf::open(Linea::Extension::Input*, const char* uri, bool) {
     if (!uri) {
         return nullptr;
     }
@@ -3150,7 +3150,7 @@ std::unique_ptr<SPDocument> Wmf::open(Inkscape::Extension::Input*, const char* u
 void Wmf::init() {
     // clang-format off
     /* WMF in */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("WMF Input") "</name>\n"
             "<id>org.inkscape.input.wmf</id>\n"
@@ -3163,7 +3163,7 @@ void Wmf::init() {
         "</inkscape-extension>", std::make_unique<Wmf>());
 
     /* WMF out */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("WMF Output") "</name>\n"
             "<id>org.inkscape.output.wmf</id>\n"
@@ -3186,4 +3186,4 @@ void Wmf::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

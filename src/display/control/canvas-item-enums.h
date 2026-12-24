@@ -14,7 +14,7 @@
 #ifndef SEEN_CANVAS_ITEM_ENUMS_H
 #define SEEN_CANVAS_ITEM_ENUMS_H
 
-namespace Inkscape {
+namespace Linea {
 
 enum CanvasItemColor { CANVAS_ITEM_PRIMARY, CANVAS_ITEM_SECONDARY, CANVAS_ITEM_TERTIARY };
 
@@ -92,6 +92,6 @@ enum CanvasItemCtrlType {
     LAST_ITEM_CANVAS_ITEM_CTRL_TYPE
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_ENUMS_H

@@ -20,7 +20,7 @@
 #include "style.h"
 #include "svg/svg-length.h" // for SVGLength
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterPrimitive::FilterPrimitive() {
@@ -184,4 +184,4 @@ void FilterPrimitive::setStyle(const SPStyle* style) {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

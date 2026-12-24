@@ -15,7 +15,7 @@
 #include "desktop.h"
 #include "document.h"
 #include "file.h"     // ink_file_new
-#include "inkscape.h" // Inkscape::Application (INKSCAPE macro)
+#include "inkscape.h" // Linea::Application (INKSCAPE macro)
 #include "io/file.h"  // ink_file_open buffer overload
 #include "io/recent-files.h"
 #include "io/resource.h" // TEMPLATES
@@ -135,7 +135,7 @@ bool LineaApplication::createNewDocument(int templateIndex) {
     if (templateIndex <= 0) {
         templateIndex = Linea::UI::defaultTemplateIndex();
     }
-    auto def = Inkscape::IO::Resource::get_filename(Inkscape::IO::Resource::TEMPLATES,
+    auto def = Linea::IO::Resource::get_filename(Linea::IO::Resource::TEMPLATES,
                                                     Linea::UI::templateFilenameForIndex(templateIndex), true);
 
     SPDesktop* desktop = nullptr;
@@ -163,7 +163,7 @@ SPDocument* LineaApplication::document_add(std::unique_ptr<SPDocument> document)
 // New document from template (or default template if empty string).
 SPDocument* LineaApplication::document_new(const std::string& template_filename) {
     if (template_filename.empty()) {
-        auto def = Inkscape::IO::Resource::get_filename(Inkscape::IO::Resource::TEMPLATES, "default.svg", true);
+        auto def = Linea::IO::Resource::get_filename(Linea::IO::Resource::TEMPLATES, "default.svg", true);
         if (!def.empty()) {
             return document_new(def);
         }
@@ -352,7 +352,7 @@ void LineaApplication::document_close(SPDocument* document) {
  * usable in the Qt-only path yet.  Re-enable once Qt-native equivalents exist.
  */
 void LineaApplication::document_fix([[maybe_unused]] SPDesktop* desktop) {
-    // QT TODO: Inkscape::fixBrokenLinks(document)  — needs GtkRecentManager
+    // QT TODO: Linea::fixBrokenLinks(document)  — needs GtkRecentManager
     // QT TODO: sp_file_convert_dpi(document)       — needs Gtk::Dialog
     // QT TODO: sp_file_fix_lpe(document)           — safe, enable when above are resolved
 }

@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,13 +23,13 @@ void Enhance::applyEffect(Magick::Image* image) {
     image->enhance();
 }
 
-void Enhance::refreshParameters(Inkscape::Extension::Effect* /*module*/) {}
+void Enhance::refreshParameters(Linea::Extension::Effect* /*module*/) {}
 
 #include "../clear-n_.h"
 
 void Enhance::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Enhance") "</name>\n"
             "<id>org.inkscape.effect.bitmap.enhance</id>\n"
@@ -47,4 +47,4 @@ void Enhance::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

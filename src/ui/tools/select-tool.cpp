@@ -40,10 +40,10 @@
 #include "ui/widget/canvas.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::Modifiers::Modifier;
+using Linea::DocumentUndo;
+using Linea::Modifiers::Modifier;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 static gint rb_escaped =
     0; // if non-zero, rubberband was canceled by esc, so the next button release should not deselect
@@ -72,15 +72,15 @@ SelectTool::SelectTool(SPDesktop* desktop)
         mod_select_add_to->get_label().c_str(), mod_select_cycle->get_label().c_str());
 
     _describer =
-        new Inkscape::SelectionDescriber(desktop->getSelection(), *desktop->messageStack(),
+        new Linea::SelectionDescriber(desktop->getSelection(), *desktop->messageStack(),
                                          _("Click selection again to toggle scale/rotation handles"), no_selection_msg);
 
-    _seltrans = new Inkscape::SelTrans(desktop);
+    _seltrans = new Linea::SelTrans(desktop);
 
     sp_event_context_read(this, "show");
     sp_event_context_read(this, "transform");
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     if (prefs->getBool("/tools/select/gradientdrag")) {
         enableGrDrag();
@@ -108,14 +108,14 @@ SelectTool::~SelectTool() {
     }
 }
 
-void SelectTool::set(const Inkscape::Preferences::Entry& val) {
+void SelectTool::set(const Linea::Preferences::Entry& val) {
     Glib::ustring path = val.getEntryName();
 
     if (path == "show") {
         if (val.getString() == "outline") {
-            _seltrans->setShow(Inkscape::SelTrans::SHOW_OUTLINE);
+            _seltrans->setShow(Linea::SelTrans::SHOW_OUTLINE);
         } else {
-            _seltrans->setShow(Inkscape::SelTrans::SHOW_CONTENT);
+            _seltrans->setShow(Linea::SelTrans::SHOW_CONTENT);
         }
     }
 }
@@ -156,15 +156,15 @@ bool SelectTool::sp_select_context_abort() {
             }
             item = nullptr;
 
-            _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Move canceled."));
+            _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Move canceled."));
             return true;
         }
     } else {
-        if (Inkscape::Rubberband::get(_desktop)->isStarted()) {
-            Inkscape::Rubberband::get(_desktop)->stop();
+        if (Linea::Rubberband::get(_desktop)->isStarted()) {
+            Linea::Rubberband::get(_desktop)->stop();
             rb_escaped = 1;
             defaultMessageContext()->clear();
-            _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Selection canceled."));
+            _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Selection canceled."));
             return true;
         }
     }
@@ -209,7 +209,7 @@ bool SelectTool::item_handler(SPItem* local_item, const CanvasEvent& event) {
         sp_select_context_abort();
     }
 
-    auto* prefs = Inkscape::Preferences::get();
+    auto* prefs = Linea::Preferences::get();
     tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
     bool ret = false;
@@ -369,7 +369,7 @@ void SelectTool::sp_select_context_cycle_through_items(Selection* selection, con
         return;
     }
 
-    Inkscape::DrawingItem* arenaitem;
+    Linea::DrawingItem* arenaitem;
 
     if (cycling_cur_item) {
         arenaitem = cycling_cur_item->get_arenaitem(_desktop->dkey);
@@ -393,7 +393,7 @@ void SelectTool::sp_select_context_cycle_through_items(Selection* selection, con
 void SelectTool::sp_select_context_reset_opacities() {
     for (auto item : cycling_items_cmp) {
         if (item) {
-            Inkscape::DrawingItem* arenaitem = item->get_arenaitem(_desktop->dkey);
+            Linea::DrawingItem* arenaitem = item->get_arenaitem(_desktop->dkey);
             arenaitem->setOpacityOverride({});
         } else {
             g_assert_not_reached();
@@ -451,7 +451,7 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
                 auto item_down = has_selection ? _desktop->getItemAtPoint(event.pos, false) : nullptr;
                 _duplicate_down_on_selected = item_down && selection->includes(item_down, true);
                 bool suppress_touch_path = _duplicate_drag_on_press && _duplicate_down_on_selected;
-                auto rubberband = Inkscape::Rubberband::get(_desktop);
+                auto rubberband = Linea::Rubberband::get(_desktop);
                 if (!suppress_touch_path && mod_select_touch_path->active(event.modifiers)) {
                     rubberband->setMode(Rubberband::Mode::TOUCHPATH);
                     rubberband->setHandle(CanvasItemCtrlType::RUBBERBAND_TOUCHPATH_SELECT);
@@ -529,8 +529,8 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
                     /* User has dragged fast, so we get events on root (lauris)*/
                     // not only that; we will end up here when ctrl-dragging as well
                     // and also when we started within tolerance, but trespassed tolerance outside of item
-                    if (Inkscape::Rubberband::get(_desktop)->isStarted()) {
-                        Inkscape::Rubberband::get(_desktop)->stop();
+                    if (Linea::Rubberband::get(_desktop)->isStarted()) {
+                        Linea::Rubberband::get(_desktop)->stop();
                     }
                     defaultMessageContext()->clear();
 
@@ -598,8 +598,8 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
                     }
 
                 } else {
-                    if (Inkscape::Rubberband::get(_desktop)->isStarted()) {
-                        auto rubberband = Inkscape::Rubberband::get(_desktop);
+                    if (Linea::Rubberband::get(_desktop)->isStarted()) {
+                        auto rubberband = Linea::Rubberband::get(_desktop);
                         rubberband->move(p);
 
                         // set selection color
@@ -611,22 +611,22 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
 
                         auto touch_path = mod_select_touch_path->get_label();
                         auto remove_from = mod_select_remove_from->get_label();
-                        auto mode = Inkscape::Rubberband::get(_desktop)->getMode();
+                        auto mode = Linea::Rubberband::get(_desktop)->getMode();
                         if (mode == Rubberband::Mode::TOUCHPATH) {
                             defaultMessageContext()->setF(
-                                Inkscape::NORMAL_MESSAGE,
+                                Linea::NORMAL_MESSAGE,
                                 _("<b>Draw over</b> objects to select them; press <b>%s</b> to deselect them; release "
                                   "<b>%s</b> to switch to rubberband selection"),
                                 remove_from.c_str(), touch_path.c_str());
                         } else if (mode == Rubberband::Mode::TOUCHRECT) {
                             defaultMessageContext()->setF(
-                                Inkscape::NORMAL_MESSAGE,
+                                Linea::NORMAL_MESSAGE,
                                 _("<b>Drag near</b> objects to select them; press <b>%s</b> to deselect them; press "
                                   "<b>%s</b> to switch to touch selection"),
                                 remove_from.c_str(), touch_path.c_str());
                         } else {
                             defaultMessageContext()->setF(
-                                Inkscape::NORMAL_MESSAGE,
+                                Linea::NORMAL_MESSAGE,
                                 _("<b>Drag around</b> objects to select them; press <b>%s</b> to deselect them; press "
                                   "<b>%s</b> to switch to touch selection"),
                                 remove_from.c_str(), touch_path.c_str());
@@ -696,7 +696,7 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
                     item = nullptr;
                     _duplicate_drag_reset();
                 } else {
-                    Inkscape::Rubberband* r = Inkscape::Rubberband::get(_desktop);
+                    Linea::Rubberband* r = Linea::Rubberband::get(_desktop);
 
                     if (r->isStarted() && !within_tolerance) {
                         // this was a rubberband drag
@@ -807,7 +807,7 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
             }
 
             if (event.button == 1) {
-                Inkscape::Rubberband::get(_desktop)->stop(); // might have been started in another tool!
+                Linea::Rubberband::get(_desktop)->stop(); // might have been started in another tool!
             }
 
             button_press_state = 0;
@@ -844,7 +844,7 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
                 // set opacities in new stack
                 for (auto cycling_item : cycling_items) {
                     if (cycling_item) {
-                        Inkscape::DrawingItem* arenaitem = cycling_item->get_arenaitem(_desktop->dkey);
+                        Linea::DrawingItem* arenaitem = cycling_item->get_arenaitem(_desktop->dkey);
                         arenaitem->setOpacityOverride(0.3);
                     }
                 }
@@ -902,7 +902,7 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
             if (!key_is_a_modifier(keyval)) {
                 defaultMessageContext()->clear();
             } else if (grabbed || _seltrans->isGrabbed()) {
-                if (auto rubberband = Inkscape::Rubberband::get(_desktop); rubberband->isStarted()) {
+                if (auto rubberband = Linea::Rubberband::get(_desktop); rubberband->isStarted()) {
                     // if Ctrl then change rubberband operation to remove (changes color)
                     if (mod_select_remove_from->active(event.modifiersAfter())) {
                         rubberband->setOperation(Rubberband::Operation::REMOVE);
@@ -1013,7 +1013,7 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
                                 _desktop->layerManager().setCurrentLayer(clicked_item);
                                 _desktop->getSelection()->clear();
                             } else {
-                                _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE,
+                                _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE,
                                                                 _("Selected object is not a group. Cannot enter."));
                             }
                         }
@@ -1066,7 +1066,7 @@ bool SelectTool::root_handler(const CanvasEvent& event) {
                 _alt_on = false; // Turned on in KeyPressEvent
             }
 
-            if (auto rubberband = Inkscape::Rubberband::get(_desktop); rubberband->isStarted()) {
+            if (auto rubberband = Linea::Rubberband::get(_desktop); rubberband->isStarted()) {
                 // if Alt release then change mode back to default
                 if (alt) {
                     const auto [mode, handle] = get_default_rubberband_state();
@@ -1131,7 +1131,7 @@ void SelectTool::_duplicate_drag_reset() {
 /**
  * Update the toolbar description to this selection.
  */
-void SelectTool::updateDescriber(Inkscape::Selection* selection) {
+void SelectTool::updateDescriber(Linea::Selection* selection) {
     _describer->updateMessage(selection);
 }
 
@@ -1141,7 +1141,7 @@ void SelectTool::updateDescriber(Inkscape::Selection* selection) {
 std::pair<Rubberband::Mode, CanvasItemCtrlType> SelectTool::get_default_rubberband_state() {
     auto mode = Rubberband::default_mode;
     auto handle = Rubberband::default_handle;
-    if (Inkscape::Preferences::get()->getBool("/tools/select/touch_box", false)) {
+    if (Linea::Preferences::get()->getBool("/tools/select/touch_box", false)) {
         mode = Rubberband::Mode::TOUCHRECT;
         handle = CanvasItemCtrlType::RUBBERBAND_TOUCHRECT;
     }
@@ -1152,4 +1152,4 @@ void SelectTool::onHideSelectionChanged(bool hide) {
     _seltrans->getSelCue().setBboxesVisible(!hide);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_HELPER_PIXBUF_OPS_H
-#define INKSCAPE_HELPER_PIXBUF_OPS_H
+#ifndef LINEA_HELPER_PIXBUF_OPS_H
+#define LINEA_HELPER_PIXBUF_OPS_H
 
 /*
  * Helpers for SPItem -> gdk_pixbuf related stuff
@@ -21,12 +21,12 @@
 
 class SPDocument;
 class SPItem;
-namespace Inkscape {
+namespace Linea {
 class Pixbuf;
 }
 
-Inkscape::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::Rect& area, double dpi,
+Linea::Pixbuf* sp_generate_internal_bitmap(SPDocument* document, const Geom::Rect& area, double dpi,
                                               std::vector<const SPItem*> items = {}, bool set_opaque = false,
                                               const uint32_t* checkerboard_color = nullptr, double device_scale = 1.0,
-                                              std::optional<Inkscape::Antialiasing> antialias = {});
-#endif // INKSCAPE_HELPER_PIXBUF_OPS_H
+                                              std::optional<Linea::Antialiasing> antialias = {});
+#endif // LINEA_HELPER_PIXBUF_OPS_H

@@ -42,7 +42,7 @@ public:
     std::string getContents() const
     {
         std::string buf;
-        auto fp = Inkscape::Util::delete_with<std::fclose>(open("rb"));
+        auto fp = Linea::Util::delete_with<std::fclose>(open("rb"));
 
         if (!fp) {
             ADD_FAILURE() << "failed to open " << _filename;
@@ -72,8 +72,8 @@ TEST(StreamTest, FileStreamCopy)
     auto inFile = MyFile(xmlpath);
     auto outFile = MyOutFile("streamtest.copy");
     {
-        auto ins = Inkscape::IO::FileInputStream(inFile);
-        auto outs = Inkscape::IO::FileOutputStream(outFile);
+        auto ins = Linea::IO::FileInputStream(inFile);
+        auto outs = Linea::IO::FileOutputStream(outFile);
         pipeStream(ins, outs);
     }
     ASSERT_EQ(inFile.getContents(), outFile.getContents());
@@ -81,15 +81,15 @@ TEST(StreamTest, FileStreamCopy)
 
 TEST(StreamTest, OutputStreamWriter)
 {
-    Inkscape::IO::StdOutputStream outs;
-    Inkscape::IO::OutputStreamWriter writer(outs);
+    Linea::IO::StdOutputStream outs;
+    Linea::IO::OutputStreamWriter writer(outs);
     writer << "Hello, world!  " << 123.45 << " times\n";
     writer.printf("There are %f quick brown foxes in %d states\n", 123.45, 88);
 }
 
 TEST(StreamTest, StdWriter)
 {
-    Inkscape::IO::StdWriter writer;
+    Linea::IO::StdWriter writer;
     writer << "Hello, world!  " << 123.45 << " times\n";
     writer.printf("There are %f quick brown foxes in %d states\n", 123.45, 88);
 }
@@ -98,25 +98,25 @@ TEST(StreamTest, Xslt)
 {
     // ######### XSLT Sheet ############
     auto xsltSheetFile = MyFile(xslpath);
-    auto xsltSheetIns = Inkscape::IO::FileInputStream(xsltSheetFile);
-    auto stylesheet = Inkscape::IO::XsltStyleSheet(xsltSheetIns);
+    auto xsltSheetIns = Linea::IO::FileInputStream(xsltSheetFile);
+    auto stylesheet = Linea::IO::XsltStyleSheet(xsltSheetIns);
     xsltSheetIns.close();
     auto sourceFile = MyFile(xmlpath);
-    auto xmlIns = Inkscape::IO::FileInputStream(sourceFile);
+    auto xmlIns = Linea::IO::FileInputStream(sourceFile);
 
     // ######### XSLT Input ############
     auto destFile = MyOutFile("test.html");
-    auto xmlOuts = Inkscape::IO::FileOutputStream(destFile);
-    auto xsltIns = Inkscape::IO::XsltInputStream(xmlIns, stylesheet);
+    auto xmlOuts = Linea::IO::FileOutputStream(destFile);
+    auto xsltIns = Linea::IO::XsltInputStream(xmlIns, stylesheet);
     pipeStream(xsltIns, xmlOuts);
     xsltIns.close();
     xmlOuts.close();
 
     // ######### XSLT Output ############
-    auto xmlIns2 = Inkscape::IO::FileInputStream(sourceFile);
+    auto xmlIns2 = Linea::IO::FileInputStream(sourceFile);
     auto destFile2 = MyOutFile("test2.html");
-    auto xmlOuts2 = Inkscape::IO::FileOutputStream(destFile2);
-    auto xsltOuts = Inkscape::IO::XsltOutputStream(xmlOuts2, stylesheet);
+    auto xmlOuts2 = Linea::IO::FileOutputStream(destFile2);
+    auto xsltOuts = Linea::IO::XsltOutputStream(xmlOuts2, stylesheet);
     pipeStream(xmlIns2, xsltOuts);
     xmlIns2.close();
     xsltOuts.close();
@@ -134,17 +134,17 @@ TEST(StreamTest, Gzip)
 
     // ######### Gzip Output ############
     {
-        auto sourceIns = Inkscape::IO::FileInputStream(sourceFile);
-        auto gzOuts = Inkscape::IO::FileOutputStream(gzFile);
-        auto gzipOuts = Inkscape::IO::GzipOutputStream(gzOuts);
+        auto sourceIns = Linea::IO::FileInputStream(sourceFile);
+        auto gzOuts = Linea::IO::FileOutputStream(gzFile);
+        auto gzipOuts = Linea::IO::GzipOutputStream(gzOuts);
         pipeStream(sourceIns, gzipOuts);
     }
 
     // ######### Gzip Input ############
     {
-        auto gzIns = Inkscape::IO::FileInputStream(gzFile.open("rb"));
-        auto destOuts = Inkscape::IO::FileOutputStream(destFile);
-        auto gzipIns = Inkscape::IO::GzipInputStream(gzIns);
+        auto gzIns = Linea::IO::FileInputStream(gzFile.open("rb"));
+        auto destOuts = Linea::IO::FileOutputStream(destFile);
+        auto gzipIns = Linea::IO::GzipInputStream(gzIns);
         pipeStream(gzipIns, destOuts);
     }
 
@@ -154,9 +154,9 @@ TEST(StreamTest, Gzip)
 TEST(StreamTest, GzipFExtraFComment)
 {
     auto inFile = MyFile(INKSCAPE_TESTS_DIR "/data/example-FEXTRA-FCOMMENT.gz");
-    auto inStream = Inkscape::IO::FileInputStream(inFile);
-    auto inStreamGzip = Inkscape::IO::GzipInputStream(inStream);
-    auto outStreamString = Inkscape::IO::StringOutputStream();
+    auto inStream = Linea::IO::FileInputStream(inFile);
+    auto inStreamGzip = Linea::IO::GzipInputStream(inStream);
+    auto outStreamString = Linea::IO::StringOutputStream();
     pipeStream(inStreamGzip, outStreamString);
     ASSERT_EQ(outStreamString.getString(), "the content");
 }

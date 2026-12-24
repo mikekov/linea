@@ -10,14 +10,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_COMMENT_NODE_H
-#define SEEN_INKSCAPE_XML_COMMENT_NODE_H
+#ifndef SEEN_LINEA_XML_COMMENT_NODE_H
+#define SEEN_LINEA_XML_COMMENT_NODE_H
 
 #include <glib.h>
 
 #include "xml/simple-node.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
@@ -33,7 +33,7 @@ struct CommentNode : public SimpleNode {
     CommentNode(const CommentNode& other, Document* doc)
         : SimpleNode(other, doc) {}
 
-    Inkscape::XML::NodeType type() const override { return Inkscape::XML::NodeType::COMMENT_NODE; }
+    Linea::XML::NodeType type() const override { return Linea::XML::NodeType::COMMENT_NODE; }
 
 protected:
     SimpleNode* duplicate(Document* doc) const override { return new CommentNode(*this, doc); }
@@ -41,6 +41,6 @@ protected:
 
 } // namespace XML
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

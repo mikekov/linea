@@ -19,7 +19,7 @@
 
 constexpr bool DEBUG_LOGGING = false;
 
-namespace Inkscape {
+namespace Linea {
 
 CanvasItemGroup::CanvasItemGroup(CanvasItemGroup* group)
     : CanvasItem(group) {
@@ -66,7 +66,7 @@ void CanvasItemGroup::visit_page_rects(const std::function<void(const Geom::Rect
     }
 }
 
-void CanvasItemGroup::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemGroup::_render(Linea::CanvasItemBuffer& buf) const {
     for (auto& item : items) {
         item.render(buf);
     }
@@ -104,4 +104,4 @@ CanvasItem* CanvasItemGroup::pick_item(const Geom::Point& p) {
     return nullptr;
 }
 
-} // namespace Inkscape
+} // namespace Linea

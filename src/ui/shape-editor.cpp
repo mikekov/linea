@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::ShapeEditor
+ * Linea::ShapeEditor
  * This is a container class which contains a knotholder for shapes.
  * It is attached to a single item.
  *//*
@@ -20,7 +20,7 @@
 #include "shape-editor-knotholders.h"
 #include "ui/knot/knot-holder.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 bool ShapeEditor::_blockSetItem = false;
@@ -37,10 +37,10 @@ ShapeEditor::~ShapeEditor() {
 
 void ShapeEditor::unset_item(bool keep_knotholder) {
     if (knotholder) {
-        Inkscape::XML::Node* old_repr = knotholder->repr;
+        Linea::XML::Node* old_repr = knotholder->repr;
         if (old_repr && old_repr == knotholder_listener_attached_for) {
             old_repr->removeObserver(*this);
-            Inkscape::GC::release(old_repr);
+            Linea::GC::release(old_repr);
             knotholder_listener_attached_for = nullptr;
         }
 
@@ -49,11 +49,11 @@ void ShapeEditor::unset_item(bool keep_knotholder) {
         }
     }
     if (lpeknotholder) {
-        Inkscape::XML::Node* old_repr = lpeknotholder->repr;
+        Linea::XML::Node* old_repr = lpeknotholder->repr;
         bool remove = false;
         if (old_repr && old_repr == lpeknotholder_listener_attached_for) {
             old_repr->removeObserver(*this);
-            Inkscape::GC::release(old_repr);
+            Linea::GC::release(old_repr);
             remove = true;
         }
 
@@ -88,8 +88,8 @@ void ShapeEditor::decrement_local_change() {
     }
 }
 
-void ShapeEditor::notifyAttributeChanged(Inkscape::XML::Node&, GQuark, Inkscape::Util::ptr_shared,
-                                         Inkscape::Util::ptr_shared) {
+void ShapeEditor::notifyAttributeChanged(Linea::XML::Node&, GQuark, Linea::Util::ptr_shared,
+                                         Linea::Util::ptr_shared) {
     bool changed_kh = false;
 
     if (has_knotholder()) {
@@ -111,7 +111,7 @@ void ShapeEditor::set_item(SPItem* item) {
     unset_item(true);
 
     if (item) {
-        Inkscape::XML::Node* repr;
+        Linea::XML::Node* repr;
         if (!knotholder) {
             // only recreate knotholder if none is present
             knotholder = create_knot_holder(item, desktop, _edit_rotation, _edit_marker_mode);
@@ -132,7 +132,7 @@ void ShapeEditor::set_item(SPItem* item) {
             // setting new listener
             repr = knotholder->repr;
             if (repr != knotholder_listener_attached_for) {
-                Inkscape::GC::anchor(repr);
+                Linea::GC::anchor(repr);
                 repr->addObserver(*this);
                 knotholder_listener_attached_for = repr;
             }
@@ -143,7 +143,7 @@ void ShapeEditor::set_item(SPItem* item) {
             // setting new listener
             repr = this->lpeknotholder->repr;
             if (repr != lpeknotholder_listener_attached_for) {
-                Inkscape::GC::anchor(repr);
+                Linea::GC::anchor(repr);
                 repr->addObserver(*this);
                 lpeknotholder_listener_attached_for = repr;
             }
@@ -182,4 +182,4 @@ bool ShapeEditor::knot_mouseover() const {
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

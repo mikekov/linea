@@ -25,7 +25,7 @@
 #include "style.h"
 #include "ui/widget/canvas.h" // Canvas area
 
-namespace Inkscape {
+namespace Linea {
 
 DrawingShape::DrawingShape(Drawing& drawing)
     : DrawingItem(drawing)
@@ -209,14 +209,14 @@ unsigned DrawingShape::_updateItem(const Geom::IntRect& area, const UpdateContex
 }
 
 void DrawingShape::_renderFill(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area) const {
-    Inkscape::DrawingContext::Save save(dc);
+    Linea::DrawingContext::Save save(dc);
     dc.transform(_ctm);
 
     auto has_fill = _nrstyle.prepareFill(dc, rc, area, _item_bbox, _fill_pattern);
 
     if (has_fill) {
         {
-            Inkscape::DrawingContext::Save submit(dc);
+            Linea::DrawingContext::Save submit(dc);
             _submitCurve(dc);
         }
         _nrstyle.applyFill(dc, has_fill);
@@ -227,7 +227,7 @@ void DrawingShape::_renderFill(DrawingContext& dc, RenderContext& rc, const Geom
 
 void DrawingShape::_renderStroke(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& area,
                                  unsigned flags) const {
-    Inkscape::DrawingContext::Save save(dc);
+    Linea::DrawingContext::Save save(dc);
     dc.transform(_ctm);
 
     auto has_stroke = _nrstyle.prepareStroke(dc, rc, area, _item_bbox, _stroke_pattern);
@@ -238,7 +238,7 @@ void DrawingShape::_renderStroke(DrawingContext& dc, RenderContext& rc, const Ge
     if (has_stroke) {
         // TODO: remove segments outside of bbox when no dashes present
         {
-            Inkscape::DrawingContext::Save submit(dc);
+            Linea::DrawingContext::Save submit(dc);
             _submitCurve(dc);
         }
         _restoreStrokeTransform(dc, style_vector_effect_stroke);
@@ -293,12 +293,12 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
 
         // paint-order doesn't matter
         {
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             dc.transform(_ctm);
             _submitCurve(dc);
         }
         {
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             dc.setSource(rgba);
             dc.setLineWidth(0.5);
             dc.setTolerance(0.5);
@@ -314,7 +314,7 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
 
         {
             // we assume the context has no path
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             dc.transform(_ctm);
 
             // update fill and stroke paints.
@@ -327,7 +327,7 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
             }
             if (has_fill || has_stroke) {
                 {
-                    Inkscape::DrawingContext::Save submit(dc);
+                    Linea::DrawingContext::Save submit(dc);
                     _submitCurve(dc);
                 }
                 // TODO: remove segments outside of bbox when no dashes present
@@ -393,7 +393,7 @@ unsigned DrawingShape::_renderItem(DrawingContext& dc, RenderContext& rc, const 
 void DrawingShape::_clipItem(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& /*area*/) const {
     if (!_curve) return;
 
-    Inkscape::DrawingContext::Save save(dc);
+    Linea::DrawingContext::Save save(dc);
     if (style_clip_rule == SP_WIND_RULE_EVENODD) {
         dc.setFillRule(CAIRO_FILL_RULE_EVEN_ODD);
     } else {
@@ -503,4 +503,4 @@ DrawingItem* DrawingShape::_pickItem(const Geom::Point& p, double delta, const G
     return nullptr;
 }
 
-} // namespace Inkscape
+} // namespace Linea

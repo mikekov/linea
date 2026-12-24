@@ -40,8 +40,8 @@ QSize thumbnail_size(int index) {
 
 QImage render_preview(const QModelIndex& index, const QSize& size, qreal devicePixelRatio) {
     auto id = index.data(Qt::UserRole).toString();
-    auto ext = Inkscape::Extension::db.get(id.toUtf8().constData());
-    auto effect = dynamic_cast<Inkscape::Extension::Effect*>(ext);
+    auto ext = Linea::Extension::db.get(id.toUtf8().constData());
+    auto effect = dynamic_cast<Linea::Extension::Effect*>(ext);
     auto icon = index.data(IconRole).toString();
     auto pixelRatio = std::max<qreal>(1.0, devicePixelRatio);
     auto fallback = [&]() {
@@ -62,7 +62,7 @@ QImage render_preview(const QModelIndex& index, const QSize& size, qreal deviceP
 
         if (!document) return fallback();
 
-        Inkscape::svg_renderer renderer(*document);
+        Linea::svg_renderer renderer(*document);
         renderer.set_style("*", "enable-background", "new");
 
         auto width = renderer.get_width_px();
@@ -88,8 +88,8 @@ ExtensionGallery::ExtensionGallery(QWidget* parent)
     , _ui(std::make_unique<Ui::ExtensionGallery>()) {
     _ui->setupUi(this);
 
-    auto effects = Inkscape::Extension::db.get_effect_list();
-    std::vector<Inkscape::Extension::Effect*> extensions;
+    auto effects = Linea::Extension::db.get_effect_list();
+    std::vector<Linea::Extension::Effect*> extensions;
     std::copy_if(effects.begin(), effects.end(), std::back_inserter(extensions), [](auto effect) {
         return effect && !effect->hidden_from_menu() && !effect->is_filter_effect() && !effect->deactivated();
     });
@@ -115,11 +115,11 @@ ExtensionGallery::ExtensionGallery(QWidget* parent)
         access += item->text();
 
         auto description = effect->get_menu_tip();
-        auto icon = effect->find_icon_file(Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM,
-                                                                                   Inkscape::IO::Resource::EXTENSIONS));
+        auto icon = effect->find_icon_file(Linea::IO::Resource::get_path_string(Linea::IO::Resource::SYSTEM,
+                                                                                   Linea::IO::Resource::EXTENSIONS));
 
         if (icon.empty()) {
-            icon = Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM, Inkscape::IO::Resource::UIS,
+            icon = Linea::IO::Resource::get_path_string(Linea::IO::Resource::SYSTEM, Linea::IO::Resource::UIS,
                                                            "resources", "missing-icon.svg");
         }
 

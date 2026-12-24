@@ -24,7 +24,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -32,9 +32,9 @@ class FilterPrimitive;
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeFlood::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeFlood::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::FLOOD_OPACITY);
@@ -44,7 +44,7 @@ void SPFeFlood::build(SPDocument* document, Inkscape::XML::Node* repr) {
 void SPFeFlood::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::FLOOD_COLOR: {
-            flood_color = Inkscape::Colors::Color::parse(value);
+            flood_color = Linea::Colors::Color::parse(value);
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
@@ -74,9 +74,9 @@ void SPFeFlood::set(SPAttr key, const char* value) {
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeFlood::build_renderer(Inkscape::DrawingItem*) const {
-    auto flood = std::make_unique<Inkscape::Filters::FilterFlood>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeFlood::build_renderer(Linea::DrawingItem*) const {
+    auto flood = std::make_unique<Linea::Filters::FilterFlood>();
     build_renderer_common(flood.get());
-    flood->set_color(flood_color.value_or(Inkscape::Colors::Color::black()).toRGBA(opacity));
+    flood->set_color(flood_color.value_or(Linea::Colors::Color::black()).toRGBA(opacity));
     return flood;
 }

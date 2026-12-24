@@ -11,7 +11,7 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-namespace Inkscape {
+namespace Linea {
 
 // Rough initial set. Most likely needs refinement.
 enum ControlType {
@@ -41,6 +41,6 @@ enum ControlFlags {
     CTRL_FLAG_SELECTED = 1 << 2,
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_UI_CONTROL_TYPES_H

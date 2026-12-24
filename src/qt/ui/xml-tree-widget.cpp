@@ -149,7 +149,7 @@ void XmlTreeWidget::setDocument(SPDocument* document) {
     buildXmlTree();
 }
 
-void XmlTreeWidget::setSelectedNode(Inkscape::XML::Node* node) {
+void XmlTreeWidget::setSelectedNode(Linea::XML::Node* node) {
     reselectNode(node);
 }
 
@@ -187,14 +187,14 @@ void XmlTreeWidget::buildXmlTree() {
     _treeView->buildTree(_document);
 }
 
-void XmlTreeWidget::onNodeSelected(Inkscape::XML::Node* node) {
+void XmlTreeWidget::onNodeSelected(Linea::XML::Node* node) {
     _selectedNode = node;
     _attrEdit->setRepr(node);
     updateButtons();
     Q_EMIT nodeSelected(node);
 }
 
-void XmlTreeWidget::reselectNode(Inkscape::XML::Node* node) {
+void XmlTreeWidget::reselectNode(Linea::XML::Node* node) {
     _treeView->selectNode(node);
     // Re-selecting the already-current index emits no selectionChanged; a
     // transient deselect during the move may also have cleared _selectedNode.
@@ -229,7 +229,7 @@ XmlTreeWidget::MoveNodeFlags XmlTreeWidget::moveNodeFlags() const {
         if (parent->firstChild() != node) {
             for (auto prev = parent->firstChild(); prev; prev = prev->next()) {
                 if (prev->next() == node) {
-                    flags.indent = prev->type() == Inkscape::XML::NodeType::ELEMENT_NODE;
+                    flags.indent = prev->type() == Linea::XML::NodeType::ELEMENT_NODE;
                     break;
                 }
             }
@@ -242,7 +242,7 @@ XmlTreeWidget::MoveNodeFlags XmlTreeWidget::moveNodeFlags() const {
 void XmlTreeWidget::updateButtons() {
     auto node = _selectedNode;
     const bool hasNode = node != nullptr;
-    const bool isElement = hasNode && node->type() == Inkscape::XML::NodeType::ELEMENT_NODE;
+    const bool isElement = hasNode && node->type() == Linea::XML::NodeType::ELEMENT_NODE;
     const bool mutableNode = isMutable(node);
     const bool rootNode = isTreeRoot(node);
 
@@ -251,7 +251,7 @@ void XmlTreeWidget::updateButtons() {
     _moveButton->setEnabled(moveNodeFlags().any());
 }
 
-bool XmlTreeWidget::isMutable(Inkscape::XML::Node* node) const {
+bool XmlTreeWidget::isMutable(Linea::XML::Node* node) const {
     if (!node) {
         return false;
     }
@@ -270,7 +270,7 @@ bool XmlTreeWidget::isMutable(Inkscape::XML::Node* node) const {
     return true;
 }
 
-bool XmlTreeWidget::isTreeRoot(Inkscape::XML::Node* node) const {
+bool XmlTreeWidget::isTreeRoot(Linea::XML::Node* node) const {
     if (!node) {
         return true;
     }
@@ -282,7 +282,7 @@ void XmlTreeWidget::onNewElement() {
     if (!_document || !_selectedNode) {
         return;
     }
-    if (_selectedNode->type() != Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (_selectedNode->type() != Linea::XML::NodeType::ELEMENT_NODE) {
         return;
     }
     auto xmlDoc = _document->getReprDoc();
@@ -307,10 +307,10 @@ void XmlTreeWidget::onNewElement() {
 
     auto newNode = xmlDoc->createElement(tagName.toUtf8().constData());
     _selectedNode->appendChild(newNode);
-    Inkscape::GC::release(newNode);
+    Linea::GC::release(newNode);
     reselectNode(newNode);
 
-    Inkscape::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Create new element node"),
+    Linea::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Create new element node"),
                                  Glib::ustring(INKSCAPE_ICON("dialog-xml-editor")));
 }
 
@@ -318,7 +318,7 @@ void XmlTreeWidget::onNewText() {
     if (!_document || !_selectedNode) {
         return;
     }
-    if (_selectedNode->type() != Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (_selectedNode->type() != Linea::XML::NodeType::ELEMENT_NODE) {
         return;
     }
     auto xmlDoc = _document->getReprDoc();
@@ -328,10 +328,10 @@ void XmlTreeWidget::onNewText() {
 
     auto textNode = xmlDoc->createTextNode("");
     _selectedNode->appendChild(textNode);
-    Inkscape::GC::release(textNode);
+    Linea::GC::release(textNode);
     reselectNode(textNode);
 
-    Inkscape::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Create new text node"),
+    Linea::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Create new text node"),
                                  Glib::ustring(INKSCAPE_ICON("dialog-xml-editor")));
 }
 
@@ -350,10 +350,10 @@ void XmlTreeWidget::onDuplicateNode() {
 
     auto dup = _selectedNode->duplicate(xmlDoc);
     parent->addChild(dup, _selectedNode);
-    Inkscape::GC::release(dup);
+    Linea::GC::release(dup);
     reselectNode(dup);
 
-    Inkscape::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Duplicate node"),
+    Linea::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Duplicate node"),
                                  Glib::ustring(INKSCAPE_ICON("dialog-xml-editor")));
 }
 
@@ -375,7 +375,7 @@ void XmlTreeWidget::onDeleteNode() {
         }
     }
 
-    Inkscape::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Delete node"),
+    Linea::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Delete node"),
                                  Glib::ustring(INKSCAPE_ICON("dialog-xml-editor")));
 }
 
@@ -393,7 +393,7 @@ void XmlTreeWidget::onRaiseNode() {
     parent->changeOrder(node, prev ? prev->prev() : nullptr);
     reselectNode(node);
 
-    Inkscape::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Raise node"),
+    Linea::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Raise node"),
                                  Glib::ustring(INKSCAPE_ICON("dialog-xml-editor")));
 }
 
@@ -413,7 +413,7 @@ void XmlTreeWidget::onLowerNode() {
     parent->changeOrder(node, node->next());
     reselectNode(node);
 
-    Inkscape::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Lower node"),
+    Linea::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Lower node"),
                                  Glib::ustring(INKSCAPE_ICON("dialog-xml-editor")));
 }
 
@@ -427,30 +427,30 @@ void XmlTreeWidget::onIndentNode() {
         return;
     }
 
-    Inkscape::XML::Node* prev = nullptr;
+    Linea::XML::Node* prev = nullptr;
     for (auto it = parent->firstChild(); it; it = it->next()) {
         if (it->next() == node) {
             prev = it;
             break;
         }
     }
-    if (!prev || prev->type() != Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (!prev || prev->type() != Linea::XML::NodeType::ELEMENT_NODE) {
         return;
     }
 
-    Inkscape::XML::Node* ref = nullptr;
+    Linea::XML::Node* ref = nullptr;
     if (prev->firstChild()) {
         for (ref = prev->firstChild(); ref->next(); ref = ref->next()) {
         }
     }
 
-    Inkscape::GC::anchor(node);
+    Linea::GC::anchor(node);
     parent->removeChild(node);
     prev->addChild(node, ref);
-    Inkscape::GC::release(node);
+    Linea::GC::release(node);
     reselectNode(node);
 
-    Inkscape::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Indent node"),
+    Linea::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Indent node"),
                                  Glib::ustring(INKSCAPE_ICON("dialog-xml-editor")));
 }
 
@@ -468,13 +468,13 @@ void XmlTreeWidget::onUnindentNode() {
         return;
     }
 
-    Inkscape::GC::anchor(node);
+    Linea::GC::anchor(node);
     parent->removeChild(node);
     grandparent->addChild(node, parent);
-    Inkscape::GC::release(node);
+    Linea::GC::release(node);
     reselectNode(node);
 
-    Inkscape::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Unindent node"),
+    Linea::DocumentUndo::done(_document, RC_("Undo/XML Editor", "Unindent node"),
                                  Glib::ustring(INKSCAPE_ICON("dialog-xml-editor")));
 }
 
@@ -561,18 +561,18 @@ void XmlTreeWidget::updateLayoutIcon() {
 }
 
 void XmlTreeWidget::saveLayout() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     prefs->setInt("/dialogs/xml/layout", static_cast<int>(_layout));
 }
 
 void XmlTreeWidget::savePanePosition() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     const int pos = _ui->splitter->sizes().value(0);
     prefs->setInt("/dialogs/xml/panedpos", pos);
 }
 
 void XmlTreeWidget::restoreLayout() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     _savedPanePosition = prefs->getInt("/dialogs/xml/panedpos", 200);
     /* fixed layout

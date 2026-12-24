@@ -131,7 +131,7 @@ void graphlayout(const std::vector<SPItem*>& items) {
         }
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     CompoundConstraints constraints;
     double ideal_connector_length = prefs->getDouble("/tools/connector/length", 100.0);
     double directed_edge_height_modifier = 1.0;

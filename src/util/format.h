@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Util::format - g_strdup_printf wrapper producing shared strings
+ * Linea::Util::format - g_strdup_printf wrapper producing shared strings
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -10,15 +10,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_UTIL_FORMAT_H
-#define SEEN_INKSCAPE_UTIL_FORMAT_H
+#ifndef SEEN_LINEA_UTIL_FORMAT_H
+#define SEEN_LINEA_UTIL_FORMAT_H
 
 #include <cstdarg>
 #include <glib.h>
 
 #include "util/share.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Util {
 
@@ -43,6 +43,6 @@ inline ptr_shared format(const char* format, ...) {
 
 } // namespace Util
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

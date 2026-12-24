@@ -31,7 +31,7 @@ protected:
         font = {};
     }
 
-    Inkscape::Util::Statics statics;
+    Linea::Util::Statics statics;
     std::shared_ptr<FontInstance> font;
 };
 

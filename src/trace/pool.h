@@ -50,8 +50,8 @@
 
  - memory is freed only at pool's deletion.
 */
-#ifndef INKSCAPE_TRACE_POOL_H
-#define INKSCAPE_TRACE_POOL_H
+#ifndef LINEA_TRACE_POOL_H
+#define LINEA_TRACE_POOL_H
 
 #include <algorithm>
 #include <cstdlib>
@@ -108,4 +108,4 @@ private:
     }
 };
 
-#endif // INKSCAPE_TRACE_POOL_H
+#endif // LINEA_TRACE_POOL_H

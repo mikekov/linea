@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void Blur::applyEffect(Magick::Image* image) {
     image->blur(_radius, _sigma);
 }
 
-void Blur::refreshParameters(Inkscape::Extension::Effect* module) {
+void Blur::refreshParameters(Linea::Extension::Effect* module) {
     _radius = module->get_param_float("radius");
     _sigma = module->get_param_float("sigma");
 }
@@ -32,7 +32,7 @@ void Blur::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Blur::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Blur") "</name>\n"
             "<id>org.inkscape.effect.bitmap.blur</id>\n"
@@ -52,4 +52,4 @@ void Blur::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

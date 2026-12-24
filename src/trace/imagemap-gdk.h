@@ -7,8 +7,8 @@
  * Copyright (C) 2013 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_TRACE_IMAGEMAP_CONVERT_H
-#define INKSCAPE_TRACE_IMAGEMAP_CONVERT_H
+#ifndef LINEA_TRACE_IMAGEMAP_CONVERT_H
+#define LINEA_TRACE_IMAGEMAP_CONVERT_H
 
 #include <QImage>
 #include <cstdint>
@@ -17,7 +17,7 @@
 #include "imagemap.h"
 #include "trace/trace.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 GrayMap bitmapToGrayMap(const BitmapView&);
@@ -42,6 +42,6 @@ std::vector<unsigned char> bitmapToRgb8Packed(const BitmapView&);
 std::vector<unsigned char> bitmapToRgba(const BitmapView&);
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TRACE_IMAGEMAP_CONVERT_H
+#endif // LINEA_TRACE_IMAGEMAP_CONVERT_H

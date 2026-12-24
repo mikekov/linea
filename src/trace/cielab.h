@@ -4,12 +4,12 @@
  * Conversion to C++ for Inkscape by Bob Jamison
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_TRACE_CIELAB_H
-#define INKSCAPE_TRACE_CIELAB_H
+#ifndef LINEA_TRACE_CIELAB_H
+#define LINEA_TRACE_CIELAB_H
 
 #include <cstdint>
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 class CieLab {
@@ -97,6 +97,6 @@ public:
 };
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TRACE_CIELAB_H
+#endif // LINEA_TRACE_CIELAB_H

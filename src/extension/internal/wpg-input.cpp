@@ -57,13 +57,13 @@ using librevenge::RVNGString;
 
 using namespace libwpg;
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 static std::span<const char> as_span(const RVNGString& str) {
     return {str.cstr(), str.size()};
 }
 
-std::unique_ptr<SPDocument> WpgInput::open(Inkscape::Extension::Input*, const char* uri, bool) {
+std::unique_ptr<SPDocument> WpgInput::open(Linea::Extension::Input*, const char* uri, bool) {
     std::unique_ptr<RVNGInputStream> input;
 
 #ifdef _WIN32
@@ -106,8 +106,8 @@ std::unique_ptr<SPDocument> WpgInput::open(Inkscape::Extension::Input*, const ch
     // Set viewBox if it doesn't exist
     if (doc && !doc->getRoot()->viewBox_set) {
         // Scales the document to account for 72dpi scaling in librevenge(<=0.0.4)
-        doc->setWidth(Inkscape::Util::Quantity(doc->getWidth().quantity, "pt"), false);
-        doc->setHeight(Inkscape::Util::Quantity(doc->getHeight().quantity, "pt"), false);
+        doc->setWidth(Linea::Util::Quantity(doc->getWidth().quantity, "pt"), false);
+        doc->setHeight(Linea::Util::Quantity(doc->getHeight().quantity, "pt"), false);
         doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value("pt"), doc->getHeight().value("pt")));
     }
 
@@ -118,7 +118,7 @@ std::unique_ptr<SPDocument> WpgInput::open(Inkscape::Extension::Input*, const ch
 
 void WpgInput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("WPG Input") "</name>\n"
             "<id>org.inkscape.input.wpg</id>\n"
@@ -132,4 +132,4 @@ void WpgInput::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

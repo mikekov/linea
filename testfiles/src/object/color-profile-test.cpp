@@ -20,10 +20,10 @@ static std::string icc_dir = INKSCAPE_TESTS_DIR "/data/colors/";
 static std::string svg_objs_file = INKSCAPE_TESTS_DIR "/data/colors/cms-in-objs.svg";
 static std::string cmyk_profile = INKSCAPE_TESTS_DIR "/data/colors/default_cmyk.icc";
 
-using namespace Inkscape;
-using namespace Inkscape::Colors;
+using namespace Linea;
+using namespace Linea::Colors;
 
-namespace Inkscape {
+namespace Linea {
 
 bool operator==(URI const *a, URI const &b)
 {
@@ -44,7 +44,7 @@ void PrintTo(const URI *value, std::ostream *os)
     PrintTo(*value, os);
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
 namespace {
 
@@ -54,10 +54,10 @@ protected:
     void SetUp() override
     {
         // Setup inkscape dependency
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
 
         // Allow lookup by ID and name with test icc profiles
-        auto &cms = Inkscape::Colors::CMS::System::get();
+        auto &cms = Linea::Colors::CMS::System::get();
         cms.clearDirectoryPaths();
         cms.addDirectoryPath(icc_dir, false);
 
@@ -132,7 +132,7 @@ TEST_F(ObjectColorProfileTest, attributesWrite)
 
 TEST_F(ObjectColorProfileTest, createFromProfileAttributes)
 {
-    auto &cms = Inkscape::Colors::CMS::System::get();
+    auto &cms = Linea::Colors::CMS::System::get();
     auto profile = cms.getProfile(cmyk_profile);
     ASSERT_NE(profile, nullptr);
 

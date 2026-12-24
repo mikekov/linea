@@ -9,10 +9,10 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_UI_WIDGET_PALETTE_T_H
-#define SEEN_INKSCAPE_UI_WIDGET_PALETTE_T_H
+#ifndef SEEN_LINEA_UI_WIDGET_PALETTE_T_H
+#define SEEN_LINEA_UI_WIDGET_PALETTE_T_H
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 struct rgb_t {
     double r;
@@ -25,6 +25,6 @@ struct palette_t {
     std::vector<rgb_t> colors;
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // SEEN_INKSCAPE_UI_WIDGET_PALETTE_T_H
+#endif // SEEN_LINEA_UI_WIDGET_PALETTE_T_H

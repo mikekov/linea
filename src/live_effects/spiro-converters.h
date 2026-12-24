@@ -7,8 +7,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_SPIRO_CONVERTERS_H
-#define INKSCAPE_SPIRO_CONVERTERS_H
+#ifndef LINEA_SPIRO_CONVERTERS_H
+#define LINEA_SPIRO_CONVERTERS_H
 
 #include <2geom/forward.h>
 

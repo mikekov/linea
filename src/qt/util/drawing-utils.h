@@ -34,7 +34,7 @@ double getLuminance(const QColor& color);
 
 // What to paint in a color tile.
 struct ColorTileParams {
-    std::optional<Inkscape::Colors::Color> color; // solid color; empty with none=false paints nothing
+    std::optional<Linea::Colors::Color> color; // solid color; empty with none=false paints nothing
     bool none = false;                            // "no color" tile: white with a red diagonal
     bool swatch = false;                          // draw the document-swatch corner marker
     bool fill = false;                            // draw the current-fill indicator dot
@@ -51,7 +51,7 @@ void paintColorTile(QPainter* painter, const Geom::IntRect& rect, const QPalette
 /**
  * Tooltip text for a color: its name if non-empty, else its string form without opacity.
  */
-QString colorTooltip(const Inkscape::Colors::Color& color);
+QString colorTooltip(const Linea::Colors::Color& color);
 
 /**
  * Create a checkerboard pattern pixmap for use as a QBrush.

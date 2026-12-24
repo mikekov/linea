@@ -21,7 +21,7 @@
 #include "display/cairo-utils.h"
 #include "display/nr-filter-slot.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterColorMatrix::FilterColorMatrix() = default;
@@ -212,4 +212,4 @@ void FilterColorMatrix::set_values(const std::vector<double>& v) {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

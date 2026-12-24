@@ -32,7 +32,7 @@
 
 #include "ui/knot/knot.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace OfS {
@@ -202,7 +202,7 @@ double LPEOffset::sp_get_offset() {
             }
         }
     }
-    return Inkscape::Util::Quantity::convert(ret_offset, "px", unit.get_abbreviation()) * this->scale;
+    return Linea::Util::Quantity::convert(ret_offset, "px", unit.get_abbreviation()) * this->scale;
 }
 
 void LPEOffset::addCanvasIndicators(const SPLPEItem* lpeitem, std::vector<Geom::PathVector>& hp_vec) {
@@ -222,7 +222,7 @@ void LPEOffset::doBeforeEffect(const SPLPEItem* lpeitem) {
     this->scale = lpeitem->i2doc_affine().descrim();
     if (!is_load && prev_unit != unit.get_abbreviation()) {
         offset.param_set_undo(false);
-        offset.param_set_value(Inkscape::Util::Quantity::convert(offset, prev_unit, unit.get_abbreviation()));
+        offset.param_set_value(Linea::Util::Quantity::convert(offset, prev_unit, unit.get_abbreviation()));
     } else {
         offset.param_set_undo(true);
     }
@@ -280,7 +280,7 @@ Geom::PathVector LPEOffset::doEffect_path(const Geom::PathVector& path_in) {
         tolerance = 3;
     }
     // Get the doc units offset
-    double to_offset = Inkscape::Util::Quantity::convert(offset, unit.get_abbreviation(), "px") / this->scale;
+    double to_offset = Linea::Util::Quantity::convert(offset, unit.get_abbreviation(), "px") / this->scale;
     Geom::PathVector inputpv = path_in;
     Geom::PathVector prev_mix_pathv_all;
     Geom::PathVector prev_helper_path;
@@ -309,7 +309,7 @@ Geom::PathVector LPEOffset::doEffect_path(const Geom::PathVector& path_in) {
 void LPEOffset::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knotholder = knotholder;
     KnotHolderEntity* knot_entity = new OfS::KnotHolderEntityOffsetPoint(this);
-    knot_entity->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPEOffset", _("Offset point"));
+    knot_entity->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPEOffset", _("Offset point"));
     knot_entity->knot->updateCtrl();
     offset_pt = Geom::Point(Geom::infinity(), Geom::infinity());
     _knotholder->add(knot_entity);
@@ -351,4 +351,4 @@ Geom::Point KnotHolderEntityOffsetPoint::knot_get() const {
 
 } // namespace OfS
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

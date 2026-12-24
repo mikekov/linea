@@ -11,7 +11,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
+using Linea::Preferences;
 
 namespace {
 const char* const SETTINGS_PATH = "/tools/measure/options";

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file drawing-filter-test.cpp
- * Regression tests for rendering filtered items through Inkscape::Drawing.
+ * Regression tests for rendering filtered items through Linea::Drawing.
  *
  * When a filter's pixel buffer is rendered at a capped resolution,
  * compositing the result back requires a non-identity pixel-buffer->display
@@ -36,7 +36,7 @@
 #include "display/nr-filter-types.h"
 #include "util/filter-shadow.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace {
 
 // A black rectangle with a gaussian blur on a white background.
@@ -189,8 +189,8 @@ double mean_luminance(cairo_surface_t* surface)
 // result used to be sampled from outside the pixel buffer and painted nothing.
 TEST(DrawingFilterTest, FilteredItemVisibleAtHighZoom)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(FILTERED_DOC);
 
@@ -211,8 +211,8 @@ TEST(DrawingFilterTest, FilteredItemVisibleAtHighZoom)
 // flattens or displaces that transition.
 TEST(DrawingFilterTest, FilteredItemEdgePositionedAtHighZoom)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(FILTERED_DOC);
 
@@ -257,8 +257,8 @@ double mean_channel(cairo_surface_t* surface, const Geom::IntRect& area, int cha
 
 TEST(DrawingFilterTest, AddPrimitiveInitializesFloodPaint)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(FILTERED_DOC);
     auto filter = cast<SPFilter>(d.doc->getObjectById("blur"));
@@ -275,8 +275,8 @@ TEST(DrawingFilterTest, AddPrimitiveInitializesFloodPaint)
 // preserving document order.
 TEST(DrawingFilterTest, DualFilterListParses)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(DUAL_FILTERED_DOC);
 
@@ -302,8 +302,8 @@ TEST(DrawingFilterTest, DualFilterListParses)
 // a child with its own filter is left alone.
 TEST(DrawingFilterTest, UngroupMergesGroupFilterIntoChildren)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(GROUP_FILTERED_DOC);
 
@@ -340,8 +340,8 @@ TEST(DrawingFilterTest, UngroupMergesGroupFilterIntoChildren)
 // the effect that produced them; authored filters stay untagged.
 TEST(DrawingFilterTest, BuiltinBlurFilterIsTagged)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(DUAL_FILTERED_DOC);
 
@@ -371,8 +371,8 @@ TEST(DrawingFilterTest, BuiltinBlurFilterIsTagged)
 // untagged filters are recognized by their primitives.
 TEST(DrawingFilterTest, FilterDisplayInfoPrefersUid)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(COMPOUND_FILTER_DOC);
 
@@ -407,8 +407,8 @@ TEST(DrawingFilterTest, FilterDisplayInfoPrefersUid)
 // their stdDeviation.
 TEST(DrawingFilterTest, PerFilterBlurEditTargetsThatFilter)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(DUAL_FILTERED_DOC);
 
@@ -443,8 +443,8 @@ TEST(DrawingFilterTest, PerFilterBlurEditTargetsThatFilter)
 // the authored filter.
 TEST(DrawingFilterTest, BlurEditLeavesCompoundFilterUntouched)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(COMPOUND_FILTER_DOC);
 
@@ -484,8 +484,8 @@ TEST(DrawingFilterTest, BlurEditLeavesCompoundFilterUntouched)
 // on the first filter's result, not on the black source).
 TEST(DrawingFilterTest, DualFilterRendersSequentially)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(DUAL_FILTERED_DOC);
 
@@ -522,8 +522,8 @@ TEST(DrawingFilterTest, DualFilterRendersSequentially)
 // update_filter_all_regions() on update, so the region must retain margins.
 TEST(DrawingFilterTest, InnerShadowRendersInside)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     FilteredDrawing d(INNER_SHADOW_DOC);
 
@@ -573,8 +573,8 @@ TEST(DrawingFilterTest, InnerShadowRendersInside)
 
 TEST(DrawingFilterTest, FilterOutputVisualBounds)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     struct Case {
         const char* primitives;
@@ -660,8 +660,8 @@ TEST(DrawingFilterTest, FilterOutputVisualBounds)
 
 TEST(DrawingFilterTest, FilterOutputBoundsThroughListsAndClipping)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
     struct Case {
         const char* filters;
@@ -708,4 +708,4 @@ TEST(DrawingFilterTest, FilterOutputBoundsThroughListsAndClipping)
 }
 
 } // namespace
-} // namespace Inkscape
+} // namespace Linea

@@ -3,7 +3,7 @@
  * @file
  * PdfImportDialog — Qt implementation.
  *
- * Replaces the GTK-based Inkscape::Extension::Internal::PdfImportDialog.
+ * Replaces the GTK-based Linea::Extension::Internal::PdfImportDialog.
  * All widgets are defined in pdf-import-dialog.ui; this file only wires
  * up signals, populates models, and handles preview rendering.
  */
@@ -166,7 +166,7 @@ enum FontCol {
     COL_COUNT
 };
 
-PdfImportDialog::PdfImportDialog(std::shared_ptr<PDFDoc> doc, const char* uri, Inkscape::Extension::Input* mod,
+PdfImportDialog::PdfImportDialog(std::shared_ptr<PDFDoc> doc, const char* uri, Linea::Extension::Input* mod,
                                  QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::PdfImportDialog>())
@@ -371,7 +371,7 @@ void PdfImportDialog::onPageNumberChanged() {
     _currentPages = _ui->pageNumbers->text().toStdString();
     validatePageSelection();
 
-    auto nums = Inkscape::parseIntRange(_currentPages, 1, _totalPages);
+    auto nums = Linea::parseIntRange(_currentPages, 1, _totalPages);
     if (!nums.empty()) {
         setPreviewPage(*nums.begin());
     }
@@ -428,7 +428,7 @@ void PdfImportDialog::onImportPagesToggled(bool checked) {
 // Disable OK when the page selection on the internal-import tab is invalid,
 // rather than silently importing the first page.
 void PdfImportDialog::validatePageSelection() {
-    bool valid = !_ui->pageNumbers->isEnabled() || !Inkscape::parseIntRange(_currentPages, 1, _totalPages).empty();
+    bool valid = !_ui->pageNumbers->isEnabled() || !Linea::parseIntRange(_currentPages, 1, _totalPages).empty();
 
     _ui->pageNumbers->setProperty("warning", !valid);
     _ui->pageNumbers->style()->unpolish(_ui->pageNumbers);
@@ -578,7 +578,7 @@ void PdfImportDialog::renderPreview() {
     if (it != _cairoSurfaces.end() && it->second) {
         cairo_surface_t* surface = it->second.get();
         cairo_surface_flush(surface);
-        QImage img = Inkscape::UI::cairo_surface_to_qimage(surface);
+        QImage img = Linea::UI::cairo_surface_to_qimage(surface);
         if (!img.isNull()) {
             _ui->previewArea->setPreviewSize(thumb_w, thumb_h);
             _ui->previewArea->setImage(img);
@@ -593,11 +593,11 @@ void PdfImportDialog::renderPreview() {
     auto cairo_surface = std::shared_ptr<cairo_surface_t>(
         cairo_image_surface_create(CAIRO_FORMAT_ARGB32, thumb_w, thumb_h), cairo_surface_destroy);
 
-    auto poppler_page = Inkscape::Util::GObjectPtr(poppler_document_get_page(_popplerDoc, _previewPage - 1));
+    auto poppler_page = Linea::Util::GObjectPtr(poppler_document_get_page(_popplerDoc, _previewPage - 1));
 
-    auto [src, dst] = Inkscape::Async::Channel::create();
+    auto [src, dst] = Linea::Async::Channel::create();
 
-    Inkscape::Async::fire_and_forget([cairo_surface, scale, poppler_page = std::move(poppler_page),
+    Linea::Async::fire_and_forget([cairo_surface, scale, poppler_page = std::move(poppler_page),
                                       channel = std::move(src), dialog = this, page = _previewPage]() mutable {
         cairo_t* cr = cairo_create(cairo_surface.get());
         cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 1.0);

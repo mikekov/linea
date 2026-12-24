@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_POWERCLIP_H
-#define INKSCAPE_LPE_POWERCLIP_H
+#ifndef LINEA_LPE_POWERCLIP_H
+#define LINEA_LPE_POWERCLIP_H
 
 /*
- * Inkscape::LPEPowerClip
+ * Linea::LPEPowerClip
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
@@ -11,7 +11,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/message.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEPowerClip : public Effect {
@@ -37,9 +37,9 @@ private:
     bool _legacy;
 };
 
-void sp_remove_powerclip(Inkscape::Selection* sel);
-void sp_inverse_powerclip(Inkscape::Selection* sel);
+void sp_remove_powerclip(Linea::Selection* sel);
+void sp_inverse_powerclip(Linea::Selection* sel);
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 #endif

@@ -23,18 +23,18 @@
 
 class SPDocument;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
-void SPFeMergeNode::build(SPDocument* /*document*/, Inkscape::XML::Node* /*repr*/) {
+void SPFeMergeNode::build(SPDocument* /*document*/, Linea::XML::Node* /*repr*/) {
     readAttr(SPAttr::IN_);
 }
 
 void SPFeMergeNode::set(SPAttr key, const char* value) {
     switch (key) {
         case SPAttr::IN_:
-            if (Inkscape::Util::assign(in_name, value)) {
+            if (Linea::Util::assign(in_name, value)) {
                 requestModified(SP_OBJECT_MODIFIED_FLAG);
                 invalidate_parent_slots();
             }

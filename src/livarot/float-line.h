@@ -7,8 +7,8 @@
  * Copyright (C) 2010 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_LIVAROT_FLOAT_LINE_H
-#define INKSCAPE_LIVAROT_FLOAT_LINE_H
+#ifndef LINEA_LIVAROT_FLOAT_LINE_H
+#define LINEA_LIVAROT_FLOAT_LINE_H
 
 /** \file
  * Coverage with floating-point boundaries.

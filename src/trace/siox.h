@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_TRACE_SIOX_H
-#define INKSCAPE_TRACE_SIOX_H
+#ifndef LINEA_TRACE_SIOX_H
+#define LINEA_TRACE_SIOX_H
 /*
  *  Copyright 2005, 2006 by Gerald Friedland, Kristian Jantz and Lars Knipping
  *
@@ -28,7 +28,7 @@
 #include "cielab.h"
 #include "trace/trace.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 template <typename... T>
 class Progress;
@@ -207,6 +207,6 @@ private:
 };
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TRACE_SIOX_H
+#endif // LINEA_TRACE_SIOX_H

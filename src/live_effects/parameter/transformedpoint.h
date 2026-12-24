@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_TRANSFORMED_POINT_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_TRANSFORMED_POINT_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_TRANSFORMED_POINT_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_TRANSFORMED_POINT_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Theodore Janeczko 2012 <flutterguy317@gmail.com>
  *
@@ -16,14 +16,14 @@
 #include "display/control/canvas-item-enums.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class TransformedPointParam : public Parameter {
 public:
     TransformedPointParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                          Inkscape::UI::Widget::Registry* wr, Effect* effect,
+                          Linea::UI::Widget::Registry* wr, Effect* effect,
                           Geom::Point default_vector = Geom::Point(1, 0), bool dontTransform = false);
     ~TransformedPointParam() override;
 
@@ -70,7 +70,7 @@ private:
     bool noTransform;
 
     /// The looks of the vector and origin knots oncanvas
-    Inkscape::CanvasItemCtrlShape vec_knot_shape = Inkscape::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
+    Linea::CanvasItemCtrlShape vec_knot_shape = Linea::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
     uint32_t vec_knot_color = 0xffffb500;
 
     friend class TransformedPointParamKnotHolderEntity_Vector;
@@ -78,6 +78,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -23,19 +23,19 @@ namespace Linea {
 // and a prefix-free display name for user-facing presentation.
 class Swatch {
 public:
-    Swatch(Inkscape::Css::CustomCSSProperty property, Inkscape::Colors::Color color);
+    Swatch(Linea::Css::CustomCSSProperty property, Linea::Colors::Color color);
 
     // Custom property name including the "--" prefix; for stylesheet edits.
     const std::string& cssName() const { return _property.name; }
 
     // CSS var() function call for this swatch.
-    std::string cssVar() const { return Inkscape::Css::css_var(_property.name); }
+    std::string cssVar() const { return Linea::Css::css_var(_property.name); }
 
     // Prefix-free name for display.
     std::string displayName() const { return _property.display_name(); }
 
-    const Inkscape::Colors::Color& color() const { return _color; }
-    void setColor(Inkscape::Colors::Color color) { _color = std::move(color); }
+    const Linea::Colors::Color& color() const { return _color; }
+    void setColor(Linea::Colors::Color color) { _color = std::move(color); }
 
     // Attempt to rename the underlying custom property; returns the new name if successful, empty string otherwise.
     std::string tryRename(std::string name);
@@ -43,13 +43,13 @@ public:
     void setName(std::string name) { _property.name = std::move(name); }
 
 private:
-    Inkscape::Css::CustomCSSProperty _property;
-    Inkscape::Colors::Color _color;
+    Linea::Css::CustomCSSProperty _property;
+    Linea::Colors::Color _color;
 };
 
 // All color-valued properties as swatches, in order. When name_colors is
 // true, each parsed color is named after its property.
-std::vector<Swatch> swatches_from_properties(const std::vector<Inkscape::Css::CustomCSSProperty>& properties,
+std::vector<Swatch> swatches_from_properties(const std::vector<Linea::Css::CustomCSSProperty>& properties,
                                              bool name_colors = false);
 
 struct swatch_by_name {};

@@ -44,7 +44,7 @@
 #include "util-string/ustring-format.h"
 #include "util/units.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 namespace CoS {
 
@@ -547,8 +547,8 @@ void LPETiling::cloneD(SPObject* orig, SPObject* dest) {
             if (shape && !path) {
                 const char* id = dest->getAttribute("id").data();
                 const char* style = dest->getAttribute("style").data();
-                Inkscape::XML::Document* xml_doc = dest->document->getReprDoc();
-                Inkscape::XML::Node* dest_node = xml_doc->createElement("svg:path");
+                Linea::XML::Document* xml_doc = dest->document->getReprDoc();
+                Linea::XML::Node* dest_node = xml_doc->createElement("svg:path");
                 dest_node->setAttribute("id", id);
                 dest_node->setAttribute("style", style);
                 dest->updateRepr(xml_doc, dest_node, SP_OBJECT_WRITE_ALL);
@@ -564,32 +564,32 @@ void LPETiling::cloneD(SPObject* orig, SPObject* dest) {
     }
 }
 
-Inkscape::XML::Node* LPETiling::createPathBase(SPObject* elemref) {
+Linea::XML::Node* LPETiling::createPathBase(SPObject* elemref) {
     SPDocument* document = getSPDoc();
     if (!document) {
         return nullptr;
     }
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
-    Inkscape::XML::Node* prev = elemref->getRepr();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Node* prev = elemref->getRepr();
     auto group = cast<SPGroup>(elemref);
     if (group) {
-        Inkscape::XML::Node* container = xml_doc->createElement("svg:g");
+        Linea::XML::Node* container = xml_doc->createElement("svg:g");
         container->setAttribute("transform", prev->attribute("transform").data());
         container->setAttribute("mask", prev->attribute("mask").data());
         container->setAttribute("clip-path", prev->attribute("clip-path").data());
         container->setAttribute("class", prev->attribute("class").data());
         container->setAttribute("style", prev->attribute("style").data());
         const std::vector<SPItem*> item_list = group->item_list();
-        Inkscape::XML::Node* previous = nullptr;
+        Linea::XML::Node* previous = nullptr;
         for (auto sub_item : item_list) {
-            Inkscape::XML::Node* resultnode = createPathBase(sub_item);
+            Linea::XML::Node* resultnode = createPathBase(sub_item);
 
             container->addChild(resultnode, previous);
             previous = resultnode;
         }
         return container;
     }
-    Inkscape::XML::Node* resultnode = xml_doc->createElement("svg:path");
+    Linea::XML::Node* resultnode = xml_doc->createElement("svg:path");
     resultnode->setAttribute("transform", prev->attribute("transform").data());
     resultnode->setAttribute("style", prev->attribute("style").data());
     resultnode->setAttribute("mask", prev->attribute("mask").data());
@@ -612,7 +612,7 @@ SPItem* LPETiling::toItem(size_t i, bool reset, bool& write) {
     if (lpesatellites.data().size() > i && lpesatellites.data()[i]) {
         elemref = lpesatellites.data()[i]->getObject();
     }
-    Inkscape::XML::Node* phantom = nullptr;
+    Linea::XML::Node* phantom = nullptr;
     bool creation = false;
     if (elemref) {
         phantom = elemref->getRepr();
@@ -622,7 +622,7 @@ SPItem* LPETiling::toItem(size_t i, bool reset, bool& write) {
         reset = true;
         elemref = container->appendChildRepr(phantom);
 
-        Inkscape::GC::release(phantom);
+        Linea::GC::release(phantom);
     }
     cloneD(sp_lpe_item, elemref);
     reset = link_styles;
@@ -650,7 +650,7 @@ std::vector<PlanNode> LPETiling::getPlan() {
     //   random_gap_y          -> gapy radio group
     //   mirrorrowsx/y, mirrorcolsx/y -> mirroring mode grid
 
-    // auto const usemirroricons = Inkscape::Preferences::get()->getBool("/live_effects/copy/mirroricons", true);
+    // auto const usemirroricons = Linea::Preferences::get()->getBool("/live_effects/copy/mirroricons", true);
 
     std::vector<PlanNode> nodes;
 
@@ -838,10 +838,10 @@ Glib::ustring LPETiling::getMirrorMap(const int index) {
 
 bool LPETiling::getActiveMirror(const int index) {
     const auto& result = getMirrorMap(index);
-    return result[0] == Inkscape::ustring::format_classic(mirrorrowsx)[0] &&
-           result[1] == Inkscape::ustring::format_classic(mirrorrowsy)[0] &&
-           result[2] == Inkscape::ustring::format_classic(mirrorcolsx)[0] &&
-           result[3] == Inkscape::ustring::format_classic(mirrorcolsy)[0];
+    return result[0] == Linea::ustring::format_classic(mirrorrowsx)[0] &&
+           result[1] == Linea::ustring::format_classic(mirrorrowsy)[0] &&
+           result[2] == Linea::ustring::format_classic(mirrorcolsx)[0] &&
+           result[3] == Linea::ustring::format_classic(mirrorcolsy)[0];
 }
 
 void LPETiling::setMirroring(const int index) {
@@ -942,8 +942,8 @@ void LPETiling::doBeforeEffect(const SPLPEItem* lpeitem) {
     random_s.clear();
     random_r.clear();
     if (!prev_unit.empty() && prev_unit != unit.get_abbreviation()) {
-        double newgapx = Inkscape::Util::Quantity::convert(gapx, prev_unit, unit.get_abbreviation());
-        double newgapy = Inkscape::Util::Quantity::convert(gapy, prev_unit, unit.get_abbreviation());
+        double newgapx = Linea::Util::Quantity::convert(gapx, prev_unit, unit.get_abbreviation());
+        double newgapy = Linea::Util::Quantity::convert(gapy, prev_unit, unit.get_abbreviation());
         gapx.param_set_value(newgapx);
         gapy.param_set_value(newgapy);
         prev_unit = unit.get_abbreviation();
@@ -983,18 +983,18 @@ void LPETiling::doBeforeEffect(const SPLPEItem* lpeitem) {
         if (!display_unit.empty() && display_unit != prev_display_unit) {
             //_document->getDocumentScale().inverse()
             gapx.param_set_value(
-                Inkscape::Util::Quantity::convert(gapx, display_unit.c_str(), prev_display_unit.c_str()));
+                Linea::Util::Quantity::convert(gapx, display_unit.c_str(), prev_display_unit.c_str()));
             gapy.param_set_value(
-                Inkscape::Util::Quantity::convert(gapy, display_unit.c_str(), prev_display_unit.c_str()));
+                Linea::Util::Quantity::convert(gapy, display_unit.c_str(), prev_display_unit.c_str()));
             gapx.write_to_SVG();
             gapy.write_to_SVG();
         }
-        gapx_unit = Inkscape::Util::Quantity::convert(gapx, unit.get_abbreviation(), display_unit.c_str());
-        gapy_unit = Inkscape::Util::Quantity::convert(gapy, unit.get_abbreviation(), display_unit.c_str());
+        gapx_unit = Linea::Util::Quantity::convert(gapx, unit.get_abbreviation(), display_unit.c_str());
+        gapy_unit = Linea::Util::Quantity::convert(gapy, unit.get_abbreviation(), display_unit.c_str());
     } else {
-        gapx_unit = Inkscape::Util::Quantity::convert(gapx, unit.get_abbreviation(), "px") /
+        gapx_unit = Linea::Util::Quantity::convert(gapx, unit.get_abbreviation(), "px") /
                     getSPDoc()->getDocumentScale()[Geom::X];
-        gapy_unit = Inkscape::Util::Quantity::convert(gapy, unit.get_abbreviation(), "px") /
+        gapy_unit = Linea::Util::Quantity::convert(gapy, unit.get_abbreviation(), "px") /
                     getSPDoc()->getDocumentScale()[Geom::X];
     }
     original_bbox(sp_lpe_item, false, true, transformoriginal);
@@ -1341,12 +1341,12 @@ void LPETiling::doOnRemove(const SPLPEItem* lpeitem) {
 void LPETiling::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knotholder = knotholder;
     KnotHolderEntity* e = new CoS::KnotHolderEntityCopyGapX(this);
-    e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:CopiesGapX",
+    e->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:CopiesGapX",
               _("<b>Horizontal gaps between tiles</b>: drag to adjust, <b>Shift+click</b> to reset"));
     knotholder->add(e);
 
     KnotHolderEntity* f = new CoS::KnotHolderEntityCopyGapY(this);
-    f->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:CopiesGapY",
+    f->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:CopiesGapY",
               _("<b>Vertical gaps between tiles</b>: drag to adjust, <b>Shift+click</b> to reset"));
     knotholder->add(f);
 }
@@ -1389,10 +1389,10 @@ void KnotHolderEntityCopyGapX::knot_set(const Geom::Point& p, const Geom::Point&
         double value = s[Geom::X] - point[Geom::X];
         if (_effect->legacy) {
             Glib::ustring doc_unit = SP_ACTIVE_DOCUMENT->getWidth().unit->abbr.c_str();
-            value = Inkscape::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2,
+            value = Linea::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2,
                                                       doc_unit.c_str(), _effect->unit.get_abbreviation());
         } else {
-            value = Inkscape::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2, "px",
+            value = Linea::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2, "px",
                                                       _effect->unit.get_abbreviation()) *
                     SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
         }
@@ -1409,10 +1409,10 @@ void KnotHolderEntityCopyGapY::knot_set(const Geom::Point& p, const Geom::Point&
         double value = s[Geom::Y] - point[Geom::Y];
         if (_effect->legacy) {
             Glib::ustring doc_unit = SP_ACTIVE_DOCUMENT->getWidth().unit->abbr.c_str();
-            value = Inkscape::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2,
+            value = Linea::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2,
                                                       doc_unit.c_str(), _effect->unit.get_abbreviation());
         } else {
-            value = Inkscape::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2, "px",
+            value = Linea::Util::Quantity::convert((value / _effect->end_scale(_effect->scaleok, false)) * 2, "px",
                                                       _effect->unit.get_abbreviation()) *
                     SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
         }
@@ -1429,9 +1429,9 @@ Geom::Point KnotHolderEntityCopyGapX::knot_get() const {
         if (_effect->legacy) {
             Glib::ustring prev_unit = SP_ACTIVE_DOCUMENT->getDisplayUnit()->abbr.c_str();
             value =
-                Inkscape::Util::Quantity::convert(_effect->gapx, _effect->unit.get_abbreviation(), prev_unit.c_str());
+                Linea::Util::Quantity::convert(_effect->gapx, _effect->unit.get_abbreviation(), prev_unit.c_str());
         } else {
-            value = Inkscape::Util::Quantity::convert(_effect->gapx, _effect->unit.get_abbreviation(), "px") /
+            value = Linea::Util::Quantity::convert(_effect->gapx, _effect->unit.get_abbreviation(), "px") /
                     SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
         }
         double scale = _effect->scaleok;
@@ -1449,9 +1449,9 @@ Geom::Point KnotHolderEntityCopyGapY::knot_get() const {
         if (_effect->legacy) {
             Glib::ustring prev_unit = SP_ACTIVE_DOCUMENT->getDisplayUnit()->abbr.c_str();
             value =
-                Inkscape::Util::Quantity::convert(_effect->gapy, _effect->unit.get_abbreviation(), prev_unit.c_str());
+                Linea::Util::Quantity::convert(_effect->gapy, _effect->unit.get_abbreviation(), prev_unit.c_str());
         } else {
-            value = Inkscape::Util::Quantity::convert(_effect->gapy, _effect->unit.get_abbreviation(), "px") /
+            value = Linea::Util::Quantity::convert(_effect->gapy, _effect->unit.get_abbreviation(), "px") /
                     SP_ACTIVE_DOCUMENT->getDocumentScale()[Geom::X];
         }
         double scale = _effect->scaleok;
@@ -1463,4 +1463,4 @@ Geom::Point KnotHolderEntityCopyGapY::knot_get() const {
 
 } // namespace CoS
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

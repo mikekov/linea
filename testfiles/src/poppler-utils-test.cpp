@@ -15,7 +15,7 @@
 
 #include <gtest/gtest.h>
 
-namespace Inkscape {
+namespace Linea {
 
 TEST(PopplerUtilsTest, SanitizeId)
 {
@@ -26,7 +26,7 @@ TEST(PopplerUtilsTest, SanitizeId)
                          "bc"),
               "a_ffbc");
 }
-} // namespace Inkscape
+} // namespace Linea
 
 TEST(PopplerUtilsTest, GetNameWithoutSubsetTag)
 {

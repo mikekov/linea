@@ -79,7 +79,7 @@ static int tileSizePixels(ColorPaletteOptions::TileSize size) {
     return 15;
 }
 
-SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWindow* parent)
+SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow* parent)
     : QWidget(parent)
     , _ui(new Ui::SPDesktopWidget())
     , _window(parent)
@@ -103,7 +103,7 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     // Tab strip is a top-positioned overlay panel, so it sits above the canvas
     // inside the container — out of CanvasFrame, and below/behind nothing.
     _tabStrip = new TabStrip(_canvasContainer);
-    Inkscape::UI::add_drop_shadow(_tabStrip, 0, 0);
+    Linea::UI::add_drop_shadow(_tabStrip, 0, 0);
     _tabStrip->setShowLabels(TabStrip::ShowLabels::Always);
     _tabStrip->setShowCloseButton(true);
     _tabStrip->setRearrangingTabs(TabStrip::Rearrange::Externally);
@@ -194,12 +194,12 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     _overlayLayout->setPanelPosition(_colorPalettePanel, OverlayLayout::Position::Right, QSize(optWidth, 0), true);
 
     // Basic colors (None / black / gray / white) shown above the palette swatches.
-    using ColorItem = Inkscape::UI::Dialog::PaletteFileData::ColorItem;
+    using ColorItem = Linea::UI::Dialog::PaletteFileData::ColorItem;
     std::vector<ColorItem> basicColors{
-        ColorItem{Inkscape::UI::Dialog::PaletteFileData::None{}},
-        ColorItem{Inkscape::Colors::Color::rgb(0x000000)},
-        ColorItem{Inkscape::Colors::Color::rgb(0x7f7f7f)},
-        ColorItem{Inkscape::Colors::Color::rgb(0xffffff)},
+        ColorItem{Linea::UI::Dialog::PaletteFileData::None{}},
+        ColorItem{Linea::Colors::Color::rgb(0x000000)},
+        ColorItem{Linea::Colors::Color::rgb(0x7f7f7f)},
+        ColorItem{Linea::Colors::Color::rgb(0xffffff)},
     };
     _colorPalette->setBasicColors(std::move(basicColors));
 
@@ -240,7 +240,7 @@ SPDesktopWidget::SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWind
     _consolePanel->setMaxLines(20);
     _consolePanel->setMinColumns(24);
     _consolePanel->console()->showPrompt("> ");
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     const QSize consoleSize(prefs->getInt("/options/console/width", 600), prefs->getInt("/options/console/height", 60));
     _consolePanel->setPreferredSize(consoleSize);
     _overlayLayout->setPanelPosition(_consolePanel, OverlayLayout::Position::Bottom, consoleSize, true,
@@ -579,7 +579,7 @@ void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {
     _swatchesChanged = desktop->getDocument()->connectStyleSheetChanged([this] { _refreshDocumentSwatches(); });
     _refreshDocumentSwatches();
 
-    _selectionChanged = desktop->getSelection()->connectChanged([this](Inkscape::Selection* sel) {
+    _selectionChanged = desktop->getSelection()->connectChanged([this](Linea::Selection* sel) {
         _leftPanel->updateSelectionFromDesktop();
         _updateBothPanels();
         _toolbar->setShapeBuilderVisible(Linea::shapeBuilderSupported(sel));
@@ -685,7 +685,7 @@ void SPDesktopWidget::switchDesktop(SPDesktop* desktop) {
     if (_window) {
         if (auto action = std::dynamic_pointer_cast<Gio::SimpleAction>(_window->lookup_action("canvas-color-mode"))) {
             action->set_state(
-                Glib::Variant<bool>::create(_desktop->getCanvas()->get_color_mode() == Inkscape::ColorMode::GRAYSCALE));
+                Glib::Variant<bool>::create(_desktop->getCanvas()->get_color_mode() == Linea::ColorMode::GRAYSCALE));
         }
         if (auto action = std::dynamic_pointer_cast<Gio::SimpleAction>(_window->lookup_action("canvas-split-mode"))) {
             action->set_state(Glib::Variant<int>::create((int)_desktop->getCanvas()->get_split_mode()));
@@ -755,19 +755,19 @@ void SPDesktopWidget::setWindowTransient(QWidget& window, int transient_policy) 
 }
 
 // Messages and dialogs
-void SPDesktopWidget::setMessage(Inkscape::MessageType type, const char* message) {
+void SPDesktopWidget::setMessage(Linea::MessageType type, const char* message) {
     // TODO: Implement message display in status bar
     (void)type;
     (void)message;
 }
 
 void SPDesktopWidget::showInfoDialog(const Glib::ustring& message) {
-    QMessageBox::information(this, "Inkscape", QString::fromUtf8(message.c_str()));
+    QMessageBox::information(this, "Linea", QString::fromUtf8(message.c_str()));
 }
 
 bool SPDesktopWidget::warnDialog(const Glib::ustring& text) {
     auto result =
-        QMessageBox::warning(this, "Inkscape", QString::fromUtf8(text.c_str()), QMessageBox::Ok | QMessageBox::Cancel);
+        QMessageBox::warning(this, "Linea", QString::fromUtf8(text.c_str()), QMessageBox::Ok | QMessageBox::Cancel);
     return result == QMessageBox::Ok;
 }
 
@@ -932,7 +932,7 @@ void SPDesktopWidget::_refreshDocumentSwatches() {
 }
 
 void SPDesktopWidget::_applyPalette(int index) {
-    const auto& palettes = Inkscape::UI::Dialog::GlobalPalettes::get().palettes();
+    const auto& palettes = Linea::UI::Dialog::GlobalPalettes::get().palettes();
     if (index < 0 || index >= static_cast<int>(palettes.size())) return;
 
     _colorPalette->setPaletteData(palettes[index]);
@@ -966,7 +966,7 @@ void SPDesktopWidget::saveSettings() {
 
     // Color palette options
     auto options = _colorPalettePanel->options();
-    const auto& palettes = Inkscape::UI::Dialog::GlobalPalettes::get().palettes();
+    const auto& palettes = Linea::UI::Dialog::GlobalPalettes::get().palettes();
     int palIndex = options->selectedPaletteIndex();
     if (palIndex >= 0 && palIndex < static_cast<int>(palettes.size())) {
         _settings->setValue("colorPaletteId", QString::fromStdString(palettes[palIndex].id.raw()));
@@ -1010,7 +1010,7 @@ void SPDesktopWidget::restoreSettings() {
     // state for UI consistency and apply directly to the palette widget, since
     // signals may not fire when the value is unchanged from the default.
     auto options = _colorPalettePanel->options();
-    const auto& palettes = Inkscape::UI::Dialog::GlobalPalettes::get().palettes();
+    const auto& palettes = Linea::UI::Dialog::GlobalPalettes::get().palettes();
     int palIndex = 0; // default to first palette
     if (!paletteId.isEmpty()) {
         const auto id = paletteId.toStdString();
@@ -1133,8 +1133,8 @@ void SPDesktopWidget::dropEvent(QDropEvent* event) {
             return;
         }
 
-        Inkscape::UI::ClipboardManager::get()->insertSymbol(_desktop, dt_pos, false);
-        Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Drop Symbol"), "");
+        Linea::UI::ClipboardManager::get()->insertSymbol(_desktop, dt_pos, false);
+        Linea::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Drop Symbol"), "");
         event->acceptProposedAction();
         return;
     }

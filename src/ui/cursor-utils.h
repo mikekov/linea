@@ -25,7 +25,7 @@ namespace Gtk {
 class Widget;
 } // namespace Gtk
 
-namespace Inkscape {
+namespace Linea {
 
 Glib::RefPtr<Gdk::Cursor> load_svg_cursor(Gtk::Widget& widget, const std::string& file_name,
                                           std::optional<Colors::Color> fill = {},
@@ -34,11 +34,11 @@ Glib::RefPtr<Gdk::Cursor> load_svg_cursor(Gtk::Widget& widget, const std::string
 void set_svg_cursor(Gtk::Widget& widget, const std::string& file_name, std::optional<Colors::Color> fill = {},
                     std::optional<Colors::Color> stroke = {});
 
-void set_svg_cursor(Inkscape::UI::Widget::Canvas& widget, const std::string& file_name,
+void set_svg_cursor(Linea::UI::Widget::Canvas& widget, const std::string& file_name,
                     std::optional<Colors::Color> fill = {}, std::optional<Colors::Color> stroke = {});
 QCursor load_svg_cursor_qt(const std::string& file_name, double device_pixel_ratio,
                            std::optional<Colors::Color> fill = {}, std::optional<Colors::Color> stroke = {});
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // INK_CURSOR_UTILITIES_H

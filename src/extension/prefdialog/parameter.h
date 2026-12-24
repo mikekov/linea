@@ -24,11 +24,11 @@ namespace Glib {
 class ustring;
 } // namespace Glib
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
 }
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 /**
  * A class to represent the parameter of an extension.
@@ -40,7 +40,7 @@ namespace Inkscape::Extension {
  */
 class InxParameter : public InxWidget {
 public:
-    InxParameter(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* ext);
+    InxParameter(Linea::XML::Node* in_repr, Linea::Extension::Extension* ext);
 
     ~InxParameter() override;
 
@@ -61,7 +61,7 @@ public:
     bool get_optiongroup_contains(const char* value) const;
 
     /** Wrapper to cast to the object and use it's function. */
-    Inkscape::Colors::Color get_color() const;
+    Linea::Colors::Color get_color() const;
 
     /** Wrapper to cast to the object and use it's function. */
     bool set_bool(bool in);
@@ -79,7 +79,7 @@ public:
     const char* set_optiongroup(const char* in);
 
     /** Wrapper to cast to the object and use it's function. */
-    void set_color(const Inkscape::Colors::Color& in);
+    void set_color(const Linea::Colors::Color& in);
 
     const char* name() const { return _name; }
 
@@ -95,7 +95,7 @@ public:
      * @param  in_ext  The extension the widget belongs to.
      * @return a pointer to a new Widget if applicable, null otherwise..
      */
-    static InxParameter* make(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext);
+    static InxParameter* make(Linea::XML::Node* in_repr, Linea::Extension::Extension* in_ext);
 
     const char* get_tooltip() const override { return _description; }
 
@@ -149,7 +149,7 @@ protected:
     /**
      * Build preference name for the current parameter.
      *
-     * Returns a preference name that can be used with setters and getters from Inkscape::Preferences.
+     * Returns a preference name that can be used with setters and getters from Linea::Preferences.
      * The name is assembled from a fixed root ("/extensions/"), extension ID and parameter name.
      *
      * @return: Preference name
@@ -157,6 +157,6 @@ protected:
     Glib::ustring pref_name() const;
 };
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
 #endif // SEEN_INK_EXTENSION_PARAM_H__

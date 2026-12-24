@@ -62,7 +62,7 @@ public:
     bool optNumIsSet() const { return _optset; }
 
     std::string getValueString() const {
-        Inkscape::SVGOStringStream os;
+        Linea::SVGOStringStream os;
 
         if (_set) {
             os << _num;

@@ -12,7 +12,7 @@
 
 namespace Linea::UI {
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 ColorEntry::ColorEntry(QWidget* parent)
     : QLineEdit(parent) {
@@ -60,7 +60,7 @@ void ColorEntry::setFormat(Format format) {
     onColorChanged();
 }
 
-void ColorEntry::setDisplaySpace(Inkscape::Colors::Space::Type space) {
+void ColorEntry::setDisplaySpace(Linea::Colors::Space::Type space) {
     if (_display_space == space) return;
 
     _display_space = space;

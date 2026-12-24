@@ -15,12 +15,12 @@
 
 #include "live_effects/effect.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 MessageParam::MessageParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                           Inkscape::UI::Widget::Registry* wr, Effect* effect, const gchar* default_message,
+                           Linea::UI::Widget::Registry* wr, Effect* effect, const gchar* default_message,
                            Glib::ustring legend, Qt::Alignment halign, Qt::Alignment valign, double marginstart,
                            double marginend)
     : Parameter(label, tip, key, wr, effect)
@@ -101,4 +101,4 @@ void MessageParam::param_setValue(const gchar* strvalue) {
 
 } /* namespace LivePathEffect */
 
-} /* namespace Inkscape */
+} /* namespace Linea */

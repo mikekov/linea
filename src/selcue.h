@@ -25,7 +25,7 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItem;
 class CanvasItemCtrl;
@@ -56,10 +56,10 @@ private:
         SelCue& _sel_cue;
     };
 
-    friend class Inkscape::SelCue::BoundingBoxPrefsObserver;
+    friend class Linea::SelCue::BoundingBoxPrefsObserver;
 
     void _updateItemBboxes();
-    void _updateItemBboxes(Inkscape::Preferences* prefs);
+    void _updateItemBboxes(Linea::Preferences* prefs);
     void _updateItemBboxes(int mode, int prefs_bbox);
     void _newItemBboxes();
     void _newItemLines();
@@ -89,6 +89,6 @@ private:
     BoundingBoxPrefsObserver _bounding_box_prefs_observer;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

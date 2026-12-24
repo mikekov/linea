@@ -48,9 +48,9 @@
 #include "ui/widget/events/canvas-event.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::Util::Quantity;
-using Inkscape::Util::Unit;
+using Linea::DocumentUndo;
+using Linea::Util::Quantity;
+using Linea::Util::Unit;
 
 static constexpr double DDC_MIN_PRESSURE = 0.0;
 static constexpr double DDC_MAX_PRESSURE = 1.0;
@@ -70,7 +70,7 @@ static constexpr double DYNA_VEL_START = 1e-5;
 
 static constexpr bool DYNA_DRAW_VERBOSE = false;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 CalligraphicTool::CalligraphicTool(SPDesktop* desktop)
     : DynamicBase(desktop, "/tools/calligraphic", "calligraphy.svg")
@@ -434,12 +434,12 @@ bool CalligraphicTool::root_handler(const CanvasEvent& event) {
                         hatch_unit_vector = (pointer - nearest) / hatch_dist;
 
                         message_context->setF(
-                            Inkscape::NORMAL_MESSAGE,
+                            Linea::NORMAL_MESSAGE,
                             _("<b>Guide path selected</b>; start drawing along the guide with <b>%s</b>"),
                             mod_calli_hatching->get_label().c_str());
                     }
                 } else {
-                    message_context->setF(Inkscape::NORMAL_MESSAGE,
+                    message_context->setF(Linea::NORMAL_MESSAGE,
                                           _("<b>Select a guide path</b> to track with <b>%s</b>"),
                                           mod_calli_hatching->get_label().c_str());
                 }
@@ -578,12 +578,12 @@ bool CalligraphicTool::root_handler(const CanvasEvent& event) {
                         }
                     }
 
-                    message_context->set(Inkscape::NORMAL_MESSAGE,
+                    message_context->set(Linea::NORMAL_MESSAGE,
                                          hatch_escaped ? _("Tracking: <b>connection to guide path lost!</b>")
                                                        : _("<b>Tracking</b> a guide path"));
 
                 } else {
-                    message_context->set(Inkscape::NORMAL_MESSAGE, _("<b>Drawing</b> a calligraphic stroke"));
+                    message_context->set(Linea::NORMAL_MESSAGE, _("<b>Drawing</b> a calligraphic stroke"));
                 }
 
                 auto handle_motion = [&, this](const Geom::Point& pt) {
@@ -829,8 +829,8 @@ void CalligraphicTool::set_to_accumulated(bool unionize, bool subtract) {
     if (!accumulated.empty()) {
         if (!repr) {
             /* Create object */
-            Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
-            Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+            Linea::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+            Linea::XML::Node* repr = xml_doc->createElement("svg:path");
 
             /* Set style */
             _desktop->applyCurrentOrToolStyle(repr, "/tools/calligraphic", false);
@@ -839,7 +839,7 @@ void CalligraphicTool::set_to_accumulated(bool unionize, bool subtract) {
 
             auto layer = currentLayer();
             auto item = cast<SPItem>(layer->appendChildRepr(this->repr));
-            Inkscape::GC::release(this->repr);
+            Linea::GC::release(this->repr);
             item->transform = layer->i2doc_affine().inverse();
             item->updateRepr();
         }
@@ -1031,7 +1031,7 @@ void CalligraphicTool::fit_and_split(bool release) {
             double fillOpacity = sp_desktop_get_opacity_tool(_desktop, "/tools/calligraphic", true);
 
             // TODO: This removes color space information.
-            auto cbp = new Inkscape::CanvasItemBpath(_desktop->getCanvasSketch(), currentcurve, true);
+            auto cbp = new Linea::CanvasItemBpath(_desktop->getCanvasSketch(), currentcurve, true);
             cbp->set_fill(fillColor ? fillColor->toRGBA(opacity * fillOpacity) : 0x0, SP_WIND_RULE_EVENODD);
             cbp->set_stroke(0x0);
 
@@ -1068,4 +1068,4 @@ void CalligraphicTool::draw_temporary_box() {
     currentshape->set_bpath(currentcurve, true);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

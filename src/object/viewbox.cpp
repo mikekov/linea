@@ -283,7 +283,7 @@ SPItemCtx SPViewBox::get_rctx(const SPItemCtx* ictx, double scale_none) {
 /**
  * Write viewBox attribute to XML, if set.
  */
-void SPViewBox::write_viewBox(Inkscape::XML::Node* repr) const {
+void SPViewBox::write_viewBox(Linea::XML::Node* repr) const {
     if (viewBox_set) {
         repr->setAttributeRect("viewBox", viewBox);
     }
@@ -292,7 +292,7 @@ void SPViewBox::write_viewBox(Inkscape::XML::Node* repr) const {
 /**
  * Write preserveAspectRatio attribute to XML, if set.
  */
-void SPViewBox::write_preserveAspectRatio(Inkscape::XML::Node* repr) const {
+void SPViewBox::write_preserveAspectRatio(Linea::XML::Node* repr) const {
     if (aspect_set) {
         std::string aspect = ASPECT_ALIGN_STRINGS.at(aspect_align);
 

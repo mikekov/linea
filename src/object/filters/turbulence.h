@@ -26,18 +26,18 @@ private:
     int numOctaves = 0;
     double seed = 0.0f;
     bool stitchTiles = false;
-    Inkscape::Filters::FilterTurbulenceType type = Inkscape::Filters::TURBULENCE_FRACTALNOISE;
+    Linea::Filters::FilterTurbulenceType type = Linea::Filters::TURBULENCE_FRACTALNOISE;
     bool updated = false;
 
     NumberOptNumber baseFrequency;
     SVGLength x, y, height, width;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_FETURBULENCE_H_SEEN

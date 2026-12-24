@@ -24,9 +24,9 @@
 #include "extension/internal/rvng-import-dialog.h"
 #include "extension/system.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-std::unique_ptr<SPDocument> CdrInput::open(Inkscape::Extension::Input*, const char* uri, bool) {
+std::unique_ptr<SPDocument> CdrInput::open(Linea::Extension::Input*, const char* uri, bool) {
     return rvng_open(uri, libcdr::CDRDocument::isSupported, libcdr::CDRDocument::parse);
 }
 
@@ -35,7 +35,7 @@ std::unique_ptr<SPDocument> CdrInput::open(Inkscape::Extension::Input*, const ch
 void CdrInput::init() {
     // clang-format off
     /* CDR */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Corel DRAW Input") "</name>\n"
             "<id>org.inkscape.input.cdr</id>\n"
@@ -47,7 +47,7 @@ void CdrInput::init() {
             "</input>\n"
         "</inkscape-extension>", std::make_unique<CdrInput>());
     /* CDT */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Corel DRAW templates input") "</name>\n"
             "<id>org.inkscape.input.cdt</id>\n"
@@ -59,7 +59,7 @@ void CdrInput::init() {
             "</input>\n"
         "</inkscape-extension>", std::make_unique<CdrInput>());
     /* CCX */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Corel DRAW Compressed Exchange files input") "</name>\n"
             "<id>org.inkscape.input.ccx</id>\n"
@@ -71,7 +71,7 @@ void CdrInput::init() {
             "</input>\n"
         "</inkscape-extension>", std::make_unique<CdrInput>());
     /* CMX */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Corel DRAW Presentation Exchange files input") "</name>\n"
             "<id>org.inkscape.input.cmx</id>\n"
@@ -85,4 +85,4 @@ void CdrInput::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

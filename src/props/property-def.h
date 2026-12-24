@@ -31,7 +31,7 @@ struct PropertyDef {
     const mixed_property<T>& (*get)(const SelectionState&);  // read from snapshot
     void (*apply)(const EditTarget&, const T&);              // write to ONE target
     const char* undo_key;                                    // maybeDone coalescing key
-    Inkscape::Util::Internal::ContextString (*undo_label)(); // deferred: translated at edit time
+    Linea::Util::Internal::ContextString (*undo_label)(); // deferred: translated at edit time
 };
 
 // --- Generated property definitions ------------------------------------------

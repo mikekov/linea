@@ -22,7 +22,7 @@
 
 class SPDocument;
 
-class SPShapeReference : public Inkscape::URIReference {
+class SPShapeReference : public Linea::URIReference {
 public:
     ~SPShapeReference() override;
     SPShapeReference(SPObject* obj);

@@ -31,9 +31,9 @@
 #include "ui/icon-names.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 GradientTool::GradientTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/gradient", "gradient.svg")
@@ -733,9 +733,9 @@ void GradientTool::drag(const Geom::Point& pt, uint32_t etime) {
                                        "<b>Gradient</b> for %d objects; with <b>%s</b> to snap angle", n_objects),
                               n_objects, mod_freehand_angle_snapping->get_label().c_str());
     } else {
-        _desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        _desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                         _("Select <b>objects</b> on which to create gradient."));
     }
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_IO_XSLTSTREAM_H
-#define SEEN_INKSCAPE_IO_XSLTSTREAM_H
+#ifndef SEEN_LINEA_IO_XSLTSTREAM_H
+#define SEEN_LINEA_IO_XSLTSTREAM_H
 /**
  * @file
  * Xslt-enabled input and output streams.
@@ -19,7 +19,7 @@
 
 #include "inkscapestream.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace IO {
 
 // #########################################################################
@@ -111,6 +111,6 @@ private:
 }; // class XsltOutputStream
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_IO_XSLTSTREAM_H
+#endif // SEEN_LINEA_IO_XSLTSTREAM_H

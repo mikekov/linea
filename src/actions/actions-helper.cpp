@@ -24,7 +24,7 @@
 #include "xml/repr.h"     // for sp_repr_document_new, sp_repr_save...
 
 static bool use_active_window = false;
-static Inkscape::XML::Document* active_window_data = nullptr;
+static Linea::XML::Document* active_window_data = nullptr;
 
 // this function is called when in command line we call with parameter --active-window | -q
 // is called by a auto add new start and end action that fire first this action
@@ -43,7 +43,7 @@ void active_window_end_helper() {
     sp_repr_save_file(active_window_data, tmpfile_next.c_str());
     std::rename(tmpfile_next.c_str(), tmpfile.c_str());
     use_active_window = false;
-    Inkscape::GC::release(active_window_data);
+    Linea::GC::release(active_window_data);
     active_window_data = nullptr;
 }
 
@@ -60,17 +60,17 @@ void show_output(const Glib::ustring& data, const bool is_cerr) {
 
     if (use_active_window) {
         if (auto root = active_window_data->root()) {
-            Inkscape::XML::Node* node = nullptr;
+            Linea::XML::Node* node = nullptr;
             if (is_cerr) {
                 node = active_window_data->createElement("cerr");
             } else {
                 node = active_window_data->createElement("cout");
             }
             root->appendChild(node);
-            Inkscape::GC::release(node);
+            Linea::GC::release(node);
             auto txtnode = active_window_data->createTextNode("", true);
             node->appendChild(txtnode);
-            Inkscape::GC::release(txtnode);
+            Linea::GC::release(txtnode);
             txtnode->setContent(data.c_str());
         }
     }
@@ -78,7 +78,7 @@ void show_output(const Glib::ustring& data, const bool is_cerr) {
 
 // Helper function: returns true if both document and selection found. Maybe this should
 // work on current view. Or better, application could return the selection of the current view.
-bool get_document_and_selection(LineaApplication* app, SPDocument** document, Inkscape::Selection** selection) {
+bool get_document_and_selection(LineaApplication* app, SPDocument** document, Linea::Selection** selection) {
     *document = app->get_active_document();
     if (!(*document)) {
         show_output("get_document_and_selection: No document!");
@@ -95,7 +95,7 @@ bool get_document_and_selection(LineaApplication* app, SPDocument** document, In
 }
 
 // bool
-// get_document_and_selection(LineaApplication* app, SPDocument** document, Inkscape::Selection** selection)
+// get_document_and_selection(LineaApplication* app, SPDocument** document, Linea::Selection** selection)
 // {
 //     *document = app->get_active_document();
 //     if (!(*document)) {

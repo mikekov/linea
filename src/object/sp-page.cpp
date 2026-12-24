@@ -23,7 +23,7 @@
 
 SPPage::SPPage()
     : SPObject() {
-    _canvas_item = new Inkscape::CanvasPage();
+    _canvas_item = new Linea::CanvasPage();
 }
 
 SPPage::~SPPage() {
@@ -31,7 +31,7 @@ SPPage::~SPPage() {
     _canvas_item = nullptr;
 }
 
-void SPPage::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPPage::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     // SVG 2.0 Attributes
@@ -368,7 +368,7 @@ bool SPPage::isViewportPage() const {
 /**
  * Shows the page in the given canvas item group.
  */
-void SPPage::showPage(Inkscape::CanvasItemGroup* fg, Inkscape::CanvasItemGroup* bg) {
+void SPPage::showPage(Linea::CanvasItemGroup* fg, Linea::CanvasItemGroup* bg) {
     _canvas_item->add(getDesktopRect(), fg, bg);
     setDefaultAttributes();
     // The final steps are completed in an update cycle
@@ -480,7 +480,7 @@ void SPPage::moveItems(Geom::Affine translate, const std::vector<SPItem*>& items
     if (items.empty()) {
         return;
     }
-    Inkscape::ObjectSet set(items[0]->document);
+    Linea::ObjectSet set(items[0]->document);
     for (auto& item : items) {
         if (item->isLocked()) {
             continue;
@@ -539,7 +539,7 @@ void SPPage::update(SPCtx* /*ctx*/, unsigned int /*flags*/) {
 /**
  * Write out the page's data into its xml structure.
  */
-Inkscape::XML::Node* SPPage::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPPage::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:view");
     }

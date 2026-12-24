@@ -20,7 +20,7 @@
 
 using DirPaths = std::vector<std::pair<std::string, bool>>;
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 class Profile;
 class TransformSurface;
@@ -67,9 +67,9 @@ private:
     bool _display = false;
     int _display_intent = -1;
 
-    Inkscape::PrefObserver _prefs_observer;
+    Linea::PrefObserver _prefs_observer;
 };
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS
 
 #endif // SEEN_COLORS_CMS_SYSTEM_H

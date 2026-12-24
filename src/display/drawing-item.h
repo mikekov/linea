@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DRAWING_ITEM_H
-#define INKSCAPE_DISPLAY_DRAWING_ITEM_H
+#ifndef LINEA_DISPLAY_DRAWING_ITEM_H
+#define LINEA_DISPLAY_DRAWING_ITEM_H
 
 #include <exception>
 #include <memory>
@@ -38,7 +38,7 @@ struct FillStrokePaints;
 class SPStyle;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 
 class Drawing;
 class DrawingCache;
@@ -276,7 +276,7 @@ protected:
     DrawingPattern* _stroke_pattern;
     /// Filter renderers in filter-list order; inline storage for the common
     /// single-filter case. May contain null entries for detached slots.
-    boost::container::small_vector<std::unique_ptr<Inkscape::Filters::Filter>, 1> _filters;
+    boost::container::small_vector<std::unique_ptr<Linea::Filters::Filter>, 1> _filters;
     std::unique_ptr<CacheData> _cache;
     int _update_complexity = 0;
     bool _contains_unisolated_blend : 1;
@@ -324,6 +324,6 @@ void apply_antialias(DrawingContext& dc, Antialiasing antialias);
 /// Propagate element's shape rendering attribute into internal anti-aliasing setting of DrawingItem.
 void propagate_antialias(SPShapeRendering shape_rendering, DrawingItem& item);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_ITEM_H
+#endif // LINEA_DISPLAY_DRAWING_ITEM_H

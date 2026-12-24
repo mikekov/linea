@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_PERP_BISECTOR_H
-#define INKSCAPE_LPE_PERP_BISECTOR_H
+#ifndef LINEA_LPE_PERP_BISECTOR_H
+#define LINEA_LPE_PERP_BISECTOR_H
 
 /** \file
  * LPE <perp_bisector> implementation, see lpe-perp_bisector.cpp.
@@ -20,7 +20,7 @@
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace PB {
@@ -66,6 +66,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

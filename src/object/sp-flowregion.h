@@ -23,11 +23,11 @@ public:
 
     void updateComputed();
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(guint flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     const char* typeName() const override;
     const char* displayName() const override;
@@ -39,11 +39,11 @@ public:
     ~SPFlowregionExclude() override = default;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(guint flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     const char* typeName() const override;
     const char* displayName() const override;

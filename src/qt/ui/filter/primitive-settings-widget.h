@@ -44,7 +44,7 @@ private:
     void setAttribute(const QString& attribute, const QString& value);
 
     SPDesktop* _desktop = nullptr;
-    Inkscape::SPWeakPtr<SPFilterPrimitive> _primitive;
+    Linea::SPWeakPtr<SPFilterPrimitive> _primitive;
     QGridLayout* _form = nullptr;
     OperationBlocker _loading;
     OperationBlocker _writing;

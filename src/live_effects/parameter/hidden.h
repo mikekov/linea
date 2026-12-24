@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_HIDDEN_H
-#define INKSCAPE_LIVEPATHEFFECT_HIDDEN_H
+#ifndef LINEA_LIVEPATHEFFECT_HIDDEN_H
+#define LINEA_LIVEPATHEFFECT_HIDDEN_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Authors:
  *   Jabiertxof
@@ -18,14 +18,14 @@
 
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class HiddenParam : public Parameter {
 public:
     HiddenParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                Inkscape::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value = "",
+                Linea::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value = "",
                 bool widget_is_visible = false);
     ~HiddenParam() override = default;
 
@@ -51,6 +51,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

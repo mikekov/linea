@@ -23,9 +23,9 @@
 #include "object/sp-text.h"
 #include "preferences.h"
 
-using namespace Inkscape;
-using namespace Inkscape::Extension;
-using namespace Inkscape::Extension::Internal;
+using namespace Linea;
+using namespace Linea::Extension;
+using namespace Linea::Extension::Internal;
 using namespace std::literals;
 
 class SvgExtensionTest : public ::testing::Test
@@ -117,7 +117,7 @@ TEST_F(SvgExtensionTest, hiddenSvg2TextIsSaved)
         textElement->rebuildLayout();
     }
 
-    Inkscape::XML::Document *rdoc = doc->getReprDoc();
+    Linea::XML::Document *rdoc = doc->getReprDoc();
     ASSERT_TRUE(rdoc);
 
     insert_text_fallback(rdoc->root(), doc.get());

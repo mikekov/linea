@@ -78,16 +78,16 @@
 #include "util/ziptool.h"                // for ZipFile
 #include "xml/node.h"                    // for Node, NodeType
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 class Output;
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 // # Shorthand notation
-typedef Inkscape::IO::BufferOutputStream BufferOutputStream;
-typedef Inkscape::IO::OutputStreamWriter OutputStreamWriter;
-typedef Inkscape::IO::StringOutputStream StringOutputStream;
+typedef Linea::IO::BufferOutputStream BufferOutputStream;
+typedef Linea::IO::OutputStreamWriter OutputStreamWriter;
+typedef Linea::IO::StringOutputStream StringOutputStream;
 
 // ########################################################################
 // # C L A S S    SingularValueDecomposition
@@ -793,7 +793,7 @@ int SingularValueDecomposition::rank() {
 /**
  * Get the value of a node/attribute pair
  */
-static Glib::ustring getAttribute(Inkscape::XML::Node* node, const char* attrName) {
+static Glib::ustring getAttribute(Linea::XML::Node* node, const char* attrName) {
     Glib::ustring val;
     const char* valstr = node->attribute(attrName).data();
     if (valstr) val = valstr;
@@ -868,13 +868,13 @@ static void analyzeTransform(Geom::Affine& tf, double& rotate, double& /*xskew*/
     rotate = UVt(0, 0);
 }
 
-static void gatherText(Inkscape::XML::Node* node, Glib::ustring& buf) {
-    if (node->type() == Inkscape::XML::NodeType::TEXT_NODE) {
+static void gatherText(Linea::XML::Node* node, Glib::ustring& buf) {
+    if (node->type() == Linea::XML::NodeType::TEXT_NODE) {
         char* s = (char*)node->content();
         if (s) buf.append(s);
     }
 
-    for (Inkscape::XML::Node* child = node->firstChild(); child != nullptr; child = child->next()) {
+    for (Linea::XML::Node* child = node->firstChild(); child != nullptr; child = child->next()) {
         gatherText(child, buf);
     }
 }
@@ -884,17 +884,17 @@ static void gatherText(Inkscape::XML::Node* node, Glib::ustring& buf) {
  * Method descends into the repr tree, converting image, style, and gradient info
  * into forms compatible in ODF.
  */
-void OdfOutput::preprocess(ZipFile& zf, SPDocument* doc, Inkscape::XML::Node* node) {
+void OdfOutput::preprocess(ZipFile& zf, SPDocument* doc, Linea::XML::Node* node) {
     Glib::ustring nodeName = node->name();
     Glib::ustring id = getAttribute(node, "id");
 
     // ### First, check for metadata
     if (nodeName == "metadata" || nodeName == "svg:metadata") {
-        Inkscape::XML::Node* mchild = node->firstChild();
+        Linea::XML::Node* mchild = node->firstChild();
         if (!mchild || strcmp(mchild->name(), "rdf:RDF")) return;
-        Inkscape::XML::Node* rchild = mchild->firstChild();
+        Linea::XML::Node* rchild = mchild->firstChild();
         if (!rchild || strcmp(rchild->name(), "cc:Work")) return;
-        for (Inkscape::XML::Node* cchild = rchild->firstChild(); cchild; cchild = cchild->next()) {
+        for (Linea::XML::Node* cchild = rchild->firstChild(); cchild; cchild = cchild->next()) {
             Glib::ustring ccName = cchild->name();
             Glib::ustring ccVal;
             gatherText(cchild, ccVal);
@@ -917,7 +917,7 @@ void OdfOutput::preprocess(ZipFile& zf, SPDocument* doc, Inkscape::XML::Node* no
         Glib::ustring href = getAttribute(node, "xlink:href");
         if (href.size() > 0 && imageTable.count(href) == 0) {
             try {
-                auto uri = Inkscape::URI(href.c_str(), docBaseUri.c_str());
+                auto uri = Linea::URI(href.c_str(), docBaseUri.c_str());
                 auto mimetype = uri.getMimeType();
 
                 if (mimetype.substr(0, 6) != "image/") {
@@ -938,7 +938,7 @@ void OdfOutput::preprocess(ZipFile& zf, SPDocument* doc, Inkscape::XML::Node* no
         }
     }
 
-    for (Inkscape::XML::Node* child = node->firstChild(); child; child = child->next())
+    for (Linea::XML::Node* child = node->firstChild(); child; child = child->next())
         preprocess(zf, doc, child);
 }
 
@@ -980,7 +980,7 @@ bool OdfOutput::writeManifest(ZipFile& zf) {
         Glib::ustring newName = iter->second;
 
         // note: mime subtype was added as file extension in OdfOutput::preprocess
-        Glib::ustring mimesubtype = Inkscape::IO::get_file_extension(newName);
+        Glib::ustring mimesubtype = Linea::IO::get_file_extension(newName);
 
         outs.printf("    <manifest:file-entry manifest:media-type=\"");
         outs.printf("image/");
@@ -1393,7 +1393,7 @@ bool OdfOutput::processGradient(SPItem* item, const Glib::ustring& id, Geom::Aff
  * SECOND PASS.
  * This is the main SPObject tree output to ODF.
  */
-bool OdfOutput::writeTree(Writer& couts, Writer& souts, SPDocument* doc, Inkscape::XML::Node* node) {
+bool OdfOutput::writeTree(Writer& couts, Writer& souts, SPDocument* doc, Linea::XML::Node* node) {
     // # Get the SPItem, if applicable
     SPObject* reprobj = doc->getObjectByRepr(node);
     if (!reprobj) {
@@ -1428,7 +1428,7 @@ bool OdfOutput::writeTree(Writer& couts, Writer& souts, SPDocument* doc, Inkscap
 
     if (nodeName == "svg" || nodeName == "svg:svg") {
         // # Iterate through the children
-        for (Inkscape::XML::Node* child = node->firstChild(); child; child = child->next()) {
+        for (Linea::XML::Node* child = node->firstChild(); child; child = child->next()) {
             if (!writeTree(couts, souts, doc, child)) {
                 return false;
             }
@@ -1441,7 +1441,7 @@ bool OdfOutput::writeTree(Writer& couts, Writer& souts, SPDocument* doc, Inkscap
             couts.printf("<draw:g>\n");
         }
         // # Iterate through the children
-        for (Inkscape::XML::Node* child = node->firstChild(); child; child = child->next()) {
+        for (Linea::XML::Node* child = node->firstChild(); child; child = child->next()) {
             if (!writeTree(couts, souts, doc, child)) {
                 return false;
             }
@@ -1819,10 +1819,10 @@ void OdfOutput::reset() {
 /**
  * Descends into the SVG tree, mapping things to ODF when appropriate
  */
-void OdfOutput::save(Inkscape::Extension::Output* /*mod*/, SPDocument* doc, const gchar* filename) {
+void OdfOutput::save(Linea::Extension::Output* /*mod*/, SPDocument* doc, const gchar* filename) {
     reset();
 
-    docBaseUri = Inkscape::URI::from_dirname(doc->getDocumentBase()).str();
+    docBaseUri = Linea::URI::from_dirname(doc->getDocumentBase()).str();
 
     ZipFile zf;
     preprocess(zf, doc, doc->getReprRoot());
@@ -1854,7 +1854,7 @@ void OdfOutput::save(Inkscape::Extension::Output* /*mod*/, SPDocument* doc, cons
  */
 void OdfOutput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("OpenDocument Drawing Output") "</name>\n"
             "<id>org.inkscape.output.odf</id>\n"
@@ -1872,16 +1872,16 @@ void OdfOutput::init() {
 /**
  * Make sure that we are in the database
  */
-bool OdfOutput::check(Inkscape::Extension::Extension* /*module*/) {
+bool OdfOutput::check(Linea::Extension::Extension* /*module*/) {
     /* We don't need a Key
-    if (NULL == Inkscape::Extension::db.get(SP_MODULE_KEY_OUTPUT_POV))
+    if (NULL == Linea::Extension::db.get(SP_MODULE_KEY_OUTPUT_POV))
         return false;
     */
 
     return true;
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 // ########################################################################
 // # E N D    O F    F I L E

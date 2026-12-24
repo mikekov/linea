@@ -30,7 +30,7 @@ SPStop::SPStop()
 
 SPStop::~SPStop() = default;
 
-void SPStop::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPStop::build(SPDocument* doc, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::STYLE);
     this->readAttr(SPAttr::OFFSET);
     this->readAttr(SPAttr::STOP_PATH); // For mesh
@@ -78,7 +78,7 @@ void SPStop::modified(guint flags) {
  * Virtual set: set attribute to value.
  */
 
-Inkscape::XML::Node* SPStop::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPStop::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:stop");
     }
@@ -128,9 +128,9 @@ SPStop* SPStop::getPrevStop() {
     return result;
 }
 
-Inkscape::Colors::Color SPStop::getColor() const {
+Linea::Colors::Color SPStop::getColor() const {
     // Copy color from the right place
-    Inkscape::Colors::Color color =
+    Linea::Colors::Color color =
         style->stop_color.currentcolor ? style->color.getColor() : style->stop_color.getColor();
     // Bundle stop opacity into the color
     color.addOpacity(style->stop_opacity.asDouble());
@@ -140,7 +140,7 @@ Inkscape::Colors::Color SPStop::getColor() const {
 /**
  * Sets the stop color and stop opacity in the style attribute.
  */
-void SPStop::setColor(const Inkscape::Colors::Color& color) {
+void SPStop::setColor(const Linea::Colors::Color& color) {
     setColorRepr(getRepr(), color);
 }
 
@@ -148,7 +148,7 @@ void SPStop::setColor(const Inkscape::Colors::Color& color) {
  * Sets the stop color to a swatch's var() reference, keeping the stop opacity.
  */
 void SPStop::setSwatch(const Linea::Swatch& swatch) {
-    Inkscape::CSSOStringStream os;
+    Linea::CSSOStringStream os;
     os << "stop-color:" << swatch.cssVar() << ";stop-opacity:" << style->stop_opacity.asDouble() << ";";
     getRepr()->setAttribute("style", os.str());
 }
@@ -156,8 +156,8 @@ void SPStop::setSwatch(const Linea::Swatch& swatch) {
 /**
  * Set the color and opacity directly into the given xml repr.
  */
-void SPStop::setColorRepr(Inkscape::XML::Node* node, const Inkscape::Colors::Color& color) {
-    Inkscape::CSSOStringStream os;
+void SPStop::setColorRepr(Linea::XML::Node* node, const Linea::Colors::Color& color) {
+    Linea::CSSOStringStream os;
     os << "stop-color:" << sp_color_to_css(color) << ";stop-opacity:" << color.getOpacity() << ";";
     node->setAttribute("style", os.str());
 }

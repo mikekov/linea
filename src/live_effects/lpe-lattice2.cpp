@@ -28,7 +28,7 @@
 
 using namespace Geom;
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPELattice2::LPELattice2(LivePathEffectObject* lpeobject)
@@ -616,4 +616,4 @@ void LPELattice2::addCanvasIndicators(const SPLPEItem*, std::vector<Geom::PathVe
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

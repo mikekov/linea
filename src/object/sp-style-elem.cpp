@@ -23,33 +23,33 @@
 #include "xml/node.h"     // for Node, NodeType
 #include "xml/repr.h"     // for sp_repr_text_content
 
-void SPStyleElemTextNodeObserver::notifyContentChanged(Inkscape::XML::Node&, Inkscape::Util::ptr_shared,
-                                                       Inkscape::Util::ptr_shared) {
+void SPStyleElemTextNodeObserver::notifyContentChanged(Linea::XML::Node&, Linea::Util::ptr_shared,
+                                                       Linea::Util::ptr_shared) {
     auto styleelem = static_cast<SPStyleElem*>(this);
     styleelem->read_content();
     styleelem->document->getRoot()->emitModified(SP_OBJECT_MODIFIED_CASCADE);
 }
 
-void SPStyleElemNodeObserver::notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node& child, Inkscape::XML::Node*) {
+void SPStyleElemNodeObserver::notifyChildAdded(Linea::XML::Node&, Linea::XML::Node& child, Linea::XML::Node*) {
     auto styleelem = static_cast<SPStyleElem*>(this);
 
-    if (child.type() == Inkscape::XML::NodeType::TEXT_NODE) {
+    if (child.type() == Linea::XML::NodeType::TEXT_NODE) {
         child.addObserver(styleelem->textNodeObserver());
     }
 
     styleelem->read_content();
 }
 
-void SPStyleElemNodeObserver::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child,
-                                                 Inkscape::XML::Node*) {
+void SPStyleElemNodeObserver::notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child,
+                                                 Linea::XML::Node*) {
     auto styleelem = static_cast<SPStyleElem*>(this);
 
     child.removeObserver(styleelem->textNodeObserver());
     styleelem->read_content();
 }
 
-void SPStyleElemNodeObserver::notifyChildOrderChanged(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*,
-                                                      Inkscape::XML::Node*) {
+void SPStyleElemNodeObserver::notifyChildOrderChanged(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*,
+                                                      Linea::XML::Node*) {
     auto stylelem = static_cast<SPStyleElem*>(this);
     stylelem->read_content();
 }
@@ -90,7 +90,7 @@ void SPStyleElem::set(SPAttr key, const char* value) {
     }
 }
 
-Inkscape::XML::Node* SPStyleElem::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPStyleElem::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:style");
     }
@@ -166,7 +166,7 @@ static void import_style_cb(CRDocHandler* a_handler, GList* a_media_list, CRStri
     }
 
     // Get file
-    auto import_file = Inkscape::IO::Resource::get_filename(document->getDocumentFilename(), a_uri->stryng->str);
+    auto import_file = Linea::IO::Resource::get_filename(document->getDocumentFilename(), a_uri->stryng->str);
 
     // Parse file
     CRStyleSheet* stylesheet = cr_stylesheet_new(nullptr);
@@ -273,7 +273,7 @@ static void end_font_face_cb(CRDocHandler* a_handler) {
                 if (value.rfind("ttf") == (value.length() - 3) || value.rfind("otf") == (value.length() - 3)) {
                     // Get file
                     Glib::ustring ttf_file =
-                        Inkscape::IO::Resource::get_filename(document->getDocumentFilename(), value);
+                        Linea::IO::Resource::get_filename(document->getDocumentFilename(), value);
 
                     if (!ttf_file.empty()) {
                         FontFactory::get().AddFontFile(ttf_file.c_str());
@@ -433,7 +433,7 @@ void SPStyleElem::read_content() {
                                               SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPStyleElem::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPStyleElem::build(SPDocument* document, Linea::XML::Node* repr) {
     read_content();
 
     readAttr(SPAttr::TYPE);
@@ -443,7 +443,7 @@ void SPStyleElem::build(SPDocument* document, Inkscape::XML::Node* repr) {
 
     repr->addObserver(nodeObserver());
     for (auto child = repr->firstChild(); child; child = child->next()) {
-        if (child->type() == Inkscape::XML::NodeType::TEXT_NODE) {
+        if (child->type() == Linea::XML::NodeType::TEXT_NODE) {
             child->addObserver(textNodeObserver());
         }
     }

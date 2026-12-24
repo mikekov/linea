@@ -11,12 +11,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_LOADER_H_
-#define INKSCAPE_EXTENSION_LOADER_H_
+#ifndef LINEA_EXTENSION_LOADER_H_
+#define LINEA_EXTENSION_LOADER_H_
 
 #include "extension.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Document;
@@ -48,13 +48,13 @@ public:
      * @param doc The xml representation of the INX extension configuration.
      * @return The implementation of the extension loaded from the plugin.
      */
-    Implementation::Implementation* load_implementation(Inkscape::XML::Document* doc);
+    Implementation::Implementation* load_implementation(Linea::XML::Document* doc);
 
 private:
     std::string _baseDirectory; /**< The base directory to load a plugin from */
 };
 
 } // namespace Extension
-} // namespace Inkscape */
+} // namespace Linea */
 
 #endif // _LOADER_H_

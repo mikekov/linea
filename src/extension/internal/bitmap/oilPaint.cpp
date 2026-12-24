@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void OilPaint::applyEffect(Magick::Image* image) {
     image->oilPaint(_radius);
 }
 
-void OilPaint::refreshParameters(Inkscape::Extension::Effect* module) {
+void OilPaint::refreshParameters(Linea::Extension::Effect* module) {
     _radius = module->get_param_int("radius");
 }
 
@@ -31,7 +31,7 @@ void OilPaint::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void OilPaint::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Oil Paint") "</name>\n"
             "<id>org.inkscape.effect.bitmap.oilPaint</id>\n"
@@ -50,4 +50,4 @@ void OilPaint::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

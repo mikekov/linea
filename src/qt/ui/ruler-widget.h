@@ -34,8 +34,8 @@ public:
     explicit RulerWidget(Qt::Orientation orientation, QWidget* parent = nullptr);
     ~RulerWidget() override;
 
-    void setUnit(const Inkscape::Util::Unit* unit);
-    const Inkscape::Util::Unit* unit() const { return _unit; }
+    void setUnit(const Linea::Util::Unit* unit);
+    const Linea::Util::Unit* unit() const { return _unit; }
 
     void setRange(double lower, double upper);
     void setPage(double lower, double upper);
@@ -85,7 +85,7 @@ private:
     QMenu* _menu = nullptr;
     QActionGroup* _unit_action_group = nullptr;
     const Qt::Orientation _orientation;
-    const Inkscape::Util::Unit* _unit = nullptr;
+    const Linea::Util::Unit* _unit = nullptr;
     double _lower = 0;
     double _upper = 1000;
     double _position = 0;

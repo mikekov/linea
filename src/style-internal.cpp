@@ -54,11 +54,11 @@
 void sp_style_fill_paint_server_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style);
 void sp_style_stroke_paint_server_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style);
 void sp_style_filter_ref_changed(SPObject* old_ref, SPObject* ref, SPStyle* style, size_t slot);
-void sp_style_set_ipaint_to_uri(SPStyle* style, SPIPaint* paint, const Inkscape::URI* uri, SPDocument* document);
+void sp_style_set_ipaint_to_uri(SPStyle* style, SPIPaint* paint, const Linea::URI* uri, SPDocument* document);
 void sp_style_set_ipaint_to_uri_string(SPStyle* style, SPIPaint* paint, const gchar* uri);
 
-using Inkscape::CSSOStringStream;
-namespace Colors = Inkscape::Colors;
+using Linea::CSSOStringStream;
+namespace Colors = Linea::Colors;
 
 // SPIBase --------------------------------------------------------------
 
@@ -206,7 +206,7 @@ void SPIFloat::read(const gchar* str) {
 
 const Glib::ustring SPIFloat::getValue() const {
     if (this->inherit) return Glib::ustring("inherit");
-    return Inkscape::ustring::format_classic(this->value);
+    return Linea::ustring::format_classic(this->value);
 }
 
 void SPIFloat::cascade(const SPIBase* const parent) {
@@ -261,7 +261,7 @@ void SPIScale24::read(const gchar* str) {
 const Glib::ustring SPIScale24::getValue() const {
     if (this->inherit) return Glib::ustring("inherit");
 
-    return Inkscape::ustring::format_classic(asDouble());
+    return Linea::ustring::format_classic(asDouble());
 }
 
 void SPIScale24::cascade(const SPIBase* const parent) {
@@ -338,19 +338,19 @@ void SPILength::read(const gchar* str) {
             } else if (!strcmp(e, "pt")) {
                 /* Userspace / DEVICESCALE */
                 unit = SP_CSS_UNIT_PT;
-                computed = Inkscape::Util::Quantity::convert(value, "pt", "px");
+                computed = Linea::Util::Quantity::convert(value, "pt", "px");
             } else if (!strcmp(e, "pc")) {
                 unit = SP_CSS_UNIT_PC;
-                computed = Inkscape::Util::Quantity::convert(value, "pc", "px");
+                computed = Linea::Util::Quantity::convert(value, "pc", "px");
             } else if (!strcmp(e, "mm")) {
                 unit = SP_CSS_UNIT_MM;
-                computed = Inkscape::Util::Quantity::convert(value, "mm", "px");
+                computed = Linea::Util::Quantity::convert(value, "mm", "px");
             } else if (!strcmp(e, "cm")) {
                 unit = SP_CSS_UNIT_CM;
-                computed = Inkscape::Util::Quantity::convert(value, "cm", "px");
+                computed = Linea::Util::Quantity::convert(value, "cm", "px");
             } else if (!strcmp(e, "in")) {
                 unit = SP_CSS_UNIT_IN;
-                computed = Inkscape::Util::Quantity::convert(value, "in", "px");
+                computed = Linea::Util::Quantity::convert(value, "in", "px");
             } else if (!strcmp(e, "em")) {
                 /* EM square */
                 unit = SP_CSS_UNIT_EM;
@@ -405,7 +405,7 @@ const Glib::ustring SPILength::getValue() const {
         case SP_CSS_UNIT_CM:
         case SP_CSS_UNIT_IN:
             unit_out = sp_style_get_css_unit_string(this->unit);
-            value = Inkscape::Util::Quantity::convert(this->computed, "px", unit_out);
+            value = Linea::Util::Quantity::convert(this->computed, "px", unit_out);
             break;
         case SP_CSS_UNIT_EM:
         case SP_CSS_UNIT_EX:
@@ -420,7 +420,7 @@ const Glib::ustring SPILength::getValue() const {
             /* Invalid */
             break;
     }
-    return Inkscape::ustring::format_classic(value) + unit_out;
+    return Linea::ustring::format_classic(value) + unit_out;
 }
 
 void SPILength::cascade(const SPIBase* const parent) {
@@ -624,7 +624,7 @@ const Glib::ustring SPIFontVariationSettings::getValue() const {
     if (this->normal) return Glib::ustring("normal");
     auto ret = Glib::ustring("");
     for (auto it : axes) {
-        ret += "'" + it.first + "' " + Inkscape::ustring::format_classic(it.second) + ", ";
+        ret += "'" + it.first + "' " + Linea::ustring::format_classic(it.second) + ", ";
     }
     if (!ret.empty()) ret.erase(ret.size() - 2);
     return ret;
@@ -670,7 +670,7 @@ bool SPIFontVariationSettings::equals(const SPIBase& rhs) const {
 
 // Generate a string useful for passing to Pango, etc.
 const Glib::ustring SPIFontVariationSettings::toString() const {
-    Inkscape::CSSOStringStream os;
+    Linea::CSSOStringStream os;
     for (const auto& axe : axes) {
         os << axe.first << "=" << axe.second << ",";
     }
@@ -1381,7 +1381,7 @@ SPIShapes::SPIShapes()
  * \param the ObjectSet to search
  * \return true if found, else false
  */
-bool SPIShapes::containsAnyShape(Inkscape::ObjectSet* set) {
+bool SPIShapes::containsAnyShape(Linea::ObjectSet* set) {
     for (auto ref : hrefs) {
         if (set->includes(ref->getObject())) {
             return true;
@@ -2164,8 +2164,8 @@ bool SPIFilter::attachUri(const char* uri) {
     modified_connections.emplace_back();
 
     try {
-        _hrefs.back()->attach(Inkscape::URI(uri));
-    } catch (Inkscape::BadURIException& e) {
+        _hrefs.back()->attach(Linea::URI(uri));
+    } catch (Linea::BadURIException& e) {
         std::cerr << "SPIFilter::attach_uri() " << e.what() << std::endl;
         changed_connections.pop_back();
         modified_connections.pop_back();
@@ -2266,8 +2266,8 @@ void SPIMarker::read(const gchar* str) {
 
         href = std::make_shared<SPMarkerReference>(target);
         try {
-            href->attach(Inkscape::URI(uri.c_str()));
-        } catch (Inkscape::BadURIException& e) {
+            href->attach(Linea::URI(uri.c_str()));
+        } catch (Linea::BadURIException& e) {
             std::cerr << "SPIMarker::read: " << e.what() << std::endl;
             href.reset();
         }
@@ -2424,7 +2424,7 @@ void SPIFontSize::read(const gchar* str) {
 
 const Glib::ustring SPIFontSize::getValue() const {
     if (this->inherit) return Glib::ustring("inherit");
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int unit = prefs->getInt("/options/font/unitType", SP_CSS_UNIT_PT);
     auto ret = Glib::ustring("");
     switch (this->type) {
@@ -2440,11 +2440,11 @@ const Glib::ustring SPIFontSize::getValue() const {
             if (prefs->getBool("/options/font/textOutputPx", true)) {
                 unit = SP_CSS_UNIT_PX;
             }
-            ret += Inkscape::ustring::format_classic(sp_style_css_size_px_to_units(this->computed, unit));
+            ret += Linea::ustring::format_classic(sp_style_css_size_px_to_units(this->computed, unit));
             ret += sp_style_get_css_unit_string(unit);
             break;
         case SP_FONT_SIZE_PERCENTAGE:
-            return Inkscape::ustring::format_classic(this->value * 100.0) + "%";
+            return Linea::ustring::format_classic(this->value * 100.0) + "%";
         default:
             g_error("Invalid FontSize value, not writing it.");
     }
@@ -2796,15 +2796,15 @@ const Glib::ustring SPIBaselineShift::getValue() const {
             break;
         case SP_BASELINE_SHIFT_LENGTH:
             if (this->unit == SP_CSS_UNIT_EM || this->unit == SP_CSS_UNIT_EX) {
-                ret += Inkscape::ustring::format_classic(this->value);
+                ret += Linea::ustring::format_classic(this->value);
                 ret += (this->unit == SP_CSS_UNIT_EM ? "em" : "ex");
             } else {
                 // must specify px, see inkscape bug 1221626, mozilla bug 234789
-                ret += Inkscape::ustring::format_classic(this->computed) + "px";
+                ret += Linea::ustring::format_classic(this->computed) + "px";
             }
             break;
         case SP_BASELINE_SHIFT_PERCENTAGE:
-            return Inkscape::ustring::format_classic(this->value * 100.0) + "%";
+            return Linea::ustring::format_classic(this->value * 100.0) + "%";
     }
     return ret;
 }

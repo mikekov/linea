@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_KNOT_H
-#define INKSCAPE_LPE_KNOT_H
+#ifndef LINEA_LPE_KNOT_H
+#define LINEA_LPE_KNOT_H
 
 #include "live_effects/effect.h"
 #include "live_effects/lpegroupbbox.h"
@@ -26,7 +26,7 @@
 
 class SPLPEItem;
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class KnotHolderEntityCrossingSwitcher;
@@ -102,6 +102,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

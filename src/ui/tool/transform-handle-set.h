@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_TRANSFORM_HANDLE_SET_H
-#define INKSCAPE_UI_TOOL_TRANSFORM_HANDLE_SET_H
+#ifndef LINEA_UI_TOOL_TRANSFORM_HANDLE_SET_H
+#define LINEA_UI_TOOL_TRANSFORM_HANDLE_SET_H
 
 #include <vector>
 #include <sigc++/sigc++.h>
@@ -26,7 +26,7 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemGroup;
 class CanvasItemRect;
@@ -43,9 +43,9 @@ class TransformHandleSet : public Manipulator {
 public:
     enum Mode { MODE_SCALE, MODE_ROTATE_SKEW };
 
-    TransformHandleSet(SPDesktop* d, Inkscape::CanvasItemGroup* th_group);
+    TransformHandleSet(SPDesktop* d, Linea::CanvasItemGroup* th_group);
     ~TransformHandleSet() override;
-    bool event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
+    bool event(Linea::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
 
     bool visible() const { return _visible; }
     Mode mode() const { return _mode; }
@@ -89,8 +89,8 @@ private:
     };
 
     ControlPoint* _active;
-    Inkscape::CanvasItemGroup* _transform_handle_group;
-    Inkscape::CanvasItemRect* _trans_outline;
+    Linea::CanvasItemGroup* _transform_handle_group;
+    Linea::CanvasItemRect* _trans_outline;
     Mode _mode;
     bool _in_transform;
     bool _visible;
@@ -101,7 +101,7 @@ private:
 /** Base class for node transform handles to simplify implementation. */
 class TransformHandle : public ControlPoint {
 public:
-    TransformHandle(TransformHandleSet& th, SPAnchorType anchor, Inkscape::CanvasItemCtrlType type);
+    TransformHandle(TransformHandleSet& th, SPAnchorType anchor, Linea::CanvasItemCtrlType type);
     void getNextClosestPoint(bool reverse);
 
 protected:
@@ -113,10 +113,10 @@ protected:
     Geom::Affine _last_transform;
     Geom::Point _origin;
     TransformHandleSet& _th;
-    std::vector<Inkscape::SnapCandidatePoint> _snap_points;
-    std::vector<Inkscape::SnapCandidatePoint> _unselected_points;
-    std::vector<Inkscape::SnapCandidatePoint> _all_snap_sources_sorted;
-    std::vector<Inkscape::SnapCandidatePoint>::iterator _all_snap_sources_iter;
+    std::vector<Linea::SnapCandidatePoint> _snap_points;
+    std::vector<Linea::SnapCandidatePoint> _unselected_points;
+    std::vector<Linea::SnapCandidatePoint> _all_snap_sources_sorted;
+    std::vector<Linea::SnapCandidatePoint>::iterator _all_snap_sources_iter;
 
 private:
     bool grabbed(const MotionEvent& event) override;
@@ -125,6 +125,6 @@ private:
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOL_TRANSFORM_HANDLE_SET_H
+#endif // LINEA_UI_TOOL_TRANSFORM_HANDLE_SET_H

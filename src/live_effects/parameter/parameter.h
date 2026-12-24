@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_H
 
 #include <QString>
 #include <tuple>
@@ -47,7 +47,7 @@ class NumberEdit;
 } // namespace UI
 } // namespace Linea
 
-namespace Inkscape {
+namespace Linea {
 
 class Selection;
 
@@ -69,7 +69,7 @@ class Effect;
 
 class Parameter {
 public:
-    Parameter(Glib::ustring label, Glib::ustring tip, Glib::ustring key, Inkscape::UI::Widget::Registry* wr,
+    Parameter(Glib::ustring label, Glib::ustring tip, Glib::ustring key, Linea::UI::Widget::Registry* wr,
               Effect* effect);
     virtual ~Parameter();
 
@@ -104,18 +104,18 @@ public:
     virtual void addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<Geom::PathVector>& /*hp_vec*/) {};
 
     virtual void param_editOncanvas(SPItem* /*item*/, SPDesktop* /*dt*/) {};
-    virtual void param_setup_nodepath(Inkscape::NodePath::Path* /*np*/) {};
+    virtual void param_setup_nodepath(Linea::NodePath::Path* /*np*/) {};
 
     virtual void param_transform_multiply(const Geom::Affine& /*postmul*/, bool set) {};
     virtual std::vector<SPObject*> param_get_satellites();
     void param_higlight(bool highlight);
     sigc::scoped_connection selection_changed_connection;
-    void change_selection(Inkscape::Selection* selection);
+    void change_selection(Linea::Selection* selection);
     void update_satellites();
     Glib::ustring param_key;
     Glib::ustring param_tooltip;
     Glib::ustring param_prefix; ///< Short prefix (e.g. "X", "Y") shown when paired in a group
-    Inkscape::UI::Widget::Registry* param_wr;
+    Linea::UI::Widget::Registry* param_wr;
     Glib::ustring param_label;
     EffectType effectType() const;
     // force all LPE params has overrided method
@@ -140,7 +140,7 @@ protected:
     int _default_width = 0;
     sigc::signal<void()> _signal_changed;
     bool _updating = false;
-    Inkscape::Display::TemporaryItem* ownerlocator = nullptr;
+    Linea::Display::TemporaryItem* ownerlocator = nullptr;
     Effect* param_effect;
     void param_write_to_repr(const char* svgd);
 };
@@ -148,7 +148,7 @@ protected:
 class ScalarParam : public Parameter {
 public:
     ScalarParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                Inkscape::UI::Widget::Registry* wr, Effect* effect, double default_value = 1.0,
+                Linea::UI::Widget::Registry* wr, Effect* effect, double default_value = 1.0,
                 const Glib::ustring& unit = {});
 
     ScalarParam(const ScalarParam&) = delete;
@@ -195,6 +195,6 @@ protected:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_H

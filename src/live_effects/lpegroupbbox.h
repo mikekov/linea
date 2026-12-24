@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPEGROUPBBOX_H
-#define INKSCAPE_LPEGROUPBBOX_H
+#ifndef LINEA_LPEGROUPBBOX_H
+#define LINEA_LPEGROUPBBOX_H
 
 /*
- * Inkscape::LivePathEffect_group_bbox
+ * Linea::LivePathEffect_group_bbox
  *
  * Copyright (C) Steren Giannini 2008 <steren.giannini@gmail.com>
  *
@@ -15,7 +15,7 @@ class SPLPEItem;
 #include <2geom/affine.h>   // for identity, Affine (ptr only)
 #include <2geom/interval.h> // for Interval
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class GroupBBoxEffect {
@@ -31,6 +31,6 @@ protected:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

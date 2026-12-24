@@ -24,7 +24,7 @@
 
 class SPStyle;
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterSlot;
@@ -133,6 +133,6 @@ protected:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_PRIMITIVE_H

@@ -17,8 +17,8 @@
 #include "colors/spaces/components.h"
 #include "colors/spaces/enum.h"
 
-using namespace Inkscape;
-using namespace Inkscape::Colors;
+using namespace Linea;
+using namespace Linea::Colors;
 
 namespace {
 

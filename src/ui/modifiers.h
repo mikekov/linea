@@ -12,7 +12,7 @@
 
 #include "ui/modifier-masks.h"
 
-namespace Inkscape {
+namespace Linea {
 class MessageContext;
 
 struct KeyEvent;
@@ -310,6 +310,6 @@ public:
 };
 
 } // namespace Modifiers
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_SP_MODIFIERS_H

@@ -19,7 +19,7 @@
 #include "page-manager.h"
 #include "util/units.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 #undef N_
 #define N_(str) str
@@ -114,4 +114,4 @@ void Gif::save(Output* extension, SPDocument* doc, const char* filename) {
     GifEnd(&writer);
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

@@ -14,8 +14,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_SELECTION_H
-#define SEEN_INKSCAPE_SELECTION_H
+#ifndef SEEN_LINEA_SELECTION_H
+#define SEEN_LINEA_SELECTION_H
 
 #include <QObject>
 #include <QTimer>
@@ -30,7 +30,7 @@
 
 #include "object/object-set.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -153,7 +153,7 @@ public:
      *
      * @return Selection's snap points
      */
-    std::vector<Inkscape::SnapCandidatePoint> getSnapPoints(const SnapPreferences* snapprefs) const;
+    std::vector<Linea::SnapCandidatePoint> getSnapPoints(const SnapPreferences* snapprefs) const;
 
     // Fixme: Hack should not exist, but used by live_effects.
     void emitModified() { _emitModified(_flags); };
@@ -303,6 +303,6 @@ private:
     Geom::Point _previous_rotate_anchor;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_SELECTION_H
+#endif // SEEN_LINEA_SELECTION_H

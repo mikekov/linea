@@ -15,7 +15,7 @@
 
 using Glib::Regex;
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 const std::vector<UnicodeRange>& get_unicode_ranges() {
     static std::vector<UnicodeRange> ranges{
@@ -200,4 +200,4 @@ std::string get_unicode_name(std::uint32_t unicode) {
     return {};
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

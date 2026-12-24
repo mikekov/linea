@@ -15,7 +15,7 @@
 #include "live_effects/lpeobject.h"
 #include "svg/svg.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 template <>
 double ArrayParam<double>::readsvg(const char* const str) {
@@ -64,11 +64,11 @@ std::shared_ptr<SatelliteReference> ArrayParam<std::shared_ptr<SatelliteReferenc
         try {
             bool active = strarray[1] != nullptr;
             satellitereference = std::make_shared<SatelliteReference>(param_effect->getLPEObj(), active);
-            satellitereference->attach(Inkscape::URI(g_strstrip(strarray[0])));
+            satellitereference->attach(Linea::URI(g_strstrip(strarray[0])));
             if (active) {
                 satellitereference->setActive(strncmp(strarray[1], "1", 1) == 0);
             }
-        } catch (Inkscape::BadURIException& e) {
+        } catch (Linea::BadURIException& e) {
             g_warning("%s (%s)", e.what(), strarray[0]);
             satellitereference->detach();
         }
@@ -112,4 +112,4 @@ std::vector<NodeSatellite> ArrayParam<std::vector<NodeSatellite>>::readsvg(const
     return subpath_nodesatellites;
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

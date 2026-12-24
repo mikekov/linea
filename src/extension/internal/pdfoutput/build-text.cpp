@@ -19,7 +19,7 @@
 #include "style.h"
 #include "util-string/string-convert.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 static std::string unicodeToUtf8(const std::vector<gunichar>& chars) {
     std::string text;
@@ -207,7 +207,7 @@ void TextContext::render_text(const Text::Layout& layout, const Text::Layout::Sp
  * Use the text object as a clipping mask in the PDF
  */
 void DrawContext::clip_text_layout(const Text::Layout& layout) {
-    using Inkscape::Text::Layout;
+    using Linea::Text::Layout;
 
     if (!layout.outputExists()) {
         return;
@@ -242,7 +242,7 @@ void DrawContext::clip_text_layout(const Text::Layout& layout) {
  * @arg layout - The Inkscape Text::Layout (libnrtype) to add to the PDF.
  */
 void DrawContext::paint_text_layout(const Text::Layout& layout, const SPStyle* context_style) {
-    using Inkscape::Text::Layout;
+    using Linea::Text::Layout;
 
     if (!layout.outputExists()) {
         return;
@@ -301,4 +301,4 @@ void DrawContext::paint_text_layout(const Text::Layout& layout, const SPStyle* c
     }
 }
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder

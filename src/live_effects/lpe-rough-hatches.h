@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_ROUGH_HATCHES_H
-#define INKSCAPE_LPE_ROUGH_HATCHES_H
+#ifndef LINEA_LPE_ROUGH_HATCHES_H
+#define LINEA_LPE_ROUGH_HATCHES_H
 
 /** \file
  * Fills an area with rough hatches.
@@ -21,7 +21,7 @@
 #include "live_effects/parameter/random.h"
 #include "live_effects/parameter/vector.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPERoughHatches : public Effect {
@@ -73,6 +73,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

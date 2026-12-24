@@ -33,13 +33,13 @@
 #include "xml/simple-document.h"
 #include "xml/text-node.h"
 
-using Inkscape::IO::Writer;
-using Inkscape::XML::AttributeRecord;
-using Inkscape::XML::AttributeVector;
-using Inkscape::XML::Document;
-using Inkscape::XML::Node;
-using Inkscape::XML::rebase_href_attrs;
-using Inkscape::XML::SimpleDocument;
+using Linea::IO::Writer;
+using Linea::XML::AttributeRecord;
+using Linea::XML::AttributeVector;
+using Linea::XML::Document;
+using Linea::XML::Node;
+using Linea::XML::rebase_href_attrs;
+using Linea::XML::SimpleDocument;
 
 Document* sp_repr_do_read(xmlDocPtr doc, const gchar* default_ns);
 static Node* sp_repr_svg_read_node(Document* xml_doc, xmlNodePtr node, const gchar* default_ns,
@@ -93,8 +93,8 @@ private:
     FILE* fp;
     unsigned char firstFew[4];
     int firstFewLen;
-    Inkscape::IO::FileInputStream* instr;
-    Inkscape::IO::GzipInputStream* gzin;
+    Linea::IO::FileInputStream* instr;
+    Linea::IO::GzipInputStream* gzin;
 };
 
 int XmlSource::setFile(const char* filename) {
@@ -102,7 +102,7 @@ int XmlSource::setFile(const char* filename) {
 
     this->filename = filename;
 
-    fp = Inkscape::IO::fopen_utf8name(filename, "r");
+    fp = Linea::IO::fopen_utf8name(filename, "r");
     if (fp) {
         // First peek in the file to see what it is
         memset(firstFew, 0, sizeof(firstFew));
@@ -114,9 +114,9 @@ int XmlSource::setFile(const char* filename) {
                 // g_message(" the file being read is gzip'd. extract it");
                 fclose(fp);
                 fp = nullptr;
-                fp = Inkscape::IO::fopen_utf8name(filename, "r");
-                instr = new Inkscape::IO::FileInputStream(fp);
-                gzin = new Inkscape::IO::GzipInputStream(*instr);
+                fp = Linea::IO::fopen_utf8name(filename, "r");
+                instr = new Linea::IO::FileInputStream(fp);
+                gzin = new Linea::IO::GzipInputStream(*instr);
 
                 memset(firstFew, 0, sizeof(firstFew));
                 some = 0;
@@ -158,7 +158,7 @@ int XmlSource::setFile(const char* filename) {
 xmlDocPtr XmlSource::readXml() {
     int parse_options = XML_PARSE_HUGE | XML_PARSE_RECOVER;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool allowNetAccess = prefs->getBool("/options/externalresources/xml/allow_net_access", false);
     if (!allowNetAccess) parse_options |= XML_PARSE_NONET;
 
@@ -257,7 +257,7 @@ Document* sp_repr_read_file(const gchar* filename, const gchar* default_ns, bool
     xmlSubstituteEntitiesDefault(1);
 
     g_return_val_if_fail(filename != nullptr, NULL);
-    if (!Inkscape::IO::file_test(filename, G_FILE_TEST_EXISTS)) {
+    if (!Linea::IO::file_test(filename, G_FILE_TEST_EXISTS)) {
         g_warning("Can't open file: %s (doesn't exist)", filename);
         return nullptr;
     }
@@ -273,7 +273,7 @@ Document* sp_repr_read_file(const gchar* filename, const gchar* default_ns, bool
     gchar* localFilename = g_filename_from_utf8(filename, -1, &bytesRead, &bytesWritten, &error);
     g_return_val_if_fail(localFilename != nullptr, NULL);
 
-    Inkscape::IO::dump_fopen_call(filename, "N");
+    Linea::IO::dump_fopen_call(filename, "N");
 
     XmlSource src;
 
@@ -311,7 +311,7 @@ Document* sp_repr_read_mem(const gchar* buffer, gint length, const gchar* defaul
                          // proper solution would be to check the preference
                          // "/options/externalresources/xml/allow_net_access" as done in XmlSource::readXml which gets
                          // called by the analogous sp_repr_read_file() but sp_repr_read_mem() seems to be called in
-                         // locations where Inkscape::Preferences::get() fails badly
+                         // locations where Linea::Preferences::get() fails badly
     doc = xmlReadMemory(const_cast<gchar*>(buffer), length, nullptr, nullptr, parser_options);
 
     rdoc = sp_repr_do_read(doc, default_ns);
@@ -328,17 +328,17 @@ Document* sp_repr_read_buf(const Glib::ustring& buf, const gchar* default_ns) {
     return sp_repr_read_mem(buf.c_str(), buf.size(), default_ns);
 }
 
-namespace Inkscape {
+namespace Linea {
 
 struct compare_quark_ids {
     bool operator () (const Glib::QueryQuark& a, const Glib::QueryQuark& b) const { return a.id() < b.id(); }
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 namespace {
 
-typedef std::map<Glib::QueryQuark, Glib::QueryQuark, Inkscape::compare_quark_ids> PrefixMap;
+typedef std::map<Glib::QueryQuark, Glib::QueryQuark, Linea::compare_quark_ids> PrefixMap;
 
 Glib::QueryQuark qname_prefix(Glib::QueryQuark qname) {
     static PrefixMap prefix_map;
@@ -363,7 +363,7 @@ Glib::QueryQuark qname_prefix(Glib::QueryQuark qname) {
 namespace {
 
 void promote_to_namespace(Node* repr, const gchar* prefix) {
-    if (repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (repr->type() == Linea::XML::NodeType::ELEMENT_NODE) {
         GQuark code = repr->code();
         if (!qname_prefix(code).id()) {
             gchar* svg_name = g_strconcat(prefix, ":", g_quark_to_string(code), nullptr);
@@ -384,7 +384,7 @@ void promote_to_namespace(Node* repr, const gchar* prefix) {
  * which is a feature that should never be allowed to be used for security.
  */
 void repair_namespace(Node* repr, const gchar* prefix) {
-    if (repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (repr->type() == Linea::XML::NodeType::ELEMENT_NODE) {
         gchar* svg_name = nullptr;
         if (strncmp(repr->name(), "ns:", 3) == 0) {
             svg_name = g_strconcat(prefix, ":", repr->name() + 3, nullptr);
@@ -417,14 +417,14 @@ Document* sp_repr_do_read(xmlDocPtr doc, const gchar* default_ns) {
 
     std::map<std::string, std::string> prefix_map;
 
-    Document* rdoc = new Inkscape::XML::SimpleDocument();
+    Document* rdoc = new Linea::XML::SimpleDocument();
 
     Node* root = nullptr;
     for (node = doc->children; node != nullptr; node = node->next) {
         if (node->type == XML_ELEMENT_NODE) {
             Node* repr = sp_repr_svg_read_node(rdoc, node, default_ns, prefix_map);
             rdoc->appendChild(repr);
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
 
             if (!root) {
                 root = repr;
@@ -435,7 +435,7 @@ Document* sp_repr_do_read(xmlDocPtr doc, const gchar* default_ns) {
         } else if (node->type == XML_COMMENT_NODE || node->type == XML_PI_NODE) {
             Node* repr = sp_repr_svg_read_node(rdoc, node, default_ns, prefix_map);
             rdoc->appendChild(repr);
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
         }
     }
 
@@ -458,7 +458,7 @@ Document* sp_repr_do_read(xmlDocPtr doc, const gchar* default_ns) {
         // preferences.)  Note: internal Inkscape svg files will also be cleaned (filters.svg,
         // icons.svg). How can one tell if a file is internal?
         if (!strcmp(root->name(), "svg:svg")) {
-            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            Linea::Preferences* prefs = Linea::Preferences::get();
             bool clean = prefs->getBool("/options/svgoutput/check_on_reading");
             if (clean) {
                 sp_attribute_clean_tree(root);
@@ -552,16 +552,16 @@ static Node* sp_repr_svg_read_node(Document* xml_doc, xmlNodePtr node, const gch
         Node* crepr = sp_repr_svg_read_node(xml_doc, child, default_ns, prefix_map);
         if (crepr) {
             repr->appendChild(crepr);
-            Inkscape::GC::release(crepr);
+            Linea::GC::release(crepr);
         }
     }
 
     return repr;
 }
 
-static void sp_repr_save_writer(Document* doc, Inkscape::IO::Writer* out, const gchar* default_ns,
+static void sp_repr_save_writer(Document* doc, Linea::IO::Writer* out, const gchar* default_ns,
                                 const gchar* old_href_abs_base, const gchar* new_href_abs_base) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool inlineattrs = prefs->getBool("/options/svgoutput/inlineattrs");
     int indent = prefs->getInt("/options/svgoutput/indent", 2);
 
@@ -574,14 +574,14 @@ static void sp_repr_save_writer(Document* doc, Inkscape::IO::Writer* out, const 
     }
 
     for (Node* repr = sp_repr_document_first_child(doc); repr; repr = repr->next()) {
-        const Inkscape::XML::NodeType node_type = repr->type();
-        if (node_type == Inkscape::XML::NodeType::ELEMENT_NODE) {
+        const Linea::XML::NodeType node_type = repr->type();
+        if (node_type == Linea::XML::NodeType::ELEMENT_NODE) {
             sp_repr_write_stream_root_element(repr, *out, TRUE, default_ns, inlineattrs, indent, old_href_abs_base,
                                               new_href_abs_base);
         } else {
             sp_repr_write_stream(repr, *out, 0, TRUE, GQuark(0), inlineattrs, indent, old_href_abs_base,
                                  new_href_abs_base);
-            if (node_type == Inkscape::XML::NodeType::COMMENT_NODE) {
+            if (node_type == Linea::XML::NodeType::COMMENT_NODE) {
                 out->writeChar('\n');
             }
         }
@@ -589,8 +589,8 @@ static void sp_repr_save_writer(Document* doc, Inkscape::IO::Writer* out, const 
 }
 
 Glib::ustring sp_repr_save_buf(Document* doc) {
-    Inkscape::IO::StringOutputStream souts;
-    Inkscape::IO::OutputStreamWriter outs(souts);
+    Linea::IO::StringOutputStream souts;
+    Linea::IO::OutputStreamWriter outs(souts);
 
     sp_repr_save_writer(doc, &outs, SP_INKSCAPE_NS_URI, nullptr, nullptr);
 
@@ -602,10 +602,10 @@ Glib::ustring sp_repr_save_buf(Document* doc) {
 
 void sp_repr_save_stream(Document* doc, FILE* fp, const gchar* default_ns, bool compress,
                          const gchar* const old_href_abs_base, const gchar* const new_href_abs_base) {
-    Inkscape::IO::FileOutputStream bout(fp);
-    Inkscape::IO::GzipOutputStream* gout = compress ? new Inkscape::IO::GzipOutputStream(bout) : nullptr;
-    Inkscape::IO::OutputStreamWriter* out =
-        compress ? new Inkscape::IO::OutputStreamWriter(*gout) : new Inkscape::IO::OutputStreamWriter(bout);
+    Linea::IO::FileOutputStream bout(fp);
+    Linea::IO::GzipOutputStream* gout = compress ? new Linea::IO::GzipOutputStream(bout) : nullptr;
+    Linea::IO::OutputStreamWriter* out =
+        compress ? new Linea::IO::OutputStreamWriter(*gout) : new Linea::IO::OutputStreamWriter(bout);
 
     sp_repr_save_writer(doc, out, default_ns, old_href_abs_base, new_href_abs_base);
 
@@ -633,8 +633,8 @@ bool sp_repr_save_rebased_file(Document* doc, const gchar* const filename, const
         compress = (filename_len > 5 && strcasecmp(".svgz", filename + filename_len - 5) == 0);
     }
 
-    Inkscape::IO::dump_fopen_call(filename, "B");
-    FILE* file = Inkscape::IO::fopen_utf8name(filename, "w");
+    Linea::IO::dump_fopen_call(filename, "B");
+    FILE* file = Linea::IO::fopen_utf8name(filename, "w");
     if (file == nullptr) {
         return false;
     }
@@ -727,8 +727,8 @@ static void repr_write_comment(Writer& out, const gchar* val, bool addWhitespace
 
 namespace {
 
-typedef std::map<Glib::QueryQuark, const gchar*, Inkscape::compare_quark_ids> LocalNameMap;
-typedef std::map<Glib::QueryQuark, Inkscape::Util::ptr_shared, Inkscape::compare_quark_ids> NSMap;
+typedef std::map<Glib::QueryQuark, const gchar*, Linea::compare_quark_ids> LocalNameMap;
+typedef std::map<Glib::QueryQuark, Linea::Util::ptr_shared, Linea::compare_quark_ids> NSMap;
 
 const gchar* qname_local_name(Glib::QueryQuark qname) {
     static LocalNameMap local_name_map;
@@ -747,8 +747,8 @@ const gchar* qname_local_name(Glib::QueryQuark qname) {
 }
 
 void add_ns_map_entry(NSMap& ns_map, Glib::QueryQuark prefix) {
-    using Inkscape::Util::ptr_shared;
-    using Inkscape::Util::share_unsafe;
+    using Linea::Util::ptr_shared;
+    using Linea::Util::share_unsafe;
 
     static const Glib::QueryQuark xml_prefix("xml");
 
@@ -768,7 +768,7 @@ void add_ns_map_entry(NSMap& ns_map, Glib::QueryQuark prefix) {
 }
 
 void populate_ns_map(NSMap& ns_map, Node& repr) {
-    if (repr.type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (repr.type() == Linea::XML::NodeType::ELEMENT_NODE) {
         add_ns_map_entry(ns_map, qname_prefix(repr.code()));
         for (const auto& iter : repr.attributeList()) {
             Glib::QueryQuark prefix = qname_prefix(iter.key);
@@ -787,12 +787,12 @@ void populate_ns_map(NSMap& ns_map, Node& repr) {
 static void sp_repr_write_stream_root_element(Node* repr, Writer& out, bool add_whitespace, const gchar* default_ns,
                                               int inlineattrs, int indent, const gchar* const old_href_base,
                                               const gchar* const new_href_base) {
-    using Inkscape::Util::ptr_shared;
+    using Linea::Util::ptr_shared;
 
     g_assert(repr != nullptr);
 
     // Clean unnecessary attributes and stype properties. (Controlled by preferences.)
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool clean = prefs->getBool("/options/svgoutput/check_on_writing");
     if (clean) sp_attribute_clean_tree(repr);
 
@@ -813,7 +813,7 @@ static void sp_repr_write_stream_root_element(Node* repr, Writer& out, bool add_
 
     auto attributes = repr->attributeList(); // copy
 
-    using Inkscape::Util::share_string;
+    using Linea::Util::share_string;
     for (auto iter : ns_map) {
         Glib::QueryQuark prefix = iter.first;
         ptr_shared ns_uri = iter.second;
@@ -846,8 +846,8 @@ void sp_repr_write_stream(Node* repr, Writer& out, gint indent_level, bool add_w
                           Glib::QueryQuark elide_prefix, int inlineattrs, int indent, const gchar* const old_href_base,
                           const gchar* const new_href_base) {
     switch (repr->type()) {
-        case Inkscape::XML::NodeType::TEXT_NODE: {
-            auto textnode = dynamic_cast<const Inkscape::XML::TextNode*>(repr);
+        case Linea::XML::NodeType::TEXT_NODE: {
+            auto textnode = dynamic_cast<const Linea::XML::TextNode*>(repr);
             assert(textnode);
             if (textnode->is_CData()) {
                 // Preserve CDATA sections, not converting '&' to &amp;, etc.
@@ -857,20 +857,20 @@ void sp_repr_write_stream(Node* repr, Writer& out, gint indent_level, bool add_w
             }
             break;
         }
-        case Inkscape::XML::NodeType::COMMENT_NODE: {
+        case Linea::XML::NodeType::COMMENT_NODE: {
             repr_write_comment(out, repr->content(), add_whitespace, indent_level, indent);
             break;
         }
-        case Inkscape::XML::NodeType::PI_NODE: {
+        case Linea::XML::NodeType::PI_NODE: {
             out.printf("<?%s %s?>", repr->name(), repr->content());
             break;
         }
-        case Inkscape::XML::NodeType::ELEMENT_NODE: {
+        case Linea::XML::NodeType::ELEMENT_NODE: {
             sp_repr_write_stream_element(repr, out, indent_level, add_whitespace, elide_prefix, repr->attributeList(),
                                          inlineattrs, indent, old_href_base, new_href_base);
             break;
         }
-        case Inkscape::XML::NodeType::DOCUMENT_NODE: {
+        case Linea::XML::NodeType::DOCUMENT_NODE: {
             g_assert_not_reached();
             break;
         }
@@ -882,8 +882,8 @@ void sp_repr_write_stream(Node* repr, Writer& out, gint indent_level, bool add_w
 
 Glib::ustring sp_repr_write_buf(Node* repr, int indent_level, bool add_whitespace, Glib::QueryQuark elide_prefix,
                                 int inlineattrs, int indent, const char* old_href_base, const char* new_href_base) {
-    Inkscape::IO::StringOutputStream souts;
-    Inkscape::IO::OutputStreamWriter outs(souts);
+    Linea::IO::StringOutputStream souts;
+    Linea::IO::OutputStreamWriter outs(souts);
 
     sp_repr_write_stream(repr, outs, indent_level, add_whitespace, elide_prefix, inlineattrs, indent, old_href_base,
                          new_href_base);
@@ -955,7 +955,7 @@ void sp_repr_write_stream_element(Node* repr, Writer& out, gint indent_level, bo
 
     loose = TRUE;
     for (child = repr->firstChild(); child != nullptr; child = child->next()) {
-        if (child->type() == Inkscape::XML::NodeType::TEXT_NODE) {
+        if (child->type() == Linea::XML::NodeType::TEXT_NODE) {
             loose = FALSE;
             break;
         }

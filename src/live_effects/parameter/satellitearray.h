@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Theodore Janeczko 2012 <flutterguy317@gmail.com>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_SATELLITEARRAY_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_SATELLITEARRAY_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_SATELLITEARRAY_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_SATELLITEARRAY_H
 
 #include <memory>
 #include <vector>
@@ -22,14 +22,14 @@
 
 class SPObject;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 class SatelliteReference;
 
 class SatelliteArrayParam : public ArrayParam<std::shared_ptr<SatelliteReference>> {
 public:
     SatelliteArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                        Inkscape::UI::Widget::Registry* wr, Effect* effect, bool visible);
+                        Linea::UI::Widget::Registry* wr, Effect* effect, bool visible);
     ~SatelliteArrayParam() override;
 
     SatelliteArrayParam(const SatelliteArrayParam&) = delete;
@@ -55,6 +55,6 @@ private:
     std::vector<SPObject*> param_get_satellites() override;
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_SATELLITEARRAY_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_SATELLITEARRAY_H

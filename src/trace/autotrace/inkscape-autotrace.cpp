@@ -26,7 +26,7 @@ extern "C" {
 #include <autotrace/spline.h>
 }
 
-namespace Inkscape::Trace::Autotrace {
+namespace Linea::Trace::Autotrace {
 namespace {
 
 struct at_splines_deleter {
@@ -165,4 +165,4 @@ void AutotraceTracingEngine::setErrorThreshold(float error_threshold) {
     opts->error_threshold = error_threshold;
 }
 
-} // namespace Inkscape::Trace::Autotrace
+} // namespace Linea::Trace::Autotrace

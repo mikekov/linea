@@ -22,9 +22,9 @@
 #include "preferences.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-ParamColor::ParamColor(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamColor::ParamColor(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext)
     , _colors(std::make_shared<Colors::ColorSet>()) {
     if (xml->firstChild()) {
@@ -79,11 +79,11 @@ QWidget* ParamColor::get_widget(sigc::signal<void()>* changeSignal) {
         layout->addWidget(_color_button, 0);
 
         QObject::connect(_color_button, &Linea::UI::ColorButton::colorChanged,
-                         [this](const Inkscape::Colors::Color& c) { _onColorButtonChanged(c); });
+                         [this](const Linea::Colors::Color& c) { _onColorButtonChanged(c); });
     } else {
         // QT TODO: ColorNotebook not compiled in Qt port
         g_warning("ColorNotebook not compiled in Qt port");
-        // Gtk::Widget *selector = Gtk::make_managed<Inkscape::UI::Widget::ColorNotebook>(_colors);
+        // Gtk::Widget *selector = Gtk::make_managed<Linea::UI::Widget::ColorNotebook>(_colors);
         // UI::pack_start(*hbox, *selector, true, true);
         // selector->set_visible(true);
     }
@@ -92,7 +92,7 @@ QWidget* ParamColor::get_widget(sigc::signal<void()>* changeSignal) {
 }
 
 void ParamColor::_onColorChanged() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (auto color = _colors->get()) {
         prefs->setColor(pref_name(), *color);
 
@@ -100,7 +100,7 @@ void ParamColor::_onColorChanged() {
     }
 }
 
-void ParamColor::_onColorButtonChanged(const Inkscape::Colors::Color& color) {
+void ParamColor::_onColorButtonChanged(const Linea::Colors::Color& color) {
     set(color);
 }
 
@@ -114,4 +114,4 @@ void ParamColor::string_to_value(const std::string& in) {
     set(Colors::Color::parse(in).value_or(black));
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

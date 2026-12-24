@@ -18,7 +18,7 @@
 #include "oklab.h"
 #include "oklch.h" // max_chroma
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 class OkHsl : public RGBBase<OkHsl> {
 public:
@@ -94,6 +94,6 @@ public:
     std::string toString(std::span<const double> values, bool opacity) const override { return ""; }
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_OKHSL_H

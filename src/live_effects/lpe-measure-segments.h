@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_MEASURE_SEGMENTS_H
-#define INKSCAPE_LPE_MEASURE_SEGMENTS_H
+#ifndef LINEA_LPE_MEASURE_SEGMENTS_H
+#define LINEA_LPE_MEASURE_SEGMENTS_H
 
 #include <vector>
 #include <glibmm/ustring.h>
@@ -27,7 +27,7 @@
 #include "live_effects/parameter/text.h"
 #include "live_effects/parameter/unit.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 enum OrientationMethod { OM_HORIZONTAL, OM_VERTICAL, OM_PARALLEL, OM_END };
 
@@ -101,6 +101,6 @@ private:
     LPEMeasureSegments& operator = (const LPEMeasureSegments&) = delete;
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LPE_MEASURE_SEGMENTS_H
+#endif // LINEA_LPE_MEASURE_SEGMENTS_H

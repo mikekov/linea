@@ -46,20 +46,20 @@ double polarAngle(const QPointF& local);
 // straight through, so sanitize before clamping to 0..1
 double sanitizeChannel(double value);
 // Gamut -> QColorSpace; the single place this mapping lives
-QColorSpace gamutColorSpace(Inkscape::Colors::Gamut gamut);
+QColorSpace gamutColorSpace(Linea::Colors::Gamut gamut);
 
 // Rectangular plate: two channels vary along the axes, one is held constant.
 // In an unbounded space the plate is drawn clipped to the requested gamut.
 class RectColorPlate : public ColorPlate {
 public:
-    RectColorPlate(Inkscape::Colors::Space::Type source, const Inkscape::Colors::Space::PlateSpec& spec,
+    RectColorPlate(Linea::Colors::Space::Type source, const Linea::Colors::Space::PlateSpec& spec,
                    const PlateGamut& gamut, QWidget* parent);
 
 protected:
     void colorChanged() override;
     void paintPlate(QPainter& p) override;
     std::vector<PlateMarker> markers() const override;
-    Inkscape::Colors::Color colorAt(const QPointF& pos) const override;
+    Linea::Colors::Color colorAt(const QPointF& pos) const override;
 
 private:
     void rebuildPlate();
@@ -67,7 +67,7 @@ private:
     // requested gamut outlines, traced with marching squares
     void rebuildGamutPlate(int resolution);
 
-    Inkscape::Colors::Space::PlateAxes _axes;
+    Linea::Colors::Space::PlateAxes _axes;
     bool _bounded; // bounded plate spaces render raw; unbounded clip to the gamut
     PlateGamut _gamut;
     QImage _plate;
@@ -81,14 +81,14 @@ private:
 // Hue wheel: hue around the disc, saturation along the radius, value fixed.
 class WheelColorPlate : public ColorPlate {
 public:
-    WheelColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space, const PlateGamut& gamut,
+    WheelColorPlate(Linea::Colors::Space::Type source, Linea::Colors::Space::Type space, const PlateGamut& gamut,
                     QWidget* parent);
 
 protected:
     void colorChanged() override;
     void paintPlate(QPainter& p) override;
     std::vector<PlateMarker> markers() const override;
-    Inkscape::Colors::Color colorAt(const QPointF& pos) const override;
+    Linea::Colors::Color colorAt(const QPointF& pos) const override;
 
 private:
     void rebuildPlate();
@@ -102,7 +102,7 @@ private:
 // inscribed triangle tracking the hue angle.
 class RingColorPlate : public ColorPlate {
 public:
-    RingColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space, const PlateGamut& gamut,
+    RingColorPlate(Linea::Colors::Space::Type source, Linea::Colors::Space::Type space, const PlateGamut& gamut,
                    QWidget* parent);
 
 protected:
@@ -110,7 +110,7 @@ protected:
     void paintPlate(QPainter& p) override;
     std::vector<PlateMarker> markers() const override;
     void beginPick(const QPointF& pos) override;
-    Inkscape::Colors::Color colorAt(const QPointF& pos) const override;
+    Linea::Colors::Color colorAt(const QPointF& pos) const override;
     void hideEvent(QHideEvent* event) override;
     void mouseMoveEvent(QMouseEvent* event) override;
     void mouseReleaseEvent(QMouseEvent* event) override;

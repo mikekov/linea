@@ -77,13 +77,13 @@
 #include "util/units.h"
 
 using namespace Linea::UI;
-// using namespace Inkscape::UI;
+// using namespace Linea::UI;
 
 namespace {
 
 void sanitize_page_number(int& page_num, const int num_pages) {
     if (page_num < 1 || page_num > num_pages) {
-        std::cerr << "Inkscape::Extension::Internal::PdfInput::open: Bad page number " << page_num
+        std::cerr << "Linea::Extension::Internal::PdfInput::open: Bad page number " << page_num
                   << ". Import first page instead." << std::endl;
         page_num = 1;
     }
@@ -91,7 +91,7 @@ void sanitize_page_number(int& page_num, const int num_pages) {
 
 } // namespace
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -757,7 +757,7 @@ std::unique_ptr<SPDocument> PdfInput::open(Input* mod, const char* uri, bool) {
 
             Glib::ustring output;
             cairo_surface_t* surface = cairo_svg_surface_create_for_stream(
-                Inkscape::Extension::Internal::_write_ustring_cb, &output, width, height);
+                Linea::Extension::Internal::_write_ustring_cb, &output, width, height);
 
             // Reset back to PT for cairo 1.17.6 and above which sets to UNIT_USER
             cairo_svg_surface_set_document_unit(surface, CAIRO_SVG_UNIT_PT);
@@ -879,7 +879,7 @@ void PdfInput::add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* bui
 void PdfInput::init() {
     /* PDF in */
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("PDF Input") "</name>\n"
             "<id>org.inkscape.input.pdf</id>\n"
@@ -895,7 +895,7 @@ void PdfInput::init() {
 
     /* AI in */
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("AI Input") "</name>\n"
             "<id>org.inkscape.input.ai</id>\n"
@@ -912,4 +912,4 @@ void PdfInput::init() {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

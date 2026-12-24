@@ -20,11 +20,11 @@
 #include "svg/svg.h"
 #include "test-with-svg-object-pairs.h"
 
-class PathoutlineTest : public Inkscape::TestWithSvgObjectPairs
+class PathoutlineTest : public Linea::TestWithSvgObjectPairs
 {
 protected:
     PathoutlineTest()
-        : Inkscape::TestWithSvgObjectPairs("data/livarot-pathoutline.svg", 3) {}
+        : Linea::TestWithSvgObjectPairs("data/livarot-pathoutline.svg", 3) {}
 };
 
 double approximate_directed_hausdorff_distance(const Geom::Path *path1, const Geom::Path *path2)

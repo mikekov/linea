@@ -23,7 +23,7 @@
 #include "ui/widget/events/canvas-event.h"
 #include "ui/widget/events/keyvals.h"
 
-namespace Inkscape::Modifiers {
+namespace Linea::Modifiers {
 
 namespace {
 using ModifierIdToTypeMap = std::map<std::string, Type>;
@@ -565,4 +565,4 @@ bool keyval_is_a_modifier(int keyval) {
             keyval == INK_KEY_Meta_R);
 }
 
-} // namespace Inkscape::Modifiers
+} // namespace Linea::Modifiers

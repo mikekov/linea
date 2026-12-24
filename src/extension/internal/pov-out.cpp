@@ -41,7 +41,7 @@
 #include "style.h"
 #include "util/safe-printf.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -537,8 +537,8 @@ void PovOutput::saveDocument(SPDocument* doc, const gchar* filename_utf8) {
     }
 
     // ###### WRITE TO FILE
-    Inkscape::IO::dump_fopen_call(filename_utf8, "L");
-    FILE* f = Inkscape::IO::fopen_utf8name(filename_utf8, "w");
+    Linea::IO::dump_fopen_call(filename_utf8, "L");
+    FILE* f = Linea::IO::fopen_utf8name(filename_utf8, "w");
     if (!f) return;
 
     for (String::iterator iter = outbuf.begin(); iter != outbuf.end(); ++iter) {
@@ -558,7 +558,7 @@ void PovOutput::saveDocument(SPDocument* doc, const gchar* filename_utf8) {
 /**
  * API call to save document
  */
-void PovOutput::save(Inkscape::Extension::Output* /*mod*/, SPDocument* doc, const gchar* filename_utf8) {
+void PovOutput::save(Linea::Extension::Output* /*mod*/, SPDocument* doc, const gchar* filename_utf8) {
     /* See comments in JavaFSOutput::save re the name `filename_utf8'. */
     saveDocument(doc, filename_utf8);
 }
@@ -566,9 +566,9 @@ void PovOutput::save(Inkscape::Extension::Output* /*mod*/, SPDocument* doc, cons
 /**
  * Make sure that we are in the database
  */
-bool PovOutput::check(Inkscape::Extension::Extension* /*module*/) {
+bool PovOutput::check(Linea::Extension::Extension* /*module*/) {
     /* We don't need a Key
-    if (NULL == Inkscape::Extension::db.get(SP_MODULE_KEY_OUTPUT_POV))
+    if (NULL == Linea::Extension::db.get(SP_MODULE_KEY_OUTPUT_POV))
         return FALSE;
     */
 
@@ -582,7 +582,7 @@ bool PovOutput::check(Inkscape::Extension::Extension* /*module*/) {
  */
 void PovOutput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("PovRay Output") "</name>\n"
             "<id>org.inkscape.output.pov</id>\n"
@@ -599,4 +599,4 @@ void PovOutput::init() {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

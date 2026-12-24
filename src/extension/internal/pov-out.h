@@ -24,7 +24,7 @@
 class SPObject;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -34,7 +34,7 @@ namespace Internal {
  * For information, @see:
  * http://www.povray.org
  */
-class PovOutput : public Inkscape::Extension::Implementation::Implementation {
+class PovOutput : public Linea::Extension::Implementation::Implementation {
 public:
     PovOutput();
 
@@ -46,12 +46,12 @@ public:
     /**
      * Check whether we can actually output using this module
      */
-    bool check(Inkscape::Extension::Extension* module) override;
+    bool check(Linea::Extension::Extension* module) override;
 
     /**
      * API call to perform the output to a file
      */
-    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
+    void save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
 
     /**
      * Inkscape runtime startup call.
@@ -159,6 +159,6 @@ private:
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* EXTENSION_INTERNAL_POV_OUT_H */

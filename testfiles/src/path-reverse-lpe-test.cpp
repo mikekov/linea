@@ -16,7 +16,7 @@
 #include <src/object/object-set.h>
 #include <src/object/sp-shape.h>
 
-using namespace Inkscape;
+using namespace Linea;
 using namespace std::literals;
 
 constexpr auto docString = R"""(<?xml version="1.0"?>

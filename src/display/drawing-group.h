@@ -10,12 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DRAWING_GROUP_H
-#define INKSCAPE_DISPLAY_DRAWING_GROUP_H
+#ifndef LINEA_DISPLAY_DRAWING_GROUP_H
+#define LINEA_DISPLAY_DRAWING_GROUP_H
 
 #include "display/drawing-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class DrawingGroup : public DrawingItem {
 public:
@@ -41,6 +41,6 @@ protected:
     std::unique_ptr<Geom::Affine> _child_transform;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_GROUP_H
+#endif // LINEA_DISPLAY_DRAWING_GROUP_H

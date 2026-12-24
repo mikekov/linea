@@ -28,7 +28,7 @@
 #include "path-prefix.h"
 #include "style.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -71,11 +71,11 @@ static const std::map<Glib::ustring, FontfixParams>& get_ppt_fixable_fonts() {
     return _ppt_fixable_fonts;
 }
 
-bool PrintMetafile::textToPath(Inkscape::Extension::Print* ext) {
+bool PrintMetafile::textToPath(Linea::Extension::Print* ext) {
     return ext->get_param_bool("textToPath");
 }
 
-unsigned int PrintMetafile::bind(Inkscape::Extension::Print* /*mod*/, const Geom::Affine& transform,
+unsigned int PrintMetafile::bind(Linea::Extension::Print* /*mod*/, const Geom::Affine& transform,
                                  float /*opacity*/) {
     if (!m_tr_stack.empty()) {
         Geom::Affine tr_top = m_tr_stack.top();
@@ -87,7 +87,7 @@ unsigned int PrintMetafile::bind(Inkscape::Extension::Print* /*mod*/, const Geom
     return 1;
 }
 
-unsigned int PrintMetafile::release(Inkscape::Extension::Print* /*mod*/) {
+unsigned int PrintMetafile::release(Linea::Extension::Print* /*mod*/) {
     m_tr_stack.pop();
     return 1;
 }
@@ -236,7 +236,7 @@ void PrintMetafile::hatch_classify(char* name, int* hatchType, U_COLORREF* hatch
 //    otherwise hatchType is set to -1 and hatchColor is not defined.
 //
 
-void PrintMetafile::brush_classify(SPObject* parent, int depth, const Inkscape::Pixbuf** epixbuf, int* hatchType,
+void PrintMetafile::brush_classify(SPObject* parent, int depth, const Linea::Pixbuf** epixbuf, int* hatchType,
                                    U_COLORREF* hatchColor, U_COLORREF* bkColor) {
     if (depth == 0) {
         *epixbuf = nullptr;
@@ -445,4 +445,4 @@ FillRule PrintMetafile::SPWR_to_LVFR(SPWindRule wr) {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

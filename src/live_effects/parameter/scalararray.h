@@ -1,26 +1,26 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2008 <j.b.c.engelen@utwente.nl>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_SCALARARRAY_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_SCALARARRAY_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_SCALARARRAY_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_SCALARARRAY_H
 
 #include "live_effects/effect.h"
 #include "live_effects/lpeobject.h"
 #include "live_effects/parameter/array.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 class ScalarArrayParam : public ArrayParam<double> {
 public:
     ScalarArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                     Inkscape::UI::Widget::Registry* wr, Effect* effect, double default_value = 0.0,
+                     Linea::UI::Widget::Registry* wr, Effect* effect, double default_value = 0.0,
                      bool visible = true, size_t n = 0);
 
     ScalarArrayParam(const ScalarArrayParam&) = delete;
@@ -66,6 +66,6 @@ private:
     double defvalue;
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_SCALARARRAY_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_SCALARARRAY_H

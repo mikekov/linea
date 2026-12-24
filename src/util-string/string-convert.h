@@ -2,13 +2,13 @@
 //
 // String conversion routines
 
-#ifndef INKSCAPE_UTIL_STRING_STRING_CONVERT_H
-#define INKSCAPE_UTIL_STRING_STRING_CONVERT_H
+#ifndef LINEA_UTIL_STRING_STRING_CONVERT_H
+#define LINEA_UTIL_STRING_STRING_CONVERT_H
 
 #include <cstdint>
 #include <string>
 
-namespace Inkscape {
+namespace Linea {
 
 // Convert UTF8-encoded string to wide-character string
 std::wstring utf8_to_wstring(const std::string& str);
@@ -19,6 +19,6 @@ std::string wstring_to_utf8(const wchar_t* wstr);
 // Convert single Unicode character into UTF8-encoded string
 std::string unicode_char_to_utf8(uint32_t unicode);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UTIL_STRING_STRING_CONVERT_H
+#endif // LINEA_UTIL_STRING_STRING_CONVERT_H

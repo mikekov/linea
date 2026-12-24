@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DRAWING_SHAPE_H
-#define INKSCAPE_DISPLAY_DRAWING_SHAPE_H
+#ifndef LINEA_DISPLAY_DRAWING_SHAPE_H
+#define LINEA_DISPLAY_DRAWING_SHAPE_H
 
 #include "display/drawing-item.h"
 #include "display/nr-style.h"
@@ -19,7 +19,7 @@
 struct FillStrokePaints;
 class SPStyle;
 
-namespace Inkscape {
+namespace Linea {
 
 class DrawingShape : public DrawingItem {
 public:
@@ -75,6 +75,6 @@ protected:
     unsigned _repick_after;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_SHAPE_H
+#endif // LINEA_DISPLAY_DRAWING_SHAPE_H

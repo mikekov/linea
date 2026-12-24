@@ -57,7 +57,7 @@
 #define U_PS_JOIN_MASK (U_PS_JOIN_BEVEL|U_PS_JOIN_MITER|U_PS_JOIN_ROUND)
 #endif
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -227,9 +227,9 @@ Wmf::~Wmf (void) //The destructor
 
 
 bool
-Wmf::check (Inkscape::Extension::Extension * /*module*/)
+Wmf::check (Linea::Extension::Extension * /*module*/)
 {
-    if (NULL == Inkscape::Extension::db.get(PRINT_WMF))
+    if (NULL == Linea::Extension::db.get(PRINT_WMF))
         return FALSE;
     return TRUE;
 }
@@ -238,7 +238,7 @@ Wmf::check (Inkscape::Extension::Extension * /*module*/)
 void
 Wmf::print_document_to_file(SPDocument *doc, const gchar *filename)
 {
-    Inkscape::Extension::Print *mod;
+    Linea::Extension::Print *mod;
     SPPrintContext context;
     const gchar *oldconst;
     gchar *oldoutput;
@@ -246,7 +246,7 @@ Wmf::print_document_to_file(SPDocument *doc, const gchar *filename)
 
     doc->ensureUpToDate();
 
-    mod = Inkscape::Extension::get_print(PRINT_WMF);
+    mod = Linea::Extension::get_print(PRINT_WMF);
     oldconst = mod->get_param_string("destination");
     oldoutput = g_strdup(oldconst);
     mod->set_param_string("destination", filename);
@@ -256,7 +256,7 @@ Wmf::print_document_to_file(SPDocument *doc, const gchar *filename)
     /* fixme: This has to go into module constructor somehow */
     /* Create new arena */
     mod->base = doc->getRoot();
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     mod->dkey = SPItem::display_key_new(1);
     mod->root = mod->base->invoke_show(drawing, mod->dkey, SP_ITEM_SHOW_DISPLAY);
     drawing.setRoot(mod->root);
@@ -264,7 +264,7 @@ Wmf::print_document_to_file(SPDocument *doc, const gchar *filename)
     ret = mod->begin(doc);
     if (ret) {
         g_free(oldoutput);
-        throw Inkscape::Extension::Output::save_failed();
+        throw Linea::Extension::Output::save_failed();
     }
     mod->base->invoke_print(&context);
     ret = mod->finish();
@@ -282,11 +282,11 @@ Wmf::print_document_to_file(SPDocument *doc, const gchar *filename)
 
 
 void
-Wmf::save(Inkscape::Extension::Output *mod, SPDocument *doc, gchar const *filename)
+Wmf::save(Linea::Extension::Output *mod, SPDocument *doc, gchar const *filename)
 {
-    Inkscape::Extension::Extension * ext;
+    Linea::Extension::Extension * ext;
 
-    ext = Inkscape::Extension::db.get(PRINT_WMF);
+    ext = Linea::Extension::db.get(PRINT_WMF);
     if (ext == NULL)
         return;
 
@@ -3055,7 +3055,7 @@ void Wmf::free_wmf_strings(WMF_STRINGS name){
 }
 
 SPDocument *
-Wmf::open( Inkscape::Extension::Input * /*mod*/, const gchar *uri )
+Wmf::open( Linea::Extension::Input * /*mod*/, const gchar *uri )
 {
 
     WMF_CALLBACK_DATA d;
@@ -3174,7 +3174,7 @@ void
 Wmf::init (void)
 {
     /* WMF in */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("WMF Input") "</name>\n"
             "<id>org.inkscape.input.wmf</id>\n"
@@ -3188,7 +3188,7 @@ Wmf::init (void)
         "</inkscape-extension>", new Wmf());
 
     /* WMF out */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("WMF Output") "</name>\n"
             "<id>org.inkscape.output.wmf</id>\n"
@@ -3213,7 +3213,7 @@ Wmf::init (void)
 }
 
 
-} } }  /* namespace Inkscape, Extension, Implementation */
+} } }  /* namespace Linea, Extension, Implementation */
 
 /*
   Local Variables:

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_ANGLE_BISECTOR_H
-#define INKSCAPE_LPE_ANGLE_BISECTOR_H
+#ifndef LINEA_LPE_ANGLE_BISECTOR_H
+#define LINEA_LPE_ANGLE_BISECTOR_H
 
 /*
  * Authors:
@@ -15,7 +15,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace AB {
@@ -47,6 +47,6 @@ public:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

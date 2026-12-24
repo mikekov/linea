@@ -7,8 +7,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_DIALOG_GLOBAL_PALETTES_H
-#define INKSCAPE_UI_DIALOG_GLOBAL_PALETTES_H
+#ifndef LINEA_UI_DIALOG_GLOBAL_PALETTES_H
+#define LINEA_UI_DIALOG_GLOBAL_PALETTES_H
 
 #include <unordered_map>
 #include <variant>
@@ -25,7 +25,7 @@ namespace Gtk {
 class Window;
 } // namespace Gtk
 
-namespace Inkscape::UI::Dialog {
+namespace Linea::UI::Dialog {
 
 /**
  * The data loaded from a palette file.
@@ -94,9 +94,9 @@ PaletteResult load_palette(const std::string& path);
 // Show file chooser and select color palette file
 Glib::RefPtr<Gio::File> choose_palette_file(Gtk::Window* window);
 
-} // namespace Inkscape::UI::Dialog
+} // namespace Linea::UI::Dialog
 
-namespace Inkscape {
+namespace Linea {
 
 // Save list of RGB values with optional names to the GIMP color palette file
 // - fname: path with file name
@@ -105,6 +105,6 @@ namespace Inkscape {
 void save_gimp_palette(std::string fname, const std::vector<std::pair<int, std::string>>& colors,
                        const char* palette_name);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_DIALOG_GLOBAL_PALETTES_H
+#endif // LINEA_UI_DIALOG_GLOBAL_PALETTES_H

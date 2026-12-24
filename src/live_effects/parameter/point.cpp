@@ -24,10 +24,10 @@
 #include "ui/knot/knot.h"
 #include "ui/modifier-masks.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 PointParam::PointParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                       Inkscape::UI::Widget::Registry* wr, Effect* const effect, std::optional<Glib::ustring> htip,
+                       Linea::UI::Widget::Registry* wr, Effect* const effect, std::optional<Glib::ustring> htip,
                        Geom::Point default_value, bool live_update)
     : Parameter(label, tip, key, wr, effect)
     , defvalue{std::move(default_value)}
@@ -87,7 +87,7 @@ void PointParam::param_hide_knot(bool hide) {
 void PointParam::param_setValue(Geom::Point newpoint, bool write) {
     *dynamic_cast<Geom::Point*>(this) = newpoint;
     if (write) {
-        Inkscape::SVGOStringStream os;
+        Linea::SVGOStringStream os;
         os << newpoint;
         param_write_to_repr(os.str().c_str());
     }
@@ -110,13 +110,13 @@ bool PointParam::param_readSVGValue(const char* const strvalue) {
 }
 
 Glib::ustring PointParam::param_getSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << *dynamic_cast<const Geom::Point*>(this);
     return os.str();
 }
 
 Glib::ustring PointParam::param_getDefaultSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << defvalue;
     return os.str();
 }
@@ -215,9 +215,9 @@ void PointParamKnotHolderEntity::knot_click(const unsigned state) {
 void PointParam::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knot_entity = new PointParamKnotHolderEntity(this);
     // TODO: can we ditch handleTip() etc. because we have access to handle_tip etc. itself???
-    _knot_entity->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:Point", handleTip(),
+    _knot_entity->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:Point", handleTip(),
                          knot_color);
     knotholder->add(_knot_entity);
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

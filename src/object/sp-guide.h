@@ -27,7 +27,7 @@ typedef void (*GCallback)();
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemGroup;
 class CanvasItemGuideLine;
 
@@ -35,7 +35,7 @@ namespace UI::Widget {
 class Canvas;
 
 }
-} // namespace Inkscape
+} // namespace Linea
 
 /* Represents the constraint on p that dot(g.direction, p) == g.position. */
 class SPGuide final : public SPObject {
@@ -67,14 +67,14 @@ public:
     static SPGuide* createSPGuide(SPDocument* doc, const Geom::Point& pt1, const Geom::Point& pt2);
     SPGuide* duplicate();
 
-    void showSPGuide(Inkscape::CanvasItemGroup* group);
-    void hideSPGuide(Inkscape::UI::Widget::Canvas* canvas);
+    void showSPGuide(Linea::CanvasItemGroup* group);
+    void hideSPGuide(Linea::UI::Widget::Canvas* canvas);
     void showSPGuide(); // argument-free versions
     void hideSPGuide();
     bool remove(bool force = false);
-    Inkscape::CanvasItemGuideLine* findGuide(Inkscape::UI::Widget::Canvas* canvas) const;
+    Linea::CanvasItemGuideLine* findGuide(Linea::UI::Widget::Canvas* canvas) const;
 
-    void sensitize(Inkscape::UI::Widget::Canvas* canvas, bool sensitive);
+    void sensitize(Linea::UI::Widget::Canvas* canvas, bool sensitive);
 
     bool isHorizontal() const { return (normal_to_line[Geom::X] == 0.); };
     bool isVertical() const { return (normal_to_line[Geom::Y] == 0.); };
@@ -84,12 +84,12 @@ public:
     double angle() const { return std::atan2(-normal_to_line[Geom::X], normal_to_line[Geom::Y]); }
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
 
     char* label;
-    std::vector<CanvasItemPtr<Inkscape::CanvasItemGuideLine>> views; // See display/control/guideline.h.
+    std::vector<CanvasItemPtr<Linea::CanvasItemGuideLine>> views; // See display/control/guideline.h.
     bool locked;
     Geom::Point normal_to_line;
     Geom::Point point_on_line;

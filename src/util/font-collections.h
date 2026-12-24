@@ -29,7 +29,7 @@
 #include <sigc++/connection.h>
 #include <sigc++/signal.h>
 
-namespace Inkscape {
+namespace Linea {
 
 inline const std::string RECENTLY_USED_FONTS = _("Recently Used Fonts");
 inline const std::string DOCUMENT_FONTS = _("Document Fonts");

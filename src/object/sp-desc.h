@@ -22,7 +22,7 @@ public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
 protected:
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 };
 
 #endif

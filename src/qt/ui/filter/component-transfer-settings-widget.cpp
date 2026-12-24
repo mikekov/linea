@@ -100,7 +100,7 @@ ComponentTransferSettingsWidget::ComponentTransferSettingsWidget(QWidget* parent
         ensureFuncNode();
         if (!_primitive || !_typeCombo->itemData(index).isValid()) return;
         const auto type =
-            static_cast<Inkscape::Filters::FilterComponentTransferType>(_typeCombo->itemData(index).toInt());
+            static_cast<Linea::Filters::FilterComponentTransferType>(_typeCombo->itemData(index).toInt());
         writeAttribute("type", QString::fromUtf8(ComponentTransferTypeConverter.get_key(type).c_str()));
         updateSensitivity();
     });
@@ -155,7 +155,7 @@ void ComponentTransferSettingsWidget::ensureFuncNode() {
     auto repr = _primitive->document->getReprDoc()->createElement(name);
     repr->setAttribute("type", "identity");
     _primitive->getRepr()->appendChild(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     _primitive->requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
@@ -181,7 +181,7 @@ void ComponentTransferSettingsWidget::load() {
     int typeIndex = _typeCombo->findData(
         static_cast<int>(ComponentTransferTypeConverter.get_id_from_key(type ? type : "identity")));
     if (typeIndex < 0)
-        typeIndex = _typeCombo->findData(static_cast<int>(Inkscape::Filters::COMPONENTTRANSFER_TYPE_IDENTITY));
+        typeIndex = _typeCombo->findData(static_cast<int>(Linea::Filters::COMPONENTTRANSFER_TYPE_IDENTITY));
     {
         QSignalBlocker blocker(_typeCombo);
         _typeCombo->setCurrentIndex(typeIndex);
@@ -225,10 +225,10 @@ void ComponentTransferSettingsWidget::writeAttribute(const char* attribute, cons
 
 void ComponentTransferSettingsWidget::updateSensitivity() {
     const auto type = _typeCombo ? _typeCombo->currentData().toInt() : -1;
-    const auto linear = type == Inkscape::Filters::COMPONENTTRANSFER_TYPE_LINEAR;
-    const auto gamma = type == Inkscape::Filters::COMPONENTTRANSFER_TYPE_GAMMA;
-    const auto table = type == Inkscape::Filters::COMPONENTTRANSFER_TYPE_TABLE ||
-                       type == Inkscape::Filters::COMPONENTTRANSFER_TYPE_DISCRETE;
+    const auto linear = type == Linea::Filters::COMPONENTTRANSFER_TYPE_LINEAR;
+    const auto gamma = type == Linea::Filters::COMPONENTTRANSFER_TYPE_GAMMA;
+    const auto table = type == Linea::Filters::COMPONENTTRANSFER_TYPE_TABLE ||
+                       type == Linea::Filters::COMPONENTTRANSFER_TYPE_DISCRETE;
     auto setRowVisible = [this](int row, bool visible) {
         if (auto item = _form->itemAtPosition(row, 0); item && item->widget()) item->widget()->setVisible(visible);
         if (auto item = _form->itemAtPosition(row, 1); item && item->widget()) item->widget()->setVisible(visible);

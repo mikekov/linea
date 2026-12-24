@@ -11,7 +11,7 @@
 
 #include "snapped-line.h"
 
-Inkscape::SnappedLineSegment::SnappedLineSegment(const Geom::Point& snapped_point, const Geom::Coord& snapped_distance,
+Linea::SnappedLineSegment::SnappedLineSegment(const Geom::Point& snapped_point, const Geom::Coord& snapped_distance,
                                                  const SnapSourceType& source, long source_num,
                                                  const SnapTargetType& target, const Geom::Coord& snapped_tolerance,
                                                  const bool& always_snap, const Geom::Point& start_point_of_line,
@@ -31,7 +31,7 @@ Inkscape::SnappedLineSegment::SnappedLineSegment(const Geom::Point& snapped_poin
     _second_always_snap = false;
 }
 
-Inkscape::SnappedLineSegment::SnappedLineSegment() {
+Linea::SnappedLineSegment::SnappedLineSegment() {
     _source = SNAPSOURCE_UNDEFINED;
     _source_num = -1;
     _target = SNAPTARGET_UNDEFINED;
@@ -44,9 +44,9 @@ Inkscape::SnappedLineSegment::SnappedLineSegment() {
     _second_always_snap = false;
 }
 
-Inkscape::SnappedLineSegment::~SnappedLineSegment() = default;
+Linea::SnappedLineSegment::~SnappedLineSegment() = default;
 
-Inkscape::SnappedPoint Inkscape::SnappedLineSegment::intersect(const SnappedLineSegment& line) const {
+Linea::SnappedPoint Linea::SnappedLineSegment::intersect(const SnappedLineSegment& line) const {
     Geom::OptCrossing inters = Geom::OptCrossing(); // empty by default
     try {
         inters = Geom::intersection(getLineSegment(), line.getLineSegment());
@@ -65,12 +65,12 @@ Inkscape::SnappedPoint Inkscape::SnappedLineSegment::intersect(const SnappedLine
         /* If neither or both have been told to "always snap", then cast a vote based on
          * the snapped distance. For this we should consider the distance to the snapped
          * line, not the distance to the intersection.
-         * See the comment in Inkscape::SnappedLine::intersect
+         * See the comment in Linea::SnappedLine::intersect
          */
         const bool c2 = _distance < line.getSnapDistance();
         const bool use_this_as_primary = c1 || c2;
-        const Inkscape::SnappedLineSegment* primarySLS = use_this_as_primary ? this : &line;
-        const Inkscape::SnappedLineSegment* secondarySLS = use_this_as_primary ? &line : this;
+        const Linea::SnappedLineSegment* primarySLS = use_this_as_primary ? this : &line;
+        const Linea::SnappedLineSegment* secondarySLS = use_this_as_primary ? &line : this;
         Geom::Coord primaryDist =
             use_this_as_primary ? Geom::L2(inters_pt - this->getPoint()) : Geom::L2(inters_pt - line.getPoint());
         Geom::Coord secondaryDist =
@@ -85,7 +85,7 @@ Inkscape::SnappedPoint Inkscape::SnappedLineSegment::intersect(const SnappedLine
                         Geom::infinity(), 0, false, false, false, false, Geom::infinity(), 0, false);
 };
 
-Inkscape::SnappedLine::SnappedLine(const Geom::Point& snapped_point, const Geom::Coord& snapped_distance,
+Linea::SnappedLine::SnappedLine(const Geom::Point& snapped_point, const Geom::Coord& snapped_distance,
                                    const SnapSourceType& source, long source_num, const SnapTargetType& target,
                                    const Geom::Coord& snapped_tolerance, const bool& always_snap,
                                    const Geom::Point& normal_to_line, const Geom::Point& point_on_line)
@@ -104,7 +104,7 @@ Inkscape::SnappedLine::SnappedLine(const Geom::Point& snapped_point, const Geom:
     _at_intersection = false;
 }
 
-Inkscape::SnappedLine::SnappedLine() {
+Linea::SnappedLine::SnappedLine() {
     _source = SNAPSOURCE_UNDEFINED;
     _source_num = -1;
     _target = SNAPTARGET_UNDEFINED;
@@ -117,9 +117,9 @@ Inkscape::SnappedLine::SnappedLine() {
     _at_intersection = false;
 }
 
-Inkscape::SnappedLine::~SnappedLine() = default;
+Linea::SnappedLine::~SnappedLine() = default;
 
-Inkscape::SnappedPoint Inkscape::SnappedLine::intersect(const SnappedLine& line) const {
+Linea::SnappedPoint Linea::SnappedLine::intersect(const SnappedLine& line) const {
     // Calculate the intersection of two lines, which are both within snapping range
     // One could be a grid line, whereas the other could be a guide line
     // The point of intersection should be considered for snapping, but might be outside the snapping range
@@ -148,14 +148,14 @@ Inkscape::SnappedPoint Inkscape::SnappedLine::intersect(const SnappedLine& line)
          */
         const bool c2 = _distance < line.getSnapDistance();
         const bool use_this_as_primary = c1 || c2;
-        const Inkscape::SnappedLine* primarySL = use_this_as_primary ? this : &line;
-        const Inkscape::SnappedLine* secondarySL = use_this_as_primary ? &line : this;
+        const Linea::SnappedLine* primarySL = use_this_as_primary ? this : &line;
+        const Linea::SnappedLine* secondarySL = use_this_as_primary ? &line : this;
         Geom::Coord primaryDist =
             use_this_as_primary ? Geom::L2(inters_pt - this->getPoint()) : Geom::L2(inters_pt - line.getPoint());
         Geom::Coord secondaryDist =
             use_this_as_primary ? Geom::L2(inters_pt - line.getPoint()) : Geom::L2(inters_pt - this->getPoint());
-        return SnappedPoint(inters_pt, Inkscape::SNAPSOURCE_UNDEFINED, primarySL->getSourceNum(),
-                            Inkscape::SNAPTARGET_UNDEFINED, primaryDist, primarySL->getTolerance(),
+        return SnappedPoint(inters_pt, Linea::SNAPSOURCE_UNDEFINED, primarySL->getSourceNum(),
+                            Linea::SNAPTARGET_UNDEFINED, primaryDist, primarySL->getTolerance(),
                             primarySL->getAlwaysSnap(), true, false, true, secondaryDist, secondarySL->getTolerance(),
                             secondarySL->getAlwaysSnap());
         // The type of the snap target is yet undefined, as we cannot tell whether
@@ -168,10 +168,10 @@ Inkscape::SnappedPoint Inkscape::SnappedLine::intersect(const SnappedLine& line)
 }
 
 // search for the closest snapped line segment
-bool getClosestSLS(const std::list<Inkscape::SnappedLineSegment>& list, Inkscape::SnappedLineSegment& result) {
+bool getClosestSLS(const std::list<Linea::SnappedLineSegment>& list, Linea::SnappedLineSegment& result) {
     bool success = false;
 
-    for (std::list<Inkscape::SnappedLineSegment>::const_iterator i = list.begin(); i != list.end(); ++i) {
+    for (std::list<Linea::SnappedLineSegment>::const_iterator i = list.begin(); i != list.end(); ++i) {
         if ((i == list.begin()) || (*i).getSnapDistance() < result.getSnapDistance()) {
             result = *i;
             success = true;
@@ -182,14 +182,14 @@ bool getClosestSLS(const std::list<Inkscape::SnappedLineSegment>& list, Inkscape
 }
 
 // search for the closest intersection of two snapped line segments, which are both member of the same collection
-bool getClosestIntersectionSLS(const std::list<Inkscape::SnappedLineSegment>& list, Inkscape::SnappedPoint& result) {
+bool getClosestIntersectionSLS(const std::list<Linea::SnappedLineSegment>& list, Linea::SnappedPoint& result) {
     bool success = false;
 
-    for (std::list<Inkscape::SnappedLineSegment>::const_iterator i = list.begin(); i != list.end(); ++i) {
-        std::list<Inkscape::SnappedLineSegment>::const_iterator j = i;
+    for (std::list<Linea::SnappedLineSegment>::const_iterator i = list.begin(); i != list.end(); ++i) {
+        std::list<Linea::SnappedLineSegment>::const_iterator j = i;
         ++j;
         for (; j != list.end(); ++j) {
-            Inkscape::SnappedPoint sp = (*i).intersect(*j);
+            Linea::SnappedPoint sp = (*i).intersect(*j);
             if (sp.getAtIntersection()) {
                 // if it's the first point
                 const bool c1 = !success;
@@ -212,10 +212,10 @@ bool getClosestIntersectionSLS(const std::list<Inkscape::SnappedLineSegment>& li
 }
 
 // search for the closest snapped line
-bool getClosestSL(const std::list<Inkscape::SnappedLine>& list, Inkscape::SnappedLine& result) {
+bool getClosestSL(const std::list<Linea::SnappedLine>& list, Linea::SnappedLine& result) {
     bool success = false;
 
-    for (std::list<Inkscape::SnappedLine>::const_iterator i = list.begin(); i != list.end(); ++i) {
+    for (std::list<Linea::SnappedLine>::const_iterator i = list.begin(); i != list.end(); ++i) {
         if ((i == list.begin()) || (*i).getSnapDistance() < result.getSnapDistance()) {
             result = *i;
             success = true;
@@ -226,14 +226,14 @@ bool getClosestSL(const std::list<Inkscape::SnappedLine>& list, Inkscape::Snappe
 }
 
 // search for the closest intersection of two snapped lines, which are both member of the same collection
-bool getClosestIntersectionSL(const std::list<Inkscape::SnappedLine>& list, Inkscape::SnappedPoint& result) {
+bool getClosestIntersectionSL(const std::list<Linea::SnappedLine>& list, Linea::SnappedPoint& result) {
     bool success = false;
 
-    for (std::list<Inkscape::SnappedLine>::const_iterator i = list.begin(); i != list.end(); ++i) {
-        std::list<Inkscape::SnappedLine>::const_iterator j = i;
+    for (std::list<Linea::SnappedLine>::const_iterator i = list.begin(); i != list.end(); ++i) {
+        std::list<Linea::SnappedLine>::const_iterator j = i;
         ++j;
         for (; j != list.end(); ++j) {
-            Inkscape::SnappedPoint sp = (*i).intersect(*j);
+            Linea::SnappedPoint sp = (*i).intersect(*j);
             if (sp.getAtIntersection()) {
                 // if it's the first point
                 const bool c1 = !success;
@@ -256,13 +256,13 @@ bool getClosestIntersectionSL(const std::list<Inkscape::SnappedLine>& list, Inks
 }
 
 // search for the closest intersection of two snapped lines, which are in two different collections
-bool getClosestIntersectionSL(const std::list<Inkscape::SnappedLine>& list1,
-                              const std::list<Inkscape::SnappedLine>& list2, Inkscape::SnappedPoint& result) {
+bool getClosestIntersectionSL(const std::list<Linea::SnappedLine>& list1,
+                              const std::list<Linea::SnappedLine>& list2, Linea::SnappedPoint& result) {
     bool success = false;
 
     for (const auto& i : list1) {
         for (const auto& j : list2) {
-            Inkscape::SnappedPoint sp = i.intersect(j);
+            Linea::SnappedPoint sp = i.intersect(j);
             if (sp.getAtIntersection()) {
                 // if it's the first point
                 const bool c1 = !success;

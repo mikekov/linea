@@ -17,7 +17,7 @@
 #include "display/cairo-utils.h"
 #include "display/control/canvas-item-enums.h"
 
-namespace Inkscape::Handles {
+namespace Linea::Handles {
 namespace {
 
 void draw_darrow(Cairo::Context& cr, double size, double angle) {
@@ -770,9 +770,9 @@ std::shared_ptr<const Cairo::ImageSurface> draw(const RenderParams& params) {
     return surface;
 }
 
-} // namespace Inkscape::Handles
+} // namespace Linea::Handles
 
-size_t std::hash<Inkscape::Handles::RenderParams>::operator () (const Inkscape::Handles::RenderParams& params) const {
+size_t std::hash<Linea::Handles::RenderParams>::operator () (const Linea::Handles::RenderParams& params) const {
     const auto [a, b, c, d, e, f, g, h, i, j] = params;
     const auto tuple = std::make_tuple(a, b, c, d, e, f, g, h, i, j);
     return boost::hash<decltype(tuple)>{}(tuple);

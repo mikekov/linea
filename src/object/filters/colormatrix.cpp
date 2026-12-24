@@ -25,7 +25,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -33,52 +33,52 @@ class FilterPrimitive;
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeColorMatrix::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeColorMatrix::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::TYPE);
     readAttr(SPAttr::VALUES);
 }
 
-static Inkscape::Filters::FilterColorMatrixType read_type(const char* str) {
+static Linea::Filters::FilterColorMatrixType read_type(const char* str) {
     if (!str) {
-        return Inkscape::Filters::COLORMATRIX_MATRIX; // matrix is default
+        return Linea::Filters::COLORMATRIX_MATRIX; // matrix is default
     }
 
     switch (str[0]) {
         case 'm':
-            if (std::strcmp(str, "matrix") == 0) return Inkscape::Filters::COLORMATRIX_MATRIX;
+            if (std::strcmp(str, "matrix") == 0) return Linea::Filters::COLORMATRIX_MATRIX;
             break;
         case 's':
-            if (std::strcmp(str, "saturate") == 0) return Inkscape::Filters::COLORMATRIX_SATURATE;
+            if (std::strcmp(str, "saturate") == 0) return Linea::Filters::COLORMATRIX_SATURATE;
             break;
         case 'h':
-            if (std::strcmp(str, "hueRotate") == 0) return Inkscape::Filters::COLORMATRIX_HUEROTATE;
+            if (std::strcmp(str, "hueRotate") == 0) return Linea::Filters::COLORMATRIX_HUEROTATE;
             break;
         case 'l':
-            if (std::strcmp(str, "luminanceToAlpha") == 0) return Inkscape::Filters::COLORMATRIX_LUMINANCETOALPHA;
+            if (std::strcmp(str, "luminanceToAlpha") == 0) return Linea::Filters::COLORMATRIX_LUMINANCETOALPHA;
             break;
     }
 
-    return Inkscape::Filters::COLORMATRIX_MATRIX; // matrix is default
+    return Linea::Filters::COLORMATRIX_MATRIX; // matrix is default
 }
 
 void SPFeColorMatrix::set(SPAttr key, const char* str) {
     auto set_default_value = [this] {
         switch (type) {
-            case Inkscape::Filters::COLORMATRIX_MATRIX:
+            case Linea::Filters::COLORMATRIX_MATRIX:
                 values = {1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0};
                 break;
-            case Inkscape::Filters::COLORMATRIX_SATURATE:
+            case Linea::Filters::COLORMATRIX_SATURATE:
                 // Default value for saturate is 1.0 ("values" not used).
                 value = 1;
                 break;
-            case Inkscape::Filters::COLORMATRIX_HUEROTATE:
+            case Linea::Filters::COLORMATRIX_HUEROTATE:
                 value = 0;
                 break;
-            case Inkscape::Filters::COLORMATRIX_LUMINANCETOALPHA:
+            case Linea::Filters::COLORMATRIX_LUMINANCETOALPHA:
                 // value, values not used.
                 break;
         }
@@ -96,8 +96,8 @@ void SPFeColorMatrix::set(SPAttr key, const char* str) {
         }
         case SPAttr::VALUES:
             if (str) {
-                values = Inkscape::Util::read_vector(str);
-                value = Inkscape::Util::read_number(str, Inkscape::Util::NO_WARNING);
+                values = Linea::Util::read_vector(str);
+                value = Linea::Util::read_number(str, Linea::Util::NO_WARNING);
                 value_set = true;
             } else {
                 set_default_value();
@@ -111,8 +111,8 @@ void SPFeColorMatrix::set(SPAttr key, const char* str) {
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeColorMatrix::build_renderer(Inkscape::DrawingItem*) const {
-    auto colormatrix = std::make_unique<Inkscape::Filters::FilterColorMatrix>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeColorMatrix::build_renderer(Linea::DrawingItem*) const {
+    auto colormatrix = std::make_unique<Linea::Filters::FilterColorMatrix>();
     build_renderer_common(colormatrix.get());
 
     colormatrix->set_type(type);

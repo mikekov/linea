@@ -38,7 +38,7 @@ SPLinearGradient::SPLinearGradient()
 
 SPLinearGradient::~SPLinearGradient() = default;
 
-void SPLinearGradient::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPLinearGradient::build(SPDocument* document, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::X1);
     this->readAttr(SPAttr::Y1);
     this->readAttr(SPAttr::X2);
@@ -108,7 +108,7 @@ void SPLinearGradient::update(SPCtx* ctx, guint flags) {
 /**
  * Callback: write attributes to associated repr.
  */
-Inkscape::XML::Node* SPLinearGradient::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPLinearGradient::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:linearGradient");
     }

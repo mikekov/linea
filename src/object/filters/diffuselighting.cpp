@@ -31,7 +31,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -39,9 +39,9 @@ class FilterPrimitive;
 namespace XML {
 class Document;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeDiffuseLighting::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeDiffuseLighting::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::SURFACESCALE);
@@ -100,7 +100,7 @@ void SPFeDiffuseLighting::set(SPAttr key, const char* value) {
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         case SPAttr::LIGHTING_COLOR: {
-            lighting_color = Inkscape::Colors::Color::parse(value);
+            lighting_color = Linea::Colors::Color::parse(value);
             requestModified(SP_OBJECT_MODIFIED_FLAG);
             break;
         }
@@ -121,7 +121,7 @@ void SPFeDiffuseLighting::modified(unsigned flags) {
     }
 }
 
-Inkscape::XML::Node* SPFeDiffuseLighting::write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr,
+Linea::XML::Node* SPFeDiffuseLighting::write(Linea::XML::Document* doc, Linea::XML::Node* repr,
                                                 unsigned flags) {
     // TODO: Don't just clone, but create a new repr node and write all relevant values _and children_ into it.
     if (!repr) {
@@ -151,24 +151,24 @@ Inkscape::XML::Node* SPFeDiffuseLighting::write(Inkscape::XML::Document* doc, In
     return repr;
 }
 
-void SPFeDiffuseLighting::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPFeDiffuseLighting::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPFilterPrimitive::child_added(child, ref);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeDiffuseLighting::remove_child(Inkscape::XML::Node* child) {
+void SPFeDiffuseLighting::remove_child(Linea::XML::Node* child) {
     SPFilterPrimitive::remove_child(child);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeDiffuseLighting::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref,
-                                        Inkscape::XML::Node* new_ref) {
+void SPFeDiffuseLighting::order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref,
+                                        Linea::XML::Node* new_ref) {
     SPFilterPrimitive::order_changed(child, old_ref, new_ref);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDiffuseLighting::build_renderer(Inkscape::DrawingItem*) const {
-    auto diffuselighting = std::make_unique<Inkscape::Filters::FilterDiffuseLighting>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeDiffuseLighting::build_renderer(Linea::DrawingItem*) const {
+    auto diffuselighting = std::make_unique<Linea::Filters::FilterDiffuseLighting>();
     build_renderer_common(diffuselighting.get());
 
     diffuselighting->diffuseConstant = diffuseConstant;
@@ -176,19 +176,19 @@ std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeDiffuseLighting::build_r
     diffuselighting->lighting_color = lighting_color ? lighting_color->toRGBA() : 0xffffffff;
 
     // We assume there is at most one child
-    diffuselighting->light_type = Inkscape::Filters::NO_LIGHT;
+    diffuselighting->light_type = Linea::Filters::NO_LIGHT;
 
     if (auto l = cast<SPFeDistantLight>(firstChild())) {
-        diffuselighting->light_type = Inkscape::Filters::DISTANT_LIGHT;
+        diffuselighting->light_type = Linea::Filters::DISTANT_LIGHT;
         diffuselighting->light.distant.azimuth = l->azimuth;
         diffuselighting->light.distant.elevation = l->elevation;
     } else if (auto l = cast<SPFePointLight>(firstChild())) {
-        diffuselighting->light_type = Inkscape::Filters::POINT_LIGHT;
+        diffuselighting->light_type = Linea::Filters::POINT_LIGHT;
         diffuselighting->light.point.x = l->x;
         diffuselighting->light.point.y = l->y;
         diffuselighting->light.point.z = l->z;
     } else if (auto l = cast<SPFeSpotLight>(firstChild())) {
-        diffuselighting->light_type = Inkscape::Filters::SPOT_LIGHT;
+        diffuselighting->light_type = Linea::Filters::SPOT_LIGHT;
         diffuselighting->light.spot.x = l->x;
         diffuselighting->light.spot.y = l->y;
         diffuselighting->light.spot.z = l->z;

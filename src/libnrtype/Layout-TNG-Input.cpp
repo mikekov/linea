@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout - text layout engine input functions
+ * Linea::Text::Layout - text layout engine input functions
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -23,7 +23,7 @@
 #include "style-text.h"
 #include "svg/svg-length.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 void Layout::_clearInputObjects() {
@@ -215,4 +215,4 @@ PangoFontDescription* Layout::InputStreamTextSource::styleGetFontDescription() c
 Layout::InputStreamTextSource::~InputStreamTextSource() = default;
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea

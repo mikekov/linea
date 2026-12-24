@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_WIDGET_EVENTS_INPUT_DEVICE_H
-#define INKSCAPE_UI_WIDGET_EVENTS_INPUT_DEVICE_H
+#ifndef LINEA_UI_WIDGET_EVENTS_INPUT_DEVICE_H
+#define LINEA_UI_WIDGET_EVENTS_INPUT_DEVICE_H
 
 #include <string>
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * The type of input device that sourced an event, mirroring
@@ -24,6 +24,6 @@ struct InputDevice {
     InputSource source = InputSource::UNKNOWN;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_WIDGET_EVENTS_INPUT_DEVICE_H
+#endif // LINEA_UI_WIDGET_EVENTS_INPUT_DEVICE_H

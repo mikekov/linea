@@ -19,13 +19,13 @@
 
 class SPObject;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
-} // namespace Inkscape
+} // namespace Linea
 
-class Persp3DReference : public Inkscape::URIReference {
+class Persp3DReference : public Linea::URIReference {
 public:
     Persp3DReference(SPObject* obj);
     ~Persp3DReference() override;
@@ -36,7 +36,7 @@ public:
 
     // concerning the Persp3D (we only use SPBox3D) that is referred to:
     char* persp_href;
-    Inkscape::XML::Node* persp_repr;
+    Linea::XML::Node* persp_repr;
     Persp3D* persp;
 
     sigc::connection _changed_connection;

@@ -32,7 +32,7 @@
 #include "style.h"
 #include "ui/modifier-masks.h"
 
-void KnotHolderEntity::create(SPDesktop* desktop, SPItem* item, KnotHolder* parent, Inkscape::CanvasItemCtrlType type,
+void KnotHolderEntity::create(SPDesktop* desktop, SPItem* item, KnotHolder* parent, Linea::CanvasItemCtrlType type,
                               const Glib::ustring& name, const char* tip, uint32_t color) {
     if (!desktop) {
         desktop = parent->getDesktop();
@@ -99,14 +99,14 @@ Geom::Point KnotHolderEntity::snap_knot_position(const Geom::Point& p, unsigned 
 
     auto& m = desktop->getNamedView()->snap_manager;
     m.setup(desktop, true, item);
-    m.freeSnapReturnByRef(s, Inkscape::SNAPSOURCE_NODE_HANDLE);
+    m.freeSnapReturnByRef(s, Linea::SNAPSOURCE_NODE_HANDLE);
     m.unSetup();
 
     return s * i2dt.inverse();
 }
 
 Geom::Point KnotHolderEntity::snap_knot_position_constrained(const Geom::Point& p,
-                                                             const Inkscape::Snapper::SnapConstraint& constraint,
+                                                             const Linea::Snapper::SnapConstraint& constraint,
                                                              unsigned state) {
     if ((state & INK_NO_SNAP_MASK) || mod_move_no_snapping->active(state)) {
         return p;
@@ -120,10 +120,10 @@ Geom::Point KnotHolderEntity::snap_knot_position_constrained(const Geom::Point& 
 
     // constrainedSnap() will first project the point p onto the constraint line and then try to snap along that line.
     // This way the constraint is already enforced, no need to worry about that later on
-    Inkscape::Snapper::SnapConstraint transformed_constraint = Inkscape::Snapper::SnapConstraint(
+    Linea::Snapper::SnapConstraint transformed_constraint = Linea::Snapper::SnapConstraint(
         constraint.getPoint() * i2d,
         (constraint.getPoint() + constraint.getDirection()) * i2d - constraint.getPoint() * i2d);
-    m.constrainedSnapReturnByRef(s, Inkscape::SNAPSOURCE_NODE_HANDLE, transformed_constraint);
+    m.constrainedSnapReturnByRef(s, Linea::SNAPSOURCE_NODE_HANDLE, transformed_constraint);
     m.unSetup();
 
     return s * i2d.inverse();
@@ -182,7 +182,7 @@ bool PatternKnotHolderEntity::knot_missing() const {
 void PatternKnotHolderEntityXY::on_created() {
     PatternKnotHolderEntity::on_created();
     // TODO: Move to constructor when desktop is generally available
-    _quad = make_canvasitem<Inkscape::CanvasItemQuad>(desktop->getCanvasControls());
+    _quad = make_canvasitem<Linea::CanvasItemQuad>(desktop->getCanvasControls());
     _quad->lower_to_bottom();
     _quad->set_fill(0x00000000);
     _quad->set_stroke(0x808080ff);
@@ -227,7 +227,7 @@ Geom::Point PatternKnotHolderEntityAngle::knot_get() const {
 }
 
 void PatternKnotHolderEntityAngle::knot_set(const Geom::Point& p, const Geom::Point& /*origin*/, unsigned state) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     const double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     // get the angle from pattern 0,0 to the cursor pos
@@ -343,7 +343,7 @@ void HatchKnotHolderEntityXY::knot_set(const Geom::Point& p, const Geom::Point& 
 }
 
 void HatchKnotHolderEntityAngle::knot_set(const Geom::Point& p, const Geom::Point& origin, unsigned state) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     const double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
     SPHatch* hatch = _hatch();
@@ -463,7 +463,7 @@ void BlurKnotHolderEntity::on_created() {
     KnotHolderEntity::on_created();
     // TODO: Move to constructor when desktop is generally available
 
-    _line = make_canvasitem<Inkscape::CanvasItemCurve>(desktop->getCanvasControls());
+    _line = make_canvasitem<Linea::CanvasItemCurve>(desktop->getCanvasControls());
     _line->set_z_position(0);
     _line->set_stroke(0x0033cccc);
     _line->set_visible(false);

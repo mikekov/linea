@@ -27,7 +27,7 @@
 #include "ui/util.h"
 #include "ui/widget/canvas.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace {
 
@@ -162,7 +162,7 @@ void CanvasItemRect::_update(bool) {
 /**
  * Render rect to screen via Cairo.
  */
-void CanvasItemRect::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemRect::_render(Linea::CanvasItemBuffer& buf) const {
     // Are we axis aligned?
     const auto& aff = affine();
     const bool axis_aligned = (Geom::are_near(aff[1], 0) && Geom::are_near(aff[2], 0)) ||
@@ -410,4 +410,4 @@ double CanvasItemRect::get_shadow_size() const {
     return size / (scale > 0 ? sqrt(scale) : 1);
 }
 
-} // namespace Inkscape
+} // namespace Linea

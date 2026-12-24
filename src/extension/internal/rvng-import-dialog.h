@@ -2,8 +2,8 @@
 /** @file
  * Common import dialog for .cdr and .vss files.
  */
-#ifndef INKSCAPE_EXTENSION_INTERNAL_RVNGIMPORTDIALOG_H
-#define INKSCAPE_EXTENSION_INTERNAL_RVNGIMPORTDIALOG_H
+#ifndef LINEA_EXTENSION_INTERNAL_RVNGIMPORTDIALOG_H
+#define LINEA_EXTENSION_INTERNAL_RVNGIMPORTDIALOG_H
 
 #include <memory>
 #include <vector>
@@ -20,7 +20,7 @@
 #include "document.h"
 // #include "ui/view/svg-view-widget.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 inline std::span<const char> as_span(const librevenge::RVNGString& str) {
     return {str.cstr(), str.size()};
@@ -56,12 +56,12 @@ private:
     bool _spinning = false; // Whether SpinButton is pressed (i.e. we're "spinning")
 
     std::unique_ptr<SPDocument> _doc;
-    Inkscape::UI::View::SVGViewWidget _preview;
+    Linea::UI::View::SVGViewWidget _preview;
 };
 #endif
 std::unique_ptr<SPDocument> rvng_open(const char* uri, bool (*is_supported)(librevenge::RVNGInputStream*),
                                       bool (*parse)(librevenge::RVNGInputStream*, librevenge::RVNGDrawingInterface*));
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
-#endif // INKSCAPE_EXTENSION_INTERNAL_RVNGIMPORTDIALOG_H
+#endif // LINEA_EXTENSION_INTERNAL_RVNGIMPORTDIALOG_H

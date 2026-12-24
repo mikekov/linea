@@ -20,7 +20,7 @@ namespace Linea {
 
 // create a new filter with the given primitive type and attach it to the item;
 // for Gaussian blur, computes the radius as a percentage of the item's bounds
-void add_filter_to_item(SPItem* item, Inkscape::Filters::FilterPrimitiveType type);
+void add_filter_to_item(SPItem* item, Linea::Filters::FilterPrimitiveType type);
 
 // apply the extension filter effect with the given id to every item in the
 // desktop's selection; parameterized effects open their prefs dialog instead

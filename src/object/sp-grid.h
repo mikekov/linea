@@ -31,14 +31,14 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemGrid;
 class Snapper;
 
 namespace Util {
 class Unit;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 enum class GridType { RECTANGULAR, AXONOMETRIC, MODULAR, PERSPECTIVE };
 
@@ -48,7 +48,7 @@ public:
     ~SPGrid() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    static void create_new(SPDocument* doc, Inkscape::XML::Node* parent, GridType type);
+    static void create_new(SPDocument* doc, Linea::XML::Node* parent, GridType type);
 
     void setPrefValues();
 
@@ -73,11 +73,11 @@ public:
     bool getBehindDrawing() const { return _behind_drawing; }
     void setBehindDrawing(bool v);
 
-    const Inkscape::Colors::Color& getMajorColor() const { return _major_color; }
-    void setMajorColor(const Inkscape::Colors::Color& color);
+    const Linea::Colors::Color& getMajorColor() const { return _major_color; }
+    void setMajorColor(const Linea::Colors::Color& color);
 
-    const Inkscape::Colors::Color& getMinorColor() const { return _minor_color; }
-    void setMinorColor(const Inkscape::Colors::Color& color);
+    const Linea::Colors::Color& getMinorColor() const { return _minor_color; }
+    void setMinorColor(const Linea::Colors::Color& color);
 
     Geom::Point getOrigin() const;
     void setOrigin(const Geom::Point& new_origin);
@@ -108,36 +108,36 @@ public:
     void setSVGType(const char* svgtype);
 
     void setUnit(const Glib::ustring& units);
-    const Inkscape::Util::Unit* getUnit() const;
+    const Linea::Util::Unit* getUnit() const;
 
     bool isPixel() const { return _pixel; }
     bool isLegacy() const { return _legacy; }
 
     void scale(const Geom::Scale& scale);
-    Inkscape::CanvasItemGrid* getAssociatedView(const SPDesktop* desktop);
+    Linea::CanvasItemGrid* getAssociatedView(const SPDesktop* desktop);
 
-    Inkscape::Snapper* snapper();
+    Linea::Snapper* snapper();
 
     std::pair<Geom::Point, Geom::Point> getEffectiveOriginAndSpacing(int index = -1) const;
 
-    std::vector<CanvasItemPtr<Inkscape::CanvasItemGrid>> views;
+    std::vector<CanvasItemPtr<Linea::CanvasItemGrid>> views;
 
     void setType(GridType type);
-    double getPerspectiveParameter(Inkscape::PerspectiveGridParameter parameter) const;
-    Inkscape::PerspectiveGridDefinition getPerspective() const { return _perspective; }
-    Inkscape::PerspectiveGrid getEffectivePerspective() const;
-    void setPerspective(const Inkscape::PerspectiveGridDefinition& perspective);
+    double getPerspectiveParameter(Linea::PerspectiveGridParameter parameter) const;
+    Linea::PerspectiveGridDefinition getPerspective() const { return _perspective; }
+    Linea::PerspectiveGrid getEffectivePerspective() const;
+    void setPerspective(const Linea::PerspectiveGridDefinition& perspective);
     Geom::OptRect getPageRect() const;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
     void release() override;
     void modified(unsigned int flags) override;
     void update(SPCtx* ctx, unsigned int flags) override;
 
 private:
-    void _checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr);
+    void _checkOldGrid(SPDocument* doc, Linea::XML::Node* repr);
     void _recreateViews();
     void _syncViewGroups();
 
@@ -162,18 +162,18 @@ private:
 
     guint32 _major_line_interval = 0;
 
-    Inkscape::Colors::Color _major_color;
-    Inkscape::Colors::Color _minor_color;
+    Linea::Colors::Color _major_color;
+    Linea::Colors::Color _minor_color;
 
     bool _pixel;  // is in user units
     bool _legacy; // a grid from versions prior to inkscape 0.98
 
     GridType _grid_type;
-    Inkscape::PerspectiveGridDefinition _perspective;
+    Linea::PerspectiveGridDefinition _perspective;
 
-    std::unique_ptr<Inkscape::Snapper> _snapper;
+    std::unique_ptr<Linea::Snapper> _snapper;
 
-    const Inkscape::Util::Unit* _display_unit = nullptr;
+    const Linea::Util::Unit* _display_unit = nullptr;
 
     sigc::connection _page_selected_connection;
     sigc::connection _page_modified_connection;

@@ -17,7 +17,7 @@
 #include "object/sp-item.h"
 #include "selection-chemistry.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -48,7 +48,7 @@ void Crop::postEffect(Magick::Image* image, SPItem* item) {
     item->move_rel(translate);
 }
 
-void Crop::refreshParameters(Inkscape::Extension::Effect* module) {
+void Crop::refreshParameters(Linea::Extension::Effect* module) {
     _top = module->get_param_int("top");
     _bottom = module->get_param_int("bottom");
     _left = module->get_param_int("left");
@@ -59,7 +59,7 @@ void Crop::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Crop::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
           "<name>" N_("Crop") "</name>\n"
           "<id>org.inkscape.effect.bitmap.crop</id>\n"
@@ -81,4 +81,4 @@ void Crop::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

@@ -18,8 +18,8 @@
 #include <src/object/sp-root.h>
 #include <src/object/sp-rect.h>
 
-using namespace Inkscape;
-using namespace Inkscape::XML;
+using namespace Linea;
+using namespace Linea::XML;
 using namespace std::literals;
 
 class ObjectTest: public DocPerCaseTest {

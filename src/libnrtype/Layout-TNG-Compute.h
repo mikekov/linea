@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout::Calculator - text layout engine meaty bits
+ * Linea::Text::Layout::Calculator - text layout engine meaty bits
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -20,7 +20,7 @@
 
 class LibnrtypeLayoutTNGComputeTest;
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 // #define DEBUG_LAYOUT_TNG_COMPUTE
@@ -278,6 +278,6 @@ public:
 };
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

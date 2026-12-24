@@ -14,19 +14,19 @@
 
 #include "extension/implementation/implementation.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
-class LatexOutput : public Inkscape::Extension::Implementation::Implementation {
+class LatexOutput : public Linea::Extension::Implementation::Implementation {
 public:
     LatexOutput(); // Empty constructor
 
     ~LatexOutput() override; // Destructor
 
-    bool check(Inkscape::Extension::Extension* module) override; // Can this module load (always yes for now)
+    bool check(Linea::Extension::Extension* module) override; // Can this module load (always yes for now)
 
-    void save(Inkscape::Extension::Output* mod, // Save the given document to the given filename
+    void save(Linea::Extension::Output* mod, // Save the given document to the given filename
               SPDocument* doc, const gchar* filename) override;
 
     static void init(); // Initialize the class
@@ -34,6 +34,6 @@ public:
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* EXTENSION_INTERNAL_LATEX_OUT_H */

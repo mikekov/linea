@@ -313,17 +313,17 @@ public:
      * Some implementations do not put RDF stuff inside <metadata>,
      * so we need to check for it and add it if we don't see it.
      */
-    static void ensureParentIsMetadata(SPDocument* doc, Inkscape::XML::Node* node);
+    static void ensureParentIsMetadata(SPDocument* doc, Linea::XML::Node* node);
 
-    static const Inkscape::XML::Node* getRdfRootRepr(const SPDocument* doc);
-    static Inkscape::XML::Node* ensureRdfRootRepr(SPDocument* doc);
+    static const Linea::XML::Node* getRdfRootRepr(const SPDocument* doc);
+    static Linea::XML::Node* ensureRdfRootRepr(SPDocument* doc);
 
-    static const Inkscape::XML::Node* getXmlRepr(const SPDocument* doc, const gchar* name);
-    static Inkscape::XML::Node* getXmlRepr(SPDocument* doc, const gchar* name);
-    static Inkscape::XML::Node* ensureXmlRepr(SPDocument* doc, const gchar* name);
+    static const Linea::XML::Node* getXmlRepr(const SPDocument* doc, const gchar* name);
+    static Linea::XML::Node* getXmlRepr(SPDocument* doc, const gchar* name);
+    static Linea::XML::Node* ensureXmlRepr(SPDocument* doc, const gchar* name);
 
-    static const Inkscape::XML::Node* getWorkRepr(const SPDocument* doc, const gchar* name);
-    static Inkscape::XML::Node* ensureWorkRepr(SPDocument* doc, const gchar* name);
+    static const Linea::XML::Node* getWorkRepr(const SPDocument* doc, const gchar* name);
+    static Linea::XML::Node* ensureWorkRepr(SPDocument* doc, const gchar* name);
 
     static const gchar* getWorkEntity(const SPDocument* doc, struct rdf_work_entity_t& entity);
     static unsigned int setWorkEntity(SPDocument* doc, struct rdf_work_entity_t& entity, const gchar* text);
@@ -338,9 +338,9 @@ public:
      *  @param   entity  The desired RDF/Work entity
      *
      */
-    static const gchar* getReprText(const Inkscape::XML::Node* repr, struct rdf_work_entity_t const& entity);
+    static const gchar* getReprText(const Linea::XML::Node* repr, struct rdf_work_entity_t const& entity);
 
-    static unsigned int setReprText(Inkscape::XML::Node* repr, struct rdf_work_entity_t const& entity,
+    static unsigned int setReprText(Linea::XML::Node* repr, struct rdf_work_entity_t const& entity,
                                     const gchar* text);
 
     static struct rdf_license_t* getLicense(SPDocument* document, bool read_only);
@@ -482,12 +482,12 @@ rdf_string(struct rdf_t * rdf)
 }
 */
 
-const gchar* RDFImpl::getReprText(const Inkscape::XML::Node* repr, struct rdf_work_entity_t const& entity) {
+const gchar* RDFImpl::getReprText(const Linea::XML::Node* repr, struct rdf_work_entity_t const& entity) {
     g_return_val_if_fail(repr != nullptr, NULL);
     static gchar* bag = nullptr;
     gchar* holder = nullptr;
 
-    const Inkscape::XML::Node* temp = nullptr;
+    const Linea::XML::Node* temp = nullptr;
     switch (entity.datatype) {
         case RDF_CONTENT:
             temp = repr->firstChild();
@@ -547,7 +547,7 @@ const gchar* RDFImpl::getReprText(const Inkscape::XML::Node* repr, struct rdf_wo
     return nullptr;
 }
 
-unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_entity_t const& entity,
+unsigned int RDFImpl::setReprText(Linea::XML::Node* repr, struct rdf_work_entity_t const& entity,
                                   const gchar* text) {
     g_return_val_if_fail(repr != nullptr, 0);
     g_return_val_if_fail(text != nullptr, 0);
@@ -555,10 +555,10 @@ unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_ent
     gchar** strlist = nullptr;
     int i;
 
-    Inkscape::XML::Node* temp = nullptr;
-    Inkscape::XML::Node* parent = repr;
+    Linea::XML::Node* temp = nullptr;
+    Linea::XML::Node* parent = repr;
 
-    Inkscape::XML::Document* xmldoc = parent->document();
+    Linea::XML::Document* xmldoc = parent->document();
     g_return_val_if_fail(xmldoc != nullptr, FALSE);
 
     // set document's title element to the RDF title
@@ -577,7 +577,7 @@ unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_ent
                 g_return_val_if_fail(temp != nullptr, FALSE);
 
                 parent->appendChild(temp);
-                Inkscape::GC::release(temp);
+                Linea::GC::release(temp);
 
                 return TRUE;
             } else {
@@ -592,7 +592,7 @@ unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_ent
                 g_return_val_if_fail(temp != nullptr, FALSE);
 
                 parent->appendChild(temp);
-                Inkscape::GC::release(temp);
+                Linea::GC::release(temp);
             }
             parent = temp;
 
@@ -602,7 +602,7 @@ unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_ent
                 g_return_val_if_fail(temp != nullptr, FALSE);
 
                 parent->appendChild(temp);
-                Inkscape::GC::release(temp);
+                Linea::GC::release(temp);
             }
             parent = temp;
 
@@ -612,7 +612,7 @@ unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_ent
                 g_return_val_if_fail(temp != nullptr, FALSE);
 
                 parent->appendChild(temp);
-                Inkscape::GC::release(temp);
+                Linea::GC::release(temp);
 
                 return TRUE;
             } else {
@@ -640,7 +640,7 @@ unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_ent
                 g_return_val_if_fail(temp != nullptr, FALSE);
 
                 parent->appendChild(temp);
-                Inkscape::GC::release(temp);
+                Linea::GC::release(temp);
             }
             parent = temp;
 
@@ -657,13 +657,13 @@ unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_ent
                 g_return_val_if_fail(temp != nullptr, 0);
 
                 parent->appendChild(temp);
-                Inkscape::GC::release(temp);
+                Linea::GC::release(temp);
 
-                Inkscape::XML::Node* child = xmldoc->createTextNode(g_strstrip(str));
+                Linea::XML::Node* child = xmldoc->createTextNode(g_strstrip(str));
                 g_return_val_if_fail(child != nullptr, 0);
 
                 temp->appendChild(child);
-                Inkscape::GC::release(child);
+                Linea::GC::release(child);
             }
             g_strfreev(strlist);
 
@@ -675,34 +675,34 @@ unsigned int RDFImpl::setReprText(Inkscape::XML::Node* repr, struct rdf_work_ent
     return 0;
 }
 
-void RDFImpl::ensureParentIsMetadata(SPDocument* doc, Inkscape::XML::Node* node) {
+void RDFImpl::ensureParentIsMetadata(SPDocument* doc, Linea::XML::Node* node) {
     if (!node) {
         g_critical("Null node passed to ensureParentIsMetadata().");
     } else if (!node->parent()) {
         g_critical("No parent node when verifying <metadata> placement.");
     } else {
-        Inkscape::XML::Node* currentParent = node->parent();
+        Linea::XML::Node* currentParent = node->parent();
         if (strcmp(currentParent->name(), XML_TAG_NAME_METADATA) != 0) {
-            Inkscape::XML::Node* metadata = doc->getReprDoc()->createElement(XML_TAG_NAME_METADATA);
+            Linea::XML::Node* metadata = doc->getReprDoc()->createElement(XML_TAG_NAME_METADATA);
             if (!metadata) {
                 g_critical("Unable to create metadata element.");
             } else {
                 // attach the metadata node
                 currentParent->appendChild(metadata);
-                Inkscape::GC::release(metadata);
+                Linea::GC::release(metadata);
 
                 // move the node into it
-                Inkscape::GC::anchor(node);
+                Linea::GC::anchor(node);
                 sp_repr_unparent(node);
                 metadata->appendChild(node);
-                Inkscape::GC::release(node);
+                Linea::GC::release(node);
             }
         }
     }
 }
 
-const Inkscape::XML::Node* RDFImpl::getRdfRootRepr(const SPDocument* doc) {
-    const Inkscape::XML::Node* rdf = nullptr;
+const Linea::XML::Node* RDFImpl::getRdfRootRepr(const SPDocument* doc) {
+    const Linea::XML::Node* rdf = nullptr;
     if (!doc) {
         g_critical("Null doc passed to getRdfRootRepr()");
     } else if (!doc->getReprDoc()) {
@@ -714,8 +714,8 @@ const Inkscape::XML::Node* RDFImpl::getRdfRootRepr(const SPDocument* doc) {
     return rdf;
 }
 
-Inkscape::XML::Node* RDFImpl::ensureRdfRootRepr(SPDocument* doc) {
-    Inkscape::XML::Node* rdf = nullptr;
+Linea::XML::Node* RDFImpl::ensureRdfRootRepr(SPDocument* doc) {
+    Linea::XML::Node* rdf = nullptr;
     if (!doc) {
         g_critical("Null doc passed to ensureRdfRootRepr()");
     } else if (!doc->getReprDoc()) {
@@ -723,18 +723,18 @@ Inkscape::XML::Node* RDFImpl::ensureRdfRootRepr(SPDocument* doc) {
     } else {
         rdf = sp_repr_lookup_name(doc->getReprDoc(), XML_TAG_NAME_RDF);
         if (!rdf) {
-            Inkscape::XML::Node* svg = sp_repr_lookup_name(doc->getReprRoot(), XML_TAG_NAME_SVG);
+            Linea::XML::Node* svg = sp_repr_lookup_name(doc->getReprRoot(), XML_TAG_NAME_SVG);
             if (!svg) {
                 g_critical("Unable to locate svg element.");
             } else {
-                Inkscape::XML::Node* parent = sp_repr_lookup_name(svg, XML_TAG_NAME_METADATA, 1);
+                Linea::XML::Node* parent = sp_repr_lookup_name(svg, XML_TAG_NAME_METADATA, 1);
                 if (parent == nullptr) {
                     parent = doc->getReprDoc()->createElement(XML_TAG_NAME_METADATA);
                     if (!parent) {
                         g_critical("Unable to create metadata element");
                     } else {
                         svg->appendChild(parent);
-                        Inkscape::GC::release(parent);
+                        Linea::GC::release(parent);
                     }
                 }
 
@@ -746,7 +746,7 @@ Inkscape::XML::Node* RDFImpl::ensureRdfRootRepr(SPDocument* doc) {
                         g_critical("Unable to create root RDF element.");
                     } else {
                         parent->appendChild(rdf);
-                        Inkscape::GC::release(rdf);
+                        Linea::GC::release(rdf);
                     }
                 }
             }
@@ -760,8 +760,8 @@ Inkscape::XML::Node* RDFImpl::ensureRdfRootRepr(SPDocument* doc) {
     return rdf;
 }
 
-const Inkscape::XML::Node* RDFImpl::getXmlRepr(const SPDocument* doc, const gchar* name) {
-    const Inkscape::XML::Node* xml = nullptr;
+const Linea::XML::Node* RDFImpl::getXmlRepr(const SPDocument* doc, const gchar* name) {
+    const Linea::XML::Node* xml = nullptr;
     if (!doc) {
         g_critical("Null doc passed to getXmlRepr()");
     } else if (!doc->getReprDoc()) {
@@ -769,7 +769,7 @@ const Inkscape::XML::Node* RDFImpl::getXmlRepr(const SPDocument* doc, const gcha
     } else if (!name) {
         g_critical("Null name passed to getXmlRepr()");
     } else {
-        const Inkscape::XML::Node* rdf = getRdfRootRepr(doc);
+        const Linea::XML::Node* rdf = getRdfRootRepr(doc);
         if (rdf) {
             xml = sp_repr_lookup_name(rdf, name);
         }
@@ -777,14 +777,14 @@ const Inkscape::XML::Node* RDFImpl::getXmlRepr(const SPDocument* doc, const gcha
     return xml;
 }
 
-Inkscape::XML::Node* RDFImpl::getXmlRepr(SPDocument* doc, const gchar* name) {
-    const Inkscape::XML::Node* xml = getXmlRepr(const_cast<const SPDocument*>(doc), name);
+Linea::XML::Node* RDFImpl::getXmlRepr(SPDocument* doc, const gchar* name) {
+    const Linea::XML::Node* xml = getXmlRepr(const_cast<const SPDocument*>(doc), name);
 
-    return const_cast<Inkscape::XML::Node*>(xml);
+    return const_cast<Linea::XML::Node*>(xml);
 }
 
-Inkscape::XML::Node* RDFImpl::ensureXmlRepr(SPDocument* doc, const gchar* name) {
-    Inkscape::XML::Node* xml = nullptr;
+Linea::XML::Node* RDFImpl::ensureXmlRepr(SPDocument* doc, const gchar* name) {
+    Linea::XML::Node* xml = nullptr;
     if (!doc) {
         g_critical("Null doc passed to ensureXmlRepr()");
     } else if (!doc->getReprDoc()) {
@@ -792,7 +792,7 @@ Inkscape::XML::Node* RDFImpl::ensureXmlRepr(SPDocument* doc, const gchar* name) 
     } else if (!name) {
         g_critical("Null name passed to ensureXmlRepr()");
     } else {
-        Inkscape::XML::Node* rdf = ensureRdfRootRepr(doc);
+        Linea::XML::Node* rdf = ensureRdfRootRepr(doc);
         if (rdf) {
             xml = sp_repr_lookup_name(rdf, name);
             if (!xml) {
@@ -803,7 +803,7 @@ Inkscape::XML::Node* RDFImpl::ensureXmlRepr(SPDocument* doc, const gchar* name) 
                     xml->setAttribute("rdf:about", "");
 
                     rdf->appendChild(xml);
-                    Inkscape::GC::release(xml);
+                    Linea::GC::release(xml);
                 }
             }
         }
@@ -811,8 +811,8 @@ Inkscape::XML::Node* RDFImpl::ensureXmlRepr(SPDocument* doc, const gchar* name) 
     return xml;
 }
 
-const Inkscape::XML::Node* RDFImpl::getWorkRepr(const SPDocument* doc, const gchar* name) {
-    const Inkscape::XML::Node* item = nullptr;
+const Linea::XML::Node* RDFImpl::getWorkRepr(const SPDocument* doc, const gchar* name) {
+    const Linea::XML::Node* item = nullptr;
     if (!doc) {
         g_critical("Null doc passed to getWorkRepr()");
     } else if (!doc->getReprDoc()) {
@@ -820,7 +820,7 @@ const Inkscape::XML::Node* RDFImpl::getWorkRepr(const SPDocument* doc, const gch
     } else if (!name) {
         g_critical("Null name passed to getWorkRepr()");
     } else {
-        const Inkscape::XML::Node* work = getXmlRepr(doc, XML_TAG_NAME_WORK);
+        const Linea::XML::Node* work = getXmlRepr(doc, XML_TAG_NAME_WORK);
         if (work) {
             item = sp_repr_lookup_name(work, name, 1);
         }
@@ -828,8 +828,8 @@ const Inkscape::XML::Node* RDFImpl::getWorkRepr(const SPDocument* doc, const gch
     return item;
 }
 
-Inkscape::XML::Node* RDFImpl::ensureWorkRepr(SPDocument* doc, const gchar* name) {
-    Inkscape::XML::Node* item = nullptr;
+Linea::XML::Node* RDFImpl::ensureWorkRepr(SPDocument* doc, const gchar* name) {
+    Linea::XML::Node* item = nullptr;
     if (!doc) {
         g_critical("Null doc passed to ensureWorkRepr()");
     } else if (!doc->getReprDoc()) {
@@ -837,7 +837,7 @@ Inkscape::XML::Node* RDFImpl::ensureWorkRepr(SPDocument* doc, const gchar* name)
     } else if (!name) {
         g_critical("Null name passed to ensureWorkRepr()");
     } else {
-        Inkscape::XML::Node* work = ensureXmlRepr(doc, XML_TAG_NAME_WORK);
+        Linea::XML::Node* work = ensureXmlRepr(doc, XML_TAG_NAME_WORK);
         if (work) {
             item = sp_repr_lookup_name(work, name, 1);
             if (!item) {
@@ -847,7 +847,7 @@ Inkscape::XML::Node* RDFImpl::ensureWorkRepr(SPDocument* doc, const gchar* name)
                     g_critical("Unable to create xml element <%s>", name);
                 } else {
                     work->appendChild(item);
-                    Inkscape::GC::release(item);
+                    Linea::GC::release(item);
                 }
             }
         }
@@ -873,7 +873,7 @@ const gchar* rdf_get_work_entity(const SPDocument* doc, struct rdf_work_entity_t
 const gchar* RDFImpl::getWorkEntity(const SPDocument* doc, struct rdf_work_entity_t& entity) {
     const gchar* result = nullptr;
 
-    const Inkscape::XML::Node* item = getWorkRepr(doc, entity.tag);
+    const Linea::XML::Node* item = getWorkRepr(doc, entity.tag);
     if (item) {
         result = getReprText(item, entity);
         // TODO note that this is the location that used to set the title if needed. Ensure code it not required.
@@ -897,7 +897,7 @@ unsigned int rdf_set_work_entity(SPDocument* doc, struct rdf_work_entity_t* enti
 unsigned int RDFImpl::setWorkEntity(SPDocument* doc, struct rdf_work_entity_t& entity, const gchar* text) {
     int result = 0;
     if (!text || !text[0]) {
-        auto* item = const_cast<Inkscape::XML::Node*>(getWorkRepr(doc, entity.tag));
+        auto* item = const_cast<Linea::XML::Node*>(getWorkRepr(doc, entity.tag));
         if (item) {
             sp_repr_unparent(item);
             if (!strcmp(entity.name, "title")) {
@@ -914,7 +914,7 @@ unsigned int RDFImpl::setWorkEntity(SPDocument* doc, struct rdf_work_entity_t& e
       text);
     */
 
-    Inkscape::XML::Node* item = ensureWorkRepr(doc, entity.tag);
+    Linea::XML::Node* item = ensureWorkRepr(doc, entity.tag);
     if (!item) {
         g_critical("Unable to get work element");
     } else {
@@ -925,7 +925,7 @@ unsigned int RDFImpl::setWorkEntity(SPDocument* doc, struct rdf_work_entity_t& e
 
 #undef DEBUG_MATCH
 
-static bool rdf_match_license(const Inkscape::XML::Node* repr, struct rdf_license_t const* license) {
+static bool rdf_match_license(const Linea::XML::Node* repr, struct rdf_license_t const* license) {
     g_assert(repr != nullptr);
     g_assert(license != nullptr);
 
@@ -940,7 +940,7 @@ static bool rdf_match_license(const Inkscape::XML::Node* repr, struct rdf_licens
     }
     bool* matched = (bool*)calloc(count, sizeof(bool));
 
-    for (const Inkscape::XML::Node* current = repr->firstChild(); current; current = current->next()) {
+    for (const Linea::XML::Node* current = repr->firstChild(); current; current = current->next()) {
         const gchar* attr = current->attribute("rdf:resource").data();
         if (attr == nullptr) continue;
 
@@ -1039,7 +1039,7 @@ struct rdf_license_t* RDFImpl::getLicense(SPDocument* document, bool read_only) 
 
     struct rdf_license_t* license_by_properties = nullptr;
 
-    const Inkscape::XML::Node* repr = getXmlRepr(document, XML_TAG_NAME_LICENSE);
+    const Linea::XML::Node* repr = getXmlRepr(document, XML_TAG_NAME_LICENSE);
     if (repr) {
         for (struct rdf_license_t* license = rdf_licenses; license->name; license++) {
             if (rdf_match_license(repr, license)) {
@@ -1104,7 +1104,7 @@ void RDFImpl::setLicense(SPDocument* doc, struct rdf_license_t const* license) {
     // compatibility with older versions.
 
     // drop old license section
-    Inkscape::XML::Node* repr = getXmlRepr(doc, XML_TAG_NAME_LICENSE);
+    Linea::XML::Node* repr = getXmlRepr(doc, XML_TAG_NAME_LICENSE);
     if (repr) {
         sp_repr_unparent(repr);
     }
@@ -1121,12 +1121,12 @@ void RDFImpl::setLicense(SPDocument* doc, struct rdf_license_t const* license) {
         repr->setAttribute("rdf:about", license->uri);
 
         for (struct rdf_double_t const* detail = license->details; detail->name; detail++) {
-            Inkscape::XML::Node* child = doc->getReprDoc()->createElement(detail->name);
+            Linea::XML::Node* child = doc->getReprDoc()->createElement(detail->name);
             g_assert(child != nullptr);
 
             child->setAttribute("rdf:resource", detail->resource);
             repr->appendChild(child);
-            Inkscape::GC::release(child);
+            Linea::GC::release(child);
         }
     }
 }
@@ -1148,7 +1148,7 @@ void RDFImpl::setDefaults(SPDocument* doc) {
  *   b) there is no metadata already in the file (such as from a template)
  */
 void rdf_add_from_preferences(SPDocument* doc) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (!prefs->getBool("/metadata/addToNewFile")) {
         return;
     }

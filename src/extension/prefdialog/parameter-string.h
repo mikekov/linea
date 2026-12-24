@@ -16,13 +16,13 @@
 
 class QWidget;
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 class ParamString : public InxParameter {
 public:
     enum AppearanceMode { DEFAULT, MULTILINE };
 
-    ParamString(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    ParamString(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
 
     /** \brief  Returns \c _value, with a \i const to protect it. */
     const Glib::ustring& get() const { return _value; }
@@ -47,6 +47,6 @@ private:
     int _max_length = 0;
 };
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
 #endif /* INK_EXTENSION_PARAMSTRING_H_SEEN */

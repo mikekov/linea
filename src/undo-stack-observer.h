@@ -11,7 +11,7 @@
 #ifndef SEEN_UNDO_COMMIT_OBSERVER_H
 #define SEEN_UNDO_COMMIT_OBSERVER_H
 
-namespace Inkscape {
+namespace Linea {
 
 struct Event;
 
@@ -71,6 +71,6 @@ public:
     virtual void notifyClearRedoEvent() = 0;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_UNDO_COMMIT_OBSERVER_H

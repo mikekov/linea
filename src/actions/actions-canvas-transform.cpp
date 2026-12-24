@@ -53,10 +53,10 @@ enum {
 };
 
 static void canvas_zoom_helper(SPDesktop* dt, const Geom::Point& midpoint, double zoom_factor) {
-    if (const auto* const tool = dt->getTool(); tool && (dynamic_cast<const Inkscape::UI::Tools::PencilTool*>(tool) ||
-                                                         dynamic_cast<const Inkscape::UI::Tools::PenTool*>(tool))) {
+    if (const auto* const tool = dt->getTool(); tool && (dynamic_cast<const Linea::UI::Tools::PencilTool*>(tool) ||
+                                                         dynamic_cast<const Linea::UI::Tools::PenTool*>(tool))) {
         // Zoom around end of unfinished path.
-        const auto& freehand_base = static_cast<const Inkscape::UI::Tools::FreehandBase&>(*tool);
+        const auto& freehand_base = static_cast<const Linea::UI::Tools::FreehandBase&>(*tool);
         if (const auto zoom_to = freehand_base.red_curve_get_last_point()) {
             dt->zoom_relative(*zoom_to, zoom_factor);
             return;
@@ -74,7 +74,7 @@ void canvas_transform(LineaWindow* win, const int& option) {
     // The following might be better done elsewhere:
 
     // Get preference dependent parameters
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double zoom_inc = prefs->getDoubleLimited("/options/zoomincrement/value", M_SQRT2, 1.01, 10);
     double rotate_inc = prefs->getDoubleLimited("/options/rotateincrement/value", 45, 1, 90, "°");
     rotate_inc *= M_PI / 180.0;
@@ -200,7 +200,7 @@ void canvas_zoom_absolute(const Glib::VariantBase& value, LineaWindow* win) {
 
     SPDesktop* dt = win->get_desktop();
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getDouble("/options/zoomcorrection/shown", true)) {
         dt->zoom_realworld(dt->current_center(), d.get());
     } else {
@@ -268,7 +268,7 @@ void canvas_rotate_lock(LineaWindow* win) {
     saction->change_state(state);
 
     // Save value as a preference
-    Inkscape::Preferences* pref = Inkscape::Preferences::get();
+    Linea::Preferences* pref = Linea::Preferences::get();
     pref->setBool("/options/rotationlock", state);
 
     SPDesktop* dt = win->get_desktop();
@@ -369,7 +369,7 @@ void add_actions_canvas_transform(LineaApplication* app) {
 }
 
 void apply_preferences_canvas_transform(SPDesktop* dt) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     bool rotate_lock = prefs->getBool("/options/rotationlock");
 

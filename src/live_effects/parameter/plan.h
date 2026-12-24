@@ -16,7 +16,7 @@
 #include <vector>
 #include <glibmm/ustring.h>
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 class Parameter;
 
@@ -148,6 +148,6 @@ inline PlanNode notebook(std::vector<PlanGroup> pages, int current_page = 0,
     return PlanNotebook{std::move(pages), current_page, std::move(on_page_changed)};
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
 #endif // LINEA_LIVEPATHEFFECT_PLAN_H

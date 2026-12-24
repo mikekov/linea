@@ -22,7 +22,7 @@
 #include "style.h"
 #include "text_reassemble.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 #define DIRTY_NONE 0x00
 #define DIRTY_TEXT 0x01
@@ -184,12 +184,12 @@ using PEMF_CALLBACK_DATA = EMF_CALLBACK_DATA*;
 
 class Emf : public Metafile {
 public:
-    bool check(Inkscape::Extension::Extension* module) override; // Can this module load (always yes for now)
+    bool check(Linea::Extension::Extension* module) override; // Can this module load (always yes for now)
 
-    void save(Inkscape::Extension::Output* mod, // Save the given document to the given filename
+    void save(Linea::Extension::Output* mod, // Save the given document to the given filename
               SPDocument* doc, const char* filename) override;
 
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) override;
+    std::unique_ptr<SPDocument> open(Linea::Extension::Input* mod, const char* uri, bool is_importing) override;
 
     static void init();
 
@@ -236,6 +236,6 @@ protected:
     static void free_emf_strings(EMF_STRINGS name);
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* EXTENSION_INTERNAL_EMF_H */

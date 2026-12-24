@@ -41,7 +41,7 @@ bool SPAttributeRelSVG::isSVGElement(Glib::ustring const &element)
     return MockStatics::instance->m_isSVGElement(element.raw());
 }
 
-namespace Inkscape::CSS {
+namespace Linea::CSS {
 
 using SimpleOutput = std::string;
 using SelectorAndRule = std::pair<std::string, std::string>;
@@ -156,4 +156,4 @@ TEST_P(ParseCSSTest, ParseCSSForDialogDisplay)
 }
 
 INSTANTIATE_TEST_SUITE_P(ParseCSSForDialogTests, ParseCSSTest, ::testing::ValuesIn(parse_test_cases));
-} // namespace Inkscape::CSS
+} // namespace Linea::CSS

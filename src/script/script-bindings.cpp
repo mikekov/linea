@@ -95,7 +95,7 @@ SPObject* object(lua_State* state, int index) {
     return result;
 }
 
-Inkscape::Selection* selection(lua_State* state, int index) {
+Linea::Selection* selection(lua_State* state, int index) {
     auto handle = static_cast<SelectionHandle*>(luaL_checkudata(state, index, selection_metatable));
     if (!handle->app || handle->app->get_active_desktop() != handle->desktop) {
         luaL_error(state, "selection is no longer active");
@@ -554,7 +554,7 @@ SPItem* create_document_item(lua_State* state, DocumentHandle* handle, const cha
     }
 
     auto created = layer->appendChildRepr(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     auto item = cast<SPItem>(created);
     if (!item) {
         luaL_error(state, "created element is not an item");
@@ -622,7 +622,7 @@ int document_create(lua_State* state) {
     }
 
     auto created = layer->appendChildRepr(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     auto item = cast<SPItem>(created);
     if (!item) {
         return luaL_error(state, "created element is not an item");
@@ -807,7 +807,7 @@ int append_path_command(lua_State* state, const char* command, int argument_coun
     }
 
     const std::string existing = path_object->getAttribute("d").c_str();
-    Inkscape::CSSOStringStream path_data;
+    Linea::CSSOStringStream path_data;
     path_data << existing;
     if (!existing.empty()) {
         path_data << ' ';
@@ -876,8 +876,8 @@ int object_delete(lua_State* state) {
     return 0;
 }
 
-std::unique_ptr<Inkscape::ObjectSet> object_set(lua_State* state, SPObject* object) {
-    auto set = std::make_unique<Inkscape::ObjectSet>(object->document);
+std::unique_ptr<Linea::ObjectSet> object_set(lua_State* state, SPObject* object) {
+    auto set = std::make_unique<Linea::ObjectSet>(object->document);
     if (!set->add(object, true)) {
         luaL_error(state, "unable to add object to script set");
     }

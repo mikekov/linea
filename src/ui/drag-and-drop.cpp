@@ -56,9 +56,9 @@ bool ink_drop_files(SPDesktop* desktop, const std::vector<std::string>& paths, c
 #include "ui/widget/canvas.h" // Target, canvas to world transform.
 #include "util/value-utils.h"
 
-using Inkscape::DocumentUndo;
-using namespace Inkscape::Util;
-namespace Colors = Inkscape::Colors;
+using Linea::DocumentUndo;
+using namespace Linea::Util;
+namespace Colors = Linea::Colors;
 
 namespace {
 
@@ -206,7 +206,7 @@ bool on_drop(const Glib::ValueBase& value, double x, double y, SPDesktopWidget* 
     const auto desktop = dtw->get_desktop();
     const auto canvas = dtw->get_canvas();
     const auto doc = desktop->doc();
-    const auto prefs = Inkscape::Preferences::get();
+    const auto prefs = Linea::Preferences::get();
 
     const auto canvas_pos = Geom::Point{std::round(x), std::round(y)};
     const auto world_pos = canvas->canvas_to_world(canvas_pos);
@@ -305,7 +305,7 @@ bool on_drop(const Glib::ValueBase& value, double x, double y, SPDesktopWidget* 
             newgroup->appendChild(child->duplicate(xml_doc));
         }
 
-        Inkscape::GC::release(newdoc);
+        Linea::GC::release(newdoc);
 
         // Add it to the current layer
 
@@ -321,7 +321,7 @@ bool on_drop(const Glib::ValueBase& value, double x, double y, SPDesktopWidget* 
             selection->moveRelative(dt_pos - sel_bbox->midpoint(), false);
         }
 
-        Inkscape::GC::release(newgroup);
+        Linea::GC::release(newgroup);
         DocumentUndo::done(doc, RC_("Undo", "Drop SVG"), "");
         return true;
     } else if (G_VALUE_HOLDS(value.gobj(), GDK_TYPE_FILE_LIST)) {
@@ -345,12 +345,12 @@ bool on_drop(const Glib::ValueBase& value, double x, double y, SPDesktopWidget* 
 
         return true;
     } else if (GlibValue::holds<DnDSymbol>(value)) {
-        auto cm = Inkscape::UI::ClipboardManager::get();
+        auto cm = Linea::UI::ClipboardManager::get();
         cm->insertSymbol(desktop, dt_pos, false);
         DocumentUndo::done(doc, RC_("Undo", "Drop Symbol"), "");
         return true;
     } else if (G_VALUE_HOLDS(value.gobj(), GDK_TYPE_TEXTURE)) {
-        const auto ext = Inkscape::Extension::Input::find_by_mime("image/png");
+        const auto ext = Linea::Extension::Input::find_by_mime("image/png");
         const bool save = std::strcmp(ext->get_param_optiongroup("link"), "embed") == 0;
         ext->set_param_optiongroup("link", "embed");
         ext->set_gui(false);

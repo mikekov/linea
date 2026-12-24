@@ -14,17 +14,17 @@
 
 #include "snap.h"
 
-namespace Inkscape
+namespace Linea
 
 {
 
-void PureTransform::snap(::SnapManager* sm, const std::vector<Inkscape::SnapCandidatePoint>& points,
+void PureTransform::snap(::SnapManager* sm, const std::vector<Linea::SnapCandidatePoint>& points,
                          const Geom::Point& pointer) {
-    std::vector<Inkscape::SnapCandidatePoint> transformed_points;
+    std::vector<Linea::SnapCandidatePoint> transformed_points;
     Geom::Rect bbox;
 
     long source_num = 0;
-    for (std::vector<Inkscape::SnapCandidatePoint>::const_iterator i = points.begin(); i != points.end(); ++i) {
+    for (std::vector<Linea::SnapCandidatePoint>::const_iterator i = points.begin(); i != points.end(); ++i) {
         /* Work out the transformed version of this point */
         Geom::Point transformed =
             getTransformedPoint(*i); //  _transformPoint(*i, transformation_type, transformation, origin, dim, uniform);
@@ -36,7 +36,7 @@ void PureTransform::snap(::SnapManager* sm, const std::vector<Inkscape::SnapCand
             bbox.expandTo(transformed);
         }
 
-        transformed_points.emplace_back(transformed, (*i).getSourceType(), source_num, Inkscape::SNAPTARGET_UNDEFINED,
+        transformed_points.emplace_back(transformed, (*i).getSourceType(), source_num, Linea::SNAPTARGET_UNDEFINED,
                                         Geom::OptRect());
         source_num++;
     }
@@ -44,17 +44,17 @@ void PureTransform::snap(::SnapManager* sm, const std::vector<Inkscape::SnapCand
     /* The current best metric for the best transformation; lower is better, whereas Geom::infinity()
     ** means that we haven't snapped anything.
     */
-    Inkscape::SnapCandidatePoint best_original_point;
+    Linea::SnapCandidatePoint best_original_point;
     g_assert(best_snapped_point.getAlwaysSnap() == false); // Check initialization of snapped point
     g_assert(best_snapped_point.getAtIntersection() == false);
     g_assert(best_snapped_point.getSnapped() == false); // Check initialization to catch any regression
 
-    std::vector<Inkscape::SnapCandidatePoint>::iterator j = transformed_points.begin();
+    std::vector<Linea::SnapCandidatePoint>::iterator j = transformed_points.begin();
 
     // std::cout << std::endl;
     bool first_free_snap = true;
 
-    for (std::vector<Inkscape::SnapCandidatePoint>::const_iterator i = points.begin(); i != points.end(); ++i) {
+    for (std::vector<Linea::SnapCandidatePoint>::const_iterator i = points.begin(); i != points.end(); ++i) {
         // If we have a collection of SnapCandidatePoints, with mixed constrained snapping and free snapping
         // requirements (this can happen when scaling, see PureScale::snap()), then freeSnap might never see the
         // SnapCandidatePoint with source_num == 0. The freeSnap() method in the object snapper depends on this,
@@ -67,7 +67,7 @@ void PureTransform::snap(::SnapManager* sm, const std::vector<Inkscape::SnapCand
             first_free_snap = false;
         }
 
-        Inkscape::SnappedPoint snapped_point =
+        Linea::SnappedPoint snapped_point =
             snap(sm, *j, (*i).getPoint(), bbox); // Calls the snap() method of the derived classes
 
         snapped_point.setPointerDistance(Geom::L2(pointer - (*i).getPoint()));
@@ -223,7 +223,7 @@ SnappedPoint PureScale::snap(::SnapManager* sm, const SnapCandidatePoint& p, Geo
     if ((c1 || c2) && !(c1 && c2)) {
         Geom::Point cvec;
         cvec[c1] = 1.;
-        Snapper::SnapConstraint dedicated_constraint = Inkscape::Snapper::SnapConstraint(_origin, cvec);
+        Snapper::SnapConstraint dedicated_constraint = Linea::Snapper::SnapConstraint(_origin, cvec);
         return sm->constrainedSnap(p, dedicated_constraint, bbox_to_snap);
     } else {
         return sm->freeSnap(p, bbox_to_snap);
@@ -237,7 +237,7 @@ SnappedPoint PureScaleConstrained::snap(::SnapManager* sm, const SnapCandidatePo
     // running from the scaling origin to the original untransformed point. We will
     // calculate that line here as a dedicated constraint
     Geom::Point b = pt_orig - _origin;
-    Snapper::SnapConstraint dedicated_constraint = Inkscape::Snapper::SnapConstraint(_origin, b);
+    Snapper::SnapConstraint dedicated_constraint = Linea::Snapper::SnapConstraint(_origin, b);
     return sm->constrainedSnap(p, dedicated_constraint, bbox_to_snap);
 }
 
@@ -260,11 +260,11 @@ SnappedPoint PureStretchConstrained::snap(::SnapManager* sm, const SnapCandidate
         // running from the scaling origin to the original untransformed point. We will
         // calculate that line here
         Geom::Point b = pt_orig - _origin;
-        dedicated_constraint = Inkscape::Snapper::SnapConstraint(_origin, b); // dedicated constraint
+        dedicated_constraint = Linea::Snapper::SnapConstraint(_origin, b); // dedicated constraint
     } else {
         Geom::Point cvec;
         cvec[_direction] = 1.;
-        dedicated_constraint = Inkscape::Snapper::SnapConstraint(pt_orig, cvec);
+        dedicated_constraint = Linea::Snapper::SnapConstraint(pt_orig, cvec);
     }
 
     return sm->constrainedSnap(p, dedicated_constraint, bbox_to_snap);
@@ -310,13 +310,13 @@ SnappedPoint PureSkewConstrained::snap(::SnapManager* sm, const SnapCandidatePoi
     // NOT the case for example when rotating or skewing. The bounding box itself cannot possibly rotate or skew,
     // so it's corners have a different transformation. The snappers cannot handle this, therefore snapping
     // of bounding boxes is not allowed here.
-    g_assert(!(p.getSourceType() & Inkscape::SNAPSOURCE_BBOX_CATEGORY));
+    g_assert(!(p.getSourceType() & Linea::SNAPSOURCE_BBOX_CATEGORY));
 
     Geom::Point constraint_vector;
     constraint_vector[1 - _direction] = 0.0;
     constraint_vector[_direction] = 1.0;
 
-    return sm->constrainedSnap(p, Inkscape::Snapper::SnapConstraint(constraint_vector), bbox_to_snap);
+    return sm->constrainedSnap(p, Linea::Snapper::SnapConstraint(constraint_vector), bbox_to_snap);
 }
 
 void PureSkewConstrained::storeTransform(const SnapCandidatePoint& original_point, SnappedPoint& snapped_point) {
@@ -340,12 +340,12 @@ SnappedPoint PureRotateConstrained::snap(::SnapManager* sm, const SnapCandidateP
     // NOT the case for example when rotating or skewing. The bounding box itself cannot possibly rotate or skew,
     // so it's corners have a different transformation. The snappers cannot handle this, therefore snapping
     // of bounding boxes is not allowed here.
-    g_assert(!(p.getSourceType() & Inkscape::SNAPSOURCE_BBOX_CATEGORY));
+    g_assert(!(p.getSourceType() & Linea::SNAPSOURCE_BBOX_CATEGORY));
 
     // Calculate a constraint dedicated for this specific point
     Geom::Point b = pt_orig - _origin;
     Geom::Coord r = Geom::L2(b); // the radius of the circular constraint
-    Snapper::SnapConstraint dedicated_constraint = Inkscape::Snapper::SnapConstraint(_origin, b, r);
+    Snapper::SnapConstraint dedicated_constraint = Linea::Snapper::SnapConstraint(_origin, b, r);
     return sm->constrainedSnap(p, dedicated_constraint, bbox_to_snap);
 }
 
@@ -370,4 +370,4 @@ void PureRotateConstrained::storeTransform(const SnapCandidatePoint& original_po
     snapped_point.setSecondSnapDistance(Geom::infinity());
 }
 
-} // namespace Inkscape
+} // namespace Linea

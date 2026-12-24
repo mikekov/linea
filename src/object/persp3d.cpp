@@ -31,13 +31,13 @@
 #include "xml/node-observer.h"
 #include "xml/node.h"
 
-void Persp3DNodeObserver::notifyAttributeChanged(Inkscape::XML::Node&, GQuark, Inkscape::Util::ptr_shared,
-                                                 Inkscape::Util::ptr_shared) {
+void Persp3DNodeObserver::notifyAttributeChanged(Linea::XML::Node&, GQuark, Linea::Util::ptr_shared,
+                                                 Linea::Util::ptr_shared) {
     auto persp = static_cast<Persp3D*>(this);
     persp->update_box_displays();
 }
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 static int global_counter = 0;
 
@@ -55,7 +55,7 @@ Persp3D::~Persp3D() = default;
 /**
  * Virtual build: set persp3d attributes from its associated XML node.
  */
-void Persp3D::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void Persp3D::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::INKSCAPE_PERSP3D_VP_X);
@@ -173,8 +173,8 @@ void Persp3D::set(SPAttr key, const gchar* value) {
         return;
     }
 
-    const auto tool = Inkscape::Application::instance().active_desktop()->getTool();
-    if (auto bc = dynamic_cast<Inkscape::UI::Tools::Box3dTool*>(tool)) {
+    const auto tool = Linea::Application::instance().active_desktop()->getTool();
+    if (auto bc = dynamic_cast<Linea::UI::Tools::Box3dTool*>(tool)) {
         bc->_vpdrag->updateDraggers();
         bc->_vpdrag->updateLines();
         bc->_vpdrag->updateBoxHandles();
@@ -192,8 +192,8 @@ void Persp3D::update(SPCtx* ctx, guint flags) {
 
 Persp3D* Persp3D::create_xml_element(SPDocument* document) {
     SPDefs* defs = document->getDefs();
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
-    Inkscape::XML::Node* repr;
+    Linea::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Node* repr;
 
     /* if no perspective is given, create a default one */
     repr = xml_doc->createElement("inkscape:perspective");
@@ -229,7 +229,7 @@ Persp3D* Persp3D::create_xml_element(SPDocument* document) {
 
     /* Append the new persp3d to defs */
     defs->getRepr()->addChild(repr, nullptr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     return reinterpret_cast<Persp3D*>(defs->get_child_by_repr(repr));
 }
@@ -254,7 +254,7 @@ Persp3D* Persp3D::document_first_persp(SPDocument* document) {
 /**
  * Virtual write: write object attributes to repr.
  */
-Inkscape::XML::Node* Persp3D::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* Persp3D::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD & SP_OBJECT_WRITE_EXT) && !repr) {
         // this is where we end up when saving as plain SVG (also in other circumstances?);
         // hence we don't set the sodipodi:type attribute
@@ -264,28 +264,28 @@ Inkscape::XML::Node* Persp3D::write(Inkscape::XML::Document* xml_doc, Inkscape::
     if (flags & SP_OBJECT_WRITE_EXT) {
         {
             Proj::Pt2 pt = perspective_impl->tmat.column(Proj::X);
-            Inkscape::SVGOStringStream os;
+            Linea::SVGOStringStream os;
             pt = legacy_transform_backward(pt, document);
             os << pt[0] << " : " << pt[1] << " : " << pt[2];
             repr->setAttribute("inkscape:vp_x", os.str());
         }
         {
             Proj::Pt2 pt = perspective_impl->tmat.column(Proj::Y);
-            Inkscape::SVGOStringStream os;
+            Linea::SVGOStringStream os;
             pt = legacy_transform_backward(pt, document);
             os << pt[0] << " : " << pt[1] << " : " << pt[2];
             repr->setAttribute("inkscape:vp_y", os.str());
         }
         {
             Proj::Pt2 pt = perspective_impl->tmat.column(Proj::Z);
-            Inkscape::SVGOStringStream os;
+            Linea::SVGOStringStream os;
             pt = legacy_transform_backward(pt, document);
             os << pt[0] << " : " << pt[1] << " : " << pt[2];
             repr->setAttribute("inkscape:vp_z", os.str());
         }
         {
             Proj::Pt2 pt = perspective_impl->tmat.column(Proj::W);
-            Inkscape::SVGOStringStream os;
+            Linea::SVGOStringStream os;
             pt = legacy_transform_backward(pt, document);
             os << pt[0] << " : " << pt[1] << " : " << pt[2];
             repr->setAttribute("inkscape:persp3d-origin", os.str());
@@ -461,7 +461,7 @@ void Persp3D::absorb(Persp3D* other) {
 }
 
 /* checks whether all boxes linked to this perspective are currently selected */
-bool Persp3D::has_all_boxes_in_selection(Inkscape::ObjectSet* set) const {
+bool Persp3D::has_all_boxes_in_selection(Linea::ObjectSet* set) const {
     auto persp_impl = perspective_impl.get();
 
     std::list<SPBox3D*> selboxes = set->box3DList();

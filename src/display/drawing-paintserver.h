@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_DISPLAY_DRAWING_PAINT_SERVER_H
-#define INKSCAPE_DISPLAY_DRAWING_PAINT_SERVER_H
+#ifndef LINEA_DISPLAY_DRAWING_PAINT_SERVER_H
+#define LINEA_DISPLAY_DRAWING_PAINT_SERVER_H
 /**
  * @file
  * Representation of paint servers used when rendering.
@@ -23,7 +23,7 @@
 class SPGradient;
 class SPPaintServer;
 
-namespace Inkscape {
+namespace Linea {
 namespace Colors {
 class Color;
 }
@@ -157,8 +157,8 @@ private:
     std::vector<std::vector<SPGradientPatch>> patchdata;
 };
 
-std::unique_ptr<Inkscape::DrawingPaintServer> create_drawing_paintserver(SPPaintServer* ps);
+std::unique_ptr<Linea::DrawingPaintServer> create_drawing_paintserver(SPPaintServer* ps);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_PAINT_SERVER_H
+#endif // LINEA_DISPLAY_DRAWING_PAINT_SERVER_H

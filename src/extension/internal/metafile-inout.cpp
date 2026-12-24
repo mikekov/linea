@@ -31,7 +31,7 @@
 #include "ui/shape-editor.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -171,9 +171,9 @@ void Metafile::setViewBoxIfMissing(SPDocument* doc) {
         doc->ensureUpToDate();
 
         // Set document unit
-        Inkscape::XML::Node* repr = doc->getNamedView()->getRepr();
-        Inkscape::SVGOStringStream os;
-        const Inkscape::Util::Unit* doc_unit = doc->getWidth().unit;
+        Linea::XML::Node* repr = doc->getNamedView()->getRepr();
+        Linea::SVGOStringStream os;
+        const Linea::Util::Unit* doc_unit = doc->getWidth().unit;
         os << doc_unit->abbr;
         repr->setAttribute("inkscape:document-units", os.str());
 
@@ -182,8 +182,8 @@ void Metafile::setViewBoxIfMissing(SPDocument* doc) {
         doc->ensureUpToDate();
 
         // Scale and translate objects
-        double scale = Inkscape::Util::Quantity::convert(1, "px", doc_unit);
-        Inkscape::UI::ShapeEditor::blockSetItem(true);
+        double scale = Linea::Util::Quantity::convert(1, "px", doc_unit);
+        Linea::UI::ShapeEditor::blockSetItem(true);
         double dh;
         if (SP_ACTIVE_DOCUMENT) { // for file menu open or import, or paste from clipboard
             dh = SP_ACTIVE_DOCUMENT->getHeight().value("px");
@@ -199,7 +199,7 @@ void Metafile::setViewBoxIfMissing(SPDocument* doc) {
         options.transform_gradient = true;
 
         doc->getRoot()->scaleChildItemsRec(Geom::Scale(scale), Geom::Point(0, dh), true, options);
-        Inkscape::UI::ShapeEditor::blockSetItem(false);
+        Linea::UI::ShapeEditor::blockSetItem(false);
     }
 }
 
@@ -249,4 +249,4 @@ gchar* Metafile::bad_image_png() {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

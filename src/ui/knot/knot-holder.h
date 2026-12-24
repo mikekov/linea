@@ -26,7 +26,7 @@ namespace Geom {
 class Point;
 }
 
-namespace Inkscape {
+namespace Linea {
 
 namespace UI {
 class ShapeEditor;
@@ -42,7 +42,7 @@ class NodeSatelliteArrayParam;
 class FilletChamferKnotHolderEntity;
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 class KnotHolderEntity;
 class SPItem;
@@ -85,15 +85,15 @@ public:
     void install_modification_watch();
 
     std::list<KnotHolderEntity*> entity;                            // TODO: convert to std::unique_ptr
-    friend class Inkscape::UI::ShapeEditor;                         // FIXME why?
-    friend class Inkscape::LivePathEffect::NodeSatelliteArrayParam; // why?
-    friend class Inkscape::LivePathEffect::PowerStrokePointArrayParamKnotHolderEntity; // why?
-    friend class Inkscape::LivePathEffect::FilletChamferKnotHolderEntity;              // why?
+    friend class Linea::UI::ShapeEditor;                         // FIXME why?
+    friend class Linea::LivePathEffect::NodeSatelliteArrayParam; // why?
+    friend class Linea::LivePathEffect::PowerStrokePointArrayParamKnotHolderEntity; // why?
+    friend class Linea::LivePathEffect::FilletChamferKnotHolderEntity;              // why?
 
 protected:
     SPDesktop* desktop;
     SPItem* item; // TODO: Remove this and keep the actual item (e.g., SPRect etc.) in the item-specific knotholders
-    Inkscape::XML::Node* repr; ///< repr of the item, for setting and releasing listeners.
+    Linea::XML::Node* repr; ///< repr of the item, for setting and releasing listeners.
 
     bool local_change = false; ///< if true, no need to recreate knotholder if repr was changed.
 

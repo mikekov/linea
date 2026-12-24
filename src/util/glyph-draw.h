@@ -13,7 +13,7 @@
 
 class FontInstance;
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 struct draw_glyph_params {
     // font to use
@@ -39,6 +39,6 @@ struct draw_glyph_params {
 // Draw requested glyph
 void draw_glyph(const draw_glyph_params& params);
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
 #endif // GLYPH_DRAW_H

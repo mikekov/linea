@@ -36,7 +36,7 @@ class Button;
 class ToggleButton;
 } // namespace Gtk
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 // class InkSpinButton;
 // class SpinScale;
 }
@@ -54,7 +54,7 @@ class Matrix;
 class ImageSurface;
 } // namespace Cairo
 
-namespace Inkscape {
+namespace Linea {
 class Pixbuf;
 }
 
@@ -69,9 +69,9 @@ class ustring;
 // class Widget;
 // } // namespace Gtk
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 class Color;
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 Glib::ustring ink_ellipsize_text(const Glib::ustring& src, std::size_t maxlen);
 
@@ -80,7 +80,7 @@ Glib::ustring ink_ellipsize_text(const Glib::ustring& src, std::size_t maxlen);
 // check if widget in a container is actually visible
 // bool is_widget_effectively_visible(Gtk::Widget const *widget);
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 class DefocusTarget;
 
 // void set_icon_sizes(Gtk::Widget *parent, int pixel_size);
@@ -221,7 +221,7 @@ void remove_all_children(Widget& widget) {
 /// Close the parent popover of @a widget, if one exists.
 // void close_parent_popover(Gtk::Widget &widget);
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
 // Mix two RGBA colors using simple linear interpolation:
 //  0 -> only a, 1 -> only b, x in 0..1 -> (1 - x)*a + x*b
@@ -247,7 +247,7 @@ void remove_all_children(Widget& widget) {
 // // Gdk::RGBA css_color_to_gdk(const char *value);
 
 // // guint32 to_guint32(Gdk::RGBA const &rgba);
-// // Gdk::RGBA color_to_rgba(Inkscape::Colors::Color const &color);
+// // Gdk::RGBA color_to_rgba(Linea::Colors::Color const &color);
 // // Gdk::RGBA to_rgba(guint32 const u32);
 
 // // convert Gdk::RGBA into 32-bit rrggbbaa color, optionally replacing alpha, if specified
@@ -294,9 +294,9 @@ Glib::ustring round_numbers(const Glib::ustring& text, int precision);
 // void restrict_minsize_to_square(Gtk::Widget& widget, int min_size_px);
 
 // Add degree symbol suffix to the spin button
-// void set_degree_suffix(Inkscape::UI::Widget::InkSpinButton& button);
+// void set_degree_suffix(Linea::UI::Widget::InkSpinButton& button);
 // Add percent symbol suffix to the spin button
-// void set_percent_suffix(Inkscape::UI::Widget::InkSpinButton& button);
+// void set_percent_suffix(Linea::UI::Widget::InkSpinButton& button);
 
 /// Get the text from a GtkEditable without the temporary copy imposed by gtkmm.
 // char const *get_text(Gtk::Editable const &editable);
@@ -315,11 +315,11 @@ QString get_synthetic_object_name(const SPObject* object);
 // Geom::Affine compute_transform(Gtk::Widget const &widget, Gtk::Widget const &target);
 
 // Set the value of a spin button based on a mixed_property
-// void set_spin_button_value(Inkscape::UI::Widget::InkSpinButton& button, Linea::mixed_property<double> prop,
+// void set_spin_button_value(Linea::UI::Widget::InkSpinButton& button, Linea::mixed_property<double> prop,
 // std::optional<double> not_set_value = {});
 
 // Set the value of a spin scale based on a mixed_property
-// void set_spin_scale_value(Inkscape::UI::Widget::SpinScale& scale, Linea::mixed_property<double> prop,
+// void set_spin_scale_value(Linea::UI::Widget::SpinScale& scale, Linea::mixed_property<double> prop,
 // std::optional<double> not_set_value = {});
 
 /**
@@ -329,7 +329,7 @@ QString get_synthetic_object_name(const SPObject* object);
  */
 // Geom::Affine get_event_transform(Glib::RefPtr<Gdk::Surface const> const &event_surface, Gtk::Widget const &target);
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 /**
  * Connect a button click handler that receives keyboard modifier state.
@@ -380,6 +380,6 @@ struct OverrideCursor {
     ~OverrideCursor() { QApplication::restoreOverrideCursor(); }
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
 #endif // UI_UTIL_SEEN

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_DRAG_AND_DROP_H
-#define INKSCAPE_UI_DRAG_AND_DROP_H
+#ifndef LINEA_UI_DRAG_AND_DROP_H
+#define LINEA_UI_DRAG_AND_DROP_H
 
 /**
  * @file
@@ -43,4 +43,4 @@ void ink_drag_setup(SPDesktopWidget* dtw, Gtk::Widget* widget);
 
 bool ink_drop_files(SPDesktop* desktop, const std::vector<std::string>& paths, const Geom::Point& dt_pos);
 
-#endif // INKSCAPE_UI_DRAG_AND_DROP_H
+#endif // LINEA_UI_DRAG_AND_DROP_H

@@ -88,7 +88,7 @@ void NodeWidget::setDesktop(SPDesktop* desktop) {
     }
 
     _subselectionChanged = _desktop->connect_control_point_selected(
-        [this](Inkscape::UI::ControlPointSelection* selectedNodes) { updateNodeControls(selectedNodes); });
+        [this](Linea::UI::ControlPointSelection* selectedNodes) { updateNodeControls(selectedNodes); });
 
     refreshNodeControls();
 }
@@ -106,14 +106,14 @@ void NodeWidget::bind(Props::Binder& binder) {
     binder.bindField(Props::Field::geometry, [this](const Props::SelectionState&) { refreshNodeControls(); });
 }
 
-Inkscape::UI::Tools::NodeTool* NodeWidget::getNodeTool() const {
+Linea::UI::Tools::NodeTool* NodeWidget::getNodeTool() const {
     if (!_desktop) {
         return nullptr;
     }
-    return dynamic_cast<Inkscape::UI::Tools::NodeTool*>(_desktop->getTool());
+    return dynamic_cast<Linea::UI::Tools::NodeTool*>(_desktop->getTool());
 }
 
-void NodeWidget::updateNodeControls(Inkscape::UI::ControlPointSelection* selectedNodes) {
+void NodeWidget::updateNodeControls(Linea::UI::ControlPointSelection* selectedNodes) {
     _updatingNodeControls = true;
     const QSignalBlocker xBlocker(_ui->nodeXEdit);
     const QSignalBlocker yBlocker(_ui->nodeYEdit);
@@ -207,37 +207,37 @@ void NodeWidget::edit_delete_segment() {
 
 void NodeWidget::edit_cusp() {
     if (auto nt = getNodeTool()) {
-        nt->_multipath->setNodeType(Inkscape::UI::NODE_CUSP);
+        nt->_multipath->setNodeType(Linea::UI::NODE_CUSP);
     }
 }
 
 void NodeWidget::edit_smooth() {
     if (auto nt = getNodeTool()) {
-        nt->_multipath->setNodeType(Inkscape::UI::NODE_SMOOTH);
+        nt->_multipath->setNodeType(Linea::UI::NODE_SMOOTH);
     }
 }
 
 void NodeWidget::edit_symmetrical() {
     if (auto nt = getNodeTool()) {
-        nt->_multipath->setNodeType(Inkscape::UI::NODE_SYMMETRIC);
+        nt->_multipath->setNodeType(Linea::UI::NODE_SYMMETRIC);
     }
 }
 
 void NodeWidget::edit_auto() {
     if (auto nt = getNodeTool()) {
-        nt->_multipath->setNodeType(Inkscape::UI::NODE_AUTO);
+        nt->_multipath->setNodeType(Linea::UI::NODE_AUTO);
     }
 }
 
 void NodeWidget::edit_toline() {
     if (auto nt = getNodeTool()) {
-        nt->_multipath->setSegmentType(Inkscape::UI::SEGMENT_STRAIGHT);
+        nt->_multipath->setSegmentType(Linea::UI::SEGMENT_STRAIGHT);
     }
 }
 
 void NodeWidget::edit_tocurve() {
     if (auto nt = getNodeTool()) {
-        nt->_multipath->setSegmentType(Inkscape::UI::SEGMENT_CUBIC_BEZIER);
+        nt->_multipath->setSegmentType(Linea::UI::SEGMENT_CUBIC_BEZIER);
     }
 }
 

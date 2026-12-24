@@ -23,7 +23,7 @@ SPScript::SPScript()
 
 SPScript::~SPScript() = default;
 
-void SPScript::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPScript::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPObject::build(doc, repr);
 
     // Read values of key attributes from XML nodes into object.
@@ -33,7 +33,7 @@ void SPScript::build(SPDocument* doc, Inkscape::XML::Node* repr) {
 }
 
 /**
- * Reads the Inkscape::XML::Node, and initializes SPScript variables.  For this to get called,
+ * Reads the Linea::XML::Node, and initializes SPScript variables.  For this to get called,
  * our name must be associated with a repr via "sp_object_type_register".  Best done through
  * sp-object-repr.cpp's repr_name_entries array.
  */
@@ -67,6 +67,6 @@ void SPScript::set(SPAttr key, const gchar* value) {
     }
 }
 
-Inkscape::XML::Node* SPScript::write(Inkscape::XML::Document* /*doc*/, Inkscape::XML::Node* repr, guint /*flags*/) {
+Linea::XML::Node* SPScript::write(Linea::XML::Document* /*doc*/, Linea::XML::Node* repr, guint /*flags*/) {
     return repr;
 }

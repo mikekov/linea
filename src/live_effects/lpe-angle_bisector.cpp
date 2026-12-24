@@ -18,7 +18,7 @@
 #include "ui/knot/knot-holder-entity.h"
 #include "ui/knot/knot-holder.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace AB {
@@ -76,17 +76,17 @@ Geom::PathVector LPEAngleBisector::doEffect_path(const Geom::PathVector& path_in
 
 void LPEAngleBisector::addKnotHolderEntities(KnotHolder* knotholder, SPDesktop* desktop,
                                              SPItem* item){{KnotHolderEntity* e = new AB::KnotHolderEntityLeftEnd(this);
-e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:LeftEnd",
+e->create(desktop, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:LeftEnd",
           _("Adjust the \"left\" end of the bisector"));
 knotholder->add(e);
 } // namespace LivePathEffect
 {
     KnotHolderEntity* e = new AB::KnotHolderEntityRightEnd(this);
-    e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:RightEnd",
+    e->create(desktop, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:RightEnd",
               _("Adjust the \"right\" end of the bisector"));
     knotholder->add(e);
 }
-}; // namespace Inkscape
+}; // namespace Linea
 
 namespace AB {
 
@@ -121,4 +121,4 @@ Geom::Point KnotHolderEntityRightEnd::knot_get() const {
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

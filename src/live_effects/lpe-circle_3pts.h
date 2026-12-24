@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_CIRCLE_3PTS_H
-#define INKSCAPE_LPE_CIRCLE_3PTS_H
+#ifndef LINEA_LPE_CIRCLE_3PTS_H
+#define LINEA_LPE_CIRCLE_3PTS_H
 
 /** \file
  * LPE "Circle through 3 points" implementation
@@ -20,7 +20,7 @@
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPECircle3Pts : public Effect {
@@ -36,6 +36,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

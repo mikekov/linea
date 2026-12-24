@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_DISPLAY_NR_FILTER_H
-#define INKSCAPE_DISPLAY_NR_FILTER_H
+#ifndef LINEA_DISPLAY_NR_FILTER_H
+#define LINEA_DISPLAY_NR_FILTER_H
 
 /*
  * SVG filters rendering
@@ -21,7 +21,7 @@
 #include "object/sp-filter-units.h"
 #include "svg/svg-length.h"
 
-namespace Inkscape {
+namespace Linea {
 class DrawingContext;
 class DrawingItem;
 class DrawingSurface;
@@ -39,7 +39,7 @@ public:
      * the results of filter rendering. @a bgarea and @a area specify bounding boxes
      * of both surfaces in world coordinates; Cairo contexts are assumed to be in default state
      * (0,0 = surface origin, no path, OVER operator) */
-    int render(const Inkscape::DrawingItem* item, DrawingContext& graphic, const DrawingSurface* bg,
+    int render(const Linea::DrawingItem* item, DrawingContext& graphic, const DrawingSurface* bg,
                RenderContext& rc) const;
 
     /**
@@ -137,7 +137,7 @@ public:
      * to be rendered so that after filtering, the original area is
      * drawn correctly.
      */
-    void area_enlarge(Geom::IntRect& area, const Inkscape::DrawingItem* item) const;
+    void area_enlarge(Geom::IntRect& area, const Linea::DrawingItem* item) const;
 
     /**
      * Returns the filter effects area in user coordinate system.
@@ -193,6 +193,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_NR_FILTER_H
+#endif // LINEA_DISPLAY_NR_FILTER_H

@@ -93,9 +93,9 @@
 #include "ui/widget/canvas.h" // Enter events hack
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
-void CCToolShapeNodeObserver::notifyAttributeChanged(Inkscape::XML::Node& repr, GQuark name_, Util::ptr_shared,
+void CCToolShapeNodeObserver::notifyAttributeChanged(Linea::XML::Node& repr, GQuark name_, Util::ptr_shared,
                                                      Util::ptr_shared) {
     auto tool = static_cast<ConnectorTool*>(this);
 
@@ -119,8 +119,8 @@ void CCToolShapeNodeObserver::notifyAttributeChanged(Inkscape::XML::Node& repr, 
     }
 }
 
-void CCToolLayerNodeObserver::notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node& child,
-                                                 Inkscape::XML::Node*) {
+void CCToolLayerNodeObserver::notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node& child,
+                                                 Linea::XML::Node*) {
     auto tool = static_cast<ConnectorTool*>(this);
 
     if (&child == tool->active_shape_repr) {
@@ -129,7 +129,7 @@ void CCToolLayerNodeObserver::notifyChildRemoved(Inkscape::XML::Node&, Inkscape:
     }
 }
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 static void cc_clear_active_knots(SPKnotList k);
 
@@ -152,7 +152,7 @@ ConnectorTool::ConnectorTool(SPDesktop* desktop)
         this->selection->connectChanged(sigc::mem_fun(*this, &ConnectorTool::_selectionChanged));
 
     /* Create red bpath */
-    red_bpath = new Inkscape::CanvasItemBpath(desktop->getCanvasSketch());
+    red_bpath = new Linea::CanvasItemBpath(desktop->getCanvasSketch());
     red_bpath->set_stroke(red_color);
     red_bpath->set_fill(0x0, SP_WIND_RULE_NONZERO);
 
@@ -170,7 +170,7 @@ ConnectorTool::ConnectorTool(SPDesktop* desktop)
 
     sp_event_context_read(this, "curvature");
     sp_event_context_read(this, "orthogonal");
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/connector/selcue", false)) {
         this->enableSelectionCue();
     }
@@ -216,7 +216,7 @@ ConnectorTool::~ConnectorTool() {
     g_assert(this->newConnRef == nullptr);
 }
 
-void ConnectorTool::set(const Inkscape::Preferences::Entry& val) {
+void ConnectorTool::set(const Linea::Preferences::Entry& val) {
     /* fixme: Proper error handling for non-numeric data.  Use a locale-independent function like
      * g_ascii_strtod (or a thin wrapper that does the right thing for invalid values inf/nan). */
     Glib::ustring name = val.getEntryName();
@@ -241,11 +241,11 @@ void ConnectorTool::cc_clear_active_shape() {
 
     if (this->active_shape_repr) {
         this->active_shape_repr->removeObserver(shapeNodeObserver());
-        Inkscape::GC::release(this->active_shape_repr);
+        Linea::GC::release(this->active_shape_repr);
         this->active_shape_repr = nullptr;
 
         this->active_shape_layer_repr->removeObserver(layerNodeObserver());
-        Inkscape::GC::release(this->active_shape_layer_repr);
+        Linea::GC::release(this->active_shape_layer_repr);
         this->active_shape_layer_repr = nullptr;
     }
 
@@ -271,7 +271,7 @@ void ConnectorTool::cc_clear_active_conn() {
 
     if (this->active_conn_repr) {
         this->active_conn_repr->removeObserver(shapeNodeObserver());
-        Inkscape::GC::release(this->active_conn_repr);
+        Linea::GC::release(this->active_conn_repr);
         this->active_conn_repr = nullptr;
     }
 
@@ -390,7 +390,7 @@ bool ConnectorTool::_handleButtonPress(const ButtonPressEvent& bevent) {
     bool ret = false;
 
     if (bevent.button == 1) {
-        if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
+        if (Linea::have_viable_layer(_desktop, defaultMessageContext()) == false) {
             return true;
         }
 
@@ -410,7 +410,7 @@ bool ConnectorTool::_handleButtonPress(const ButtonPressEvent& bevent) {
                 if (this->npoints == 0) {
                     this->cc_clear_active_conn();
 
-                    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Creating new connector"));
+                    _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Creating new connector"));
 
                     /* Set start anchor */
                     /* Create green anchor */
@@ -423,7 +423,7 @@ bool ConnectorTool::_handleButtonPress(const ButtonPressEvent& bevent) {
                         // This is the first point, so just snap it to the grid
                         // as there's no other points to go off.
                         m.setup(_desktop);
-                        m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                        m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_OTHER_HANDLE);
                         m.unSetup();
                     }
                     this->_setInitialPoint(p);
@@ -435,7 +435,7 @@ bool ConnectorTool::_handleButtonPress(const ButtonPressEvent& bevent) {
             case SP_CONNECTOR_CONTEXT_DRAGGING: {
                 // This is the second click of a connector creation.
                 m.setup(_desktop);
-                m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_OTHER_HANDLE);
                 m.unSetup();
 
                 this->_setSubsequentPoint(p);
@@ -502,7 +502,7 @@ bool ConnectorTool::_handleMotionNotify(const MotionEvent& mevent) {
             // This is movement during a connector creation.
             if (this->npoints > 0) {
                 m.setup(_desktop);
-                m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_OTHER_HANDLE);
                 m.unSetup();
                 this->selection->clear();
                 this->_setSubsequentPoint(p);
@@ -515,7 +515,7 @@ bool ConnectorTool::_handleMotionNotify(const MotionEvent& mevent) {
             g_assert(is<SPPath>(clickeditem));
 
             m.setup(_desktop);
-            m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+            m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_OTHER_HANDLE);
             m.unSetup();
 
             // Update the hidden path
@@ -546,7 +546,7 @@ bool ConnectorTool::_handleMotionNotify(const MotionEvent& mevent) {
         default:
             if (!this->sp_event_context_knot_mouseover()) {
                 m.setup(_desktop);
-                m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_OTHER_HANDLE));
+                m.preSnap(Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_OTHER_HANDLE));
                 m.unSetup();
             }
             break;
@@ -570,7 +570,7 @@ bool ConnectorTool::_handleButtonRelease(const ButtonReleaseEvent& revent) {
             // case SP_CONNECTOR_CONTEXT_POINT:
             case SP_CONNECTOR_CONTEXT_DRAGGING: {
                 m.setup(_desktop);
-                m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_OTHER_HANDLE);
                 m.unSetup();
 
                 if (this->within_tolerance) {
@@ -591,7 +591,7 @@ bool ConnectorTool::_handleButtonRelease(const ButtonReleaseEvent& revent) {
             }
             case SP_CONNECTOR_CONTEXT_REROUTING: {
                 m.setup(_desktop);
-                m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+                m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_OTHER_HANDLE);
                 m.unSetup();
                 this->_reroutingFinish(&p);
 
@@ -632,7 +632,7 @@ bool ConnectorTool::_handleKeyPress(const guint keyval) {
                 DocumentUndo::undo(doc);
 
                 this->state = SP_CONNECTOR_CONTEXT_IDLE;
-                _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Connector endpoint drag cancelled."));
+                _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Connector endpoint drag cancelled."));
                 ret = true;
             } else if (this->npoints != 0) {
                 // if drawing, cancel, otherwise pass it up for deselecting
@@ -759,12 +759,12 @@ void ConnectorTool::_flushWhite(Geom::PathVector& c) {
     c *= _desktop->dt2doc();
 
     SPDocument* doc = _desktop->getDocument();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     if (!c.empty()) {
         /* We actually have something to write */
 
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+        Linea::XML::Node* repr = xml_doc->createElement("svg:path");
         /* Set style */
         _desktop->applyCurrentOrToolStyle(repr, "/tools/connector", false);
 
@@ -810,7 +810,7 @@ void ConnectorTool::_flushWhite(Geom::PathVector& c) {
         // values like curvature in the connector context, preventing subsequent lookup
         // of their original values.
         this->selection->set(repr);
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
     }
 
     DocumentUndo::done(doc, RC_("Undo", "Create connector"), INKSCAPE_ICON("draw-connector"));
@@ -829,7 +829,7 @@ void ConnectorTool::_finishSegment(const Geom::Point /*p*/) {
 }
 
 void ConnectorTool::_finish() {
-    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Finishing connector"));
+    _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Finishing connector"));
 
     this->red_curve->clear();
     this->_concatColorsAndFlush();
@@ -857,7 +857,7 @@ static bool cc_generic_knot_handler(const CanvasEvent& event, SPKnot* knot) {
             knot->setFlag(SP_KNOT_MOUSEOVER, true);
 
             cc->active_handle = knot;
-            knot->desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE,
+            knot->desktop->getTool()->defaultMessageContext()->set(Linea::NORMAL_MESSAGE,
                                                                    _("Click to join at this point"));
 
             consumed = true;
@@ -926,7 +926,7 @@ static bool endpt_handler(const CanvasEvent& event, ConnectorTool* cc) {
 
 void ConnectorTool::_activeShapeAddKnot(SPItem* item, SPItem* subitem) {
     SPKnot* knot =
-        new SPKnot(_desktop, "", Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "CanvasItemCtrl:ConnectorTool:Shape");
+        new SPKnot(_desktop, "", Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "CanvasItemCtrl:ConnectorTool:Shape");
     knot->owner = item;
 
     if (subitem) {
@@ -965,20 +965,20 @@ void ConnectorTool::_setActiveShape(SPItem* item) {
         // Remove existing active shape listeners
         if (this->active_shape_repr) {
             this->active_shape_repr->removeObserver(shapeNodeObserver());
-            Inkscape::GC::release(this->active_shape_repr);
+            Linea::GC::release(this->active_shape_repr);
 
             this->active_shape_layer_repr->removeObserver(layerNodeObserver());
-            Inkscape::GC::release(this->active_shape_layer_repr);
+            Linea::GC::release(this->active_shape_layer_repr);
         }
 
         // Listen in case the active shape changes
         this->active_shape_repr = item->getRepr();
         if (this->active_shape_repr) {
-            Inkscape::GC::anchor(this->active_shape_repr);
+            Linea::GC::anchor(this->active_shape_repr);
             this->active_shape_repr->addObserver(shapeNodeObserver());
 
             this->active_shape_layer_repr = this->active_shape_repr->parent();
-            Inkscape::GC::anchor(this->active_shape_layer_repr);
+            Linea::GC::anchor(this->active_shape_layer_repr);
             this->active_shape_layer_repr->addObserver(layerNodeObserver());
         }
 
@@ -1045,14 +1045,14 @@ void ConnectorTool::cc_set_active_conn(SPItem* item) {
     // Remove existing active conn listeners
     if (this->active_conn_repr) {
         this->active_conn_repr->removeObserver(shapeNodeObserver());
-        Inkscape::GC::release(this->active_conn_repr);
+        Linea::GC::release(this->active_conn_repr);
         this->active_conn_repr = nullptr;
     }
 
     // Listen in case the active conn changes
     this->active_conn_repr = item->getRepr();
     if (this->active_conn_repr) {
-        Inkscape::GC::anchor(this->active_conn_repr);
+        Linea::GC::anchor(this->active_conn_repr);
         this->active_conn_repr->addObserver(shapeNodeObserver());
     }
 
@@ -1061,7 +1061,7 @@ void ConnectorTool::cc_set_active_conn(SPItem* item) {
         if (this->endpt_handle[i] == nullptr) {
             SPKnot* knot =
                 new SPKnot(_desktop, _("<b>Connector endpoint</b>: drag to reroute or connect to new shapes"),
-                           Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER, "CanvasItemCtrl:ConnectorTool:Endpoint");
+                           Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER, "CanvasItemCtrl:ConnectorTool:Endpoint");
 
             knot->setSize(HandleSize::SMALL);
             knot->setAnchor(SP_ANCHOR_CENTER);
@@ -1104,7 +1104,7 @@ void cc_create_connection_point(ConnectorTool* cc) {
             cc_deselect_handle(cc->selected_handle);
         }
 
-        SPKnot* knot = new SPKnot(cc->getDesktop(), "", Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER,
+        SPKnot* knot = new SPKnot(cc->getDesktop(), "", Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER,
                                   "CanvasItemCtrl::ConnectorTool:ConnectionPoint");
 
         // We do not process events on this knot.
@@ -1125,7 +1125,7 @@ static bool cc_item_is_shape(SPItem* item) {
             return false;
         }
     } else if (is<SPText>(item) || is<SPFlowtext>(item)) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         if (prefs->getBool("/tools/connector/ignoretext", true)) {
             // Don't count text as a shape we can connect connector to.
             return false;
@@ -1154,7 +1154,7 @@ void cc_selection_set_avoid(SPDesktop* desktop, const bool set_avoid) {
 
     SPDocument* document = desktop->getDocument();
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     int changes = 0;
 
@@ -1169,7 +1169,7 @@ void cc_selection_set_avoid(SPDesktop* desktop, const bool set_avoid) {
     }
 
     if (changes == 0) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                        _("Select <b>at least one non-connector object</b>."));
         return;
     }
@@ -1179,7 +1179,7 @@ void cc_selection_set_avoid(SPDesktop* desktop, const bool set_avoid) {
     DocumentUndo::done(document, event_desc, INKSCAPE_ICON("draw-connector"));
 }
 
-void ConnectorTool::_selectionChanged(Inkscape::Selection* selection) {
+void ConnectorTool::_selectionChanged(Linea::Selection* selection) {
     SPItem* item = selection->singleItem();
     if (this->active_conn.get() == item) {
         // Nothing to change.
@@ -1196,4 +1196,4 @@ void ConnectorTool::_selectionChanged(Inkscape::Selection* selection) {
     }
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

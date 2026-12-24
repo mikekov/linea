@@ -70,7 +70,7 @@ PaintProp classify_paint(const SPIPaint& paint, double opacity) {
     } else if (paint.isColor() && paint.paintSource == SP_CSS_PAINT_ORIGIN_NORMAL && !paint.isDerived()) {
         if (auto var = paint.cssVarValue()) {
             p.mode = PaintMode::CssSwatch;
-            p.css_var_name = Inkscape::Css::parse_css_var(var->raw());
+            p.css_var_name = Linea::Css::parse_css_var(var->raw());
         } else {
             p.mode = PaintMode::Solid;
         }
@@ -223,7 +223,7 @@ SPObject* getMarkerObj(const char* n, SPDocument* doc) {
  * Both values are de-scaled by the style's width if needed.
  */
 std::pair<std::vector<double>, double> getDashFromStyle(SPStyle* style) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
 
     std::vector<double> ret;
     size_t len = style->stroke_dasharray.values.size();
@@ -251,8 +251,8 @@ std::vector<std::vector<double>> load_dash_patterns() {
         return patterns;
     }
 
-    const auto filename = Inkscape::IO::Resource::get_path_string(Inkscape::IO::Resource::SYSTEM,
-                                                                  Inkscape::IO::Resource::DASHES, "dashes.xml");
+    const auto filename = Linea::IO::Resource::get_path_string(Linea::IO::Resource::SYSTEM,
+                                                                  Linea::IO::Resource::DASHES, "dashes.xml");
     auto doc = sp_repr_read_file(filename.c_str(), nullptr);
     if (!doc) {
         return patterns;
@@ -272,7 +272,7 @@ std::vector<std::vector<double>> load_dash_patterns() {
         }
         patterns.emplace_back(std::move(pattern));
     }
-    Inkscape::GC::release(doc);
+    Linea::GC::release(doc);
     return patterns;
 }
 
@@ -281,7 +281,7 @@ std::vector<std::vector<double>> load_dash_patterns() {
  */
 void set_scaled_dash(SPCSSAttr* css, int ndash, const double* dash, double offset, double scale) {
     if (ndash > 0) {
-        Inkscape::CSSOStringStream osarray;
+        Linea::CSSOStringStream osarray;
         for (int i = 0; i < ndash; i++) {
             osarray << dash[i] * scale;
             if (i < (ndash - 1)) {
@@ -290,7 +290,7 @@ void set_scaled_dash(SPCSSAttr* css, int ndash, const double* dash, double offse
         }
         sp_repr_css_set_property(css, "stroke-dasharray", osarray.str().c_str());
 
-        Inkscape::CSSOStringStream osoffset;
+        Linea::CSSOStringStream osoffset;
         osoffset << offset * scale;
         sp_repr_css_set_property(css, "stroke-dashoffset", osoffset.str().c_str());
     } else {
@@ -299,14 +299,14 @@ void set_scaled_dash(SPCSSAttr* css, int ndash, const double* dash, double offse
     }
 }
 
-double calc_scale_line_width(double width_typed, const SPItem* item, const Inkscape::Util::Unit* unit) {
+double calc_scale_line_width(double width_typed, const SPItem* item, const Linea::Util::Unit* unit) {
     if (unit->abbr == "%") {
         auto scale = item->i2doc_affine().descrim();
         ;
         double old_w = item->style->stroke_width.computed;
         return (old_w * width_typed / 100) * scale;
-    } else if (unit->type == Inkscape::Util::UNIT_TYPE_LINEAR) {
-        return Inkscape::Util::Quantity::convert(width_typed, unit, "px");
+    } else if (unit->type == Linea::Util::UNIT_TYPE_LINEAR) {
+        return Linea::Util::Quantity::convert(width_typed, unit, "px");
     }
     return width_typed;
 }

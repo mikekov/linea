@@ -36,7 +36,7 @@
 #include "spaces/xyz.h"
 #include "util/reference.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 Manager::Manager() {
     // Regular SVG 1.1 Colors
@@ -139,4 +139,4 @@ std::shared_ptr<Space::AnySpace> Manager::findSvgColorSpace(const std::string& i
     return {};
 }
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors

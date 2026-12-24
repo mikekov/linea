@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DRAWING_IMAGE_H
-#define INKSCAPE_DISPLAY_DRAWING_IMAGE_H
+#ifndef LINEA_DISPLAY_DRAWING_IMAGE_H
+#define LINEA_DISPLAY_DRAWING_IMAGE_H
 
 #include <memory>
 #include <cairo.h>
@@ -19,7 +19,7 @@
 
 #include "display/drawing-item.h"
 
-namespace Inkscape {
+namespace Linea {
 class Pixbuf;
 
 class DrawingImage : public DrawingItem {
@@ -29,7 +29,7 @@ public:
 
     void setStyle(const SPStyle* style, const SPStyle* context_style = nullptr) override;
 
-    void setPixbuf(std::shared_ptr<const Inkscape::Pixbuf> pb);
+    void setPixbuf(std::shared_ptr<const Linea::Pixbuf> pb);
     void setScale(double sx, double sy);
     void setOrigin(const Geom::Point& o);
     void setClipbox(const Geom::Rect& box);
@@ -45,7 +45,7 @@ protected:
     DrawingItem* _pickItem(const Geom::Point& p, double delta, const Geom::OptIntRect& area_world,
                            unsigned flags) override;
 
-    std::shared_ptr<const Inkscape::Pixbuf> _pixbuf;
+    std::shared_ptr<const Linea::Pixbuf> _pixbuf;
 
     SPImageRendering style_image_rendering;
 
@@ -56,6 +56,6 @@ protected:
     cairo_extend_t _extend;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_IMAGE_H
+#endif // LINEA_DISPLAY_DRAWING_IMAGE_H

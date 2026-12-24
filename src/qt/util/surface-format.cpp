@@ -14,7 +14,7 @@
 namespace Linea::UI {
 
 void applyPreferredColorSpace(QSurfaceFormat& format) {
-    const auto cs = Inkscape::Preferences::get()->getString("/options/displayprofile/colorspace").lowercase().raw();
+    const auto cs = Linea::Preferences::get()->getString("/options/displayprofile/colorspace").lowercase().raw();
     if (cs.empty()) return;
 
     QColorSpace color_space;
@@ -37,7 +37,7 @@ void applyPreferredColorSpace(QSurfaceFormat& format) {
 
 bool displaySurfaceIsP3() {
     static const bool enabled = [] {
-        auto cs = Inkscape::Preferences::get()->getString("/options/displayprofile/colorspace").lowercase();
+        auto cs = Linea::Preferences::get()->getString("/options/displayprofile/colorspace").lowercase();
         return cs == "displayp3" || cs == "p3";
     }();
     return enabled;

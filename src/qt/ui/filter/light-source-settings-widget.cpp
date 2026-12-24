@@ -165,7 +165,7 @@ void LightSourceSettingsWidget::changeSource(int index) {
         const auto key = LightSourceConverter.get_key(static_cast<LightSource>(sourceId));
         auto repr = _primitive->document->getReprDoc()->createElement(key.c_str());
         _primitive->getRepr()->appendChild(repr);
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
     }
     load();
     Q_EMIT primitiveChanged(

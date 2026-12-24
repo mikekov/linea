@@ -242,7 +242,7 @@ Geom::PathVector* item_to_outline(const SPItem* item, bool exclude_markers) {
 
 // ========================= Stroke to Path ====================== //
 static void item_to_paths_add_marker(SPItem* context, const SPMarker* marker, const Geom::Affine& marker_transform,
-                                     Inkscape::XML::Node* g_repr, bool legacy) {
+                                     Linea::XML::Node* g_repr, bool legacy) {
     auto doc = context->document;
     for (auto& obj : marker->children) {
         if (auto item = cast<SPItem>(&obj)) {
@@ -251,7 +251,7 @@ static void item_to_paths_add_marker(SPItem* context, const SPMarker* marker, co
             // shouldn't.
             const auto tr = item->transform * marker_transform;
 
-            Inkscape::XML::Node* m_repr = obj.getRepr()->duplicate(doc->getReprDoc());
+            Linea::XML::Node* m_repr = obj.getRepr()->duplicate(doc->getReprDoc());
             g_repr->appendChild(m_repr);
 
             if (auto m_item = cast<SPItem>(doc->getObjectByRepr(m_repr))) {
@@ -273,7 +273,7 @@ static void item_to_paths_add_marker(SPItem* context, const SPMarker* marker, co
  *
  * The return value is used externally to update a selection. It is nullptr if no change is made.
  */
-Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
+Linea::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
     const char* id = item->getAttribute("id").data();
     SPDocument* doc = item->document;
     bool flatten = false;
@@ -298,7 +298,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
             return nullptr;
         }
 
-        Inkscape::ObjectSet original_objects{doc}; // doc or desktop shouldn't be necessary
+        Linea::ObjectSet original_objects{doc}; // doc or desktop shouldn't be necessary
         original_objects.add(item);
         original_objects.toCurves(true);
         SPItem* new_item = original_objects.singleItem();
@@ -414,14 +414,14 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
     gint pos = item->getRepr()->position();
 
     // Remember parent
-    Inkscape::XML::Node* parent = item->getRepr()->parent();
+    Linea::XML::Node* parent = item->getRepr()->parent();
 
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // Create a group to put everything in.
-    Inkscape::XML::Node* g_repr = xml_doc->createElement("svg:g");
+    Linea::XML::Node* g_repr = xml_doc->createElement("svg:g");
 
-    Inkscape::copy_object_properties(g_repr, item->getRepr());
+    Linea::copy_object_properties(g_repr, item->getRepr());
     // drop copied style, children will be re-styled (stroke becomes fill)
     g_repr->removeAttribute("style");
 
@@ -429,7 +429,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
     parent->addChildAtPos(g_repr, pos);
 
     // The stroke ------------------------
-    Inkscape::XML::Node* stroke = nullptr;
+    Linea::XML::Node* stroke = nullptr;
     if (s_val && g_strcmp0(s_val, "none") != 0 && stroke_path.size() > 0) {
         auto stroke_style = std::make_unique<SPStyle>(doc);
         stroke_style->mergeCSS(ncss);
@@ -441,7 +441,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
     sp_repr_css_attr_unref(ncss);
 
     // The fill --------------------------
-    Inkscape::XML::Node* fill = nullptr;
+    Linea::XML::Node* fill = nullptr;
     if (f_val && g_strcmp0(f_val, "none") != 0 && !legacy) {
         auto fill_style = std::make_unique<SPStyle>(doc);
         fill_style->mergeCSS(ncsf);
@@ -453,7 +453,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
     sp_repr_css_attr_unref(ncsf);
 
     // The markers -----------------------
-    Inkscape::XML::Node* markers = nullptr;
+    Linea::XML::Node* markers = nullptr;
 
     if (shape->hasMarkers()) {
         if (!legacy) {
@@ -562,7 +562,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
         did = true;
     }
 
-    Inkscape::XML::Node* out = nullptr;
+    Linea::XML::Node* out = nullptr;
 
     if (!fill && !markers && did) {
         out = stroke;
@@ -572,13 +572,13 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
         out = g_repr;
     } else {
         parent->removeChild(g_repr);
-        Inkscape::GC::release(g_repr);
+        Linea::GC::release(g_repr);
         if (fill) {
             // Copy the style, to preserve context-fill cascade
             if (context) {
                 item->setAttribute("style", fill->attribute("style").data());
             }
-            Inkscape::GC::release(fill);
+            Linea::GC::release(fill);
         }
         return (flatten ? item->getRepr() : nullptr);
     }
@@ -593,7 +593,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
         g_assert(out != g_repr);
         parent->addChild(out, g_repr);
         parent->removeChild(g_repr);
-        Inkscape::GC::release(g_repr);
+        Linea::GC::release(g_repr);
     }
     out->setAttribute("transform", item->getRepr()->attribute("transform").data());
 
@@ -601,7 +601,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
     item->deleteObject(false);
 
     out->setAttribute("id", id);
-    Inkscape::GC::release(out);
+    Linea::GC::release(out);
 
     return out;
 }

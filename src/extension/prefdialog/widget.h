@@ -18,7 +18,7 @@
 
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -33,7 +33,7 @@ class Extension;
  */
 class InxWidget {
 public:
-    InxWidget(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext);
+    InxWidget(Linea::XML::Node* in_repr, Linea::Extension::Extension* in_ext);
 
     virtual ~InxWidget();
 
@@ -49,7 +49,7 @@ public:
      * @param  in_ext  The extension the widget belongs to.
      * @return a pointer to a new Widget if applicable, null otherwise..
      */
-    static InxWidget* make(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext);
+    static InxWidget* make(Linea::XML::Node* in_repr, Linea::Extension::Extension* in_ext);
 
     /** Checks if name is a valid widget name, i.e. a widget can be constructed from it using make() */
     static bool is_valid_widget_name(const char* name);
@@ -93,7 +93,7 @@ protected:
     enum Translatable { UNSET, YES, NO };
 
     /** Which extension is this Widget attached to. */
-    Inkscape::Extension::Extension* _extension = nullptr;
+    Linea::Extension::Extension* _extension = nullptr;
 
     /** Child widgets of this widget (might be empty if there are none) */
     std::vector<InxWidget*> _children;
@@ -127,6 +127,6 @@ protected:
 };
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_INK_EXTENSION_WIDGET_H

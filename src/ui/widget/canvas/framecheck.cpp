@@ -8,7 +8,7 @@
 
 namespace fs = std::filesystem;
 
-namespace Inkscape::FrameCheck {
+namespace Linea::FrameCheck {
 
 void Event::write() {
     static std::mutex mutex;
@@ -24,4 +24,4 @@ void Event::write() {
     logfile << name << ' ' << start << ' ' << g_get_monotonic_time() << ' ' << subtype << std::endl;
 }
 
-} // namespace Inkscape::FrameCheck
+} // namespace Linea::FrameCheck

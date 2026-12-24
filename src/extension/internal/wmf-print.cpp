@@ -35,7 +35,7 @@
 #include <2geom/sbasis-to-bezier.h>
 #include <2geom/svg-path-parser.h> // to get from SVG text to Geom::Path
 
-#include "display/cairo-utils.h" // for Inkscape::Pixbuf::PF_CAIRO
+#include "display/cairo-utils.h" // for Linea::Pixbuf::PF_CAIRO
 #include "document.h"
 #include "extension/print.h"
 #include "extension/system.h"
@@ -52,7 +52,7 @@
 #include "util-string/symbol-convert.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -100,16 +100,16 @@ PrintWmf::PrintWmf() {
     // all of the class variables are initialized elsewhere, many in PrintWmf::Begin,
 }
 
-unsigned int PrintWmf::setup(Inkscape::Extension::Print* /*mod*/) {
+unsigned int PrintWmf::setup(Linea::Extension::Print* /*mod*/) {
     return TRUE;
 }
 
-unsigned int PrintWmf::begin(Inkscape::Extension::Print* mod, SPDocument* doc) {
+unsigned int PrintWmf::begin(Linea::Extension::Print* mod, SPDocument* doc) {
     char* rec;
     const gchar* utf8_fn = mod->get_param_string("destination");
 
     // Typically PX2WORLD is 1200/90, using inkscape's default dpi
-    PX2WORLD = 1200.0 / Inkscape::Util::Quantity::convert(1.0, "in", "px");
+    PX2WORLD = 1200.0 / Linea::Util::Quantity::convert(1.0, "in", "px");
     FixPPTCharPos = mod->get_param_bool("FixPPTCharPos");
     FixPPTDashLine = mod->get_param_bool("FixPPTDashLine");
     FixPPTGrad2Polys = mod->get_param_bool("FixPPTGrad2Polys");
@@ -126,7 +126,7 @@ unsigned int PrintWmf::begin(Inkscape::Extension::Print* mod, SPDocument* doc) {
     htextalignment = U_TA_BASELINE | U_TA_LEFT;
     use_stroke = use_fill = simple_shape = usebk = false;
 
-    Inkscape::XML::Node* nv = doc->getReprNamedView();
+    Linea::XML::Node* nv = doc->getReprNamedView();
     if (nv) {
         const char* p1 = nv->attribute("pagecolor").data();
         char* p2;
@@ -154,7 +154,7 @@ unsigned int PrintWmf::begin(Inkscape::Extension::Print* mod, SPDocument* doc) {
         }
     }
 
-    d *= Geom::Scale(Inkscape::Util::Quantity::convert(1, "px", "in")); // 90 dpi inside inkscape, wmf file will be 1200
+    d *= Geom::Scale(Linea::Util::Quantity::convert(1, "px", "in")); // 90 dpi inside inkscape, wmf file will be 1200
                                                                         // dpi
 
     /* -1/1200 in next two lines so that WMF read in will write out again at exactly the same size */
@@ -272,7 +272,7 @@ unsigned int PrintWmf::begin(Inkscape::Extension::Print* mod, SPDocument* doc) {
     return 0;
 }
 
-unsigned int PrintWmf::finish(Inkscape::Extension::Print* /*mod*/) {
+unsigned int PrintWmf::finish(Linea::Extension::Print* /*mod*/) {
     char* rec;
     if (!wt) {
         return 0;
@@ -314,7 +314,7 @@ int PrintWmf::create_brush(const SPStyle* style, U_COLORREF* fcolor) {
     U_WLOGBRUSH lb;
     uint32_t brush, fmode;
     MFDrawMode fill_mode;
-    const Inkscape::Pixbuf* pixbuf;
+    const Linea::Pixbuf* pixbuf;
     uint32_t brushStyle;
     int hatchType;
     U_COLORREF hatchColor;
@@ -449,7 +449,7 @@ int PrintWmf::create_brush(const SPStyle* style, U_COLORREF* fcolor) {
             colortype = U_BCBM_COLOR32;
             (void)RGBA_to_DIB(&px, &cbPx, &ct, &numCt, rgba_px, width, height, width * 4, colortype, 0, 1);
             // pixbuf can be either PF_CAIRO or PF_GDK, and these have R and B bytes swapped
-            if (pixbuf->pixelFormat() == Inkscape::Pixbuf::PF_CAIRO) {
+            if (pixbuf->pixelFormat() == Linea::Pixbuf::PF_CAIRO) {
                 swapRBinRGBA(px, width * height);
             }
             Bmih = bitmapinfoheader_set(width, height, 1, colortype, U_BI_RGB, 0, PXPERMETER, PXPERMETER, numCt, 0);
@@ -634,7 +634,7 @@ void PrintWmf::destroy_pen() {
     }
 }
 
-unsigned int PrintWmf::fill(Inkscape::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
+unsigned int PrintWmf::fill(Linea::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
                             const Geom::Affine& /*transform*/, const SPStyle* style, const Geom::OptRect& /*pbox*/,
                             const Geom::OptRect& /*dbox*/, const Geom::OptRect& /*bbox*/) {
     using Geom::X;
@@ -812,7 +812,7 @@ unsigned int PrintWmf::fill(Inkscape::Extension::Print* /*mod*/, const Geom::Pat
     return 0;
 }
 
-unsigned int PrintWmf::stroke(Inkscape::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
+unsigned int PrintWmf::stroke(Linea::Extension::Print* /*mod*/, const Geom::PathVector& pathv,
                               const Geom::Affine& /*transform*/, const SPStyle* style, const Geom::OptRect& /*pbox*/,
                               const Geom::OptRect& /*dbox*/, const Geom::OptRect& /*bbox*/) {
     char* rec = nullptr;
@@ -1060,7 +1060,7 @@ bool PrintWmf::print_simple_shape(const Geom::PathVector& pathv, const Geom::Aff
         size of two bitmaps.
 */
 
-unsigned int PrintWmf::image(Inkscape::Extension::Print* /* module */, /** not used */
+unsigned int PrintWmf::image(Linea::Extension::Print* /* module */, /** not used */
                              unsigned char* rgba_px,      /** array of pixel values, Gdk::Pixbuf bitmap format */
                              unsigned int w,              /** width of bitmap */
                              unsigned int h,              /** height of bitmap */
@@ -1283,7 +1283,7 @@ unsigned int PrintWmf::print_pathv(const Geom::PathVector& pathv, const Geom::Af
     return TRUE;
 }
 
-unsigned int PrintWmf::text(Inkscape::Extension::Print* /*mod*/, const char* text, const Geom::Point& p,
+unsigned int PrintWmf::text(Linea::Extension::Print* /*mod*/, const char* text, const Geom::Point& p,
                             const SPStyle* const style) {
     if (!wt || !text) {
         return 0;
@@ -1493,7 +1493,7 @@ unsigned int PrintWmf::text(Inkscape::Extension::Print* /*mod*/, const char* tex
 void PrintWmf::init() {
     /* WMF print */
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>Windows Metafile Print</name>\n"
             "<id>org.inkscape.print.wmf</id>\n"
@@ -1513,4 +1513,4 @@ void PrintWmf::init() {
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */

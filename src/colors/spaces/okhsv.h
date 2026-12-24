@@ -14,7 +14,7 @@
 #include "colors/spaces/ok-color.h"
 #include "oklab.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 class OkHsv : public RGBBase<OkHsv> {
 public:
@@ -66,6 +66,6 @@ public:
     }
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_OKHSV_H

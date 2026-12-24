@@ -44,11 +44,11 @@
 #include "xml/document.h"              // for Document
 #include "xml/href-attribute-helper.h" // for getHrefAttribute
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
 class SnapCandidatePoint;
 class SnapPreferences;
-} // namespace Inkscape
+} // namespace Linea
 
 SPUse::SPUse()
     : SPItem()
@@ -79,7 +79,7 @@ SPUse::~SPUse() {
     this->ref = nullptr;
 }
 
-void SPUse::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPUse::build(SPDocument* document, Linea::XML::Node* repr) {
     SPItem::build(document, repr);
 
     this->readAttr(SPAttr::X);
@@ -146,8 +146,8 @@ void SPUse::set(SPAttr key, const gchar* value) {
 
                     // Now do the attaching, which emits the changed signal.
                     try {
-                        this->ref->attach(Inkscape::URI(value));
-                    } catch (Inkscape::BadURIException& e) {
+                        this->ref->attach(Linea::URI(value));
+                    } catch (Linea::BadURIException& e) {
                         g_warning("%s", e.what());
                         this->ref->detach();
                     }
@@ -164,7 +164,7 @@ void SPUse::set(SPAttr key, const gchar* value) {
     }
 }
 
-Inkscape::XML::Node* SPUse::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPUse::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:use");
     }
@@ -175,7 +175,7 @@ Inkscape::XML::Node* SPUse::write(Inkscape::XML::Document* xml_doc, Inkscape::XM
 
     if (this->ref->getURI()) {
         auto uri_string = this->ref->getURI()->str();
-        auto href_key = Inkscape::getHrefAttribute(*repr).first;
+        auto href_key = Linea::getHrefAttribute(*repr).first;
         repr->setAttributeOrRemoveIfEmpty(href_key, uri_string);
     }
 
@@ -295,15 +295,15 @@ gchar* SPUse::description() const {
     }
 }
 
-Inkscape::DrawingItem* SPUse::show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) {
+Linea::DrawingItem* SPUse::show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) {
     // std::cout << "SPUse::show: " << (getId()?getId():"null") << std::endl;
-    Inkscape::DrawingGroup* ai = new Inkscape::DrawingGroup(drawing);
+    Linea::DrawingGroup* ai = new Linea::DrawingGroup(drawing);
     ai->setPickChildren(false);
     this->context_style = this->style;
     ai->setStyle(this->style, this->context_style);
 
     if (this->child) {
-        Inkscape::DrawingItem* ac = this->child->invoke_show(drawing, key, flags);
+        Linea::DrawingItem* ac = this->child->invoke_show(drawing, key, flags);
 
         if (ac) {
             ai->prependChild(ac);
@@ -500,7 +500,7 @@ void SPUse::move_compensate(const Geom::Affine* mp) {
         return;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     guint mode = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_PARALLEL);
     // user wants no compensation
     if (mode == SP_CLONE_COMPENSATION_NONE) return;
@@ -592,7 +592,7 @@ void SPUse::href_changed() {
         SPItem* refobj = this->ref->getObject();
 
         if (refobj) {
-            Inkscape::XML::Node* childrepr = refobj->getRepr();
+            Linea::XML::Node* childrepr = refobj->getRepr();
 
             SPObject* obj = SPFactory::createObject(NodeTraits::get_type_string(*childrepr));
 
@@ -630,7 +630,7 @@ void SPUse::delete_self() {
         return;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     const guint mode = prefs->getInt("/options/cloneorphans/value", SP_CLONE_ORPHANS_UNLINK);
 
     if (mode == SP_CLONE_ORPHANS_UNLINK) {
@@ -674,7 +674,7 @@ void SPUse::update(SPCtx* ctx, unsigned flags) {
 
     if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
         for (auto& v : views) {
-            auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+            auto g = cast<Linea::DrawingGroup>(v.drawingitem.get());
             context_style = style;
             g->setStyle(style, context_style);
         }
@@ -682,7 +682,7 @@ void SPUse::update(SPCtx* ctx, unsigned flags) {
 
     /* As last step set additional transform of arena group */
     for (auto& v : views) {
-        auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+        auto g = cast<Linea::DrawingGroup>(v.drawingitem.get());
         auto t = Geom::Translate(x.computed, y.computed);
         g->setChildTransform(t);
     }
@@ -694,7 +694,7 @@ void SPUse::modified(unsigned flags) {
 
     if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
         for (auto& v : views) {
-            auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+            auto g = cast<Linea::DrawingGroup>(v.drawingitem.get());
             context_style = style;
             g->setStyle(style, context_style);
         }
@@ -712,15 +712,15 @@ void SPUse::modified(unsigned flags) {
 }
 
 SPItem* SPUse::unlink() {
-    Inkscape::XML::Node* repr = this->getRepr();
+    Linea::XML::Node* repr = this->getRepr();
 
     if (!repr) {
         return nullptr;
     }
 
-    Inkscape::XML::Node* parent = repr->parent();
+    Linea::XML::Node* parent = repr->parent();
     SPDocument* document = this->document;
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
 
     // Track the ultimate source of a chain of uses.
     SPItem* orig = this->root();
@@ -732,15 +732,15 @@ SPItem* SPUse::unlink() {
     // Calculate the accumulated transform, starting from the original.
     Geom::Affine t = this->get_root_transform();
 
-    Inkscape::XML::Node* copy = nullptr;
+    Linea::XML::Node* copy = nullptr;
 
     if (auto symbol = cast<SPSymbol>(orig)) {
         // make a group, copy children
         copy = xml_doc->createElement("svg:g");
         copy->setAttribute("display", "none");
 
-        for (Inkscape::XML::Node* child = orig->getRepr()->firstChild(); child != nullptr; child = child->next()) {
-            Inkscape::XML::Node* newchild = child->duplicate(xml_doc);
+        for (Linea::XML::Node* child = orig->getRepr()->firstChild(); child != nullptr; child = child->next()) {
+            Linea::XML::Node* newchild = child->duplicate(xml_doc);
             copy->appendChild(newchild);
         }
 
@@ -776,7 +776,7 @@ SPItem* SPUse::unlink() {
 
     // Hold onto our SPObject and repr for now.
     sp_object_ref(this);
-    Inkscape::GC::anchor(repr);
+    Linea::GC::anchor(repr);
 
     // Remove ourselves, not propagating delete events to avoid a
     // chain-reaction with other elements that might reference us.
@@ -784,7 +784,7 @@ SPItem* SPUse::unlink() {
 
     // Give the copy our old id and let go of our old repr.
     copy->setAttribute("id", repr->attribute("id").data());
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     // Remove tiled clone attrs.
     copy->removeAttribute("inkscape:tiled-clone-of");
@@ -820,7 +820,7 @@ SPItem* SPUse::get_original() const {
     return ref;
 }
 
-void SPUse::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p, const Inkscape::SnapPreferences* snapprefs) const {
+void SPUse::snappoints(std::vector<Linea::SnapCandidatePoint>& p, const Linea::SnapPreferences* snapprefs) const {
     const SPItem* child = this->child;
 
     if (!child) {
@@ -828,7 +828,7 @@ void SPUse::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p, const Inksc
     }
 
     // Collect the candidate snap points from the original item (i.e. from the child)
-    std::vector<Inkscape::SnapCandidatePoint> vec_pts;
+    std::vector<Linea::SnapCandidatePoint> vec_pts;
     child->snappoints(vec_pts, snapprefs);
 
     // Offset these snap candidate points if the X/Y attributes have been set for this item

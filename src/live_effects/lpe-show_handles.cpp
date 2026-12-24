@@ -21,7 +21,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEShowHandles::LPEShowHandles(LivePathEffectObject* lpeobject)
@@ -208,4 +208,4 @@ void LPEShowHandles::drawHandleLine(Geom::Point p, Geom::Point p2) {
 }
 
 }; // namespace LivePathEffect
-}; /* namespace Inkscape */
+}; /* namespace Linea */

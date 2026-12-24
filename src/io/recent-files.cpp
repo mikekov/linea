@@ -2,7 +2,7 @@
 /*
  * Create a list of recently used files.
  *
- * Backed by Inkscape::Preferences — no Gtk::RecentManager dependency.
+ * Backed by Linea::Preferences — no Gtk::RecentManager dependency.
  *
  * Storage layout in preferences:
  *   /recentfiles/count        — number of stored entries
@@ -52,15 +52,15 @@ Glib::ustring entry_path(int index, const char* field) {
 }
 
 int get_count() {
-    return Inkscape::Preferences::get()->getInt("/recentfiles/count", 0);
+    return Linea::Preferences::get()->getInt("/recentfiles/count", 0);
 }
 
 void set_count(int n) {
-    Inkscape::Preferences::get()->setInt("/recentfiles/count", n);
+    Linea::Preferences::get()->setInt("/recentfiles/count", n);
 }
 
 std::string get_field(int index, const char* field, const std::string& def = "") {
-    auto val = Inkscape::Preferences::get()->getString(entry_path(index, field), Glib::ustring(def));
+    auto val = Linea::Preferences::get()->getString(entry_path(index, field), Glib::ustring(def));
     return val.raw();
 }
 
@@ -79,7 +79,7 @@ std::string make_valid_utf8(const std::string& value) {
 
 void set_field(int index, const char* field, const std::string& value) {
     auto valid = make_valid_utf8(value);
-    Inkscape::Preferences::get()->setString(entry_path(index, field), Glib::ustring(valid));
+    Linea::Preferences::get()->setString(entry_path(index, field), Glib::ustring(valid));
 }
 
 std::string filename_to_uri(const std::string& filename) {
@@ -107,7 +107,7 @@ std::string get_entry_uri(int index) {
 }
 
 void clear_entry(int index) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     prefs->setString(entry_path(index, "uri"), "");
     prefs->setString(entry_path(index, "name"), "");
     prefs->setString(entry_path(index, "groups"), "");
@@ -340,8 +340,8 @@ std::map<std::string, std::string> getShortenedPathMap(const std::vector<RecentF
         if (Glib::path_get_basename(a.path) != Glib::path_get_basename(b.path)) continue;
 
         // Found a duplicate basename — find first differing directory from the root.
-        auto parts_a = Inkscape::IO::split_path(a.path);
-        auto parts_b = Inkscape::IO::split_path(b.path);
+        auto parts_a = Linea::IO::split_path(a.path);
+        auto parts_b = Linea::IO::split_path(b.path);
         auto max_size = std::min(parts_a.size(), parts_b.size());
         size_t diff = 0;
         for (; diff < max_size; ++diff) {

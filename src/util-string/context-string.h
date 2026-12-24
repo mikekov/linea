@@ -11,12 +11,12 @@
  * Copyright (C) 2026 Authors
  */
 
-#ifndef INKSCAPE_UTIL_CONTEXT_STRING_H
-#define INKSCAPE_UTIL_CONTEXT_STRING_H
+#ifndef LINEA_UTIL_CONTEXT_STRING_H
+#define LINEA_UTIL_CONTEXT_STRING_H
 
 #include <glibmm/i18n.h> // for C_() macro
 
-namespace Inkscape::Util::Internal {
+namespace Linea::Util::Internal {
 
 /**
  * A wrapper around a translated string that enforces context-marked translation.
@@ -42,7 +42,7 @@ public:
     const char* c_str() const { return _str; }
 };
 
-} // namespace Inkscape::Util::Internal
+} // namespace Linea::Util::Internal
 
 /**
  * Required Context translation macro.
@@ -52,6 +52,6 @@ public:
  *
  * Configure xgettext with: --keyword=RC_:1c,2
  */
-#define RC_(context, text) Inkscape::Util::Internal::ContextString(C_(context, text))
+#define RC_(context, text) Linea::Util::Internal::ContextString(C_(context, text))
 
-#endif // INKSCAPE_UTIL_CONTEXT_STRING_H
+#endif // LINEA_UTIL_CONTEXT_STRING_H

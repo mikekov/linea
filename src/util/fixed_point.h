@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Util::FixedPoint - fixed point type
+ * Linea::Util::FixedPoint - fixed point type
  *
  * Authors:
  *   Jasper van de Gronde <th.v.d.gronde@hccnet.net>
@@ -10,14 +10,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_UTIL_FIXED_POINT_H
-#define SEEN_INKSCAPE_UTIL_FIXED_POINT_H
+#ifndef SEEN_LINEA_UTIL_FIXED_POINT_H
+#define SEEN_LINEA_UTIL_FIXED_POINT_H
 
 #include <algorithm>
 #include <cmath>
 #include <limits>
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Util {
 
@@ -180,6 +180,6 @@ double operator * (double a, FixedPoint<T, precision> b) {
 
 } // namespace Util
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

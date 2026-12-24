@@ -43,10 +43,10 @@
 #include "snap-enums.h"
 #include "style.h"
 
-using Inkscape::Util::round_to_lower_multiple_plus;
-using Inkscape::Util::round_to_upper_multiple_plus;
+using Linea::Util::round_to_lower_multiple_plus;
+using Linea::Util::round_to_upper_multiple_plus;
 
-SnapManager::SnapManager(const SPNamedView* v, Inkscape::SnapPreferences& preferences)
+SnapManager::SnapManager(const SPNamedView* v, Linea::SnapPreferences& preferences)
     : snapprefs(preferences)
     , guide(this, 0)
     , object(this, 0)
@@ -57,8 +57,8 @@ SnapManager::SnapManager(const SPNamedView* v, Inkscape::SnapPreferences& prefer
     , _desktop(nullptr)
     , _snapindicator(true)
     , _unselected_nodes(nullptr) {
-    _obj_snapper_candidates = std::make_unique<std::vector<Inkscape::SnapCandidateItem>>();
-    _align_snapper_candidates = std::make_unique<std::vector<Inkscape::SnapCandidateItem>>();
+    _obj_snapper_candidates = std::make_unique<std::vector<Linea::SnapCandidateItem>>();
+    _align_snapper_candidates = std::make_unique<std::vector<Linea::SnapCandidateItem>>();
 }
 
 SnapManager::~SnapManager() {
@@ -82,7 +82,7 @@ SnapManager::SnapperList SnapManager::getSnappers() const {
 SnapManager::SnapperList SnapManager::getGridSnappers() const {
     SnapperList s;
 
-    if (snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_GRID)) {
+    if (snapprefs.isTargetSnappable(Linea::SNAPTARGET_GRID)) {
         for (auto grid : _named_view->grids) {
             if (grid->isEnabled() && grid->isVisible()) {
                 s.push_back(grid->snapper());
@@ -126,17 +126,17 @@ bool SnapManager::gridSnapperMightSnap() const {
     return (i != s.end());
 }
 
-void SnapManager::freeSnapReturnByRef(Geom::Point& p, const Inkscape::SnapSourceType source_type,
+void SnapManager::freeSnapReturnByRef(Geom::Point& p, const Linea::SnapSourceType source_type,
                                       const Geom::OptRect& bbox_to_snap) const {
-    const Inkscape::SnappedPoint s =
-        freeSnap(Inkscape::SnapCandidatePoint(p, source_type, Inkscape::SNAPTARGET_PATH), bbox_to_snap);
+    const Linea::SnappedPoint s =
+        freeSnap(Linea::SnapCandidatePoint(p, source_type, Linea::SNAPTARGET_PATH), bbox_to_snap);
     s.getPointIfSnapped(p);
 }
 
-Inkscape::SnappedPoint SnapManager::freeSnap(const Inkscape::SnapCandidatePoint& p, const Geom::OptRect& bbox_to_snap,
+Linea::SnappedPoint SnapManager::freeSnap(const Linea::SnapCandidatePoint& p, const Geom::OptRect& bbox_to_snap,
                                              bool to_paths_only) const {
     if (!someSnapperMightSnap()) {
-        return Inkscape::SnappedPoint(p, Inkscape::SNAPTARGET_UNDEFINED, Geom::infinity(), 0, false, false, false);
+        return Linea::SnappedPoint(p, Linea::SNAPTARGET_UNDEFINED, Geom::infinity(), 0, false, false, false);
     }
 
     IntermSnapResults isr;
@@ -149,8 +149,8 @@ Inkscape::SnappedPoint SnapManager::freeSnap(const Inkscape::SnapCandidatePoint&
     return findBestSnap(p, isr, false, false, to_paths_only);
 }
 
-Geom::Point SnapManager::snapToPoints(const Geom::Point& p, const Inkscape::SnapSourceType source_type,
-                                      const std::vector<Inkscape::SnapCandidatePoint>& points) const {
+Geom::Point SnapManager::snapToPoints(const Geom::Point& p, const Linea::SnapSourceType source_type,
+                                      const std::vector<Linea::SnapCandidatePoint>& points) const {
     auto r = p;
     if (snapprefs.getSnapEnabledGlobally()) {
         SnappedPoint s;
@@ -175,12 +175,12 @@ void SnapManager::hideSnapIndicator() {
     }
 }
 
-void SnapManager::preSnap(const Inkscape::SnapCandidatePoint& p, bool to_paths_only) {
+void SnapManager::preSnap(const Linea::SnapCandidatePoint& p, bool to_paths_only) {
     // setup() must have been called before calling this method!
 
     if (_snapindicator) {
         _snapindicator = false; // prevent other methods from drawing a snap indicator; we want to control this here
-        Inkscape::SnappedPoint s = freeSnap(p, Geom::OptRect(), to_paths_only);
+        Linea::SnappedPoint s = freeSnap(p, Geom::OptRect(), to_paths_only);
         g_assert(_desktop != nullptr);
         if (s.getSnapped()) {
             _desktop->getSnapIndicator()->set_new_snaptarget(s, true);
@@ -197,7 +197,7 @@ Geom::Point SnapManager::multipleOfGridPitch(const Geom::Point& t, const Geom::P
     bool success = false;
     Geom::Point nearest_multiple;
     Geom::Coord nearest_distance = Geom::infinity();
-    Inkscape::SnappedPoint bestSnappedPoint(t);
+    Linea::SnappedPoint bestSnappedPoint(t);
 
     // It will snap to the grid for which we find the closest snap. This might be a different
     // grid than to which the objects were initially aligned. I don't see an easy way to fix
@@ -210,7 +210,7 @@ Geom::Point SnapManager::multipleOfGridPitch(const Geom::Point& t, const Geom::P
             continue;
         }
 
-        const Inkscape::Snapper* snapper = grid->snapper();
+        const Linea::Snapper* snapper = grid->snapper();
         if (snapper && snapper->ThisSnapperMightSnap()) {
             // To find the nearest multiple of the grid pitch for a given translation t, we
             // will use the grid snapper. Simply snapping the value t to the grid will do, but
@@ -219,13 +219,13 @@ Geom::Point SnapManager::multipleOfGridPitch(const Geom::Point& t, const Geom::P
             const Geom::Point t_offset = t + grid->getOrigin();
             IntermSnapResults isr;
             // Only the first three parameters are being used for grid snappers
-            snapper->freeSnap(isr, Inkscape::SnapCandidatePoint(t_offset, Inkscape::SNAPSOURCE_GRID_PITCH),
+            snapper->freeSnap(isr, Linea::SnapCandidatePoint(t_offset, Linea::SNAPSOURCE_GRID_PITCH),
                               Geom::OptRect(), nullptr, nullptr);
             // Find the best snap for this grid, including intersections of the grid-lines
             bool old_val = _snapindicator;
             _snapindicator = false;
-            Inkscape::SnappedPoint s =
-                findBestSnap(Inkscape::SnapCandidatePoint(t_offset, Inkscape::SNAPSOURCE_GRID_PITCH), isr, false, true);
+            Linea::SnappedPoint s =
+                findBestSnap(Linea::SnapCandidatePoint(t_offset, Linea::SNAPSOURCE_GRID_PITCH), isr, false, true);
             _snapindicator = old_val;
             if (s.getSnapped() && (s.getSnapDistance() < nearest_distance)) {
                 // use getSnapDistance() instead of getWeightedDistance() here because the pointer's position
@@ -247,22 +247,22 @@ Geom::Point SnapManager::multipleOfGridPitch(const Geom::Point& t, const Geom::P
     return t;
 }
 
-void SnapManager::constrainedSnapReturnByRef(Geom::Point& p, const Inkscape::SnapSourceType source_type,
-                                             const Inkscape::Snapper::SnapConstraint& constraint,
+void SnapManager::constrainedSnapReturnByRef(Geom::Point& p, const Linea::SnapSourceType source_type,
+                                             const Linea::Snapper::SnapConstraint& constraint,
                                              const Geom::OptRect& bbox_to_snap) const {
-    const Inkscape::SnappedPoint s =
-        constrainedSnap(Inkscape::SnapCandidatePoint(p, source_type), constraint, bbox_to_snap);
+    const Linea::SnappedPoint s =
+        constrainedSnap(Linea::SnapCandidatePoint(p, source_type), constraint, bbox_to_snap);
     p = s.getPoint(); // If we didn't snap, then we will return the point projected onto the constraint
 }
 
-Inkscape::SnappedPoint SnapManager::constrainedSnap(const Inkscape::SnapCandidatePoint& p,
-                                                    const Inkscape::Snapper::SnapConstraint& constraint,
+Linea::SnappedPoint SnapManager::constrainedSnap(const Linea::SnapCandidatePoint& p,
+                                                    const Linea::Snapper::SnapConstraint& constraint,
                                                     const Geom::OptRect& bbox_to_snap) const {
     // First project the mouse pointer onto the constraint
     Geom::Point pp = constraint.projection(p.getPoint());
 
-    Inkscape::SnappedPoint no_snap =
-        Inkscape::SnappedPoint(pp, p.getSourceType(), p.getSourceNum(), Inkscape::SNAPTARGET_CONSTRAINT,
+    Linea::SnappedPoint no_snap =
+        Linea::SnappedPoint(pp, p.getSourceType(), p.getSourceNum(), Linea::SNAPTARGET_CONSTRAINT,
                                Geom::infinity(), 0, false, true, false);
 
     if (!someSnapperMightSnap()) {
@@ -270,9 +270,9 @@ Inkscape::SnappedPoint SnapManager::constrainedSnap(const Inkscape::SnapCandidat
         return no_snap;
     }
 
-    Inkscape::SnappedPoint result = no_snap;
+    Linea::SnappedPoint result = no_snap;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if ((prefs->getBool("/options/snapmousepointer/value", false)) && p.isSingleHandle()) {
         // Snapping the mouse pointer instead of the constrained position of the knot allows
         // to snap to things which don't intersect with the constraint line; this is basically
@@ -320,12 +320,12 @@ Inkscape::SnappedPoint SnapManager::constrainedSnap(const Inkscape::SnapCandidat
  * transformation
  */
 
-Inkscape::SnappedPoint
-SnapManager::multipleConstrainedSnaps(const Inkscape::SnapCandidatePoint& p,
-                                      const std::vector<Inkscape::Snapper::SnapConstraint>& constraints, bool dont_snap,
+Linea::SnappedPoint
+SnapManager::multipleConstrainedSnaps(const Linea::SnapCandidatePoint& p,
+                                      const std::vector<Linea::Snapper::SnapConstraint>& constraints, bool dont_snap,
                                       const Geom::OptRect& bbox_to_snap) const {
-    Inkscape::SnappedPoint no_snap =
-        Inkscape::SnappedPoint(p.getPoint(), p.getSourceType(), p.getSourceNum(), Inkscape::SNAPTARGET_CONSTRAINT,
+    Linea::SnappedPoint no_snap =
+        Linea::SnappedPoint(p.getPoint(), p.getSourceType(), p.getSourceNum(), Linea::SNAPTARGET_CONSTRAINT,
                                Geom::infinity(), 0, false, true, false);
     if (constraints.size() == 0) {
         return no_snap;
@@ -345,9 +345,9 @@ SnapManager::multipleConstrainedSnaps(const Inkscape::SnapCandidatePoint& p,
 
     // Select the closest constraint
     no_snap.setPoint(projections.front());
-    Inkscape::Snapper::SnapConstraint cc = constraints.front(); // closest constraint
+    Linea::Snapper::SnapConstraint cc = constraints.front(); // closest constraint
 
-    std::vector<Inkscape::Snapper::SnapConstraint>::const_iterator c = constraints.begin();
+    std::vector<Linea::Snapper::SnapConstraint>::const_iterator c = constraints.begin();
     std::vector<Geom::Point>::iterator pp = projections.begin();
     for (; pp != projections.end(); ++pp) {
         if (Geom::L2(*pp - p.getPoint()) < Geom::L2(no_snap.getPoint() - p.getPoint())) {
@@ -363,10 +363,10 @@ SnapManager::multipleConstrainedSnaps(const Inkscape::SnapCandidatePoint& p,
 
     IntermSnapResults isr;
     const SnapperList snappers = getSnappers();
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool snap_mouse = prefs->getBool("/options/snapmousepointer/value", false);
 
-    Inkscape::SnappedPoint result = no_snap;
+    Linea::SnappedPoint result = no_snap;
     if (snap_mouse && p.isSingleHandle()) {
         // Snapping the mouse pointer instead of the constrained position of the knot allows
         // to snap to things which don't intersect with the constraint line; this is basically
@@ -387,10 +387,10 @@ SnapManager::multipleConstrainedSnaps(const Inkscape::SnapCandidatePoint& p,
     return result.getSnapped() ? result : no_snap;
 }
 
-Inkscape::SnappedPoint SnapManager::constrainedAngularSnap(const Inkscape::SnapCandidatePoint& p,
+Linea::SnappedPoint SnapManager::constrainedAngularSnap(const Linea::SnapCandidatePoint& p,
                                                            const std::optional<Geom::Point>& p_ref,
                                                            const Geom::Point& o, const unsigned snaps) const {
-    Inkscape::SnappedPoint sp;
+    Linea::SnappedPoint sp;
     if (snaps > 0) { // 0 means no angular snapping
         // p is at an arbitrary angle. Now we should snap this angle to specific increments.
         // For this we'll calculate the closest two angles, one at each side of the current angle
@@ -408,12 +408,12 @@ Inkscape::SnappedPoint SnapManager::constrainedAngularSnap(const Inkscape::SnapC
         // We have two angles now. The constrained snapper will try each of them and return the closest
 
         // Now do the snapping...
-        std::vector<Inkscape::Snapper::SnapConstraint> constraints;
+        std::vector<Linea::Snapper::SnapConstraint> constraints;
         constraints.emplace_back(Geom::Line(o, angle_ceil - M_PI / 2));
         constraints.emplace_back(Geom::Line(o, angle_floor - M_PI / 2));
         sp = multipleConstrainedSnaps(p, constraints); // Constraints will always be applied, even if we didn't snap
         if (!sp.getSnapped()) {                        // If we haven't snapped then we only had the constraint applied;
-            sp.setTarget(Inkscape::SNAPTARGET_CONSTRAINED_ANGLE);
+            sp.setTarget(Linea::SNAPTARGET_CONSTRAINED_ANGLE);
         }
     } else {
         sp = freeSnap(p);
@@ -429,15 +429,15 @@ void SnapManager::guideFreeSnap(Geom::Point& p, Geom::Point& origin_or_vector, b
     }
 
     if (!snapprefs.getSnapEnabledGlobally() || snapprefs.getSnapPostponedGlobally() ||
-        !snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_GUIDE)) {
+        !snapprefs.isTargetSnappable(Linea::SNAPTARGET_GUIDE)) {
         return;
     }
 
-    Inkscape::SnapCandidatePoint candidate(p, Inkscape::SNAPSOURCE_GUIDE);
+    Linea::SnapCandidatePoint candidate(p, Linea::SNAPSOURCE_GUIDE);
     if (origin) {
         candidate.addOrigin(origin_or_vector);
     } else {
-        candidate = Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_GUIDE_ORIGIN);
+        candidate = Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_GUIDE_ORIGIN);
         candidate.addVector(Geom::rot90(origin_or_vector));
     }
 
@@ -447,7 +447,7 @@ void SnapManager::guideFreeSnap(Geom::Point& p, Geom::Point& origin_or_vector, b
         (*i)->freeSnap(isr, candidate, Geom::OptRect(), nullptr, nullptr);
     }
 
-    const Inkscape::SnappedPoint s = findBestSnap(candidate, isr, false);
+    const Linea::SnappedPoint s = findBestSnap(candidate, isr, false);
 
     s.getPointIfSnapped(p);
 
@@ -461,33 +461,33 @@ void SnapManager::guideFreeSnap(Geom::Point& p, Geom::Point& origin_or_vector, b
 
 void SnapManager::guideConstrainedSnap(Geom::Point& p, const SPGuide& guideline) const {
     if (!snapprefs.getSnapEnabledGlobally() || snapprefs.getSnapPostponedGlobally() ||
-        !snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_GUIDE)) {
+        !snapprefs.isTargetSnappable(Linea::SNAPTARGET_GUIDE)) {
         return;
     }
 
-    Inkscape::SnapCandidatePoint candidate(p, Inkscape::SNAPSOURCE_GUIDE_ORIGIN, Inkscape::SNAPTARGET_UNDEFINED);
+    Linea::SnapCandidatePoint candidate(p, Linea::SNAPSOURCE_GUIDE_ORIGIN, Linea::SNAPTARGET_UNDEFINED);
 
     IntermSnapResults isr;
-    Inkscape::Snapper::SnapConstraint cl(guideline.getPoint(), Geom::rot90(guideline.getNormal()));
+    Linea::Snapper::SnapConstraint cl(guideline.getPoint(), Geom::rot90(guideline.getNormal()));
 
     SnapperList snappers = getSnappers();
     for (SnapperList::const_iterator i = snappers.begin(); i != snappers.end(); ++i) {
         (*i)->constrainedSnap(isr, candidate, Geom::OptRect(), cl, nullptr, nullptr);
     }
 
-    const Inkscape::SnappedPoint s = findBestSnap(candidate, isr, false);
+    const Linea::SnappedPoint s = findBestSnap(candidate, isr, false);
     s.getPointIfSnapped(p);
 }
 
-void SnapManager::snapTransformed(const std::vector<Inkscape::SnapCandidatePoint>& points, const Geom::Point& pointer,
-                                  Inkscape::PureTransform& transform) {
+void SnapManager::snapTransformed(const std::vector<Linea::SnapCandidatePoint>& points, const Geom::Point& pointer,
+                                  Linea::PureTransform& transform) {
     /* We have a list of points, which we are proposing to transform in some way.  We need to see
     ** if any of these points, when transformed, snap to anything.  If they do, we return the
     ** appropriate transformation with `true'; otherwise we return the original scale with `false'.
     */
 
     if (points.size() == 0) {
-        transform.best_snapped_point = Inkscape::SnappedPoint(pointer);
+        transform.best_snapped_point = Linea::SnappedPoint(pointer);
         return;
     }
 
@@ -512,11 +512,11 @@ void SnapManager::snapTransformed(const std::vector<Inkscape::SnapCandidatePoint
 
     if (points.size() == 1) {
         displaySnapsource(
-            Inkscape::SnapCandidatePoint(transform.best_snapped_point.getPoint(), points.at(0).getSourceType()));
+            Linea::SnapCandidatePoint(transform.best_snapped_point.getPoint(), points.at(0).getSourceType()));
     }
 }
 
-Inkscape::SnappedPoint SnapManager::findBestSnap(const Inkscape::SnapCandidatePoint& p, const IntermSnapResults& isr,
+Linea::SnappedPoint SnapManager::findBestSnap(const Linea::SnapCandidatePoint& p, const IntermSnapResults& isr,
                                                  bool constrained, bool allowOffScreen, bool to_path_only) const {
     g_assert(_desktop != nullptr);
 
@@ -531,50 +531,50 @@ Inkscape::SnappedPoint SnapManager::findBestSnap(const Inkscape::SnapCandidatePo
     /*
     // Display all snap candidates on the canvas
     _desktop->getSnapIndicator()->remove_debugging_points();
-    for (std::list<Inkscape::SnappedPoint>::const_iterator i = isr.points.begin(); i != isr.points.end(); i++) {
+    for (std::list<Linea::SnappedPoint>::const_iterator i = isr.points.begin(); i != isr.points.end(); i++) {
         _desktop->getSnapIndicator()->set_new_debugging_point((*i).getPoint());
     }
-    for (std::list<Inkscape::SnappedCurve>::const_iterator i = isr.curves.begin(); i != isr.curves.end(); i++) {
+    for (std::list<Linea::SnappedCurve>::const_iterator i = isr.curves.begin(); i != isr.curves.end(); i++) {
         _desktop->getSnapIndicator()->set_new_debugging_point((*i).getPoint());
     }
-    for (std::list<Inkscape::SnappedLine>::const_iterator i = isr.grid_lines.begin(); i != isr.grid_lines.end(); i++) {
+    for (std::list<Linea::SnappedLine>::const_iterator i = isr.grid_lines.begin(); i != isr.grid_lines.end(); i++) {
         _desktop->getSnapIndicator()->set_new_debugging_point((*i).getPoint());
     }
-    for (std::list<Inkscape::SnappedLine>::const_iterator i = isr.guide_lines.begin(); i != isr.guide_lines.end(); i++)
+    for (std::list<Linea::SnappedLine>::const_iterator i = isr.guide_lines.begin(); i != isr.guide_lines.end(); i++)
     { _desktop->getSnapIndicator()->set_new_debugging_point((*i).getPoint());
     }
     */
 
     // Store all snappoints
-    std::list<Inkscape::SnappedPoint> sp_list;
+    std::list<Linea::SnappedPoint> sp_list;
 
     // search for the closest snapped point
-    Inkscape::SnappedPoint closestPoint;
+    Linea::SnappedPoint closestPoint;
     if (getClosestSP(isr.points, closestPoint)) {
         sp_list.push_back(closestPoint);
     }
 
     // search for the closest snapped curve
-    Inkscape::SnappedCurve closestCurve;
+    Linea::SnappedCurve closestCurve;
     // We might have collected the paths only to snap to their intersection, without the intention to snap to the paths
     // themselves Therefore we explicitly check whether the paths should be considered as snap targets themselves
-    bool exclude_paths = !snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_PATH);
+    bool exclude_paths = !snapprefs.isTargetSnappable(Linea::SNAPTARGET_PATH);
     if (getClosestCurve(isr.curves, closestCurve, exclude_paths, to_path_only)) {
         sp_list.emplace_back(closestCurve);
     }
 
     // search for the closest snapped grid line
-    if (snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_GRID_LINE)) {
-        Inkscape::SnappedLine closestGridLine;
+    if (snapprefs.isTargetSnappable(Linea::SNAPTARGET_GRID_LINE)) {
+        Linea::SnappedLine closestGridLine;
         if (getClosestSL(isr.grid_lines, closestGridLine)) {
             closestGridLine.setSource(p.getSourceType());
-            closestGridLine.setTarget(Inkscape::SNAPTARGET_GRID_LINE);
+            closestGridLine.setTarget(Linea::SNAPTARGET_GRID_LINE);
             sp_list.emplace_back(closestGridLine);
         }
     }
 
     // search for the closest snapped guide line
-    Inkscape::SnappedLine closestGuideLine;
+    Linea::SnappedLine closestGuideLine;
     if (getClosestSL(isr.guide_lines, closestGuideLine)) {
         sp_list.emplace_back(closestGuideLine);
     }
@@ -586,18 +586,18 @@ Inkscape::SnappedPoint SnapManager::findBestSnap(const Inkscape::SnapCandidatePo
     // the grid/guide/path we're snapping to. This snappoint is therefore fully constrained, so there's
     // no need to look for additional intersections
     if (!constrained) {
-        if (snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_PATH_INTERSECTION)) {
+        if (snapprefs.isTargetSnappable(Linea::SNAPTARGET_PATH_INTERSECTION)) {
             // search for the closest snapped intersection of curves
-            Inkscape::SnappedPoint closestCurvesIntersection;
+            Linea::SnappedPoint closestCurvesIntersection;
             if (getClosestIntersectionCS(isr.curves, p.getPoint(), closestCurvesIntersection, _desktop->dt2doc())) {
                 closestCurvesIntersection.setSource(p.getSourceType());
                 sp_list.push_back(closestCurvesIntersection);
             }
         }
 
-        if (snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_PATH_GUIDE_INTERSECTION)) {
+        if (snapprefs.isTargetSnappable(Linea::SNAPTARGET_PATH_GUIDE_INTERSECTION)) {
             // search for the closest snapped intersection of a guide with a curve
-            Inkscape::SnappedPoint closestCurveGuideIntersection;
+            Linea::SnappedPoint closestCurveGuideIntersection;
             if (getClosestIntersectionCL(isr.curves, isr.guide_lines, p.getPoint(), closestCurveGuideIntersection,
                                          _desktop->dt2doc())) {
                 closestCurveGuideIntersection.setSource(p.getSourceType());
@@ -606,27 +606,27 @@ Inkscape::SnappedPoint SnapManager::findBestSnap(const Inkscape::SnapCandidatePo
         }
 
         // search for the closest snapped intersection of grid lines
-        Inkscape::SnappedPoint closestGridPoint;
+        Linea::SnappedPoint closestGridPoint;
         if (getClosestIntersectionSL(isr.grid_lines, closestGridPoint)) {
             closestGridPoint.setSource(p.getSourceType());
-            closestGridPoint.setTarget(Inkscape::SNAPTARGET_GRID_INTERSECTION);
+            closestGridPoint.setTarget(Linea::SNAPTARGET_GRID_INTERSECTION);
             sp_list.push_back(closestGridPoint);
         }
 
         // search for the closest snapped intersection of guide lines
-        Inkscape::SnappedPoint closestGuidePoint;
+        Linea::SnappedPoint closestGuidePoint;
         if (getClosestIntersectionSL(isr.guide_lines, closestGuidePoint)) {
             closestGuidePoint.setSource(p.getSourceType());
-            closestGuidePoint.setTarget(Inkscape::SNAPTARGET_GUIDE_INTERSECTION);
+            closestGuidePoint.setTarget(Linea::SNAPTARGET_GUIDE_INTERSECTION);
             sp_list.push_back(closestGuidePoint);
         }
 
         // search for the closest snapped intersection of grid with guide lines
-        if (snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_GRID_GUIDE_INTERSECTION)) {
-            Inkscape::SnappedPoint closestGridGuidePoint;
+        if (snapprefs.isTargetSnappable(Linea::SNAPTARGET_GRID_GUIDE_INTERSECTION)) {
+            Linea::SnappedPoint closestGridGuidePoint;
             if (getClosestIntersectionSL(isr.grid_lines, isr.guide_lines, closestGridGuidePoint)) {
                 closestGridGuidePoint.setSource(p.getSourceType());
-                closestGridGuidePoint.setTarget(Inkscape::SNAPTARGET_GRID_GUIDE_INTERSECTION);
+                closestGridGuidePoint.setTarget(Linea::SNAPTARGET_GRID_GUIDE_INTERSECTION);
                 sp_list.push_back(closestGridGuidePoint);
             }
         }
@@ -637,13 +637,13 @@ Inkscape::SnappedPoint SnapManager::findBestSnap(const Inkscape::SnapCandidatePo
     // path, so the snapped point must be on a path, and not e.g. on a grid intersection or on the
     // bounding box
     if (to_path_only) {
-        sp_list.remove_if([](Inkscape::SnappedPoint sp) { return !sp.getOnPath(); });
+        sp_list.remove_if([](Linea::SnappedPoint sp) { return !sp.getOnPath(); });
     }
 
     // now let's see which snapped point gets a thumbs up
-    Inkscape::SnappedPoint bestSnappedPoint(p.getPoint());
+    Linea::SnappedPoint bestSnappedPoint(p.getPoint());
     // std::cout << "Finding the best snap..." << std::endl;
-    for (std::list<Inkscape::SnappedPoint>::const_iterator i = sp_list.begin(); i != sp_list.end(); ++i) {
+    for (std::list<Linea::SnappedPoint>::const_iterator i = sp_list.begin(); i != sp_list.end(); ++i) {
         // std::cout << "sp = " << (*i).getPoint() << " | source = " << (*i).getSource() << " | target = " <<
         // (*i).getTarget();
         bool onScreen = _desktop->get_display_area().contains((*i).getPoint());
@@ -675,7 +675,7 @@ Inkscape::SnappedPoint SnapManager::findBestSnap(const Inkscape::SnapCandidatePo
 }
 
 void SnapManager::setup(const SPDesktop* desktop, bool snapindicator, const SPObject* item_to_ignore,
-                        std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes) {
+                        std::vector<Linea::SnapCandidatePoint>* unselected_nodes) {
     g_assert(desktop != nullptr);
     if (_desktop != nullptr) {
         g_warning("The snapmanager has been set up before, but unSetup() hasn't been called afterwards. It possibly "
@@ -693,7 +693,7 @@ void SnapManager::setup(const SPDesktop* desktop, bool snapindicator, const SPOb
 }
 
 void SnapManager::setup(const SPDesktop* desktop, bool snapindicator, std::vector<const SPObject*>& objects_to_ignore,
-                        std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes) {
+                        std::vector<Linea::SnapCandidatePoint>* unselected_nodes) {
     g_assert(desktop != nullptr);
     if (_desktop != nullptr) {
         g_warning("The snapmanager has been set up before, but unSetup() hasn't been called afterwards. It possibly "
@@ -709,7 +709,7 @@ void SnapManager::setup(const SPDesktop* desktop, bool snapindicator, std::vecto
 
 /// Setup, taking the list of items to ignore from the desktop's selection.
 void SnapManager::setupIgnoreSelection(const SPDesktop* desktop, bool snapindicator,
-                                       std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes) {
+                                       std::vector<Linea::SnapCandidatePoint>* unselected_nodes) {
     g_assert(desktop != nullptr);
     if (_desktop != nullptr) {
         // Someone has been naughty here! This is dangerous
@@ -723,7 +723,7 @@ void SnapManager::setupIgnoreSelection(const SPDesktop* desktop, bool snapindica
     _findCandidates_already_called = false;
     _objects_to_ignore.clear();
 
-    Inkscape::Selection* sel = _desktop->getSelection();
+    Linea::Selection* sel = _desktop->getSelection();
     auto items = sel->items();
     for (auto item : items) {
         _objects_to_ignore.push_back(item);
@@ -740,7 +740,7 @@ Geom::Coord SnapManager::getSnapperTolerance(double tolerance) const {
     return tolerance / zoom;
 }
 
-// Geom::Point SnapManager::_transformPoint(Inkscape::SnapCandidatePoint const &p,
+// Geom::Point SnapManager::_transformPoint(Linea::SnapCandidatePoint const &p,
 //                                         Transformation const transformation_type,
 //                                         Geom::Point const &transformation,
 //                                         Geom::Point const &origin,
@@ -792,18 +792,18 @@ Geom::Coord SnapManager::getSnapperTolerance(double tolerance) const {
  * @param point_type Category of points to which the source point belongs: node, guide or bounding box
  * @param p The transformed position of the source point, paired with an identifier of the type of the snap source.
  */
-void SnapManager::displaySnapsource(const Inkscape::SnapCandidatePoint& p) const {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+void SnapManager::displaySnapsource(const Linea::SnapCandidatePoint& p) const {
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/options/snapclosestonly/value")) {
-        Inkscape::SnapSourceType t = p.getSourceType();
-        bool p_is_a_node = t & Inkscape::SNAPSOURCE_NODE_CATEGORY;
-        bool p_is_a_bbox = t & Inkscape::SNAPSOURCE_BBOX_CATEGORY;
-        bool p_is_other = (t & Inkscape::SNAPSOURCE_OTHERS_CATEGORY) || (t & Inkscape::SNAPSOURCE_DATUMS_CATEGORY);
+        Linea::SnapSourceType t = p.getSourceType();
+        bool p_is_a_node = t & Linea::SNAPSOURCE_NODE_CATEGORY;
+        bool p_is_a_bbox = t & Linea::SNAPSOURCE_BBOX_CATEGORY;
+        bool p_is_other = (t & Linea::SNAPSOURCE_OTHERS_CATEGORY) || (t & Linea::SNAPSOURCE_DATUMS_CATEGORY);
 
         g_assert(_desktop != nullptr);
         if (snapprefs.getSnapEnabledGlobally() &&
-            (p_is_other || (p_is_a_node && snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_NODE_CATEGORY)) ||
-             (p_is_a_bbox && snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_BBOX_CATEGORY)))) {
+            (p_is_other || (p_is_a_node && snapprefs.isTargetSnappable(Linea::SNAPTARGET_NODE_CATEGORY)) ||
+             (p_is_a_bbox && snapprefs.isTargetSnappable(Linea::SNAPTARGET_BBOX_CATEGORY)))) {
             _desktop->getSnapIndicator()->set_new_snapsource(p);
         } else {
             _desktop->getSnapIndicator()->remove_snapsource();
@@ -863,7 +863,7 @@ void SnapManager::_findCandidates(SPObject* parent, const std::vector<const SPOb
                     stop = true;
                 }
                 auto lpeitem = cast<SPLPEItem>(item);
-                if (lpeitem && lpeitem->hasPathEffectOfType(Inkscape::LivePathEffect::EffectType::BOOL_OP)) {
+                if (lpeitem && lpeitem->hasPathEffectOfType(Linea::LivePathEffect::EffectType::BOOL_OP)) {
                     stop = true;
                 }
             }
@@ -880,7 +880,7 @@ void SnapManager::_findCandidates(SPObject* parent, const std::vector<const SPOb
 
                             auto lpeitem = cast<SPLPEItem>(toskip);
                             if (!stop && lpeitem &&
-                                lpeitem->hasPathEffectOfType(Inkscape::LivePathEffect::EffectType::BOOL_OP)) {
+                                lpeitem->hasPathEffectOfType(Linea::LivePathEffect::EffectType::BOOL_OP)) {
                                 stop = true;
                                 break;
                             }
@@ -909,11 +909,11 @@ void SnapManager::_findCandidates(SPObject* parent, const std::vector<const SPOb
                         // still be the subject of clipping or masking itself ; if so, then
                         // we should also consider that path or mask for snapping to
                         SPObject* obj = item->getClipObject();
-                        if (obj && snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_PATH_CLIP)) {
+                        if (obj && snapprefs.isTargetSnappable(Linea::SNAPTARGET_PATH_CLIP)) {
                             _findCandidates(obj, it, bbox_to_snap, true, item->i2doc_affine());
                         }
                         obj = item->getMaskObject();
-                        if (obj && snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_PATH_MASK)) {
+                        if (obj && snapprefs.isTargetSnappable(Linea::SNAPTARGET_PATH_MASK)) {
                             _findCandidates(obj, it, bbox_to_snap, true, item->i2doc_affine());
                         }
                     }
@@ -922,13 +922,13 @@ void SnapManager::_findCandidates(SPObject* parent, const std::vector<const SPOb
                         _findCandidates(&o, it, bbox_to_snap, clip_or_mask, additional_affine);
                     } else {
                         Geom::OptRect bbox_of_item;
-                        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+                        Linea::Preferences* prefs = Linea::Preferences::get();
                         int prefs_bbox = prefs->getBool("/tools/bounding_box", false);
                         // We'll only need to obtain the visual bounding box if the user preferences tell
                         // us to, AND if we are snapping to the bounding box itself. If we're snapping to
                         // paths only, then we can just as well use the geometric bounding box (which is faster)
                         SPItem::BBoxType bbox_type =
-                            (!prefs_bbox && snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_BBOX_CATEGORY))
+                            (!prefs_bbox && snapprefs.isTargetSnappable(Linea::SNAPTARGET_BBOX_CATEGORY))
                                 ? SPItem::VISUAL_BBOX
                                 : SPItem::GEOMETRIC_BBOX;
                         if (clip_or_mask) {
@@ -952,7 +952,7 @@ void SnapManager::_findCandidates(SPObject* parent, const std::vector<const SPOb
                                 // std::cout << "Snap candidate added: " << obj->getId() << std::endl;
 
                                 if (bbox_to_snap_incl.intersects(*bbox_of_item) ||
-                                    (snapprefs.isTargetSnappable(Inkscape::SNAPTARGET_ROTATION_CENTER) &&
+                                    (snapprefs.isTargetSnappable(Linea::SNAPTARGET_ROTATION_CENTER) &&
                                      bbox_to_snap_incl.contains(item->getCenter()))) { // rotation center might be
                                                                                        // outside of the bounding box
                                     // This item is within snapping range, so record it as a candidate

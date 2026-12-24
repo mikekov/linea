@@ -20,7 +20,7 @@
 #include "actions-helper.h"
 #include "document-undo.h"
 #include "document.h"
-#include "inkscape.h" // Inkscape::Application
+#include "inkscape.h" // Linea::Application
 // #include "inkscape-application.h"
 
 // Actions for file handling (should be integrated with file dialog).
@@ -86,7 +86,7 @@ void file_rebase(const Glib::VariantBase& value, LineaApplication* app) {
     document->rebase(s.get());
 
     document->ensureUpToDate();
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Replace file contents"), "");
+    Linea::DocumentUndo::done(document, RC_("Undo", "Replace file contents"), "");
 #endif
 }
 

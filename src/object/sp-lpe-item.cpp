@@ -74,7 +74,7 @@ SPLPEItem::SPLPEItem()
 
 SPLPEItem::~SPLPEItem() = default;
 
-void SPLPEItem::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPLPEItem::build(SPDocument* document, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::INKSCAPE_PATH_EFFECT);
     onsymbol = isOnSymbol();
     SPItem::build(document, repr);
@@ -112,11 +112,11 @@ void SPLPEItem::set(SPAttr key, const gchar* value) {
                 std::string href;
 
                 while (std::getline(iss, href, ';')) {
-                    auto path_effect_ref = std::make_shared<Inkscape::LivePathEffect::LPEObjectReference>(this);
+                    auto path_effect_ref = std::make_shared<Linea::LivePathEffect::LPEObjectReference>(this);
 
                     try {
                         path_effect_ref->link(href.c_str());
-                    } catch (const Inkscape::BadURIException& e) {
+                    } catch (const Linea::BadURIException& e) {
                         g_warning("BadURIException when trying to find LPE: %s", e.what());
                         path_effect_ref->unlink();
                         continue;
@@ -164,7 +164,7 @@ void SPLPEItem::modified(unsigned int flags) {
     // }
 }
 
-Inkscape::XML::Node* SPLPEItem::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPLPEItem::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_EXT) {
         if (hasPathEffect()) {
             repr->setAttributeOrRemoveIfEmpty("inkscape:path-effect",
@@ -183,8 +183,8 @@ Inkscape::XML::Node* SPLPEItem::write(Inkscape::XML::Document* xml_doc, Inkscape
  * The lpeitem is on clipboard
  */
 bool SPLPEItem::isOnClipboard() {
-    Inkscape::XML::Node* root = document->getReprRoot();
-    Inkscape::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
+    Linea::XML::Node* root = document->getReprRoot();
+    Linea::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
     return clipnode != nullptr;
 }
 
@@ -196,7 +196,7 @@ bool SPLPEItem::isOnSymbol() const {
  * returns true when LPE was successful.
  */
 bool SPLPEItem::performPathEffect(Geom::PathVector& curve, SPShape* current, bool is_clip_or_mask) {
-    if (!Inkscape::LivePathEffect::can_have_lpe(current)) {
+    if (!Linea::LivePathEffect::can_have_lpe(current)) {
         // Reject things that have curves put can't have path
         // effects: polygons, paths with offsets, etc.
         return false;
@@ -216,7 +216,7 @@ bool SPLPEItem::performPathEffect(Geom::PathVector& curve, SPShape* current, boo
                 return false;
             }
 
-            Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             if (!lpe || !performOnePathEffect(curve, current, lpe, is_clip_or_mask)) {
                 return false;
             }
@@ -234,7 +234,7 @@ bool SPLPEItem::performPathEffect(Geom::PathVector& curve, SPShape* current, boo
 /**
  * returns true when LPE was successful.
  */
-bool SPLPEItem::performOnePathEffect(Geom::PathVector& curve, SPShape* current, Inkscape::LivePathEffect::Effect* lpe,
+bool SPLPEItem::performOnePathEffect(Geom::PathVector& curve, SPShape* current, Linea::LivePathEffect::Effect* lpe,
                                      bool is_clip_or_mask) {
     if (!lpe) {
         /** \todo Investigate the cause of this.
@@ -256,7 +256,7 @@ bool SPLPEItem::performOnePathEffect(Geom::PathVector& curve, SPShape* current, 
         if (!is_clip_or_mask || lpe->apply_to_clippath_and_mask) {
             // Uncomment to get updates
             // g_debug("LPE running::
-            // %s",Inkscape::LivePathEffect::LPETypeConverter.get_key(lpe->effectType()).c_str());
+            // %s",Linea::LivePathEffect::LPETypeConverter.get_key(lpe->effectType()).c_str());
             lpe->setCurrentShape(current);
             if (!is<SPGroup>(this)) {
                 lpe->pathvector_before_effect = curve;
@@ -282,7 +282,7 @@ bool SPLPEItem::performOnePathEffect(Geom::PathVector& curve, SPShape* current, 
                 g_warning("Exception during LPE %s execution. \n %s", lpe->getName().c_str(), e.what());
                 if (SP_ACTIVE_DESKTOP && SP_ACTIVE_DESKTOP->messageStack()) {
                     SP_ACTIVE_DESKTOP->messageStack()->flash(
-                        Inkscape::WARNING_MESSAGE, _("An exception occurred during execution of the Path Effect."));
+                        Linea::WARNING_MESSAGE, _("An exception occurred during execution of the Path Effect."));
                 }
                 lpe->doOnException(this);
                 return false;
@@ -332,10 +332,10 @@ bool SPLPEItem::optimizeTransforms(const TransformOptions& options) {
         }
         LivePathEffectObject* lpeobj = lperef->lpeobject;
         if (lpeobj) {
-            Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             if (lpe) {
-                if (dynamic_cast<Inkscape::LivePathEffect::LPEMeasureSegments*>(lpe) ||
-                    dynamic_cast<Inkscape::LivePathEffect::LPELattice2*>(lpe)) {
+                if (dynamic_cast<Linea::LivePathEffect::LPEMeasureSegments*>(lpe) ||
+                    dynamic_cast<Linea::LivePathEffect::LPELattice2*>(lpe)) {
                     return false;
                 }
             }
@@ -362,7 +362,7 @@ void SPLPEItem::notifyTransform(const Geom::Affine& postmul) {
         }
         LivePathEffectObject* lpeobj = lperef->lpeobject;
         if (lpeobj) {
-            Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             if (lpe && !lpe->is_load) {
                 lpe->transform_multiply_impl(postmul, this);
             }
@@ -509,7 +509,7 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
             }
         }
     } else if (path) {
-        Inkscape::XML::Node* repr = lpeitem->getRepr();
+        Linea::XML::Node* repr = lpeitem->getRepr();
         if (repr->attribute("inkscape:original-d") && !lpeitem->hasPathEffectRecursive() &&
             (!is_clip_mask || (is_clip_mask && force))) {
             if (!keep_paths) {
@@ -528,7 +528,7 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
             }
         }
     } else if (shape) {
-        Inkscape::XML::Node* repr = lpeitem->getRepr();
+        Linea::XML::Node* repr = lpeitem->getRepr();
         const auto* c_lpe = shape->curve();
         Glib::ustring d_str;
         if (c_lpe) {
@@ -548,7 +548,7 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
                 // remember the position of the item
                 gint pos = shape->getRepr()->position();
                 // remember parent
-                Inkscape::XML::Node* parent = shape->getRepr()->parent();
+                Linea::XML::Node* parent = shape->getRepr()->parent();
                 // remember class
                 const char* class_attr = shape->getRepr()->attribute("class").data();
                 // remember title
@@ -569,8 +569,8 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
                 // It's going to resurrect, so we delete without notifying listeners.
                 SPDocument* doc = shape->document;
                 shape->deleteObject(false);
-                Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-                Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+                Linea::XML::Document* xml_doc = doc->getReprDoc();
+                Linea::XML::Node* repr = xml_doc->createElement("svg:path");
                 // restore id
                 repr->setAttribute("id", id);
                 // restore class
@@ -602,7 +602,7 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
                 }
                 // move to the saved position
                 repr->setPosition(pos > 0 ? pos : 0);
-                Inkscape::GC::release(repr);
+                Linea::GC::release(repr);
                 lpeitem = cast<SPLPEItem>(newObj);
             }
         } else {
@@ -646,7 +646,7 @@ void SPLPEItem::addPathEffect(std::string value, bool reset) {
 
         LivePathEffectObject* lpeobj = this->path_effect_list->back()->lpeobject;
         if (lpeobj && lpeobj->get_lpe()) {
-            Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             // Ask the path effect to reset itself if it doesn't have parameters yet
             if (reset) {
                 // has to be called when all the subitems have their lpes applied
@@ -679,7 +679,7 @@ SPLPEItem* SPLPEItem::removeCurrentPathEffect(bool keep_paths) {
     if (!lperef) {
         return nullptr;
     }
-    if (Inkscape::LivePathEffect::Effect* effect_ = this->getCurrentLPE()) {
+    if (Linea::LivePathEffect::Effect* effect_ = this->getCurrentLPE()) {
         effect_->keep_paths = keep_paths;
         effect_->on_remove_all = false;
         if (effect_->getHolderRemove()) {
@@ -740,7 +740,7 @@ SPLPEItem* SPLPEItem::removeAllPathEffects(bool keep_paths, bool recursive) {
         }
         LivePathEffectObject* lpeobj = lperef->lpeobject;
         if (lpeobj) {
-            Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             if (lpe) {
                 lpe->keep_paths = keep_paths;
                 lpe->on_remove_all = true;
@@ -845,7 +845,7 @@ SPLPEItem* SPLPEItem::flattenCurrentPathEffect() {
     return lpeitem;
 }
 
-void SPLPEItem::removePathEffect(Inkscape::LivePathEffect::Effect* lpe, bool keep_paths) {
+void SPLPEItem::removePathEffect(Linea::LivePathEffect::Effect* lpe, bool keep_paths) {
     PathEffectList path_effect_list(*this->path_effect_list);
     if (!lpe) return;
 
@@ -993,7 +993,7 @@ bool SPLPEItem::hasPathEffectOfType(const int type, bool is_ready) const {
     for (const auto& it : *path_effect_list) {
         const auto lpeobj = it->lpeobject;
         if (lpeobj) {
-            const Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            const Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             if (lpe && (lpe->effectType() == type)) {
                 if (is_ready || lpe->isReady()) {
                     return true;
@@ -1022,7 +1022,7 @@ bool SPLPEItem::hasPathEffectOnClipOrMask(SPLPEItem* shape) const {
         if (!lpeobj) {
             continue;
         }
-        Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+        Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
         if (lpe && lpe->apply_to_clippath_and_mask) {
             return true;
         }
@@ -1160,7 +1160,7 @@ void SPLPEItem::resetClipPathAndMaskLPE(bool fromrecurse) {
     }
 }
 
-void SPLPEItem::applyToClipPath(SPItem* to, Inkscape::LivePathEffect::Effect* lpe) {
+void SPLPEItem::applyToClipPath(SPItem* to, Linea::LivePathEffect::Effect* lpe) {
     if (lpe && !lpe->apply_to_clippath_and_mask) {
         return;
     }
@@ -1174,7 +1174,7 @@ void SPLPEItem::applyToClipPath(SPItem* to, Inkscape::LivePathEffect::Effect* lp
     }
 }
 
-void SPLPEItem::applyToMask(SPItem* to, Inkscape::LivePathEffect::Effect* lpe) {
+void SPLPEItem::applyToMask(SPItem* to, Linea::LivePathEffect::Effect* lpe) {
     if (lpe && !lpe->apply_to_clippath_and_mask) {
         return;
     }
@@ -1188,7 +1188,7 @@ void SPLPEItem::applyToMask(SPItem* to, Inkscape::LivePathEffect::Effect* lpe) {
     }
 }
 
-void SPLPEItem::applyToClipPathOrMask(SPItem* clip_mask, SPItem* to, Inkscape::LivePathEffect::Effect* lpe) {
+void SPLPEItem::applyToClipPathOrMask(SPItem* clip_mask, SPItem* to, Linea::LivePathEffect::Effect* lpe) {
     auto group = cast<SPGroup>(clip_mask);
     auto shape = cast<SPShape>(clip_mask);
     SPRoot* root = this->document->getRoot();
@@ -1214,7 +1214,7 @@ void SPLPEItem::applyToClipPathOrMask(SPItem* clip_mask, SPItem* to, Inkscape::L
                     g_warning("Exception during LPE execution. \n %s", e.what());
                     if (SP_ACTIVE_DESKTOP && SP_ACTIVE_DESKTOP->messageStack()) {
                         SP_ACTIVE_DESKTOP->messageStack()->flash(
-                            Inkscape::WARNING_MESSAGE, _("An exception occurred during execution of the Path Effect."));
+                            Linea::WARNING_MESSAGE, _("An exception occurred during execution of the Path Effect."));
                     }
                     success = false;
                 }
@@ -1234,15 +1234,15 @@ void SPLPEItem::applyToClipPathOrMask(SPItem* clip_mask, SPItem* to, Inkscape::L
     }
 }
 
-Inkscape::LivePathEffect::Effect* SPLPEItem::getFirstPathEffectOfType(int type) {
-    return const_cast<Inkscape::LivePathEffect::Effect*>(std::as_const(*this).getFirstPathEffectOfType(type));
+Linea::LivePathEffect::Effect* SPLPEItem::getFirstPathEffectOfType(int type) {
+    return const_cast<Linea::LivePathEffect::Effect*>(std::as_const(*this).getFirstPathEffectOfType(type));
 }
 
-const Inkscape::LivePathEffect::Effect* SPLPEItem::getFirstPathEffectOfType(int type) const {
+const Linea::LivePathEffect::Effect* SPLPEItem::getFirstPathEffectOfType(int type) const {
     for (const auto& i : *path_effect_list) {
         const LivePathEffectObject* lpeobj = i->lpeobject;
         if (lpeobj) {
-            const Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            const Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             if (lpe && (lpe->effectType() == type)) {
                 return lpe;
             }
@@ -1253,7 +1253,7 @@ const Inkscape::LivePathEffect::Effect* SPLPEItem::getFirstPathEffectOfType(int 
 
 template <bool as_const>
 auto getPathEffectsOfTypeImpl(const PathEffectList& path_effect_list, const std::optional<int> type) {
-    using Inkscape::LivePathEffect::Effect;
+    using Linea::LivePathEffect::Effect;
     using Ptr = std::add_pointer_t<std::conditional_t<as_const, std::add_const_t<Effect>, Effect>>;
     std::vector<Ptr> effects;
     if (!type) effects.reserve(path_effect_list.size());
@@ -1269,22 +1269,22 @@ auto getPathEffectsOfTypeImpl(const PathEffectList& path_effect_list, const std:
 
 // TODO: Do these really need to copy the member vector to a new one? Why? And we should not shadow
 
-std::vector<Inkscape::LivePathEffect::Effect*> SPLPEItem::getPathEffectsOfType(int type) {
+std::vector<Linea::LivePathEffect::Effect*> SPLPEItem::getPathEffectsOfType(int type) {
     PathEffectList path_effect_list(*this->path_effect_list);
     return getPathEffectsOfTypeImpl<false>(path_effect_list, type);
 }
 
-std::vector<const Inkscape::LivePathEffect::Effect*> SPLPEItem::getPathEffectsOfType(int type) const {
+std::vector<const Linea::LivePathEffect::Effect*> SPLPEItem::getPathEffectsOfType(int type) const {
     PathEffectList path_effect_list(*this->path_effect_list);
     return getPathEffectsOfTypeImpl<true>(path_effect_list, type);
 }
 
-std::vector<Inkscape::LivePathEffect::Effect*> SPLPEItem::getPathEffects() {
+std::vector<Linea::LivePathEffect::Effect*> SPLPEItem::getPathEffects() {
     PathEffectList path_effect_list(*this->path_effect_list);
     return getPathEffectsOfTypeImpl<false>(path_effect_list, std::nullopt);
 }
 
-std::vector<const Inkscape::LivePathEffect::Effect*> SPLPEItem::getPathEffects() const {
+std::vector<const Linea::LivePathEffect::Effect*> SPLPEItem::getPathEffects() const {
     PathEffectList path_effect_list(*this->path_effect_list);
     return getPathEffectsOfTypeImpl<true>(path_effect_list, std::nullopt);
 }
@@ -1296,7 +1296,7 @@ void SPLPEItem::editNextParamOncanvas(SPDesktop* dt) {
     }
 }
 
-void SPLPEItem::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPLPEItem::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPItem::child_added(child, ref);
 
     if (this->hasPathEffectRecursive()) {
@@ -1307,7 +1307,7 @@ void SPLPEItem::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref
         }
     }
 }
-void SPLPEItem::remove_child(Inkscape::XML::Node* child) {
+void SPLPEItem::remove_child(Linea::XML::Node* child) {
     SPObject* ochild = this->get_child_by_repr(child);
     if (ochild && is<SPLPEItem>(ochild) && cast<SPLPEItem>(ochild)->hasPathEffectRecursive()) {
         // we not need to update item because keep paths is false
@@ -1410,7 +1410,7 @@ PathEffectSharedPtr SPLPEItem::getCurrentLPEReference() {
     return current_path_effect;
 }
 
-Inkscape::LivePathEffect::Effect* SPLPEItem::getCurrentLPE() {
+Linea::LivePathEffect::Effect* SPLPEItem::getCurrentLPE() {
     const auto lperef = getCurrentLPEReference();
 
     if (lperef && lperef->lpeobject)
@@ -1419,8 +1419,8 @@ Inkscape::LivePathEffect::Effect* SPLPEItem::getCurrentLPE() {
         return nullptr;
 }
 
-Inkscape::LivePathEffect::Effect* SPLPEItem::getPrevLPE(Inkscape::LivePathEffect::Effect* lpe) {
-    Inkscape::LivePathEffect::Effect* prev = nullptr;
+Linea::LivePathEffect::Effect* SPLPEItem::getPrevLPE(Linea::LivePathEffect::Effect* lpe) {
+    Linea::LivePathEffect::Effect* prev = nullptr;
     for (auto& it : *path_effect_list) {
         if (it->lpeobject == lpe->getLPEObj()) {
             break;
@@ -1430,7 +1430,7 @@ Inkscape::LivePathEffect::Effect* SPLPEItem::getPrevLPE(Inkscape::LivePathEffect
     return prev;
 }
 
-Inkscape::LivePathEffect::Effect* SPLPEItem::getNextLPE(Inkscape::LivePathEffect::Effect* lpe) {
+Linea::LivePathEffect::Effect* SPLPEItem::getNextLPE(Linea::LivePathEffect::Effect* lpe) {
     bool match = false;
     for (auto& it : *path_effect_list) {
         if (match) {
@@ -1443,8 +1443,8 @@ Inkscape::LivePathEffect::Effect* SPLPEItem::getNextLPE(Inkscape::LivePathEffect
     return nullptr;
 }
 
-Inkscape::LivePathEffect::Effect* SPLPEItem::getLastLPE() {
-    Inkscape::LivePathEffect::Effect* last = nullptr;
+Linea::LivePathEffect::Effect* SPLPEItem::getLastLPE() {
+    Linea::LivePathEffect::Effect* last = nullptr;
     for (auto& it : *path_effect_list) {
         last = it->lpeobject->get_lpe();
     }
@@ -1460,7 +1460,7 @@ std::size_t SPLPEItem::countLPEOfType(const int type, const bool inc_hidden, con
     for (const auto& it : *path_effect_list) {
         const auto lpeobj = it->lpeobject;
         if (lpeobj) {
-            const Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            const Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             if (lpe && (lpe->effectType() == type) && (lpe->is_visible || inc_hidden)) {
                 if (is_ready || lpe->isReady()) {
                     counter++;
@@ -1472,7 +1472,7 @@ std::size_t SPLPEItem::countLPEOfType(const int type, const bool inc_hidden, con
     return counter;
 }
 
-std::size_t SPLPEItem::getLPEIndex(Inkscape::LivePathEffect::Effect* lpe) const {
+std::size_t SPLPEItem::getLPEIndex(Linea::LivePathEffect::Effect* lpe) const {
     std::size_t counter = 0;
     for (auto& it : *path_effect_list) {
         if (it->lpeobject == lpe->getLPEObj()) {
@@ -1525,7 +1525,7 @@ std::vector<SPObject*> SPLPEItem::get_satellites(bool force, bool recursive, boo
     for (auto& it : *path_effect_list) {
         LivePathEffectObject* lpeobj = it->lpeobject;
         if (lpeobj) {
-            Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+            Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
             if (lpe) {
                 std::vector<SPObject*> tmp = lpe->effect_get_satellites(force);
                 satellites.insert(satellites.begin(), tmp.begin(), tmp.end());

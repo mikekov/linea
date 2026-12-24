@@ -63,7 +63,7 @@ std::vector<SPPaintServer*> sp_get_hatch_list(SPDocument* source) {
     return list;
 }
 
-void sp_pattern_set_color(SPPattern* pattern, const Inkscape::Colors::Color& c) {
+void sp_pattern_set_color(SPPattern* pattern, const Linea::Colors::Color& c) {
     if (!pattern) return;
 
     SPCSSAttr* css = sp_repr_css_attr_new();
@@ -148,7 +148,7 @@ Geom::Scale sp_pattern_get_gap(SPPattern* link_pattern) {
 std::string sp_get_pattern_label(SPPaintServer* pattern) {
     if (!pattern) return std::string();
 
-    Inkscape::XML::Node* repr = pattern->getRepr();
+    Linea::XML::Node* repr = pattern->getRepr();
     if (auto label = pattern->getAttribute("inkscape:label")) {
         if (label.has_content()) {
             return std::string(gettext(label.data()));

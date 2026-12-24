@@ -23,7 +23,7 @@
 #include <vector>
 #include <glib.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 // while calling read_number(string, false), it's not obvious, what
@@ -44,14 +44,14 @@ constexpr bool NO_WARNING = false;
  */
 inline double read_number(const char* value, bool warning = true) {
     if (!value) {
-        g_warning("Called Inkscape::Util::read_number with value==null_ptr, this can lead to unexpected behaviour.");
+        g_warning("Called Linea::Util::read_number with value==null_ptr, this can lead to unexpected behaviour.");
         return 0;
     }
     char* end;
     double ret = g_ascii_strtod(value, &end);
     if (*end) {
         if (warning) {
-            g_warning("Inkscape::Util::read_number() Unable to convert \"%s\" to number", value);
+            g_warning("Linea::Util::read_number() Unable to convert \"%s\" to number", value);
         }
         // We could leave this out, too. If strtod can't convert
         // anything, it will return zero.
@@ -85,7 +85,7 @@ inline std::vector<double> read_vector(const char* value) {
         char* end;
         double ret = g_ascii_strtod(beg, &end);
         if (end == beg) {
-            g_warning("Inkscape::Util::read_vector() Unable to convert \"%s\" to number", beg);
+            g_warning("Linea::Util::read_vector() Unable to convert \"%s\" to number", beg);
             break;
         }
         v.push_back(ret);
@@ -133,6 +133,6 @@ inline QString formatTrimmed(double value, int prec) {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // UTIL_NUM_CONVERTERS_H

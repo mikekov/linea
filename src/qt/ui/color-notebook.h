@@ -45,16 +45,16 @@ private:
     void initUI();
     void wireColorHolder();
     void updateSwatch();
-    void switchToSpace(std::shared_ptr<Inkscape::Colors::Space::AnySpace>& space);
+    void switchToSpace(std::shared_ptr<Linea::Colors::Space::AnySpace>& space);
     void setDocument(SPDocument* document);
 
     std::unique_ptr<Ui::ColorNotebook> _ui;
     std::shared_ptr<ColorHolder> _colors;
-    std::shared_ptr<Inkscape::Colors::Space::AnySpace> _current_space;
+    std::shared_ptr<Linea::Colors::Space::AnySpace> _current_space;
     ColorPage* _current_page = nullptr;
     QMenu* _swatchMenu = nullptr;
     sigc::scoped_connection _colorChanged;
-    std::vector<std::shared_ptr<Inkscape::Colors::Space::AnySpace>> _pickers;
+    std::vector<std::shared_ptr<Linea::Colors::Space::AnySpace>> _pickers;
     SPDocument* _document = nullptr;
     sigc::scoped_connection _doc_replaced_connection;
     sigc::scoped_connection _onetimepick;

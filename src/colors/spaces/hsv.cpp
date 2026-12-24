@@ -11,7 +11,7 @@
 
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Print the HSV color to a CSS hwb() string.
@@ -33,4 +33,4 @@ std::string HSV::toString(std::span<const double> values, bool opacity) const {
     return oo;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

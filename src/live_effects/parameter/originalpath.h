@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_ORIGINAL_PATH_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_ORIGINAL_PATH_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_ORIGINAL_PATH_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_ORIGINAL_PATH_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2012 <j.b.c.engelen@alumnus.utwente.nl>
  *
@@ -12,14 +12,14 @@
 
 #include "live_effects/parameter/path.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class OriginalPathParam : public PathParam {
 public:
     OriginalPathParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                      Inkscape::UI::Widget::Registry* wr, Effect* effect);
+                      Linea::UI::Widget::Registry* wr, Effect* effect);
     bool linksToPath() const { return (href != nullptr); }
     SPItem* getObject() const { return ref.getObject(); }
 
@@ -40,6 +40,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

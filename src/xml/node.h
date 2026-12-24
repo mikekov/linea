@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_NODE_H
-#define SEEN_INKSCAPE_XML_NODE_H
+#ifndef SEEN_LINEA_XML_NODE_H
+#define SEEN_LINEA_XML_NODE_H
 
 #include <vector>
 #include <2geom/point.h>
@@ -24,14 +24,14 @@
 
 class SVGLength;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 class AttributeRecord;
 struct Document;
 class NodeObserver;
 
-using AttributeVector = std::vector<AttributeRecord, Inkscape::GC::Alloc<AttributeRecord>>;
+using AttributeVector = std::vector<AttributeRecord, Linea::GC::Alloc<AttributeRecord>>;
 
 /**
  * @brief Enumeration containing all supported node types.
@@ -65,7 +65,7 @@ enum class NodeType {
  * have content. Although you can set content for element nodes, it won't make any difference
  * in the XML output.
  *
- * To create new nodes, use the methods of the Inkscape::XML::Document class. You can obtain
+ * To create new nodes, use the methods of the Linea::XML::Document class. You can obtain
  * the nodes' document using the document() method. To destroy a node, just unparent it
  * by calling sp_repr_unparent() or node->parent->removeChild() and release any references
  * to it. The garbage collector will reclaim the memory in the next pass.
@@ -73,10 +73,10 @@ enum class NodeType {
  * In addition to regular DOM manipulations, you can register observer objects that will
  * receive notifications about changes made to the node. See the NodeObserver class.
  *
- * @see Inkscape::XML::Document
- * @see Inkscape::XML::NodeObserver
+ * @see Linea::XML::Document
+ * @see Linea::XML::NodeObserver
  */
-class Node : public Inkscape::GC::Anchored {
+class Node : public Linea::GC::Anchored {
 public:
     Node() = default;
     ~Node() override = default;
@@ -270,7 +270,7 @@ public:
      * @param value The new value of the attribute
      *
      */
-    void setAttributeOrRemoveIfEmpty(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value);
+    void setAttributeOrRemoveIfEmpty(Linea::Util::const_char_ptr key, Linea::Util::const_char_ptr value);
 
     /**
      * @brief Remove an attribute of this node
@@ -278,7 +278,7 @@ public:
      * @param key Name of the attribute to delete
      *
      */
-    void removeAttribute(Inkscape::Util::const_char_ptr key) { this->setAttributeImpl(key.data(), nullptr); }
+    void removeAttribute(Linea::Util::const_char_ptr key) { this->setAttributeImpl(key.data(), nullptr); }
 
     //@}
     /**
@@ -344,7 +344,7 @@ public:
      * external function for that.
      *
      * @return Pointer to the next sibling, or NULL
-     * @see Inkscape::XML::previous_node()
+     * @see Linea::XML::previous_node()
      */
     virtual Node* next() = 0;
     virtual const Node* next() const = 0;
@@ -401,7 +401,7 @@ public:
      *
      * The newly created node has no parent, and a refcount equal 1.
      * You need to manually insert it into the document, using e.g. appendChild().
-     * Afterwards, call Inkscape::GC::release on it, so that it will be
+     * Afterwards, call Linea::GC::release on it, so that it will be
      * automatically collected when the parent is collected.
      *
      * @param doc The document in which the duplicate should be created
@@ -554,7 +554,7 @@ public:
 
     /*@}*/
 
-    using iterator = Inkscape::XML::NodeSiblingIterator;
+    using iterator = Linea::XML::NodeSiblingIterator;
 
     /** @brief Iterator over children */
     iterator begin() { return iterator(this->firstChild()); }
@@ -606,6 +606,6 @@ protected:
 };
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

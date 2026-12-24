@@ -10,13 +10,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_SUBTREE_H
-#define SEEN_INKSCAPE_XML_SUBTREE_H
+#ifndef SEEN_LINEA_XML_SUBTREE_H
+#define SEEN_LINEA_XML_SUBTREE_H
 
 #include "inkgc/gc-managed.h"
 #include "xml/composite-node-observer.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 /**
@@ -59,6 +59,6 @@ private:
 };
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

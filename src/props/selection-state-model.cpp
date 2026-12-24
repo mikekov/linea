@@ -38,7 +38,7 @@ SelectionStateModel::SelectionStateModel(SPDesktop* desktop)
         }
     });
 
-    _cursor_moved = desktop->connect_text_cursor_moved([this](Inkscape::UI::Tools::TextTool* tool) {
+    _cursor_moved = desktop->connect_text_cursor_moved([this](Linea::UI::Tools::TextTool* tool) {
         if (tool) {
             // cursor move -> subselection change, we need to refresh text style properties
             scheduleRebuild(0);
@@ -82,7 +82,7 @@ void SelectionStateModel::rebuildNow() {
     if (next.element.count.text_tool_active) {
         // A placed caret means the tool is editing a text (textItem() is null
         // for a nascent object with no text typed yet).
-        auto tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(_desktop->getTool());
+        auto tool = dynamic_cast<Linea::UI::Tools::TextTool*>(_desktop->getTool());
         next.element.count.text_editing = tool && tool->textItem() != nullptr;
     }
 

@@ -41,12 +41,12 @@ public:
         Segments, // single row of side-by-side number edits, no sliders
     };
 
-    ColorPage(std::shared_ptr<Inkscape::Colors::Space::AnySpace> space, std::shared_ptr<ColorHolder> selected_color,
+    ColorPage(std::shared_ptr<Linea::Colors::Space::AnySpace> space, std::shared_ptr<ColorHolder> selected_color,
               QWidget* parent = nullptr, ChannelLayout channels = ChannelLayout::Sliders, bool all_sliders = false);
     ~ColorPage() override;
 
     // Create a color plate widget (returns nullptr if the space has no plate)
-    ColorPlate* createColorPlate(Inkscape::Colors::Space::Type type, ColorPlateType plateType, const PlateGamut& gamut);
+    ColorPlate* createColorPlate(Linea::Colors::Space::Type type, ColorPlateType plateType, const PlateGamut& gamut);
 
     // Attach a popup menu of picker spaces to the segment row's name button
     void setSpaceMenu(QMenu* menu);
@@ -56,7 +56,7 @@ protected:
     void hideEvent(QHideEvent* event) override;
 
 private:
-    std::shared_ptr<Inkscape::Colors::Space::AnySpace> _space;
+    std::shared_ptr<Linea::Colors::Space::AnySpace> _space;
     std::shared_ptr<ColorHolder> _selected_color;
     std::shared_ptr<ColorHolder> _space_color;
 
@@ -85,19 +85,19 @@ public:
     // Slider layout: binds edit <-> slider <-> holder.
     ColorPageChannel(std::shared_ptr<ColorHolder> color, ColorSlider& slider, NumberEdit& edit);
     // Segment layout: binds edit <-> holder directly (no slider).
-    ColorPageChannel(std::shared_ptr<ColorHolder> color, const Inkscape::Colors::Space::Component& component,
+    ColorPageChannel(std::shared_ptr<ColorHolder> color, const Linea::Colors::Space::Component& component,
                      NumberEdit& edit);
     ColorPageChannel(const ColorPageChannel&) = delete;
 
     NumberEdit& get_edit() { return _edit; }
 
 private:
-    ColorPageChannel(std::shared_ptr<ColorHolder> color, const Inkscape::Colors::Space::Component& component,
+    ColorPageChannel(std::shared_ptr<ColorHolder> color, const Linea::Colors::Space::Component& component,
                      ColorSlider* slider, NumberEdit& edit);
 
     ColorSlider* _slider = nullptr;
     NumberEdit& _edit;
-    Inkscape::Colors::Space::Component _component;
+    Linea::Colors::Space::Component _component;
     std::shared_ptr<ColorHolder> _color;
     sigc::scoped_connection _color_changed;
     QMetaObject::Connection _slider_changed;

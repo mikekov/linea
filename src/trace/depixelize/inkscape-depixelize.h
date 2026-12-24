@@ -10,8 +10,8 @@
  * is provided by the generosity of Peter Selinger, to whom we are grateful.
  *
  */
-#ifndef INKSCAPE_TRACE_DEPIXELIZE_H
-#define INKSCAPE_TRACE_DEPIXELIZE_H
+#ifndef LINEA_TRACE_DEPIXELIZE_H
+#define LINEA_TRACE_DEPIXELIZE_H
 
 #include "trace/trace.h"
 
@@ -19,7 +19,7 @@ namespace Depixelize {
 class Options;
 }
 
-namespace Inkscape::Trace::Depixelize {
+namespace Linea::Trace::Depixelize {
 
 enum class TraceType { VORONOI, BSPLINES };
 
@@ -39,6 +39,6 @@ private:
     TraceType traceType = TraceType::VORONOI;
 };
 
-} // namespace Inkscape::Trace::Depixelize
+} // namespace Linea::Trace::Depixelize
 
-#endif // INKSCAPE_TRACE_DEPIXELIZE_H
+#endif // LINEA_TRACE_DEPIXELIZE_H

@@ -160,8 +160,8 @@ bool SVGLength::readAbsolute(const gchar* str) {
  *
  * @returns unit string
  */
-const Inkscape::Util::Unit* SVGLength::getUnit() const {
-    static const auto& unit_table = Inkscape::Util::UnitTable::get();
+const Linea::Util::Unit* SVGLength::getUnit() const {
+    static const auto& unit_table = Linea::Util::UnitTable::get();
     return unit_table.getUnit(unit);
 }
 
@@ -232,10 +232,10 @@ bool parse_number_with_unit(const char* str, SVGLength::Unit& unit, double& val,
         end++;
     }
 
-    static const auto& unit_table = Inkscape::Util::UnitTable::get();
+    static const auto& unit_table = Linea::Util::UnitTable::get();
     // There might be a few bugs in UunitTable, parsing pxt as px and calling em and ex Absolute units
     if (auto u = unit_table.getUnit(unit_str); unit_str == u->abbr.c_str()) {
-        if (abs && !(u->isAbsolute() && u->type != Inkscape::Util::UNIT_TYPE_FONT_HEIGHT) && unit_str.size()) {
+        if (abs && !(u->isAbsolute() && u->type != Linea::Util::UNIT_TYPE_FONT_HEIGHT) && unit_str.size()) {
             return false;
         }
         // If we expect to parse more, return that pointer. Otherwise fail.
@@ -276,9 +276,9 @@ std::string SVGLength::toString(const std::string& out_unit, double doc_scale, s
         return write();
     }
     double value = toValue(out_unit) * doc_scale;
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     if (precision) {
-        os << Inkscape::Util::format_number(value, *precision);
+        os << Linea::Util::format_number(value, *precision);
     } else {
         os << value;
     }
@@ -293,7 +293,7 @@ std::string SVGLength::toString(const std::string& out_unit, double doc_scale, s
  * @returns a double of the computed value in this unit
  */
 double SVGLength::toValue(const std::string& out_unit) const {
-    return Inkscape::Util::Quantity::convert(computed, "px", out_unit);
+    return Linea::Util::Quantity::convert(computed, "px", out_unit);
 }
 
 /**
@@ -380,7 +380,7 @@ bool svg_length_absolute_unit(SVGLength::Unit u) {
  * lengths (which don't allow scientific `e' notation).
  */
 std::string sp_svg_length_write_with_units(const SVGLength& length) {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     if (length.unit == SVGLength::PERCENT) {
         os << 100 * length.value << length.getUnit()->abbr.c_str();
     } else if (length.unit == SVGLength::PX) {
@@ -397,7 +397,7 @@ void SVGLength::readOrUnset(const gchar* str, Unit u, double v, double c) {
     }
 }
 
-namespace Inkscape {
+namespace Linea {
 const char* refX_named_to_percent(const char* str) {
     if (str) {
         if (g_str_equal(str, "left")) {
@@ -423,4 +423,4 @@ const char* refY_named_to_percent(const char* str) {
     }
     return str;
 }
-} // namespace Inkscape
+} // namespace Linea

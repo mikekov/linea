@@ -26,7 +26,7 @@ class SPUse;
 class SPText;
 class SPFlowtext;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -77,6 +77,6 @@ protected:
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 #endif /* !EXTENSION_INTERNAL_LATEX_TEXT_RENDERER_H_SEEN */

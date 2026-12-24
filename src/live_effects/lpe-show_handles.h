@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_SHOW_HANDLES_H
-#define INKSCAPE_LPE_SHOW_HANDLES_H
+#ifndef LINEA_LPE_SHOW_HANDLES_H
+#define LINEA_LPE_SHOW_HANDLES_H
 
 /*
  * Authors:
@@ -14,7 +14,7 @@
 #include "live_effects/lpegroupbbox.h"
 #include "live_effects/parameter/bool.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEShowHandles
@@ -55,5 +55,5 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 #endif

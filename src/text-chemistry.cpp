@@ -38,9 +38,9 @@
 #include "ui/icon-names.h"
 #include "xml/repr.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-static SPItem* text_or_flowtext_in_selection(Inkscape::Selection* selection) {
+static SPItem* text_or_flowtext_in_selection(Linea::Selection* selection) {
     for (auto item : selection->items()) {
         if (is<SPText>(item) || is<SPFlowtext>(item)) {
             return item;
@@ -49,7 +49,7 @@ static SPItem* text_or_flowtext_in_selection(Inkscape::Selection* selection) {
     return nullptr;
 }
 
-static SPItem* shape_in_selection(Inkscape::Selection* selection) {
+static SPItem* shape_in_selection(Linea::Selection* selection) {
     for (auto item : selection->items()) {
         if (is<SPShape>(item)) {
             return item;
@@ -61,21 +61,21 @@ static SPItem* shape_in_selection(Inkscape::Selection* selection) {
 void text_put_on_path(SPDesktop* desktop) {
     if (!desktop) return;
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     SPItem* text = text_or_flowtext_in_selection(selection);
     SPItem* shape = shape_in_selection(selection);
 
-    Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+    Linea::XML::Document* xml_doc = desktop->doc()->getReprDoc();
 
     if (!text || !shape || std::ranges::distance(selection->items()) != 2) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                        _("Select <b>a text and a path</b> to put text on path."));
         return;
     }
 
     if (SP_IS_TEXT_TEXTPATH(text)) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE,
                                        _("This text object is <b>already put on a path</b>. Remove it from the path "
                                          "first. Use <b>Shift+D</b> to look up its path."));
         return;
@@ -85,22 +85,22 @@ void text_put_on_path(SPDesktop* desktop) {
     if (is<SPFlowtext>(text)) {
         if (!cast_unsafe<SPFlowtext>(text)->layout.outputExists()) {
             desktop->messageStack()->flash(
-                Inkscape::WARNING_MESSAGE,
+                Linea::WARNING_MESSAGE,
                 _("The flowed text(s) must be <b>visible</b> in order to be put on a path."));
         }
 
-        Inkscape::XML::Node* repr = cast<SPFlowtext>(text)->getAsText();
+        Linea::XML::Node* repr = cast<SPFlowtext>(text)->getAsText();
 
         if (!repr) return;
 
-        Inkscape::XML::Node* parent = text->getRepr()->parent();
+        Linea::XML::Node* parent = text->getRepr()->parent();
         parent->appendChild(repr);
 
         SPItem* new_item = (SPItem*)desktop->getDocument()->getObjectByRepr(repr);
         new_item->doWriteTransform(text->transform);
         new_item->updateRepr();
 
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
         text->deleteObject(); // delete the original flowtext
 
         desktop->getDocument()->ensureUpToDate();
@@ -115,35 +115,35 @@ void text_put_on_path(SPDesktop* desktop) {
         textitem->remove_newlines();
     }
 
-    const Inkscape::Text::Layout* layout = te_get_layout(text);
-    Inkscape::Text::Layout::Alignment text_alignment = layout->paragraphAlignment(layout->begin());
+    const Linea::Text::Layout* layout = te_get_layout(text);
+    Linea::Text::Layout::Alignment text_alignment = layout->paragraphAlignment(layout->begin());
 
     // remove transform from text, but recursively scale text's fontsize by the expansion
     cast<SPText>(text)->_adjustFontsizeRecursive(text, text->transform.descrim());
     text->removeAttribute("transform");
 
     // make a list of text children
-    std::vector<Inkscape::XML::Node*> text_reprs;
+    std::vector<Linea::XML::Node*> text_reprs;
     for (auto& o : text->children) {
         text_reprs.push_back(o.getRepr());
     }
 
     // create textPath and put it into the text
-    Inkscape::XML::Node* textpath = xml_doc->createElement("svg:textPath");
+    Linea::XML::Node* textpath = xml_doc->createElement("svg:textPath");
     // reference the shape
     gchar* href_str = g_strdup_printf("#%s", shape->getRepr()->attribute("id").data());
     textpath->setAttribute("xlink:href", href_str);
     g_free(href_str);
-    if (text_alignment == Inkscape::Text::Layout::RIGHT) {
+    if (text_alignment == Linea::Text::Layout::RIGHT) {
         textpath->setAttribute("startOffset", "100%");
-    } else if (text_alignment == Inkscape::Text::Layout::CENTER) {
+    } else if (text_alignment == Linea::Text::Layout::CENTER) {
         textpath->setAttribute("startOffset", "50%");
     }
     text->getRepr()->addChild(textpath, nullptr);
 
     for (auto i = text_reprs.rbegin(); i != text_reprs.rend(); ++i) {
         // Make a copy of each text child
-        Inkscape::XML::Node* copy = (*i)->duplicate(xml_doc);
+        Linea::XML::Node* copy = (*i)->duplicate(xml_doc);
         // We cannot have multiline in textpath, so remove line attrs from tspans
         if (!strcmp(copy->name(), "svg:tspan")) {
             copy->removeAttribute("sodipodi:role");
@@ -164,10 +164,10 @@ void text_put_on_path(SPDesktop* desktop) {
 }
 
 void text_remove_from_path(SPDesktop* desktop) {
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     if (selection->isEmpty()) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                        _("Select <b>a text on path</b> to remove it from path."));
         return;
     }
@@ -185,7 +185,7 @@ void text_remove_from_path(SPDesktop* desktop) {
     }
 
     if (!did) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("<b>No texts-on-paths</b> in the selection."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("<b>No texts-on-paths</b> in the selection."));
     } else {
         DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Remove text from path"), INKSCAPE_ICON("draw-text"));
     }
@@ -218,10 +218,10 @@ static void text_remove_all_kerns_recursively(SPObject* o) {
 
 // FIXME: must work with text selection
 void text_remove_all_kerns(SPDesktop* desktop) {
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     if (selection->isEmpty()) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>text(s)</b> to remove kerns from."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>text(s)</b> to remove kerns from."));
         return;
     }
 
@@ -239,7 +239,7 @@ void text_remove_all_kerns(SPDesktop* desktop) {
     }
 
     if (!did) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Select <b>text(s)</b> to remove kerns from."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("Select <b>text(s)</b> to remove kerns from."));
     } else {
         DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Remove manual kerns"), INKSCAPE_ICON("draw-text"));
     }
@@ -249,7 +249,7 @@ void text_flow_shape_subtract(SPDesktop* desktop) {
     if (!desktop) return;
 
     SPDocument* doc = desktop->getDocument();
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
     SPItem* text = text_or_flowtext_in_selection(selection);
 
     if (is<SPText>(text)) {
@@ -270,7 +270,7 @@ void text_flow_shape_subtract(SPDesktop* desktop) {
         DocumentUndo::done(doc, RC_("Undo", "Flow text subtract shape"), INKSCAPE_ICON("draw-text"));
     } else {
         // SVG 1.2 Flowed Text
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                        _("Subtraction not available for SVG 1.2 Flowed text."));
     }
 }
@@ -279,20 +279,20 @@ void text_flow_into_shape(SPDesktop* desktop) {
     if (!desktop) return;
 
     SPDocument* doc = desktop->getDocument();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     SPItem* text = text_or_flowtext_in_selection(selection);
     SPItem* shape = shape_in_selection(selection);
 
     if (!text || !shape || std::ranges::distance(selection->items()) < 2) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE,
                                        _("Select <b>a text</b> and one or more <b>paths or shapes</b> to flow text."));
         return;
     }
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/text/use_svg2", true)) {
         // SVG 2 Text
 
@@ -332,14 +332,14 @@ void text_flow_into_shape(SPDesktop* desktop) {
             text->removeAttribute("transform");
         }
 
-        Inkscape::XML::Node* root_repr = xml_doc->createElement("svg:flowRoot");
+        Linea::XML::Node* root_repr = xml_doc->createElement("svg:flowRoot");
         root_repr->setAttribute("xml:space", "preserve"); // we preserve spaces in the text objects we create
         root_repr->setAttribute("style", text->getRepr()->attribute("style").data()); // fixme: transfer style attrs too
         shape->parent->getRepr()->appendChild(root_repr);
         SPObject* root_object = doc->getObjectByRepr(root_repr);
         g_return_if_fail(is<SPFlowtext>(root_object));
 
-        Inkscape::XML::Node* region_repr = xml_doc->createElement("svg:flowRegion");
+        Linea::XML::Node* region_repr = xml_doc->createElement("svg:flowRegion");
         root_repr->appendChild(region_repr);
         SPObject* object = doc->getObjectByRepr(region_repr);
         g_return_if_fail(is<SPFlowregion>(object));
@@ -348,7 +348,7 @@ void text_flow_into_shape(SPDesktop* desktop) {
         auto items = selection->items();
         for (auto item : items) {
             if (is<SPShape>(item)) {
-                Inkscape::XML::Node* clone = xml_doc->createElement("svg:use");
+                Linea::XML::Node* clone = xml_doc->createElement("svg:use");
                 clone->setAttribute("x", "0");
                 clone->setAttribute("y", "0");
                 gchar* href_str = g_strdup_printf("#%s", item->getRepr()->attribute("id").data());
@@ -361,29 +361,29 @@ void text_flow_into_shape(SPDesktop* desktop) {
         }
 
         if (is<SPText>(text)) { // flow from text, as string
-            Inkscape::XML::Node* para_repr = xml_doc->createElement("svg:flowPara");
+            Linea::XML::Node* para_repr = xml_doc->createElement("svg:flowPara");
             root_repr->appendChild(para_repr);
             object = doc->getObjectByRepr(para_repr);
             g_return_if_fail(is<SPFlowpara>(object));
 
-            const Inkscape::Text::Layout* layout = te_get_layout(text);
+            const Linea::Text::Layout* layout = te_get_layout(text);
             Glib::ustring text_ustring = sp_te_get_string_multiline(text, layout->begin(), layout->end());
 
-            Inkscape::XML::Node* text_repr = xml_doc->createTextNode(
+            Linea::XML::Node* text_repr = xml_doc->createTextNode(
                 text_ustring.c_str()); // FIXME: transfer all formatting! and convert newlines into flowParas!
             para_repr->appendChild(text_repr);
 
-            Inkscape::GC::release(para_repr);
-            Inkscape::GC::release(text_repr);
+            Linea::GC::release(para_repr);
+            Linea::GC::release(text_repr);
 
         } else { // reflow an already flowed text, preserving paras
             for (auto& o : text->children) {
                 if (is<SPFlowpara>(&o)) {
-                    Inkscape::XML::Node* para_repr = o.getRepr()->duplicate(xml_doc);
+                    Linea::XML::Node* para_repr = o.getRepr()->duplicate(xml_doc);
                     root_repr->appendChild(para_repr);
                     object = doc->getObjectByRepr(para_repr);
                     g_return_if_fail(is<SPFlowpara>(object));
-                    Inkscape::GC::release(para_repr);
+                    Linea::GC::release(para_repr);
                 }
             }
         }
@@ -394,8 +394,8 @@ void text_flow_into_shape(SPDesktop* desktop) {
 
         desktop->getSelection()->set(cast<SPItem>(root_object));
 
-        Inkscape::GC::release(root_repr);
-        Inkscape::GC::release(region_repr);
+        Linea::GC::release(root_repr);
+        Linea::GC::release(region_repr);
     }
 }
 
@@ -403,12 +403,12 @@ void text_unflow(SPDesktop* desktop) {
     if (!desktop) return;
 
     SPDocument* doc = desktop->getDocument();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     if (!text_or_flowtext_in_selection(selection) || std::ranges::distance(selection->items()) < 1) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>a flowed text</b> to unflow it."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>a flowed text</b> to unflow it."));
         return;
     }
 
@@ -431,7 +431,7 @@ void text_unflow(SPDesktop* desktop) {
             }
 
             /* Create <text> */
-            Inkscape::XML::Node* rtext = xml_doc->createElement("svg:text");
+            Linea::XML::Node* rtext = xml_doc->createElement("svg:text");
             rtext->setAttribute("xml:space", "preserve"); // we preserve spaces in the text objects we create
 
             /* Set style */
@@ -446,11 +446,11 @@ void text_unflow(SPDesktop* desktop) {
             }
 
             /* Create <tspan> */
-            Inkscape::XML::Node* rtspan = xml_doc->createElement("svg:tspan");
+            Linea::XML::Node* rtspan = xml_doc->createElement("svg:tspan");
             rtspan->setAttribute("sodipodi:role", "line"); // otherwise, why bother creating the tspan?
             rtext->addChild(rtspan, nullptr);
 
-            Inkscape::XML::Node* text_repr =
+            Linea::XML::Node* text_repr =
                 xml_doc->createTextNode(text_string.c_str()); // FIXME: transfer all formatting!!!
             rtspan->appendChild(text_repr);
 
@@ -464,14 +464,14 @@ void text_unflow(SPDesktop* desktop) {
             new_objs.push_back((SPItem*)text_object);
             old_objs.push_back(flowtext);
 
-            Inkscape::GC::release(rtext);
-            Inkscape::GC::release(rtspan);
-            Inkscape::GC::release(text_repr);
+            Linea::GC::release(rtext);
+            Linea::GC::release(rtspan);
+            Linea::GC::release(text_repr);
 
         } else if (text) {
             if (text->has_shape_inside()) {
                 auto old_point = text->getBaselinePoint();
-                Inkscape::XML::Node* rtext = text->getRepr();
+                Linea::XML::Node* rtext = text->getRepr();
 
                 // Position unflowed text near shape.
                 Geom::OptRect bbox = text->geometricBounds(text->i2doc_affine());
@@ -598,7 +598,7 @@ void text_to_glyphs(SPDesktop* desktop) {
             if (!tspan) break;
 
             // Create new text object to hold the single glyph
-            Inkscape::XML::Node* new_node = xml_doc->createElement("svg:text");
+            Linea::XML::Node* new_node = xml_doc->createElement("svg:text");
 
             // Write the effective style and transform back into the new text node
             SPStyle* result_style = new SPStyle(doc);
@@ -628,7 +628,7 @@ void text_to_glyphs(SPDesktop* desktop) {
             parent->addChild(new_node, sibling);
             auto new_text = cast<SPText>(doc->getObjectByRepr(new_node));
             results.push_back(new_text);
-            Inkscape::GC::release(new_node);
+            Linea::GC::release(new_node);
         }
         to_delete.push_back(text);
     }
@@ -640,7 +640,7 @@ void text_to_glyphs(SPDesktop* desktop) {
 
     if (results.empty()) {
         if (desktop) {
-            desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>text(s)</b> to convert to glyphs."));
+            desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>text(s)</b> to convert to glyphs."));
         }
     } else {
         DocumentUndo::done(doc, RC_("Undo", "Convert text to glyphs"), INKSCAPE_ICON("text-convert-to-regular"));
@@ -651,17 +651,17 @@ void text_to_glyphs(SPDesktop* desktop) {
 void flowtext_to_text(SPDesktop* desktop) {
     if (!desktop) return;
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     if (selection->isEmpty()) {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>flowed text(s)</b> to convert."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>flowed text(s)</b> to convert."));
         return;
     }
 
     bool did = false;
     bool ignored = false;
 
-    std::vector<Inkscape::XML::Node*> reprs;
+    std::vector<Linea::XML::Node*> reprs;
     for (auto item : selection->items_vector()) {
         auto flowtext = cast<SPFlowtext>(item);
         if (!flowtext) {
@@ -673,20 +673,20 @@ void flowtext_to_text(SPDesktop* desktop) {
             continue;
         }
 
-        Inkscape::XML::Node* repr = flowtext->getAsText();
+        Linea::XML::Node* repr = flowtext->getAsText();
 
         if (!repr) break;
 
         did = true;
 
-        Inkscape::XML::Node* parent = item->getRepr()->parent();
+        Linea::XML::Node* parent = item->getRepr()->parent();
         parent->addChild(repr, item->getRepr());
 
         SPItem* new_item = cast_unsafe<SPItem>(desktop->getDocument()->getObjectByRepr(repr));
         new_item->doWriteTransform(item->transform);
         new_item->updateRepr();
 
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
         item->deleteObject();
 
         reprs.push_back(repr);
@@ -698,11 +698,11 @@ void flowtext_to_text(SPDesktop* desktop) {
         selection->setReprList(reprs);
     } else if (ignored) {
         // no message for (did && ignored) because it is immediately overwritten
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE,
                                        _("Flowed text(s) must be <b>visible</b> in order to be converted."));
 
     } else {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE,
                                        _("<b>No flowed text(s)</b> to convert in the selection."));
     }
 }

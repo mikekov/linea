@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::SelectionDescriber - shows messages describing selection
+ * Linea::SelectionDescriber - shows messages describing selection
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -84,9 +84,9 @@ static int count_filtered(const std::vector<SPItem*>& items) {
     return count;
 }
 
-namespace Inkscape {
+namespace Linea {
 
-SelectionDescriber::SelectionDescriber(Inkscape::Selection* selection, MessageStack& stack, char* when_selected,
+SelectionDescriber::SelectionDescriber(Linea::Selection* selection, MessageStack& stack, char* when_selected,
                                        char* when_nothing)
     : _context{stack}
     , _when_selected{when_selected}
@@ -97,12 +97,12 @@ SelectionDescriber::SelectionDescriber(Inkscape::Selection* selection, MessageSt
 
 SelectionDescriber::~SelectionDescriber() = default;
 
-void SelectionDescriber::updateMessage(Inkscape::Selection* selection) {
+void SelectionDescriber::updateMessage(Linea::Selection* selection) {
     // Only look at "items", not just any selected object. SPItems are visual, but non-visual
     // SPObjects can also be selected (like swatches) and shoudn't be mentioned here.
     const auto items = selection->items_vector();
     if (items.empty()) { // no items
-        _context.set(Inkscape::NORMAL_MESSAGE, _when_nothing);
+        _context.set(Linea::NORMAL_MESSAGE, _when_nothing);
     } else {
         SPItem* item = items.front();
         if (!item) {
@@ -180,28 +180,28 @@ void SelectionDescriber::updateMessage(Inkscape::Selection* selection) {
 
             bool isUse = is<SPUse>(item);
             if (isUse && is<SPSymbol>(item->firstChild())) {
-                _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
+                _context.setF(Linea::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
                               _("Convert symbol to group to edit"), _when_selected);
             } else if (is<SPSymbol>(item)) {
-                _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s.", item_desc, in_phrase,
+                _context.setF(Linea::NORMAL_MESSAGE, "%s%s. %s.", item_desc, in_phrase,
                               _("Remove from symbols tray to edit symbol"));
             } else {
                 SPOffset* offset = isUse ? nullptr : cast<SPOffset>(item);
                 if (isUse || (offset && offset->sourceHref)) {
-                    _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
+                    _context.setF(Linea::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
                                   _("Use <b>Shift+D</b> to look up original"), _when_selected);
                 } else {
                     auto text = cast<SPText>(item);
                     if (text && text->firstChild() && is<SPText>(text->firstChild())) {
-                        _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
+                        _context.setF(Linea::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
                                       _("Use <b>Shift+D</b> to look up path"), _when_selected);
                     } else {
                         auto flowtext = cast<SPFlowtext>(item);
                         if (flowtext && !flowtext->has_internal_frame()) {
-                            _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
+                            _context.setF(Linea::NORMAL_MESSAGE, "%s%s. %s. %s.", item_desc, in_phrase,
                                           _("Use <b>Shift+D</b> to look up frame"), _when_selected);
                         } else {
-                            _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s. %s.", item_desc, in_phrase, _when_selected);
+                            _context.setF(Linea::NORMAL_MESSAGE, "%s%s. %s.", item_desc, in_phrase, _when_selected);
                         }
                     }
                 }
@@ -225,7 +225,7 @@ void SelectionDescriber::updateMessage(Inkscape::Selection* selection) {
                 filt_str = g_strdup("");
             }
 
-            _context.setF(Inkscape::NORMAL_MESSAGE, "%s%s%s. %s.", objects_str, filt_str, in_phrase, _when_selected);
+            _context.setF(Linea::NORMAL_MESSAGE, "%s%s%s. %s.", objects_str, filt_str, in_phrase, _when_selected);
             if (objects_str) {
                 g_free(objects_str);
                 objects_str = nullptr;
@@ -240,4 +240,4 @@ void SelectionDescriber::updateMessage(Inkscape::Selection* selection) {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

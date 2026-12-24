@@ -26,7 +26,7 @@ namespace Linea::AutoForm {
 
 /// Runtime value carried between a params struct and generated widgets.
 using FieldValue = std::variant<
-    double, int, bool, std::string, std::pair<double, double>, Inkscape::Colors::Color>;
+    double, int, bool, std::string, std::pair<double, double>, Linea::Colors::Color>;
 
 /// Snapshot of all field values, parallel to the spec span (index ↔ position).
 using FieldValues = std::vector<FieldValue>;
@@ -40,7 +40,7 @@ enum class FieldType {
     Boolean,    // bool
     Text,       // std::string, no options
     Enum,       // std::string with options
-    Color,      // Inkscape::Colors::Color
+    Color,      // Linea::Colors::Color
     NumberPair, // two doubles via member + member2
 };
 
@@ -111,7 +111,7 @@ template <typename S>
 struct FieldDef : FieldSpec {
     std::variant<
         double S::*, int S::*, bool S::*, std::string S::*, std::pair<double, double> S::*,
-        Inkscape::Colors::Color S::*>
+        Linea::Colors::Color S::*>
         member;
 };
 
@@ -136,7 +136,7 @@ const std::vector<FieldSpec>& specs(const FieldPlan<S>& plan) {
                         return FieldType::Text;
                     else if constexpr (std::is_same_v<T, std::pair<double, double>>)
                         return FieldType::NumberPair;
-                    else if constexpr (std::is_same_v<T, Inkscape::Colors::Color>)
+                    else if constexpr (std::is_same_v<T, Linea::Colors::Color>)
                         return FieldType::Color;
                     else
                         return FieldType::Number;

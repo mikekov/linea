@@ -35,7 +35,7 @@ class SPPattern;
 class SPPaintServer;
 class SPStyle;
 
-namespace Inkscape {
+namespace Linea {
 class URI;
 namespace Colors {
 class Color;
@@ -44,11 +44,11 @@ class AnySpace;
 class CMS;
 } // namespace Space
 } // namespace Colors
-} // namespace Inkscape
+} // namespace Linea
 
 inline const auto px2pt = Geom::Scale{72.0 / 96.0};
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 class DrawContext;
 class PageContext;
@@ -172,6 +172,6 @@ private:
     bool _text_enabled = true;
 };
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder
 
 #endif /* !EXTENSION_INTERNAL_PDFOUTPUT_BUILDER_H */

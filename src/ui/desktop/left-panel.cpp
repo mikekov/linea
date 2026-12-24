@@ -44,13 +44,13 @@ namespace {
 
 constexpr int SIDE_PADDING = 5;
 
-void set_dt_select(Inkscape::XML::Node* repr, SPDesktop* desktop) {
+void set_dt_select(Linea::XML::Node* repr, SPDesktop* desktop) {
     auto document = desktop->getDocument();
     if (!document) return;
 
     SPObject* object = nullptr;
     if (repr) {
-        while (repr->type() != Inkscape::XML::NodeType::ELEMENT_NODE && repr->parent()) {
+        while (repr->type() != Linea::XML::NodeType::ELEMENT_NODE && repr->parent()) {
             repr = repr->parent();
         }
         object = document->getObjectByRepr(repr);
@@ -63,7 +63,7 @@ void set_dt_select(Inkscape::XML::Node* repr, SPDesktop* desktop) {
 
 #if 0
 std::vector<CustomMenuItem> recentFilesMenu() {
-    int max_files = Inkscape::Preferences::get()->getInt("/options/maxrecentdocuments/value", 20);
+    int max_files = Linea::Preferences::get()->getInt("/options/maxrecentdocuments/value", 20);
     if (max_files <= 0) return {};
 
     if (max_files > 20) {
@@ -281,7 +281,7 @@ void LeftPanel::connectSignals() {
         if (!item) return;
         item->setHidden(hidden);
         auto msg = hidden ? RC_("Undo", "Hide object") : RC_("Undo", "Show object");
-        Inkscape::DocumentUndo::done(_desktop->getDocument(), msg, "");
+        Linea::DocumentUndo::done(_desktop->getDocument(), msg, "");
     });
 
     connect(_objectTreeView, &ObjectTreeView::objectLockRequested, this, [this](SPObject* object, bool lock) {
@@ -290,7 +290,7 @@ void LeftPanel::connectSignals() {
         if (!item) return;
         item->setLocked(lock);
         auto msg = lock ? RC_("Undo", "Lock object") : RC_("Undo", "Unlock object");
-        Inkscape::DocumentUndo::done(_desktop->getDocument(), msg, "");
+        Linea::DocumentUndo::done(_desktop->getDocument(), msg, "");
     });
 
     connect(_objectTreeView, &ObjectTreeView::virtualNodeVisibilityRequested, this,
@@ -316,18 +316,18 @@ void LeftPanel::connectSignals() {
         if (!nv || type != VirtualNodeType::Guides) return;
         nv->setLockGuides(lock);
         auto msg = lock ? RC_("Undo", "Lock guides") : RC_("Undo", "Unlock guides");
-        Inkscape::DocumentUndo::done(_desktop->getDocument(), msg, "");
+        Linea::DocumentUndo::done(_desktop->getDocument(), msg, "");
     });
 
     connect(_objectTreeView, &ObjectTreeView::objectLabelRequested, this,
             [this](SPObject* object, const QString& label) {
                 if (!_desktop || !object) return;
                 object->setLabel(label.toUtf8().constData());
-                Inkscape::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Rename object"), "");
+                Linea::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Rename object"), "");
             });
 
     // XML tree selection
-    connect(_xmlTreeWidget, &XmlTreeWidget::nodeSelected, this, [this](Inkscape::XML::Node* node) {
+    connect(_xmlTreeWidget, &XmlTreeWidget::nodeSelected, this, [this](Linea::XML::Node* node) {
         if (!_desktop || _syncXmlTree.pending()) return;
         auto guard = _syncXmlTree.block();
         set_dt_select(node, _desktop);

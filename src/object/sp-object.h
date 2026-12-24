@@ -90,10 +90,10 @@ enum class SPAttr;
 class SPCSSAttr;
 class SPStyle;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 struct Document;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 /// Unused
 struct SPCtx {
@@ -159,7 +159,7 @@ SPObject* sp_object_unref(SPObject* object, SPObject* owner = nullptr);
  * provides document level functionality such as the undo stack,
  * dictionary and so on. Source: doc/architecture.txt
  */
-class SPObject : private Inkscape::XML::NodeObserver {
+class SPObject : private Linea::XML::NodeObserver {
 public:
     enum CollectionPolicy { COLLECT_WITH_PARENT, ALWAYS_COLLECT };
     enum class LinkedObjectNature {
@@ -186,7 +186,7 @@ public:
 
 private:
     char* id{nullptr};                  /* Our very own unique id */
-    Inkscape::XML::Node* repr{nullptr}; /* Our xml representation */
+    Linea::XML::Node* repr{nullptr}; /* Our xml representation */
 
     /**
      * The value of the `xml:lang` or `lang` attribute, if set.
@@ -231,12 +231,12 @@ public:
      * Returns the XML representation of tree
      */
     // protected:
-    Inkscape::XML::Node* getRepr();
+    Linea::XML::Node* getRepr();
 
     /**
      * Returns the XML representation of tree
      */
-    const Inkscape::XML::Node* getRepr() const;
+    const Linea::XML::Node* getRepr() const;
 
 public:
     /**
@@ -273,8 +273,8 @@ public:
         static const SPObject* next(const SPObject* object) { return object->parent; }
     };
 
-    typedef Inkscape::Util::ForwardPointerIterator<SPObject, ParentIteratorStrategy> ParentIterator;
-    typedef Inkscape::Util::ForwardPointerIterator<const SPObject, ParentIteratorStrategy> ConstParentIterator;
+    typedef Linea::Util::ForwardPointerIterator<SPObject, ParentIteratorStrategy> ParentIterator;
+    typedef Linea::Util::ForwardPointerIterator<const SPObject, ParentIteratorStrategy> ConstParentIterator;
 
     bool isSiblingOf(const SPObject* object) const {
         if (object == nullptr) return false;
@@ -354,7 +354,7 @@ public:
      * Append repr as child of this object.
      * \pre this is not a cloned object
      */
-    SPObject* appendChildRepr(Inkscape::XML::Node* repr);
+    SPObject* appendChildRepr(Linea::XML::Node* repr);
 
     /**
      * Gets the author-visible label property for the object or a default if
@@ -613,7 +613,7 @@ public:
      *
      * @return the updated repr
      */
-    Inkscape::XML::Node* updateRepr(unsigned int flags = SP_OBJECT_WRITE_EXT);
+    Linea::XML::Node* updateRepr(unsigned int flags = SP_OBJECT_WRITE_EXT);
 
     /**
      * Updates the given repr based on the object's state.
@@ -639,7 +639,7 @@ public:
      *
      * @return the updated repr
      */
-    Inkscape::XML::Node* updateRepr(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags);
+    Linea::XML::Node* updateRepr(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags);
 
     /**
      * Queues an deferred update of this object's display.
@@ -725,12 +725,12 @@ public:
      */
     void _updateTotalHRefCount(int increment);
 
-    void _requireSVGVersion(unsigned major, unsigned minor) { _requireSVGVersion(Inkscape::Version(major, minor)); }
+    void _requireSVGVersion(unsigned major, unsigned minor) { _requireSVGVersion(Linea::Version(major, minor)); }
 
     /**
      * Lifts SVG version of all root objects to version.
      */
-    void _requireSVGVersion(Inkscape::Version version);
+    void _requireSVGVersion(Linea::Version version);
 
     sigc::signal<void(SPObject*)> _release_signal;
     sigc::signal<void(SPObject*)> _delete_signal;
@@ -766,9 +766,9 @@ public:
     /**
      * Return object's child whose node pointer equals repr.
      */
-    SPObject* get_child_by_repr(Inkscape::XML::Node* repr);
+    SPObject* get_child_by_repr(Linea::XML::Node* repr);
 
-    void invoke_build(SPDocument* document, Inkscape::XML::Node* repr, unsigned int cloned);
+    void invoke_build(SPDocument* document, Linea::XML::Node* repr, unsigned int cloned);
 
     int getIntAttribute(const char* key, int def);
 
@@ -776,21 +776,21 @@ public:
 
     Linea::Util::NullableString getAttribute(const char* name) const;
 
-    void appendChild(Inkscape::XML::Node* child);
+    void appendChild(Linea::XML::Node* child);
 
-    void addChild(Inkscape::XML::Node* child, Inkscape::XML::Node* prev = nullptr);
+    void addChild(Linea::XML::Node* child, Linea::XML::Node* prev = nullptr);
 
     /**
      * Call virtual set() function of object.
      */
     void setKeyValue(SPAttr key, const char* value);
 
-    void setAttribute(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value);
+    void setAttribute(Linea::Util::const_char_ptr key, Linea::Util::const_char_ptr value);
 
-    void setAttributeDouble(Inkscape::Util::const_char_ptr key, double value);
-    double getAttributeDouble(Inkscape::Util::const_char_ptr key, double def);
+    void setAttributeDouble(Linea::Util::const_char_ptr key, double value);
+    double getAttributeDouble(Linea::Util::const_char_ptr key, double def);
 
-    void setAttributeOrRemoveIfEmpty(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value) {
+    void setAttributeOrRemoveIfEmpty(Linea::Util::const_char_ptr key, Linea::Util::const_char_ptr value) {
         this->setAttribute(key.data(), (value.data() == nullptr || value.data()[0] == '\0') ? nullptr : value.data());
     }
 
@@ -862,32 +862,32 @@ private:
 
 private:
     // XML::NodeObserver functions
-    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark key, Inkscape::Util::ptr_shared oldval,
-                                Inkscape::Util::ptr_shared newval) final;
+    void notifyAttributeChanged(Linea::XML::Node& node, GQuark key, Linea::Util::ptr_shared oldval,
+                                Linea::Util::ptr_shared newval) final;
 
-    void notifyContentChanged(Inkscape::XML::Node& node, Inkscape::Util::ptr_shared oldcontent,
-                              Inkscape::Util::ptr_shared newcontent) final;
+    void notifyContentChanged(Linea::XML::Node& node, Linea::Util::ptr_shared oldcontent,
+                              Linea::Util::ptr_shared newcontent) final;
 
-    void notifyChildAdded(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) final;
+    void notifyChildAdded(Linea::XML::Node& node, Linea::XML::Node& child, Linea::XML::Node* prev) final;
 
-    void notifyChildRemoved(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node* prev) final;
+    void notifyChildRemoved(Linea::XML::Node& node, Linea::XML::Node& child, Linea::XML::Node* prev) final;
 
-    void notifyChildOrderChanged(Inkscape::XML::Node& node, Inkscape::XML::Node& child, Inkscape::XML::Node* old_prev,
-                                 Inkscape::XML::Node* new_prev) final;
+    void notifyChildOrderChanged(Linea::XML::Node& node, Linea::XML::Node& child, Linea::XML::Node* old_prev,
+                                 Linea::XML::Node* new_prev) final;
 
-    void notifyElementNameChanged(Inkscape::XML::Node& node, GQuark old_name, GQuark new_name) final;
+    void notifyElementNameChanged(Linea::XML::Node& node, GQuark old_name, GQuark new_name) final;
 
     friend class SPObjectImpl;
 
 protected:
-    virtual void build(SPDocument* doc, Inkscape::XML::Node* repr);
+    virtual void build(SPDocument* doc, Linea::XML::Node* repr);
     virtual void release();
 
-    virtual void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref);
-    virtual void remove_child(Inkscape::XML::Node* child);
+    virtual void child_added(Linea::XML::Node* child, Linea::XML::Node* ref);
+    virtual void remove_child(Linea::XML::Node* child);
 
-    virtual void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr,
-                               Inkscape::XML::Node* new_repr);
+    virtual void order_changed(Linea::XML::Node* child, Linea::XML::Node* old_repr,
+                               Linea::XML::Node* new_repr);
     virtual void position_changed(SPObject* prev);
     virtual void tag_name_changed(const gchar* oldname, const gchar* newname);
 
@@ -896,7 +896,7 @@ protected:
     virtual void update(SPCtx* ctx, unsigned int flags);
     virtual void modified(unsigned int flags);
 
-    virtual Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags);
+    virtual Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags);
 
     typedef boost::intrusive::list_member_hook<> ListHook;
     ListHook _child_hook;

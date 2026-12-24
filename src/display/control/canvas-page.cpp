@@ -16,7 +16,7 @@
 #include "canvas-item-text.h"
 #include "colors/utils.h"
 
-namespace Inkscape {
+namespace Linea {
 
 const Color CanvasPage::DEFAULT_BACKGROUND_COLOR = Color::white();
 const Color CanvasPage::DEFAULT_BORDER_COLOR = Color::rgba(0x000000, 0.10);
@@ -279,4 +279,4 @@ bool CanvasPage::setLabelStyle(const std::string& style) {
     return false;
 }
 
-} // namespace Inkscape
+} // namespace Linea

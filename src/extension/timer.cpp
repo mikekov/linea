@@ -17,7 +17,7 @@
 
 #include "extension.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 #define TIMER_SCALE_VALUE 20
@@ -186,4 +186,4 @@ bool ExpirationTimer::timer_func() {
 }
 
 }; // namespace Extension
-}; // namespace Inkscape
+}; // namespace Linea

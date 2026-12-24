@@ -44,7 +44,7 @@ static auto basis(int dim) {
     return dim == 0 ? Geom::Point(1.0, 0.0) : Geom::Point(0.0, 1.0);
 }
 
-namespace Inkscape {
+namespace Linea {
 
 GridSnapper::GridSnapper(const SPGrid* grid, SnapManager* sm, const Geom::Coord d)
     : LineSnapper(sm, d)
@@ -285,4 +285,4 @@ LineSnapper::LineList GridSnapper::getSnapLinesPerspective(const Geom::Point& p)
     return result;
 }
 
-} // namespace Inkscape
+} // namespace Linea

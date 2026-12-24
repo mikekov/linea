@@ -11,7 +11,7 @@
 #ifndef IMAGE_RESOLUTION_H
 #define IMAGE_RESOLUTION_H
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 class ImageResolution {
 public:
@@ -33,6 +33,6 @@ private:
     void readmagick(const char* fn);
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif // IMAGE_RESOLUTION_H

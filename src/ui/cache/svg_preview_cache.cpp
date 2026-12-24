@@ -22,7 +22,7 @@
 #include "display/drawing-context.h"
 #include "display/drawing.h"
 
-cairo_surface_t* render_surface(Inkscape::Drawing& drawing, double scale_factor, const Geom::Rect& dbox,
+cairo_surface_t* render_surface(Linea::Drawing& drawing, double scale_factor, const Geom::Rect& dbox,
                                 Geom::IntPoint pixsize, double device_scale, const guint32* checkerboard_color,
                                 bool no_clip) {
     scale_factor *= device_scale;
@@ -58,7 +58,7 @@ cairo_surface_t* render_surface(Inkscape::Drawing& drawing, double scale_factor,
 
     /* Render */
     cairo_surface_t* s = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, pixsize.x(), pixsize.y());
-    Inkscape::DrawingContext dc(s, area.min());
+    Linea::DrawingContext dc(s, area.min());
 
     if (checkerboard_color) {
         guint rgba = *checkerboard_color;
@@ -71,20 +71,20 @@ cairo_surface_t* render_surface(Inkscape::Drawing& drawing, double scale_factor,
         dc.restore();
     }
 
-    drawing.render(dc, area, Inkscape::DrawingItem::RENDER_BYPASS_CACHE);
+    drawing.render(dc, area, Linea::DrawingItem::RENDER_BYPASS_CACHE);
     cairo_surface_flush(s);
 
     return s;
 }
 
-QImage render_image(Inkscape::Drawing& drawing, double scale_factor, const Geom::Rect& dbox, unsigned psize) {
+QImage render_image(Linea::Drawing& drawing, double scale_factor, const Geom::Rect& dbox, unsigned psize) {
     auto s = render_surface(drawing, scale_factor, dbox, Geom::IntPoint(psize, psize), 1, nullptr, true);
     auto image = image_from_cairo_surface(s);
     cairo_surface_destroy(s);
     return image;
 }
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Cache {
 
@@ -111,7 +111,7 @@ void SvgPreview::set_preview_in_cache(const Glib::ustring& key, QImage px) {
     _pixmap_cache[key] = std::move(px);
 }
 
-QImage SvgPreview::get_preview(const gchar* uri, const gchar* id, Inkscape::DrawingItem* /*root*/,
+QImage SvgPreview::get_preview(const gchar* uri, const gchar* id, Linea::DrawingItem* /*root*/,
                                double /*scale_factor*/, unsigned int psize) {
     return get_preview_from_cache(cache_key(uri, id, psize));
 }
@@ -122,4 +122,4 @@ void SvgPreview::remove_preview_from_cache(const Glib::ustring& key) {
 
 } // namespace Cache
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

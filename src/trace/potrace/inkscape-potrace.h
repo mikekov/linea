@@ -14,8 +14,8 @@
  * is provided by the generosity of Peter Selinger, to whom we are grateful.
  *
  */
-#ifndef INKSCAPE_TRACE_POTRACE_H
-#define INKSCAPE_TRACE_POTRACE_H
+#ifndef LINEA_TRACE_POTRACE_H
+#define LINEA_TRACE_POTRACE_H
 
 #include <optional>
 #include <unordered_set>
@@ -28,7 +28,7 @@
 using potrace_param_t = struct potrace_param_s;
 using potrace_path_t = struct potrace_path_s;
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 namespace Potrace {
 
@@ -104,6 +104,6 @@ private:
 
 } // namespace Potrace
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TRACE_POTRACE_H
+#endif // LINEA_TRACE_POTRACE_H

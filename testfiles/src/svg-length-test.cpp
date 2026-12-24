@@ -210,23 +210,23 @@ TEST(SvgLengthTest, testEquality)
 
 TEST(SvgLengthTest, testStringsAreValidSVG)
 {
-    static auto const &unit_table = Inkscape::Util::UnitTable::get();
+    static auto const &unit_table = Linea::Util::UnitTable::get();
     gchar const *valid[] = {"", "em", "ex", "px", "pt", "pc", "cm", "mm", "in", "%"};
     std::set<std::string> validStrings(valid, valid + G_N_ELEMENTS(valid));
     for (int i = (static_cast<int>(SVGLength::NONE) + 1); i <= static_cast<int>(SVGLength::LAST_UNIT); i++) {
-        Inkscape::Util::Unit const *unit = unit_table.getUnit(static_cast<SVGLength::Unit>(i));
+        Linea::Util::Unit const *unit = unit_table.getUnit(static_cast<SVGLength::Unit>(i));
         ASSERT_TRUE( validStrings.find(unit->abbr) != validStrings.end()) << i;
     }
 }
 
 TEST(SvgLengthTest, testValidSVGStringsSupported)
 {
-    static auto const &unit_table = Inkscape::Util::UnitTable::get();
+    static auto const &unit_table = Linea::Util::UnitTable::get();
     // Note that "px" is omitted from the list, as it will be assumed to be so if not explicitly set.
     gchar const *valid[] = {"em", "ex", "pt", "pc", "cm", "mm", "in", "%"};
     std::set<std::string> validStrings(valid, valid + G_N_ELEMENTS(valid));
     for (int i = (static_cast<int>(SVGLength::NONE) + 1); i <= static_cast<int>(SVGLength::LAST_UNIT); i++) {
-        Inkscape::Util::Unit const *unit = unit_table.getUnit(static_cast<SVGLength::Unit>(i));
+        Linea::Util::Unit const *unit = unit_table.getUnit(static_cast<SVGLength::Unit>(i));
         std::set<std::string>::iterator iter = validStrings.find(unit->abbr);
         if (iter != validStrings.end()) {
             validStrings.erase(iter);

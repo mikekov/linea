@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_DISPLAY_SNAP_INDICATOR_H
-#define INKSCAPE_DISPLAY_SNAP_INDICATOR_H
+#ifndef LINEA_DISPLAY_SNAP_INDICATOR_H
+#define LINEA_DISPLAY_SNAP_INDICATOR_H
 
 /**
  * @file
@@ -26,7 +26,7 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 namespace Display {
 
 class TemporaryItem;
@@ -36,10 +36,10 @@ public:
     SnapIndicator(SPDesktop* desktop);
     virtual ~SnapIndicator();
 
-    void set_new_snaptarget(const Inkscape::SnappedPoint& p, bool pre_snap = false);
+    void set_new_snaptarget(const Linea::SnappedPoint& p, bool pre_snap = false);
     void remove_snaptarget(bool only_if_presnap = false);
 
-    void set_new_snapsource(const Inkscape::SnapCandidatePoint& p);
+    void set_new_snapsource(const Linea::SnapCandidatePoint& p);
     void remove_snapsource();
 
     void set_new_debugging_point(const Geom::Point& p);
@@ -65,11 +65,11 @@ private:
     void make_alignment_indicator(const Geom::Point& p1, const Geom::Point& p2, guint32 color, double fontsize,
                                   double scale);
     guint32 get_guide_color(SnapTargetType t);
-    Inkscape::CanvasItemCurve* make_stub_line_h(const Geom::Point& p);
-    Inkscape::CanvasItemCurve* make_stub_line_v(const Geom::Point& p);
+    Linea::CanvasItemCurve* make_stub_line_h(const Geom::Point& p);
+    Linea::CanvasItemCurve* make_stub_line_v(const Geom::Point& p);
 };
 
 } // namespace Display
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

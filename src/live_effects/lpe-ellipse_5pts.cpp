@@ -22,7 +22,7 @@
 #include "inkscape.h"
 #include "message-stack.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 [[nodiscard]] static auto buildUnitCircle() {
     Geom::PathBuilder builder;
@@ -49,10 +49,10 @@ std::vector<PlanNode> LPEEllipse5Pts::getPlan() {
 
 /** Flash a warning message on the status bar. */
 void LPEEllipse5Pts::_flashWarning(const char* message) {
-    auto& app = Inkscape::Application::instance();
+    auto& app = Linea::Application::instance();
     if (auto desktop = app.active_desktop()) {
         _clearWarning();
-        _error = desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, message);
+        _error = desktop->messageStack()->flash(Linea::WARNING_MESSAGE, message);
     }
 }
 
@@ -62,7 +62,7 @@ void LPEEllipse5Pts::_clearWarning() {
         return;
     }
 
-    auto& app = Inkscape::Application::instance();
+    auto& app = Linea::Application::instance();
     if (auto desktop = app.active_desktop()) {
         desktop->messageStack()->cancel(*_error);
         _error = std::nullopt;
@@ -100,4 +100,4 @@ Geom::PathVector LPEEllipse5Pts::doEffect_path(const Geom::PathVector& path_in) 
     return _unit_circle * ellipse.unitCircleTransform();
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

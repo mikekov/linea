@@ -9,13 +9,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_OUTPUT_H__
-#define INKSCAPE_EXTENSION_OUTPUT_H__
+#ifndef LINEA_EXTENSION_OUTPUT_H__
+#define LINEA_EXTENSION_OUTPUT_H__
 
 #include "extension.h"
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Output : public Extension {
@@ -41,7 +41,7 @@ public:
     };
     struct lost_document {}; ///< Document was closed during execution of async extension.
 
-    Output(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
+    Output(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory);
     ~Output() override;
 
     bool check() override;
@@ -61,5 +61,5 @@ public:
 };
 
 } // namespace Extension
-} // namespace Inkscape
-#endif /* INKSCAPE_EXTENSION_OUTPUT_H__ */
+} // namespace Linea
+#endif /* LINEA_EXTENSION_OUTPUT_H__ */

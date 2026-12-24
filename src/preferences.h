@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_PREFSTORE_H
-#define INKSCAPE_PREFSTORE_H
+#ifndef LINEA_PREFSTORE_H
+#define LINEA_PREFSTORE_H
 
 #include <cfloat>
 #include <climits>
@@ -30,7 +30,7 @@
 
 class SPCSSAttr;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Colors {
 class Color;
@@ -822,7 +822,7 @@ protected:
 
     void init() {
         val = static_cast<Pref<T>*>(this)->read();
-        Inkscape::Preferences::get()->addObserver(*this);
+        Linea::Preferences::get()->addObserver(*this);
     }
     void act() {
         if (action) action();
@@ -835,11 +835,11 @@ protected:
     }
     void enable() {
         assign(static_cast<Pref<T>*>(this)->read());
-        Inkscape::Preferences::get()->addObserver(*this);
+        Linea::Preferences::get()->addObserver(*this);
     }
     void disable() {
         assign(def);
-        Inkscape::Preferences::get()->removeObserver(*this);
+        Linea::Preferences::get()->removeObserver(*this);
     }
     void notify(const Preferences::Entry& e) override { assign(static_cast<Pref<T>*>(this)->changed(e)); }
 };
@@ -854,7 +854,7 @@ public:
 
 private:
     friend PrefBase;
-    auto read() const { return Inkscape::Preferences::get()->getBool(observed_path, def); }
+    auto read() const { return Linea::Preferences::get()->getBool(observed_path, def); }
     auto changed(const Preferences::Entry& e) const { return e.getBool(def); }
 };
 
@@ -871,7 +871,7 @@ public:
 
 private:
     friend PrefBase;
-    auto read() const { return Inkscape::Preferences::get()->getIntLimited(observed_path, def, min, max); }
+    auto read() const { return Linea::Preferences::get()->getIntLimited(observed_path, def, min, max); }
     auto changed(const Preferences::Entry& e) const { return e.getIntLimited(def, min, max); }
 };
 
@@ -888,7 +888,7 @@ public:
 
 private:
     friend PrefBase;
-    auto read() const { return Inkscape::Preferences::get()->getDoubleLimited(observed_path, def, min, max); }
+    auto read() const { return Linea::Preferences::get()->getDoubleLimited(observed_path, def, min, max); }
     auto changed(const Preferences::Entry& e) const { return e.getDoubleLimited(def, min, max); }
 };
 
@@ -921,13 +921,13 @@ public:
     void set_enabled(bool enabled) { enabled ? enable() : disable(); }
 
 private:
-    void enable() { Inkscape::Preferences::get()->addObserver(*this); }
-    void disable() { Inkscape::Preferences::get()->removeObserver(*this); }
+    void enable() { Linea::Preferences::get()->addObserver(*this); }
+    void disable() { Linea::Preferences::get()->removeObserver(*this); }
     void notify(const Preferences::Entry& e) override {
         if (action) action();
     }
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_PREFSTORE_H
+#endif // LINEA_PREFSTORE_H

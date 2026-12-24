@@ -36,22 +36,22 @@ class SPDocument {
 public:
     ~SPDocument();
 
-    static std::unique_ptr<SPDocument> createDoc(Inkscape::XML::Document*, const char*, const char*, const char*,
+    static std::unique_ptr<SPDocument> createDoc(Linea::XML::Document*, const char*, const char*, const char*,
                                                  SPDocument* = nullptr);
-    static void rebase(Inkscape::XML::Document*, bool keep_namedview = true);
+    static void rebase(Linea::XML::Document*, bool keep_namedview = true);
 };
 SPDocument::~SPDocument() {}
 
-std::unique_ptr<SPDocument> SPDocument::createDoc(Inkscape::XML::Document*, const char*, const char*, const char*,
+std::unique_ptr<SPDocument> SPDocument::createDoc(Linea::XML::Document*, const char*, const char*, const char*,
                                                   SPDocument*) {
     return {};
 }
 
-void SPDocument::rebase(Inkscape::XML::Document*, bool keep_namedview) {
+void SPDocument::rebase(Linea::XML::Document*, bool keep_namedview) {
     return;
 }
 
-bool sp_repr_save_rebased_file(Inkscape::XML::Document*, const gchar* const, const gchar*, const gchar*, const gchar*) {
+bool sp_repr_save_rebased_file(Linea::XML::Document*, const gchar* const, const gchar*, const gchar*, const gchar*) {
     return true;
 }
 
@@ -60,18 +60,18 @@ struct MockStatics {
     MockStatics() { instance = this; }
     ~MockStatics() { instance = nullptr; }
 
-    MOCK_CONST_METHOD0(sp_repr_do_read, Inkscape::XML::Document*());
-    MOCK_CONST_METHOD0(sp_repr_read_file, Inkscape::XML::Document*());
+    MOCK_CONST_METHOD0(sp_repr_do_read, Linea::XML::Document*());
+    MOCK_CONST_METHOD0(sp_repr_read_file, Linea::XML::Document*());
 
     inline static MockStatics* instance = nullptr;
 };
 } // namespace
 
-Inkscape::XML::Document* sp_repr_do_read(xmlDocPtr, const gchar*) {
+Linea::XML::Document* sp_repr_do_read(xmlDocPtr, const gchar*) {
     return MockStatics::instance->sp_repr_do_read();
 }
 
-Inkscape::XML::Document* sp_repr_read_file(const char*, const char*, bool) {
+Linea::XML::Document* sp_repr_read_file(const char*, const char*, bool) {
     return MockStatics::instance->sp_repr_read_file();
 }
 
@@ -109,7 +109,7 @@ int xsltSaveResultToFilename(const char*, xmlDocPtr, xsltStylesheetPtr, int) {
 void xsltCleanupGlobals() {}
 }
 
-namespace Inkscape {
+namespace Linea {
 
 using namespace ::testing;
 
@@ -170,7 +170,7 @@ std::unique_ptr<SPDocument> Implementation::open(Input*, const char*, bool) {
 }
 
 void Implementation::effect(Effect*, ExecutionEnv*, SPDesktop*, ImplementationDocumentCache*) {}
-QWidget* Implementation::prefs_effect(Inkscape::Extension::Effect*, SPDesktop*, sigc::signal<void()>*,
+QWidget* Implementation::prefs_effect(Linea::Extension::Effect*, SPDesktop*, sigc::signal<void()>*,
                                       ImplementationDocumentCache*) {
     return nullptr;
 }
@@ -209,4 +209,4 @@ TEST_F(XSLTExtensionTest, DoNotLeakMemoryOnOpen) {
 }
 } // namespace Implementation
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

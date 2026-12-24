@@ -31,7 +31,7 @@ SPGlyphKerning::SPGlyphKerning()
     , g2(nullptr)
     , k(0) {}
 
-void SPGlyphKerning::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPGlyphKerning::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::U1);
@@ -144,7 +144,7 @@ void SPGlyphKerning::update(SPCtx* ctx, guint flags) {
 
 #define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key).data());
 
-Inkscape::XML::Node* SPGlyphKerning::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPGlyphKerning::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:glyphkerning"); // fix this!
     }

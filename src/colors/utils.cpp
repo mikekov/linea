@@ -17,7 +17,7 @@
 #include "colors/spaces/named.h"
 #include "spaces/enum.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 /**
  * Parse a color directly without any CSS or CMS support. This function is ONLY
@@ -193,4 +193,4 @@ std::pair<double, double> get_contrasting_color(double l) {
     }
 }
 
-}; // namespace Inkscape::Colors
+}; // namespace Linea::Colors

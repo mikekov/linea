@@ -21,7 +21,7 @@
 
 #include "object/sp-item.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 using namespace Geom;
@@ -603,4 +603,4 @@ void LPERoughHatches::resetDefaults(const SPItem* item) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

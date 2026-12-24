@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_STAR_TOOL_H
-#define INKSCAPE_UI_TOOLS_STAR_TOOL_H
+#ifndef LINEA_UI_TOOLS_STAR_TOOL_H
+#define LINEA_UI_TOOLS_STAR_TOOL_H
 
 /*
  * Star drawing context
@@ -21,11 +21,11 @@
 
 class SPStar;
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class StarTool : public ToolBase {
 public:
@@ -70,6 +70,6 @@ private:
     void selection_changed(Selection* selection);
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_STAR_TOOL_H
+#endif // LINEA_UI_TOOLS_STAR_TOOL_H

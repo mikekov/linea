@@ -17,7 +17,7 @@
 #include "profile.h"
 #include "transform.h"
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 class Profile;
 
@@ -153,6 +153,6 @@ private:
     const int _pixel_size_out;
 };
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS
 
 #endif // SEEN_COLORS_CMS_TRANSFORM_SURFACE_H

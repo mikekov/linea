@@ -7,7 +7,7 @@
 #include "display/control/canvas-item-text.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class ObjectPickerTool : public ToolBase {
 public:
@@ -25,6 +25,6 @@ private:
     sigc::scoped_connection _zoom;
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
 #endif

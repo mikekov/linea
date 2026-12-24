@@ -20,7 +20,7 @@ namespace Linea::UI {
 
 class ConnectorWidget
     : public QWidget
-    , private Inkscape::XML::NodeObserver {
+    , private Linea::XML::NodeObserver {
     Q_OBJECT
 public:
     explicit ConnectorWidget(QWidget* parent = nullptr);
@@ -32,14 +32,14 @@ private:
     void curvatureChanged(double curvature);
     void spacingChanged(double spacing);
     void selectionChanged();
-    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark name, Inkscape::Util::ptr_shared oldValue,
-                                Inkscape::Util::ptr_shared newValue) final;
+    void notifyAttributeChanged(Linea::XML::Node& node, GQuark name, Linea::Util::ptr_shared oldValue,
+                                Linea::Util::ptr_shared newValue) final;
 
     std::unique_ptr<Ui::ConnectorWidget> _ui;
     SPDesktop* _desktop = nullptr;
     sigc::connection _selectionChanged;
     bool _updating = false;
-    Inkscape::XML::Node* _repr = nullptr;
+    Linea::XML::Node* _repr = nullptr;
 };
 
 } // namespace Linea::UI

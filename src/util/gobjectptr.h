@@ -3,12 +3,12 @@
  * A smart pointer for wrapping a GObject.
  */
 
-#ifndef INKSCAPE_UTIL_GOBJECTPTR_H
-#define INKSCAPE_UTIL_GOBJECTPTR_H
+#ifndef LINEA_UTIL_GOBJECTPTR_H
+#define LINEA_UTIL_GOBJECTPTR_H
 
 #include <glib.h>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /**
  * A smart pointer that shares ownership of a GObject.
@@ -67,6 +67,6 @@ private:
     }
 };
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_GOBJECTPTR_H
+#endif // LINEA_UTIL_GOBJECTPTR_H

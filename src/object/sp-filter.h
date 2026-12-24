@@ -24,13 +24,13 @@
 #include "sp-item.h"
 #include "sp-object.h"
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
 class DrawingItem;
 namespace Filters {
 class Filter;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 class SPFilterReference;
 class SPFilterPrimitive;
@@ -44,7 +44,7 @@ public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
     /// Returns a renderer for this filter, for use by the DrawingItem item.
-    std::unique_ptr<Inkscape::Filters::Filter> build_renderer(Inkscape::DrawingItem* item);
+    std::unique_ptr<Linea::Filters::Filter> build_renderer(Linea::DrawingItem* item);
 
     /// Returns the number of filter primitives in this SPFilter object.
     int primitive_count() const;
@@ -62,8 +62,8 @@ public:
     /// Returns a result image name that is not in use inside this filter.
     Glib::ustring get_new_result_name() const;
 
-    void show(Inkscape::DrawingItem* item, size_t slot);
-    void hide(Inkscape::DrawingItem* item, size_t slot);
+    void show(Linea::DrawingItem* item, size_t slot);
+    void hide(Linea::DrawingItem* item, size_t slot);
 
     SPFilterUnits filterUnits;
     bool filterUnits_set : 1;
@@ -85,17 +85,17 @@ public:
     void ensure_slots();
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned flags) override;
     void modified(unsigned flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
-    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr,
-                       Inkscape::XML::Node* new_repr) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
+    void order_changed(Linea::XML::Node* child, Linea::XML::Node* old_repr,
+                       Linea::XML::Node* new_repr) override;
 
 private:
     bool slots_valid = true;
@@ -103,7 +103,7 @@ private:
     /// A view the filter is attached to, with its slot index in the item's
     /// filter list (needed to rebuild the renderer at the right position).
     struct FilterView {
-        Inkscape::DrawingItem* item;
+        Linea::DrawingItem* item;
         size_t slot;
     };
     std::vector<FilterView> views;

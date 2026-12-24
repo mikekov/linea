@@ -25,7 +25,7 @@ typedef struct _cairo cairo_t;
 typedef struct _cairo_surface cairo_surface_t;
 }
 
-namespace Inkscape {
+namespace Linea {
 class DrawingContext;
 class DrawingItem;
 class DrawingSurface;
@@ -110,6 +110,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_SLOT_H

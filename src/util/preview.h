@@ -17,8 +17,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UTIL_PREVIEW_H
-#define INKSCAPE_UTIL_PREVIEW_H
+#ifndef LINEA_UTIL_PREVIEW_H
+#define LINEA_UTIL_PREVIEW_H
 
 #include <cstdint>
 #include <cairomm/surface.h>
@@ -29,7 +29,7 @@
 class SPDocument;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Preview {
 
@@ -52,8 +52,8 @@ namespace Preview {
  *      ownership of the drawing (=> Sync), and snapshotting prevents modification of the data being read by the
  *      background task (=> Send/const).
  */
-Cairo::RefPtr<Cairo::ImageSurface> render_preview(SPDocument* doc, std::shared_ptr<Inkscape::Drawing> drawing,
-                                                  uint32_t bg_color, Inkscape::DrawingItem* item, unsigned width_in,
+Cairo::RefPtr<Cairo::ImageSurface> render_preview(SPDocument* doc, std::shared_ptr<Linea::Drawing> drawing,
+                                                  uint32_t bg_color, Linea::DrawingItem* item, unsigned width_in,
                                                   unsigned height_in, const Geom::Rect& dboxIn);
 
 /**
@@ -67,7 +67,7 @@ Cairo::RefPtr<Cairo::ImageSurface> render_preview(SPDocument* doc, std::shared_p
  * so all pages are rendered with the same relative size. Otherwise the page is
  * scaled to fit the requested preview size.
  */
-Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::shared_ptr<Inkscape::Drawing> drawing,
+Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::shared_ptr<Linea::Drawing> drawing,
                                                        const Geom::Rect& page_rect, uint32_t page_color,
                                                        uint32_t border_color, uint32_t shadow_color, bool draw_border,
                                                        bool draw_shadow, unsigned width_in, unsigned height_in,
@@ -75,6 +75,6 @@ Cairo::RefPtr<Cairo::ImageSurface> render_page_preview(SPDocument* doc, std::sha
 
 } // namespace Preview
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UTIL_PREVIEW_H
+#endif // LINEA_UTIL_PREVIEW_H

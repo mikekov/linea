@@ -31,7 +31,7 @@ public:
 
     // Text-range target: CSS is applied via sp_te_apply_style(text, start, end, css),
     // which splits tspans to match the range. \p text is the root <text>/<flowRoot>.
-    EditTarget(SPItem* text, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end);
+    EditTarget(SPItem* text, Linea::Text::Layout::iterator start, Linea::Text::Layout::iterator end);
 
     // Object target: for SPObject-level properties (pages, the svg root).
     // item() is null for non-item objects — and for SPRoot, matching the
@@ -61,8 +61,8 @@ private:
     SPItem* _item = nullptr;
     SPObject* _object = nullptr;
     bool _isTextRange = false;
-    Inkscape::Text::Layout::iterator _start;
-    Inkscape::Text::Layout::iterator _end;
+    Linea::Text::Layout::iterator _start;
+    Linea::Text::Layout::iterator _end;
 };
 
 } // namespace Linea::Props

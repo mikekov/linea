@@ -24,7 +24,7 @@
 #include "path/path-boolop.h"
 #include "style.h"
 
-namespace Inkscape {
+namespace Linea {
 
 // Todo: (Wishlist) Remove this function when no longer necessary to remove boolops artifacts.
 static Geom::PathVector clean_pathvector(Geom::PathVector&& pathv) {
@@ -289,4 +289,4 @@ bool SubItem::contains(const Geom::Point& pt) const {
     return _paths.winding(pt) % 2 != 0;
 }
 
-} // namespace Inkscape
+} // namespace Linea

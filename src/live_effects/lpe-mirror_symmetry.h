@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_MIRROR_SYMMETRY_H
-#define INKSCAPE_LPE_MIRROR_SYMMETRY_H
+#ifndef LINEA_LPE_MIRROR_SYMMETRY_H
+#define LINEA_LPE_MIRROR_SYMMETRY_H
 
 /** \file
  * LPE <mirror_symmetry> implementation: mirrors a path with respect to a given line.
@@ -26,7 +26,7 @@
 #include "live_effects/parameter/point.h"
 #include "live_effects/parameter/satellitearray.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum ModeType { MT_V, MT_H, MT_FREE, MT_X, MT_Y, MT_END };
@@ -48,7 +48,7 @@ public:
     void cloneStyle(SPObject* orig, SPObject* dest);
     void toMirror(Geom::Affine transform);
     void cloneD(SPObject* orig, SPObject* dest);
-    Inkscape::XML::Node* createPathBase(SPObject* elemref);
+    Linea::XML::Node* createPathBase(SPObject* elemref);
     void centerVert();
     void centerHoriz();
     BoolParam split_items;
@@ -80,6 +80,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

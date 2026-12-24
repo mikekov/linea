@@ -14,8 +14,8 @@
 #include "colors/color.h"
 #include "colors/manager.h"
 
-using namespace Inkscape;
-using namespace Inkscape::Colors;
+using namespace Linea;
+using namespace Linea::Colors;
 
 namespace {
 

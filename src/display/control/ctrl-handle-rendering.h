@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_RENDERING_H
-#define INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_RENDERING_H
+#ifndef LINEA_DISPLAY_CONTROL_CTRL_HANDLE_RENDERING_H
+#define LINEA_DISPLAY_CONTROL_CTRL_HANDLE_RENDERING_H
 /**
  * Control handle rendering/caching.
  */
@@ -23,7 +23,7 @@ namespace Cairo {
 class ImageSurface;
 }
 
-namespace Inkscape::Handles {
+namespace Linea::Handles {
 
 struct RenderParams {
     CanvasItemCtrlShape shape;
@@ -42,11 +42,11 @@ struct RenderParams {
 
 std::shared_ptr<const Cairo::ImageSurface> draw(const RenderParams& params);
 
-} // namespace Inkscape::Handles
+} // namespace Linea::Handles
 
 template <>
-struct std::hash<Inkscape::Handles::RenderParams> {
-    size_t operator () (const Inkscape::Handles::RenderParams& tuple) const;
+struct std::hash<Linea::Handles::RenderParams> {
+    size_t operator () (const Linea::Handles::RenderParams& tuple) const;
 };
 
-#endif // INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_RENDERING_H
+#endif // LINEA_DISPLAY_CONTROL_CTRL_HANDLE_RENDERING_H

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Util::ForwardPointerIterator - wraps a simple pointer
+ * Linea::Util::ForwardPointerIterator - wraps a simple pointer
  *                                          with various strategies
  *                                          to determine sequence
  *
@@ -12,15 +12,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_UTIL_FORWARD_POINTER_ITERATOR_H
-#define SEEN_INKSCAPE_UTIL_FORWARD_POINTER_ITERATOR_H
+#ifndef SEEN_LINEA_UTIL_FORWARD_POINTER_ITERATOR_H
+#define SEEN_LINEA_UTIL_FORWARD_POINTER_ITERATOR_H
 
 #include <cstddef>
 #include <iterator>
 
 #include "util/reference.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Util {
 
@@ -99,6 +99,6 @@ public:
 
 } // namespace Util
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

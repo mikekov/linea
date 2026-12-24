@@ -14,7 +14,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
+using Linea::Preferences;
 
 PencilWidget::PencilWidget(QWidget* parent)
     : QWidget(parent)

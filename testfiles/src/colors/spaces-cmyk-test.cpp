@@ -16,7 +16,7 @@ using Space::Type::CMYK;
 using Space::Type::RGB;
 
 class ColorsSpacesCmykProtected
-    : public Inkscape::Colors::Space::DeviceCMYK
+    : public Linea::Colors::Space::DeviceCMYK
     , public testing::Test
 {
 }; // Access protected

@@ -24,7 +24,7 @@
 #include "xml/repr.h"
 #include "xml/simple-document.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 /**
  * Turn a color into a color xml document, used for drag and drop.
@@ -104,7 +104,7 @@ Paint xml_to_paint(const XML::Document* xml, SPDocument* doc) {
                 return &*iter;
             }
         }
-        return (const Inkscape::XML::Node*)(nullptr);
+        return (const Linea::XML::Node*)(nullptr);
     };
 
     if (const auto paint = get_node(xml, "paint")) {
@@ -162,4 +162,4 @@ Paint xml_to_paint(const XML::Document* xml, SPDocument* doc) {
     throw ColorError("No color data found");
 }
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors

@@ -19,7 +19,7 @@
 #include "imagemap.h"
 #include "pool.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 namespace {
@@ -553,4 +553,4 @@ IndexedMap rgbMapQuantize(const RgbMap& rgbmap, int ncolor) {
 }
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea

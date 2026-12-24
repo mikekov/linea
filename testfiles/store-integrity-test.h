@@ -26,7 +26,7 @@
 #include "svg/svg.h"
 #include "util/numeric/converters.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 /* This class allow test stored items
  */
@@ -46,7 +46,7 @@ protected:
     {
         // setup hidden dependency
         Application::create(false);
-        Inkscape::Extension::init();
+        Linea::Extension::init();
         svg = INKSCAPE_TESTS_DIR;
         svg += "/store_integrity_tests/store.svg"; // gitlab use this separator
     }
@@ -62,12 +62,12 @@ protected:
         if (mode == StoreIntegrityMode::UPDATE_ORIGINAL || mode == StoreIntegrityMode::UPDATE_BOTH) {
             lpeitem->updateRepr(SP_OBJECT_CHILD_MODIFIED_FLAG);
         }
-        Inkscape::XML::Document * xmldoc = doc->getReprDoc();
+        Linea::XML::Document * xmldoc = doc->getReprDoc();
         std::string svg_out = "store_integrity_test_tmp.svg";
         // Try to save the file
         // Following code needs to be reviewed
         
-        FILE *filesave = Inkscape::IO::fopen_utf8name(svg_out.c_str(), "w");
+        FILE *filesave = Linea::IO::fopen_utf8name(svg_out.c_str(), "w");
         if (!filesave) {
             FAIL() << "File " << svg_out << " could not be saved.";
         }
@@ -94,12 +94,12 @@ protected:
         remove(svg_out.c_str());
     }
 
-    void compareAttributes(std::vector<Inkscape::XML::AttributeRecord, Inkscape::GC::Alloc<Inkscape::XML::AttributeRecord> > attrs_obj, 
-                           std::vector<Inkscape::XML::AttributeRecord, Inkscape::GC::Alloc<Inkscape::XML::AttributeRecord> > attrs_obj_out, 
+    void compareAttributes(std::vector<Linea::XML::AttributeRecord, Linea::GC::Alloc<Linea::XML::AttributeRecord> > attrs_obj, 
+                           std::vector<Linea::XML::AttributeRecord, Linea::GC::Alloc<Linea::XML::AttributeRecord> > attrs_obj_out, 
                            double precision, const gchar * id) 
     {
         for (auto const &attr_out : attrs_obj_out) {
-            if (!std::any_of(attrs_obj.begin(), attrs_obj.end(), [&attr_out](Inkscape::XML::AttributeRecord const &attr){ return attr_out.key == attr.key; })) {
+            if (!std::any_of(attrs_obj.begin(), attrs_obj.end(), [&attr_out](Linea::XML::AttributeRecord const &attr){ return attr_out.key == attr.key; })) {
                 FAIL() << "[FAILED REMOVED ATTRIBUTE ON SAVE] " << id << "::" << g_quark_to_string(attr_out.key) << std::endl; 
             }
         }

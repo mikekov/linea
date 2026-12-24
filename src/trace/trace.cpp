@@ -48,7 +48,7 @@
 #include "svg/svg.h"
 #include "ui/icon-names.h"
 
-namespace Inkscape::Trace {
+namespace Linea::Trace {
 namespace {
 
 void log(MessageType type, const char* message) {
@@ -89,7 +89,7 @@ std::optional<std::pair<SPImage*, std::vector<SPItem*>>> getImageAndItems(bool s
         for (auto item : selection) {
             if (auto itemimg = cast<SPImage>(item)) {
                 if (img) { // we want only one
-                    if (notifications) log(Inkscape::ERROR_MESSAGE, _("Select only one <b>image</b> to trace"));
+                    if (notifications) log(Linea::ERROR_MESSAGE, _("Select only one <b>image</b> to trace"));
                     return {};
                 }
                 img = itemimg;
@@ -99,7 +99,7 @@ std::optional<std::pair<SPImage*, std::vector<SPItem*>>> getImageAndItems(bool s
         }
 
         if (!img || items.empty()) {
-            if (notifications) log(Inkscape::ERROR_MESSAGE, _("Select one image and one or more shapes above it"));
+            if (notifications) log(Linea::ERROR_MESSAGE, _("Select one image and one or more shapes above it"));
             return {};
         }
 
@@ -108,13 +108,13 @@ std::optional<std::pair<SPImage*, std::vector<SPItem*>>> getImageAndItems(bool s
         // SIOX not enabled. We want exactly one image selected.
         auto item = sel->singleItem();
         if (!item) {
-            if (notifications) log(Inkscape::ERROR_MESSAGE, _("Select an <b>image</b> to trace")); // same as above
+            if (notifications) log(Linea::ERROR_MESSAGE, _("Select an <b>image</b> to trace")); // same as above
             return {};
         }
 
         auto img = cast<SPImage>(item);
         if (!img) {
-            if (notifications) log(Inkscape::ERROR_MESSAGE, _("Select an <b>image</b> to trace"));
+            if (notifications) log(Linea::ERROR_MESSAGE, _("Select an <b>image</b> to trace"));
             return {};
         }
 
@@ -140,7 +140,7 @@ Geom::Affine getImageTransform(const SPImage* img) {
     return Geom::Scale(wscale, hscale) * Geom::Translate(x, y) * img->transform;
 }
 
-Geom::IntPoint dimensions(const Inkscape::Pixbuf& pixbuf) {
+Geom::IntPoint dimensions(const Linea::Pixbuf& pixbuf) {
     return {pixbuf.width(), pixbuf.height()};
 }
 
@@ -176,11 +176,11 @@ bool confirm_image_size(const TracingEngine* engine, const Geom::IntPoint& dimen
 Cairo::RefPtr<Cairo::ImageSurface> rasterizeItems(std::vector<SPItem*>& items, const Geom::Affine& affine,
                                                   Geom::IntPoint dimensions) {
     auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, dimensions.x(), dimensions.y());
-    auto dc = Inkscape::DrawingContext(surface->cobj(), {});
+    auto dc = Linea::DrawingContext(surface->cobj(), {});
     const auto inv = affine.inverse();
 
     auto dkey = SPItem::display_key_new(1);
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
 
     for (auto item : items) {
         auto ai = item->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY);
@@ -317,7 +317,7 @@ private:
     // Unsafe. Cannot lock from worker thread since must be destroyed by main thread. (See above.)
     std::weak_ptr<SPWeakPtr<SPImage>> image_watcher_weak;
 
-    std::shared_ptr<const Inkscape::Pixbuf> image_pixbuf;
+    std::shared_ptr<const Linea::Pixbuf> image_pixbuf;
     Geom::Affine image_transform;
     Cairo::RefPtr<Cairo::ImageSurface> siox_mask;
     Async::Channel::Source channel;
@@ -347,7 +347,7 @@ TraceFuture TraceTask::launch(std::unique_ptr<TraceTask> self) {
 
     auto doc = SP_ACTIVE_DOCUMENT;
     if (!doc) {
-        if (type == Type::Trace) log(Inkscape::ERROR_MESSAGE, _("Trace: No active document"));
+        if (type == Type::Trace) log(Linea::ERROR_MESSAGE, _("Trace: No active document"));
         return {};
     }
     doc->ensureUpToDate();
@@ -363,7 +363,7 @@ TraceFuture TraceTask::launch(std::unique_ptr<TraceTask> self) {
 
     image_pixbuf = image->pixbuf; // Note: image->pixbuf is immutable, so can be shared thread-safely.
     if (!image_pixbuf) {
-        if (type == Type::Trace) log(Inkscape::ERROR_MESSAGE, _("Trace: Image has no bitmap data"));
+        if (type == Type::Trace) log(Linea::ERROR_MESSAGE, _("Trace: Image has no bitmap data"));
         return {};
     }
 
@@ -378,7 +378,7 @@ TraceFuture TraceTask::launch(std::unique_ptr<TraceTask> self) {
         siox_mask = rasterizeItems(imageanditems->second, image_transform, dimensions(*image_pixbuf));
     }
 
-    if (type == Type::Trace) log(Inkscape::NORMAL_MESSAGE, _("Trace: Starting trace..."));
+    if (type == Type::Trace) log(Linea::NORMAL_MESSAGE, _("Trace: Starting trace..."));
 
     // Open channel and launch background task.
 
@@ -410,7 +410,7 @@ void TraceTask::do_async_work(std::unique_ptr<TraceTask> self) {
             .add_if(sub_siox, 0.1, sioxEnabled)
             .add_if(sub_trace, 0.9, type == Type::Trace);
 
-        // Create a BitmapView directly from the immutable Inkscape::Pixbuf data.
+        // Create a BitmapView directly from the immutable Linea::Pixbuf data.
         // SPImage always stores images in PF_CAIRO (ARGB32 premultiplied), so no
         // copy or format conversion is needed.
         BitmapView bmp{image_pixbuf->width(), image_pixbuf->height(), image_pixbuf->rowstride(),
@@ -479,15 +479,15 @@ void TraceTask::do_final_work(std::unique_ptr<TraceTask> self) {
 
     // Get pointers to the <image> and its parent.
     // XML Tree being used directly here while it shouldn't be
-    Inkscape::XML::Node* imgRepr = image->getRepr();
-    Inkscape::XML::Node* par = imgRepr->parent();
+    Linea::XML::Node* imgRepr = image->getRepr();
+    Linea::XML::Node* par = imgRepr->parent();
 
     // Update the image transform - it may have changed from its initial value.
     image_transform = getImageTransform(image);
 
     // OK. Now let's start making new nodes.
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-    Inkscape::XML::Node* groupRepr = nullptr;
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Node* groupRepr = nullptr;
 
     // If more than one path, make a <g>roup of <path>s.
     int nrPaths = traceresult.size();
@@ -501,7 +501,7 @@ void TraceTask::do_final_work(std::unique_ptr<TraceTask> self) {
     for (const auto& result : traceresult) {
         totalNodeCount += count_pathvector_nodes(result.path);
 
-        Inkscape::XML::Node* pathRepr = xml_doc->createElement("svg:path");
+        Linea::XML::Node* pathRepr = xml_doc->createElement("svg:path");
         pathRepr->setAttributeOrRemoveIfEmpty("style", result.style);
         pathRepr->setAttributeOrRemoveIfEmpty("d", sp_svg_write_path(result.path * image_transform));
 
@@ -516,23 +516,23 @@ void TraceTask::do_final_work(std::unique_ptr<TraceTask> self) {
             selection->add(pathRepr);
         }
 
-        Inkscape::GC::release(pathRepr);
+        Linea::GC::release(pathRepr);
     }
 
     // If we have a group, then focus on it.
     if (nrPaths > 1) {
         selection->clear();
         selection->add(groupRepr);
-        Inkscape::GC::release(groupRepr);
+        Linea::GC::release(groupRepr);
     }
 
     // Inform the document, so we can undo.
     DocumentUndo::done(doc, RC_("Undo", "Trace bitmap"), INKSCAPE_ICON("bitmap-trace"));
 
     const auto msg = Glib::ustring::compose(_("Trace: Done. %1 node(s) created"), totalNodeCount);
-    log(Inkscape::NORMAL_MESSAGE, msg.c_str());
+    log(Linea::NORMAL_MESSAGE, msg.c_str());
 
     onfinished_trace();
 }
 
-} // namespace Inkscape::Trace
+} // namespace Linea::Trace

@@ -25,10 +25,10 @@
 #include "util/units.h"
 #include "widget-utils.h"
 
-using Inkscape::PaperSize;
-using Inkscape::Util::Quantity;
-using Inkscape::Util::Unit;
-using Inkscape::Util::UNIT_TYPE_LINEAR;
+using Linea::PaperSize;
+using Linea::Util::Quantity;
+using Linea::Util::Unit;
+using Linea::Util::UNIT_TYPE_LINEAR;
 
 namespace Linea::UI {
 
@@ -230,7 +230,7 @@ void PageProperties::setupConnections() {
     _ui->backgroundColorButton->setTitle(tr("Background"));
     _ui->borderColorButton->setTitle(tr("Border"));
     _ui->deskColorButton->setTitle(tr("Desk"));
-    connect(_ui->backgroundColorButton, &ColorPicker::colorChanged, this, [this](Inkscape::Colors::Color c) {
+    connect(_ui->backgroundColorButton, &ColorPicker::colorChanged, this, [this](Linea::Colors::Color c) {
         // The picker changes the color only; page opacity comes from the radio buttons.
         c.setOpacity(_ui->pageOpaqueButton->isChecked() ? 1.0 : 0.0);
         updatePreviewColor(Color::Background, c);
@@ -238,11 +238,11 @@ void PageProperties::setupConnections() {
     });
     connect(_ui->pageOpaqueButton, &QRadioButton::clicked, this, [this]() { setPageOpacity(1.0); });
     connect(_ui->pageTransparentButton, &QRadioButton::clicked, this, [this]() { setPageOpacity(0.0); });
-    connect(_ui->borderColorButton, &ColorPicker::colorChanged, this, [this](const Inkscape::Colors::Color& c) {
+    connect(_ui->borderColorButton, &ColorPicker::colorChanged, this, [this](const Linea::Colors::Color& c) {
         updatePreviewColor(Color::Border, c);
         if (!_update.pending()) Q_EMIT colorChanged(c, Color::Border);
     });
-    connect(_ui->deskColorButton, &ColorPicker::colorChanged, this, [this](const Inkscape::Colors::Color& c) {
+    connect(_ui->deskColorButton, &ColorPicker::colorChanged, this, [this](const Linea::Colors::Color& c) {
         updatePreviewColor(Color::Desk, c);
         if (!_update.pending()) Q_EMIT colorChanged(c, Color::Desk);
     });
@@ -483,7 +483,7 @@ void PageProperties::onThemeClicked(Theme theme) {
     Q_EMIT canvasThemeChanged(theme);
 }
 
-void PageProperties::setColor(Color element, const Inkscape::Colors::Color& color) {
+void PageProperties::setColor(Color element, const Linea::Colors::Color& color) {
     auto scoped = _update.block();
     getColorPicker(element)->setColor(color);
     if (element == Color::Background) {
@@ -589,7 +589,7 @@ void PageProperties::setUnit(Units unit, const QString& abbr) {
 
 // ---- Preview color forwarding ----
 
-void PageProperties::updatePreviewColor(Color /*element*/, const Inkscape::Colors::Color& /*color*/) {
+void PageProperties::updatePreviewColor(Color /*element*/, const Linea::Colors::Color& /*color*/) {
     // Preview widget is in _ui->previewBox; a Qt equivalent of PageSizePreview
     // would be added here. For now this is a placeholder.
 }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UTIL_VALUE_UTILS_H
-#define INKSCAPE_UTIL_VALUE_UTILS_H
+#ifndef LINEA_UTIL_VALUE_UTILS_H
+#define LINEA_UTIL_VALUE_UTILS_H
 
 /**
  * @file
@@ -22,7 +22,7 @@
 #include <glibmm/utility.h>
 #include <glibmm/value.h>
 
-namespace Inkscape::Util::GlibValue {
+namespace Linea::Util::GlibValue {
 
 /// Returns the type used for storing an object of type T inside a value.
 template <class T>
@@ -119,6 +119,6 @@ std::unique_ptr<T> from_content_provider(const Gdk::ContentProvider& content_pro
     return std::unique_ptr<T>(t);
 }
 
-} // namespace Inkscape::Util::GlibValue
+} // namespace Linea::Util::GlibValue
 
-#endif // INKSCAPE_UTIL_VALUE_UTILS_H
+#endif // LINEA_UTIL_VALUE_UTILS_H

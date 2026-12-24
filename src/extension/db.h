@@ -24,7 +24,7 @@
 
 #include "extension.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 class Template; // New
 class Input;    // Load
@@ -67,6 +67,6 @@ public:
 
 extern DB db;
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
 #endif // SEEN_MODULES_DB_H

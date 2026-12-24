@@ -18,7 +18,7 @@
 
 #include "canvas-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemGroup final : public CanvasItem {
 public:
@@ -39,7 +39,7 @@ protected:
 
     void _update(bool propagate) override;
     void _mark_net_invisible() override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
     void _invalidate_ctrl_handles() override;
 
     /**
@@ -47,13 +47,13 @@ protected:
      * Used to speed deletion when a group contains a large number of items (as in nodes for a complex path).
      */
     using CanvasItemList =
-        boost::intrusive::list<Inkscape::CanvasItem,
-                               boost::intrusive::member_hook<Inkscape::CanvasItem, boost::intrusive::list_member_hook<>,
-                                                             &Inkscape::CanvasItem::member_hook>>;
+        boost::intrusive::list<Linea::CanvasItem,
+                               boost::intrusive::member_hook<Linea::CanvasItem, boost::intrusive::list_member_hook<>,
+                                                             &Linea::CanvasItem::member_hook>>;
 
     CanvasItemList items;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_H

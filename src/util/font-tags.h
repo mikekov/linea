@@ -15,7 +15,7 @@ struct hash<Glib::RefPtr<Pango::FontFace>> {
 };
 } // namespace std
 
-namespace Inkscape {
+namespace Linea {
 
 struct FontTag {
     std::string tag;
@@ -51,4 +51,4 @@ private:
     sigc::signal<void(const FontTag*, bool)> _signal_tag_changed;
 };
 
-} // namespace Inkscape
+} // namespace Linea

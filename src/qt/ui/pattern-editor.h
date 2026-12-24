@@ -47,7 +47,7 @@ class PatternEditor : public QWidget {
     Q_OBJECT
 
 public:
-    explicit PatternEditor(const char* prefs, Inkscape::PatternManager& manager, QWidget* parent = nullptr);
+    explicit PatternEditor(const char* prefs, Linea::PatternManager& manager, QWidget* parent = nullptr);
     ~PatternEditor() override;
 
     // pass current document to extract patterns from
@@ -61,7 +61,7 @@ public:
     std::pair<std::string, SPDocument*> getSelected();
     std::string getSelectedDocPattern();
     std::pair<std::string, SPDocument*> getSelectedStockPattern();
-    std::optional<Inkscape::Colors::Color> getSelectedColor();
+    std::optional<Linea::Colors::Color> getSelectedColor();
     Geom::Affine getSelectedTransform();
     Geom::Point getSelectedOffset() const;
     Geom::Scale getSelectedGap() const;
@@ -75,14 +75,14 @@ public:
 
 Q_SIGNALS:
     void changed();
-    void colorChanged(Inkscape::Colors::Color color);
+    void colorChanged(Linea::Colors::Color color);
     void editRequested();
 
 protected:
     void showEvent(QShowEvent* event) override;
 
 private:
-    using PatternItem = Inkscape::UI::Widget::PatternItem;
+    using PatternItem = Linea::UI::Widget::PatternItem;
     using PatternItemPtr = std::shared_ptr<PatternItem>;
 
     void setupCustomWidgets();
@@ -127,7 +127,7 @@ private:
 
     // State
     std::string _prefs;
-    Inkscape::PatternManager& _manager;
+    Linea::PatternManager& _manager;
     OperationBlocker _update;
 
     bool _scaleLinked = true;

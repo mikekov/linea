@@ -16,7 +16,7 @@
 #include <cstddef> // for size_t
 #include <glib.h>  // for g_assert
 
-Inkscape::SnapPreferences::SnapPreferences()
+Linea::SnapPreferences::SnapPreferences()
     : _snap_enabled_globally(true)
     , _snap_postponed_globally(false)
     , _strict_snapping(true) {
@@ -40,30 +40,30 @@ Inkscape::SnapPreferences::SnapPreferences()
     }
 }
 
-bool Inkscape::SnapPreferences::get_simple_snap(Inkscape::SimpleSnap option) const {
+bool Linea::SnapPreferences::get_simple_snap(Linea::SimpleSnap option) const {
     auto index = static_cast<size_t>(option);
-    assert(index < size_t(Inkscape::SimpleSnap::_MaxEnumValue));
+    assert(index < size_t(Linea::SimpleSnap::_MaxEnumValue));
     return _simple_snapping[index];
 }
 
-void Inkscape::SnapPreferences::set_simple_snap(Inkscape::SimpleSnap option, bool enable) {
+void Linea::SnapPreferences::set_simple_snap(Linea::SimpleSnap option, bool enable) {
     auto index = static_cast<size_t>(option);
-    assert(index < size_t(Inkscape::SimpleSnap::_MaxEnumValue));
+    assert(index < size_t(Linea::SimpleSnap::_MaxEnumValue));
     _simple_snapping[index] = enable;
 }
 
-bool Inkscape::SnapPreferences::isAnyDatumSnappable() const {
+bool Linea::SnapPreferences::isAnyDatumSnappable() const {
     return isTargetSnappable(SNAPTARGET_GUIDE, SNAPTARGET_GRID, SNAPTARGET_PAGE_EDGE_BORDER,
                              SNAPTARGET_PAGE_MARGIN_BORDER, SNAPTARGET_PAGE_BLEED_BORDER);
 }
 
-bool Inkscape::SnapPreferences::isAnyCategorySnappable() const {
+bool Linea::SnapPreferences::isAnyCategorySnappable() const {
     return isTargetSnappable(SNAPTARGET_NODE_CATEGORY, SNAPTARGET_BBOX_CATEGORY, SNAPTARGET_OTHERS_CATEGORY) ||
            isTargetSnappable(SNAPTARGET_GUIDE, SNAPTARGET_GRID, SNAPTARGET_PAGE_EDGE_BORDER,
                              SNAPTARGET_PAGE_MARGIN_BORDER, SNAPTARGET_PAGE_BLEED_BORDER);
 }
 
-void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType& target, bool& always_on,
+void Linea::SnapPreferences::_mapTargetToArrayIndex(Linea::SnapTargetType& target, bool& always_on,
                                                        bool& group_on) const {
     if (target == SNAPTARGET_BBOX_CATEGORY || target == SNAPTARGET_NODE_CATEGORY ||
         target == SNAPTARGET_OTHERS_CATEGORY || target == SNAPTARGET_DATUMS_CATEGORY ||
@@ -208,10 +208,10 @@ void Inkscape::SnapPreferences::_mapTargetToArrayIndex(Inkscape::SnapTargetType&
     }
 }
 
-void Inkscape::SnapPreferences::setTargetSnappable(const Inkscape::SnapTargetType target, bool enabled) {
+void Linea::SnapPreferences::setTargetSnappable(const Linea::SnapTargetType target, bool enabled) {
     bool always_on = false;
     bool group_on = false; // Only needed as a dummy
-    Inkscape::SnapTargetType index = target;
+    Linea::SnapTargetType index = target;
 
     _mapTargetToArrayIndex(index, always_on, group_on);
 
@@ -241,10 +241,10 @@ void Inkscape::SnapPreferences::setTargetSnappable(const Inkscape::SnapTargetTyp
  *     0 means mask with disabled,
  *     1 means mask with enabled,
  */
-void Inkscape::SnapPreferences::setTargetMask(const Inkscape::SnapTargetType target, int enabled) {
+void Linea::SnapPreferences::setTargetMask(const Linea::SnapTargetType target, int enabled) {
     bool always_on = false;
     bool group_on = false; // Only needed as a dummy
-    Inkscape::SnapTargetType index = target;
+    Linea::SnapTargetType index = target;
 
     _mapTargetToArrayIndex(index, always_on, group_on);
 
@@ -259,16 +259,16 @@ void Inkscape::SnapPreferences::setTargetMask(const Inkscape::SnapTargetType tar
  * snap_manager->freeSnap(...);
  * snap_manager->snaprepfs->clearTargetMask(); // Turns off masking
  */
-void Inkscape::SnapPreferences::clearTargetMask(int enabled) {
+void Linea::SnapPreferences::clearTargetMask(int enabled) {
     for (int& _active_mask_targets : _active_mask_targets) {
         _active_mask_targets = enabled;
     }
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target) const {
+bool Linea::SnapPreferences::isTargetSnappable(const Linea::SnapTargetType target) const {
     bool always_on = false;
     bool group_on = false;
-    Inkscape::SnapTargetType index = target;
+    Linea::SnapTargetType index = target;
 
     _mapTargetToArrayIndex(index, always_on, group_on);
 
@@ -295,38 +295,38 @@ bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType
     }
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target1,
-                                                  const Inkscape::SnapTargetType target2) const {
+bool Linea::SnapPreferences::isTargetSnappable(const Linea::SnapTargetType target1,
+                                                  const Linea::SnapTargetType target2) const {
     return isTargetSnappable(target1) || isTargetSnappable(target2);
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target1,
-                                                  const Inkscape::SnapTargetType target2,
-                                                  const Inkscape::SnapTargetType target3) const {
+bool Linea::SnapPreferences::isTargetSnappable(const Linea::SnapTargetType target1,
+                                                  const Linea::SnapTargetType target2,
+                                                  const Linea::SnapTargetType target3) const {
     return isTargetSnappable(target1) || isTargetSnappable(target2) || isTargetSnappable(target3);
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target1,
-                                                  const Inkscape::SnapTargetType target2,
-                                                  const Inkscape::SnapTargetType target3,
-                                                  const Inkscape::SnapTargetType target4) const {
+bool Linea::SnapPreferences::isTargetSnappable(const Linea::SnapTargetType target1,
+                                                  const Linea::SnapTargetType target2,
+                                                  const Linea::SnapTargetType target3,
+                                                  const Linea::SnapTargetType target4) const {
     return isTargetSnappable(target1) || isTargetSnappable(target2) || isTargetSnappable(target3) ||
            isTargetSnappable(target4);
 }
 
-bool Inkscape::SnapPreferences::isTargetSnappable(const Inkscape::SnapTargetType target1,
-                                                  const Inkscape::SnapTargetType target2,
-                                                  const Inkscape::SnapTargetType target3,
-                                                  const Inkscape::SnapTargetType target4,
-                                                  const Inkscape::SnapTargetType target5) const {
+bool Linea::SnapPreferences::isTargetSnappable(const Linea::SnapTargetType target1,
+                                                  const Linea::SnapTargetType target2,
+                                                  const Linea::SnapTargetType target3,
+                                                  const Linea::SnapTargetType target4,
+                                                  const Linea::SnapTargetType target5) const {
     return isTargetSnappable(target1) || isTargetSnappable(target2) || isTargetSnappable(target3) ||
            isTargetSnappable(target4) || isTargetSnappable(target5);
 }
 
-bool Inkscape::SnapPreferences::isSnapButtonEnabled(const Inkscape::SnapTargetType target) const {
+bool Linea::SnapPreferences::isSnapButtonEnabled(const Linea::SnapTargetType target) const {
     bool always_on = false; // Only needed as a dummy
     bool group_on = false;  // Only needed as a dummy
-    Inkscape::SnapTargetType index = target;
+    Linea::SnapTargetType index = target;
 
     _mapTargetToArrayIndex(index, always_on, group_on);
 
@@ -350,7 +350,7 @@ bool Inkscape::SnapPreferences::isSnapButtonEnabled(const Inkscape::SnapTargetTy
     return false;
 }
 
-Inkscape::SnapTargetType Inkscape::SnapPreferences::source2target(Inkscape::SnapSourceType source) const {
+Linea::SnapTargetType Linea::SnapPreferences::source2target(Linea::SnapSourceType source) const {
     switch (source) {
         case SNAPSOURCE_UNDEFINED:
             return SNAPTARGET_UNDEFINED;
@@ -418,7 +418,7 @@ Inkscape::SnapTargetType Inkscape::SnapPreferences::source2target(Inkscape::Snap
             return SNAPTARGET_ALIGNMENT_PAGE_EDGE_CENTER;
         case SNAPSOURCE_ALIGNMENT_PAGE_CORNER:
             return SNAPTARGET_ALIGNMENT_PAGE_EDGE_CORNER;
-        case Inkscape::SNAPSOURCE_ALIGNMENT_HANDLE:
+        case Linea::SNAPSOURCE_ALIGNMENT_HANDLE:
             return SNAPTARGET_ALIGNMENT_HANDLE;
 
         default:
@@ -427,6 +427,6 @@ Inkscape::SnapTargetType Inkscape::SnapPreferences::source2target(Inkscape::Snap
     }
 }
 
-bool Inkscape::SnapPreferences::isSourceSnappable(const Inkscape::SnapSourceType source) const {
+bool Linea::SnapPreferences::isSourceSnappable(const Linea::SnapSourceType source) const {
     return isTargetSnappable(source2target(source));
 }

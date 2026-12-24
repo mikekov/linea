@@ -25,9 +25,9 @@ class SPItem;
 class SPObject;
 class SPStyle;
 
-typedef std::pair<Inkscape::Text::Layout::iterator, Inkscape::Text::Layout::iterator> iterator_pair;
+typedef std::pair<Linea::Text::Layout::iterator, Linea::Text::Layout::iterator> iterator_pair;
 
-const Inkscape::Text::Layout* te_get_layout(const SPItem* item);
+const Linea::Text::Layout* te_get_layout(const SPItem* item);
 
 void te_update_layout_now_recursive(SPItem* item);
 
@@ -45,55 +45,55 @@ unsigned sp_text_get_length(const SPObject* item);
 \a item, before and not including \a upto. Also adds 1 for each line break encountered. */
 unsigned sp_text_get_length_upto(const SPObject* item, const SPObject* upto);
 
-std::vector<Geom::Point> sp_te_create_selection_quads(const SPItem* item, Inkscape::Text::Layout::iterator start,
-                                                      Inkscape::Text::Layout::iterator end,
+std::vector<Geom::Point> sp_te_create_selection_quads(const SPItem* item, Linea::Text::Layout::iterator start,
+                                                      Linea::Text::Layout::iterator end,
                                                       const Geom::Affine& transform);
 
-Inkscape::Text::Layout::iterator sp_te_get_position_by_coords(const SPItem* item, const Geom::Point& i_p);
-void sp_te_get_cursor_coords(const SPItem* item, Inkscape::Text::Layout::iterator position, Geom::Point& p0,
+Linea::Text::Layout::iterator sp_te_get_position_by_coords(const SPItem* item, const Geom::Point& i_p);
+void sp_te_get_cursor_coords(const SPItem* item, Linea::Text::Layout::iterator position, Geom::Point& p0,
                              Geom::Point& p1);
 double sp_te_get_average_linespacing(const SPItem* text);
 
-const SPStyle* sp_te_style_at_position(const SPItem* text, Inkscape::Text::Layout::iterator position);
-const SPObject* sp_te_object_at_position(const SPItem* text, Inkscape::Text::Layout::iterator position);
+const SPStyle* sp_te_style_at_position(const SPItem* text, Linea::Text::Layout::iterator position);
+const SPObject* sp_te_object_at_position(const SPItem* text, Linea::Text::Layout::iterator position);
 
-Inkscape::Text::Layout::iterator sp_te_insert(SPItem* item, Inkscape::Text::Layout::iterator position,
+Linea::Text::Layout::iterator sp_te_insert(SPItem* item, Linea::Text::Layout::iterator position,
                                               const char* utf8);
-Inkscape::Text::Layout::iterator sp_te_replace(SPItem* item, Inkscape::Text::Layout::iterator start,
-                                               Inkscape::Text::Layout::iterator end, const char* utf8);
-Inkscape::Text::Layout::iterator sp_te_insert_line(SPItem* text, Inkscape::Text::Layout::iterator& position);
-bool sp_te_delete(SPItem* item, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end,
+Linea::Text::Layout::iterator sp_te_replace(SPItem* item, Linea::Text::Layout::iterator start,
+                                               Linea::Text::Layout::iterator end, const char* utf8);
+Linea::Text::Layout::iterator sp_te_insert_line(SPItem* text, Linea::Text::Layout::iterator& position);
+bool sp_te_delete(SPItem* item, Linea::Text::Layout::iterator start, Linea::Text::Layout::iterator end,
                   iterator_pair& iter_pair);
 
 Glib::ustring sp_te_get_string_multiline(const SPItem* text);
-Glib::ustring sp_te_get_string_multiline(const SPItem* text, Inkscape::Text::Layout::iterator start,
-                                         Inkscape::Text::Layout::iterator end);
+Glib::ustring sp_te_get_string_multiline(const SPItem* text, Linea::Text::Layout::iterator start,
+                                         Linea::Text::Layout::iterator end);
 void sp_te_set_repr_text_multiline(SPItem* text, const char* str);
 
-TextTagAttributes* text_tag_attributes_at_position(SPItem* item, Inkscape::Text::Layout::iterator position,
+TextTagAttributes* text_tag_attributes_at_position(SPItem* item, Linea::Text::Layout::iterator position,
                                                    unsigned* char_index);
 
 bool is_kerning_supported(const SPItem* text);
 
-void sp_te_adjust_kerning_screen(SPItem* text, Inkscape::Text::Layout::iterator start,
-                                 Inkscape::Text::Layout::iterator end, const SPDesktop* desktop, Geom::Point by);
-void sp_te_adjust_dx(SPItem* item, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end,
+void sp_te_adjust_kerning_screen(SPItem* text, Linea::Text::Layout::iterator start,
+                                 Linea::Text::Layout::iterator end, const SPDesktop* desktop, Geom::Point by);
+void sp_te_adjust_dx(SPItem* item, Linea::Text::Layout::iterator start, Linea::Text::Layout::iterator end,
                      SPDesktop* desktop, double delta);
-void sp_te_adjust_dy(SPItem* item, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end,
+void sp_te_adjust_dy(SPItem* item, Linea::Text::Layout::iterator start, Linea::Text::Layout::iterator end,
                      SPDesktop* desktop, double delta);
 
-void sp_te_adjust_rotation_screen(SPItem* text, Inkscape::Text::Layout::iterator start,
-                                  Inkscape::Text::Layout::iterator end, SPDesktop* desktop, double pixels);
-void sp_te_adjust_rotation(SPItem* text, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end,
+void sp_te_adjust_rotation_screen(SPItem* text, Linea::Text::Layout::iterator start,
+                                  Linea::Text::Layout::iterator end, SPDesktop* desktop, double pixels);
+void sp_te_adjust_rotation(SPItem* text, Linea::Text::Layout::iterator start, Linea::Text::Layout::iterator end,
                            SPDesktop* desktop, double degrees);
-void sp_te_set_rotation(SPItem* text, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end,
+void sp_te_set_rotation(SPItem* text, Linea::Text::Layout::iterator start, Linea::Text::Layout::iterator end,
                         SPDesktop* desktop, double degrees);
 
-void sp_te_adjust_tspan_letterspacing_screen(SPItem* text, Inkscape::Text::Layout::iterator start,
-                                             Inkscape::Text::Layout::iterator end, const SPDesktop* desktop, double by);
-void sp_te_adjust_linespacing_screen(SPItem* text, Inkscape::Text::Layout::iterator start,
-                                     Inkscape::Text::Layout::iterator end, const SPDesktop* desktop, double by);
-void sp_te_apply_style(SPItem* text, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end,
+void sp_te_adjust_tspan_letterspacing_screen(SPItem* text, Linea::Text::Layout::iterator start,
+                                             Linea::Text::Layout::iterator end, const SPDesktop* desktop, double by);
+void sp_te_adjust_linespacing_screen(SPItem* text, Linea::Text::Layout::iterator start,
+                                     Linea::Text::Layout::iterator end, const SPDesktop* desktop, double by);
+void sp_te_apply_style(SPItem* text, Linea::Text::Layout::iterator start, Linea::Text::Layout::iterator end,
                        const SPCSSAttr* css);
 
 bool is_part_of_text_subtree(const SPObject* obj);

@@ -23,7 +23,7 @@ QT_END_NAMESPACE
 class SPDocument;
 class SPDesktop;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
 
@@ -56,8 +56,8 @@ public:
     void setDocument(SPDocument* document);
     SPDocument* document() const { return _document; }
 
-    void setSelectedNode(Inkscape::XML::Node* node);
-    Inkscape::XML::Node* selectedNode() const { return _selectedNode; }
+    void setSelectedNode(Linea::XML::Node* node);
+    Linea::XML::Node* selectedNode() const { return _selectedNode; }
 
     void setSyntaxStyle(const Linea::UI::Syntax::XMLStyles& style);
 
@@ -65,10 +65,10 @@ public:
     void setFilterText(const QString& text);
 
 Q_SIGNALS:
-    void nodeSelected(Inkscape::XML::Node* node);
+    void nodeSelected(Linea::XML::Node* node);
 
 private Q_SLOTS:
-    void onNodeSelected(Inkscape::XML::Node* node);
+    void onNodeSelected(Linea::XML::Node* node);
     void onNewElement();
     void onNewText();
     void onDuplicateNode();
@@ -94,10 +94,10 @@ private:
     void savePanePosition();
     void restoreLayout();
     void restorePanePosition();
-    bool isMutable(Inkscape::XML::Node* node) const;
-    bool isTreeRoot(Inkscape::XML::Node* node) const;
+    bool isMutable(Linea::XML::Node* node) const;
+    bool isTreeRoot(Linea::XML::Node* node) const;
     void buildXmlTree();
-    void reselectNode(Inkscape::XML::Node* node);
+    void reselectNode(Linea::XML::Node* node);
 
     struct MoveNodeFlags {
         bool raise = false;
@@ -119,8 +119,8 @@ private:
     QToolButton* _layoutButton = nullptr;
     std::unique_ptr<Ui::XmlTreeWidget> _ui;
     OperationBlocker _update;
-    Inkscape::Pref<bool> _mono_font{"/dialogs/xml/mono-font", true};
-    Inkscape::XML::Node* _selectedNode = nullptr;
+    Linea::Pref<bool> _mono_font{"/dialogs/xml/mono-font", true};
+    Linea::XML::Node* _selectedNode = nullptr;
     DialogLayout _layout = DialogLayout::Vertical;
     int _minWidth = 0;
     int _savedPanePosition = 200;

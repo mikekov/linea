@@ -20,7 +20,7 @@
 #include "xml/pi-node.h"
 #include "xml/text-node.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
@@ -43,7 +43,7 @@ void SimpleDocument::commit() {
     _log_builder.discard();
 }
 
-Inkscape::XML::Event* SimpleDocument::commitUndoable() {
+Linea::XML::Event* SimpleDocument::commitUndoable() {
     g_assert(_in_transaction);
     _in_transaction = false;
     return _log_builder.detach();
@@ -117,4 +117,4 @@ Document* SimpleDocument::duplicate(Document*) const {
 }
 
 } // end namespace XML
-} // end namespace Inkscape
+} // end namespace Linea

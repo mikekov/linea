@@ -45,8 +45,8 @@
 #include "util-string/ustring-format.h"
 #include "widget-utils.h"
 
-using namespace Inkscape;
-using namespace Inkscape::LivePathEffect;
+using namespace Linea;
+using namespace Linea::LivePathEffect;
 
 namespace Linea::UI {
 

@@ -38,7 +38,7 @@
 #include "style-enums.h"
 #include "xml/repr.h"
 
-namespace Inkscape {
+namespace Linea {
 class ObjectSet;
 namespace Colors {
 class Color;
@@ -47,7 +47,7 @@ namespace Space {
 class AnySpace;
 }
 } // namespace Colors
-}; // namespace Inkscape
+}; // namespace Linea
 
 static const unsigned SP_STYLE_FLAG_ALWAYS(1 << 2);
 static const unsigned SP_STYLE_FLAG_IFSET(1 << 0);
@@ -155,7 +155,7 @@ protected:
     const char* importantStr() const { return important ? " !important" : ""; }
 
 public:
-    void readAttribute(Inkscape::XML::Node* repr) {
+    void readAttribute(Linea::XML::Node* repr) {
         readIfUnset(repr->attribute(name().c_str()).data(), SPStyleSrc::ATTRIBUTE);
     }
 
@@ -621,7 +621,7 @@ public:
 
 public:
     std::vector<SPShapeReference*> hrefs;
-    bool containsAnyShape(Inkscape::ObjectSet* set);
+    bool containsAnyShape(Linea::ObjectSet* set);
 };
 
 class SPIColor : public SPIBase {
@@ -642,21 +642,21 @@ public:
     void merge(const SPIBase* const parent) override;
 
     SPIColor& operator = (const SPIColor& rhs);
-    SPIColor& operator = (const Inkscape::Colors::Color& rhs);
+    SPIColor& operator = (const Linea::Colors::Color& rhs);
 
     bool equals(const SPIBase& rhs) const override;
 
-    void setColor(const Inkscape::Colors::Color& other);
-    const Inkscape::Colors::Color& getColor() const;
+    void setColor(const Linea::Colors::Color& other);
+    const Linea::Colors::Color& getColor() const;
 
     bool canHaveCMS() const;
-    const Inkscape::Colors::DocumentCMS& getCMS() const;
+    const Linea::Colors::DocumentCMS& getCMS() const;
 
 public:
     bool currentcolor = false;
 
 private:
-    std::optional<Inkscape::Colors::Color> _color;
+    std::optional<Linea::Colors::Color> _color;
 };
 
 #define SP_STYLE_FILL_SERVER(s) ((const_cast<SPStyle*>(s))->getFillPaintServer())
@@ -718,11 +718,11 @@ public:
     void setTag(SPObject* tag) { this->tag = tag; }
     SPObject* getTag() { return tag; }
 
-    void setColor(const Inkscape::Colors::Color& other);
-    const Inkscape::Colors::Color& getColor() const;
+    void setColor(const Linea::Colors::Color& other);
+    const Linea::Colors::Color& getColor() const;
 
     bool canHaveCMS() const;
-    const Inkscape::Colors::DocumentCMS& getCMS() const;
+    const Linea::Colors::DocumentCMS& getCMS() const;
     // To do: make private
 public:
     SPPaintOrigin paintOrigin : 2; // Inherited value (from cascade)
@@ -733,7 +733,7 @@ public:
     SPObject* tag = nullptr;
 
 private:
-    std::optional<Inkscape::Colors::Color> _color;
+    std::optional<Linea::Colors::Color> _color;
 };
 
 class SPIColorInterpolation : public SPIBase {
@@ -748,14 +748,14 @@ public:
     void cascade(const SPIBase* const parent) override;
     void merge(const SPIBase* const parent) override;
 
-    const std::shared_ptr<Inkscape::Colors::Space::AnySpace> getInterpolationSpace() const { return _color_space; }
-    void setInterpolationSpace(std::shared_ptr<Inkscape::Colors::Space::AnySpace> space) { _color_space = space; }
+    const std::shared_ptr<Linea::Colors::Space::AnySpace> getInterpolationSpace() const { return _color_space; }
+    void setInterpolationSpace(std::shared_ptr<Linea::Colors::Space::AnySpace> space) { _color_space = space; }
 
     bool canHaveCMS() const;
-    const Inkscape::Colors::DocumentCMS& getCMS() const;
+    const Linea::Colors::DocumentCMS& getCMS() const;
 
 private:
-    std::shared_ptr<Inkscape::Colors::Space::AnySpace> _color_space;
+    std::shared_ptr<Linea::Colors::Space::AnySpace> _color_space;
     // Raw value kept when it doesn't resolve to a known color space, so
     // unrecognized values round-trip instead of being dropped.
     std::optional<Glib::ustring> _value;
@@ -896,7 +896,7 @@ public:
     }
 
     /// The URI of the reference at the given slot, or nullptr.
-    const Inkscape::URI* uriAt(size_t slot) const {
+    const Linea::URI* uriAt(size_t slot) const {
         return slot < _hrefs.size() ? _hrefs[slot]->getURI() : nullptr;
     }
 

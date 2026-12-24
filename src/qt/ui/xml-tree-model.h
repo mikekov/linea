@@ -27,12 +27,12 @@ QT_END_NAMESPACE
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 class NodeObserver;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Linea::UI {
 
@@ -43,7 +43,7 @@ class NodeWatcher;
  */
 class XmlTreeItem {
 public:
-    explicit XmlTreeItem(Inkscape::XML::Node* node, XmlTreeItem* parent = nullptr);
+    explicit XmlTreeItem(Linea::XML::Node* node, XmlTreeItem* parent = nullptr);
     ~XmlTreeItem();
 
     // Prevent copying
@@ -54,7 +54,7 @@ public:
     XmlTreeItem(XmlTreeItem&&) = default;
     XmlTreeItem& operator = (XmlTreeItem&&) = default;
 
-    Inkscape::XML::Node* node() const { return _node; }
+    Linea::XML::Node* node() const { return _node; }
     XmlTreeItem* parent() const { return _parent; }
     const std::vector<std::unique_ptr<XmlTreeItem>>& children() const { return _children; }
 
@@ -65,7 +65,7 @@ public:
     void clearChildren();
 
 private:
-    Inkscape::XML::Node* _node;
+    Linea::XML::Node* _node;
     XmlTreeItem* _parent;
     std::vector<std::unique_ptr<XmlTreeItem>> _children;
 };
@@ -103,13 +103,13 @@ public:
     void setStyles(const Syntax::XMLStyles& styles);
 
     // Get the XML node for a model index
-    Inkscape::XML::Node* nodeForIndex(const QModelIndex& index) const;
+    Linea::XML::Node* nodeForIndex(const QModelIndex& index) const;
 
     // Find the model index for an XML node
-    QModelIndex indexForNode(Inkscape::XML::Node* node) const;
+    QModelIndex indexForNode(Linea::XML::Node* node) const;
 
     // Select a node in the tree (expand path, scroll to, select)
-    void selectNode(QTreeView* view, Inkscape::XML::Node* node, bool edit = false);
+    void selectNode(QTreeView* view, Linea::XML::Node* node, bool edit = false);
 
     // QAbstractItemModel interface
     QModelIndex index(int row, int column, const QModelIndex& parent = QModelIndex()) const override;
@@ -140,7 +140,7 @@ private:
     SPDocument* _document = nullptr;
     std::unique_ptr<XmlTreeItem> _rootItem;
     std::unique_ptr<NodeWatcher> _rootWatcher;
-    std::unordered_map<Inkscape::XML::Node*, XmlTreeItem*> _nodeToItem;
+    std::unordered_map<Linea::XML::Node*, XmlTreeItem*> _nodeToItem;
     Syntax::XMLStyles _styles;
 };
 

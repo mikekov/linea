@@ -25,7 +25,7 @@
 
 #include "canvas-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemText final : public CanvasItem {
 public:
@@ -61,7 +61,7 @@ protected:
     ~CanvasItemText() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
 
     Geom::Point _p; // Position of text (not box around text).
     Glib::RefPtr<Pango::Layout> _layout;
@@ -83,6 +83,6 @@ protected:
                                                      const std::string& fontname);
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_TEXT_H

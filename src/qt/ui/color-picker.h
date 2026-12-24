@@ -37,11 +37,11 @@ class ColorPicker : public QPushButton {
 public:
     explicit ColorPicker(QWidget* parent = nullptr);
 
-    ColorPicker(SPDesktop* desktop, QString title, QString tip, const Inkscape::Colors::Color& initial, bool undo,
+    ColorPicker(SPDesktop* desktop, QString title, QString tip, const Linea::Colors::Color& initial, bool undo,
                 bool use_transparency = true, QWidget* parent = nullptr);
     ~ColorPicker() override;
 
-    void setColor(const Inkscape::Colors::Color& color);
+    void setColor(const Linea::Colors::Color& color);
     void open();
     void close();
     void setTitle(QString title);
@@ -53,9 +53,9 @@ public:
     // signalSwatchClicked instead of changing the color.
     void showSwatches(bool show);
 
-    Inkscape::Colors::Color getCurrentColor() const;
+    Linea::Colors::Color getCurrentColor() const;
 
-    sigc::connection connectChanged(sigc::slot<void(const Inkscape::Colors::Color&)> slot);
+    sigc::connection connectChanged(sigc::slot<void(const Linea::Colors::Color&)> slot);
     sigc::signal<void(void)> signalOpenPopup();
     sigc::signal<void(void)> signalClosePopup();
     sigc::signal<void(const Linea::Swatch&)>& signalSwatchClicked() { return _signal_swatch; }
@@ -64,12 +64,12 @@ protected:
     void changeEvent(QEvent* event) override;
 
 Q_SIGNALS:
-    void colorChanged(Inkscape::Colors::Color color);
+    void colorChanged(Linea::Colors::Color color);
 
 private:
     void init();
     void onSelectedColorChanged();
-    void onColorChanged(const Inkscape::Colors::Color& color);
+    void onColorChanged(const Linea::Colors::Color& color);
     void constructPopup();
     void setPreview(std::uint32_t rgba);
     std::uint32_t displayRgba() const;
@@ -78,7 +78,7 @@ private:
     ColorPreview* _preview = nullptr;
     std::uint32_t _previewRgba = 0;
     QString _title;
-    sigc::signal<void(const Inkscape::Colors::Color&)> _changed_signal;
+    sigc::signal<void(const Linea::Colors::Color&)> _changed_signal;
     bool _undo = false;
     OperationBlocker _update;
     bool _use_transparency = true;

@@ -13,7 +13,7 @@
 
 #include "rgb.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 static float hue_2_rgb(float v1, float v2, float h) {
     if (h < 0) h += 6.0;
@@ -130,6 +130,6 @@ public:
     };
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_HSL_H

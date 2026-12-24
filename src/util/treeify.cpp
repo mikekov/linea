@@ -3,7 +3,7 @@
 
 #include <cassert>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 TreeifyResult treeify(int N, const std::function<bool(int, int)>& contains) {
     // Todo: (C++23) Refactor away to a recursive lambda.
@@ -77,4 +77,4 @@ TreeifyResult treeify(int N, const std::function<bool(int, int)>& contains) {
     return Treeifier(N, contains).moveResult();
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

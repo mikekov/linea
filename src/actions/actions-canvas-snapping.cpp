@@ -27,12 +27,12 @@
 #include "preferences.h"
 #include "snap-preferences.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 void set_actions_canvas_snapping(Gio::ActionMap& map);
 
 // There are two snapping lists that must be connected:
-// 1. The Inkscape::SNAPTARGET value:  e.g. Inkscape::SNAPTARGET_BBOX_CATEGORY.
+// 1. The Linea::SNAPTARGET value:  e.g. Linea::SNAPTARGET_BBOX_CATEGORY.
 // 2. The Gio::Action name:            e.g. "snap-bbox"
 
 struct SnapInfo {

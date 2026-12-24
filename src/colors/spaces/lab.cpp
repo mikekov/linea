@@ -15,7 +15,7 @@
 #include "colors/color.h"
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Print the Lab color to a CSS string.
@@ -53,4 +53,4 @@ bool Lab::Parser::parse(std::istringstream& ss, ChannelVector& output) const {
     return false;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

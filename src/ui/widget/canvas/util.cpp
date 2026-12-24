@@ -5,7 +5,7 @@
 #include "helper/geom.h"
 #include "util.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -49,4 +49,4 @@ Colors::Color checkerboard_darken(Colors::Color color) {
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

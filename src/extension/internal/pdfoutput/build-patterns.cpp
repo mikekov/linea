@@ -23,7 +23,7 @@
 using Geom::X;
 using Geom::Y;
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 PatternContext::PatternContext(Document& doc, const Geom::Rect& bbox)
     : DrawContext(doc, doc.generator().new_tiling_pattern_context(bbox.left(), bbox.top(), bbox.right(), bbox.bottom()),
@@ -425,4 +425,4 @@ std::optional<CapyPDF_FunctionId> Document::get_repeat_function(CapyPDF_Function
     return _gen.add_function(func);
 }
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder

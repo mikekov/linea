@@ -20,7 +20,7 @@
 
 typedef unsigned int guint32;
 
-namespace Inkscape {
+namespace Linea {
 class SelTrans;
 }
 

@@ -19,7 +19,7 @@
  *  @param nv Named view.
  *  @param d Snap tolerance.
  */
-Inkscape::Snapper::Snapper(SnapManager* sm, const Geom::Coord /*t*/)
+Linea::Snapper::Snapper(SnapManager* sm, const Geom::Coord /*t*/)
     : _snapmanager(sm)
     , _snap_enabled(true)
     , _snap_visible_only(true) {
@@ -30,10 +30,10 @@ Inkscape::Snapper::Snapper(SnapManager* sm, const Geom::Coord /*t*/)
  *  @param s true to enable this snapper, otherwise false.
  */
 
-void Inkscape::Snapper::setEnabled(bool s) {
+void Linea::Snapper::setEnabled(bool s) {
     _snap_enabled = s;
 }
 
-void Inkscape::Snapper::setSnapVisibleOnly(bool s) {
+void Linea::Snapper::setSnapVisibleOnly(bool s) {
     _snap_visible_only = s;
 }

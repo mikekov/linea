@@ -16,13 +16,13 @@ namespace {
 constexpr auto favs_path = "/dialogs/livepatheffect/favs";
 
 bool sp_has_fav(const Glib::ustring& effect) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     Glib::ustring favlist = prefs->getString(favs_path);
     return favlist.find(effect) != favlist.npos;
 }
 
-Glib::ustring get_tooltip(const Inkscape::LivePathEffect::EffectType type, const Glib::ustring& untranslated_label) {
-    const auto& converter = Inkscape::LivePathEffect::LPETypeConverter;
+Glib::ustring get_tooltip(const Linea::LivePathEffect::EffectType type, const Glib::ustring& untranslated_label) {
+    const auto& converter = Linea::LivePathEffect::LPETypeConverter;
     Glib::ustring tooltip = _(converter.get_description(type).c_str());
     if (tooltip != untranslated_label) {
         // TRANSLATORS: %1 is the untranslated label. %2 is the effect type description.
@@ -31,14 +31,14 @@ Glib::ustring get_tooltip(const Inkscape::LivePathEffect::EffectType type, const
     return tooltip;
 }
 
-bool can_apply(const Inkscape::LivePathEffect::EnumEffectDataConverter<Inkscape::LivePathEffect::EffectType>& converter,
-               Inkscape::LivePathEffect::EffectType etype, const Glib::ustring& item_type, const bool has_clip,
+bool can_apply(const Linea::LivePathEffect::EnumEffectDataConverter<Linea::LivePathEffect::EffectType>& converter,
+               Linea::LivePathEffect::EffectType etype, const Glib::ustring& item_type, const bool has_clip,
                const bool has_mask) {
-    if (!has_clip && etype == Inkscape::LivePathEffect::POWERCLIP) {
+    if (!has_clip && etype == Linea::LivePathEffect::POWERCLIP) {
         return false;
     }
 
-    if (!has_mask && etype == Inkscape::LivePathEffect::POWERMASK) {
+    if (!has_mask && etype == Linea::LivePathEffect::POWERMASK) {
         return false;
     }
 
@@ -75,7 +75,7 @@ std::vector<LPEMetadata> get_list_of_applicable_lpes(SPLPEItem* item, bool use, 
         item_type = "use";
     }
 
-    const auto& converter = Inkscape::LivePathEffect::LPETypeConverter;
+    const auto& converter = Linea::LivePathEffect::LPETypeConverter;
     auto lpes = std::vector<LPEMetadata>{};
     lpes.reserve(converter._length);
     for (int i = 0; i < static_cast<int>(converter._length); ++i) {
@@ -85,10 +85,10 @@ std::vector<LPEMetadata> get_list_of_applicable_lpes(SPLPEItem* item, bool use, 
 
         auto category = converter.get_category(type);
         if (sp_has_fav(untranslated_label)) {
-            category = Inkscape::LivePathEffect::LPECategory::Favorites;
+            category = Linea::LivePathEffect::LPECategory::Favorites;
         }
 
-        if (!include_experimental && category == Inkscape::LivePathEffect::LPECategory::Experimental) {
+        if (!include_experimental && category == Linea::LivePathEffect::LPECategory::Experimental) {
             continue;
         }
 

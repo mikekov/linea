@@ -11,14 +11,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_TIMER_H__
-#define INKSCAPE_EXTENSION_TIMER_H__
+#ifndef LINEA_EXTENSION_TIMER_H__
+#define LINEA_EXTENSION_TIMER_H__
 
 #include <cstddef>
 #include <glibmm/datetime.h>
 #include <sigc++/sigc++.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Extension;
@@ -60,6 +60,6 @@ public:
 };
 
 }; // namespace Extension
-}; // namespace Inkscape
+}; // namespace Linea
 
-#endif /* INKSCAPE_EXTENSION_TIMER_H__ */
+#endif /* LINEA_EXTENSION_TIMER_H__ */

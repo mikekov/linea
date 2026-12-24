@@ -98,7 +98,7 @@ SPAttributeRelSVG::SPAttributeRelSVG() {
     std::fstream f;
 
     // Read data from standard path
-    using namespace Inkscape::IO::Resource;
+    using namespace Linea::IO::Resource;
     auto filepath = get_path_string(SYSTEM, ATTRIBUTES, "svgprops");
 
     f.open(filepath, std::ios::in);

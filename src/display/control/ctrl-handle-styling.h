@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_STYLING_H
-#define INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_STYLING_H
+#ifndef LINEA_DISPLAY_CONTROL_CTRL_HANDLE_STYLING_H
+#define LINEA_DISPLAY_CONTROL_CTRL_HANDLE_STYLING_H
 /**
  * Classes related to control handle styling.
  */
@@ -21,7 +21,7 @@
 
 #include "canvas-item-enums.h"
 
-namespace Inkscape::Handles {
+namespace Linea::Handles {
 
 /**
  * Struct to manage type and state.
@@ -36,20 +36,20 @@ struct TypeState {
     auto operator <=> (const TypeState&) const = default;
 };
 
-} // namespace Inkscape::Handles
+} // namespace Linea::Handles
 
 /**
  * TypeState hash.
  */
 template <>
-struct std::hash<Inkscape::Handles::TypeState> {
-    size_t operator () (const Inkscape::Handles::TypeState& handle) const {
+struct std::hash<Linea::Handles::TypeState> {
+    size_t operator () (const Linea::Handles::TypeState& handle) const {
         return (size_t{handle.type} << 4) | (size_t{handle.selected} << 3) | (size_t{handle.hover} << 2) |
                (size_t{handle.click} << 1) | size_t{handle.dark};
     }
 };
 
-namespace Inkscape::Handles {
+namespace Linea::Handles {
 
 /**
  * Template struct for properties with specificities.
@@ -123,6 +123,6 @@ Css parse_css(const std::string& css_file_name);
 
 inline constexpr auto USER_CUSTOM_CSS_FILE_NAME{"handle-theme-custom.css"};
 
-} // namespace Inkscape::Handles
+} // namespace Linea::Handles
 
-#endif // INKSCAPE_DISPLAY_CONTROL_CTRL_HANDLE_STYLING_H
+#endif // LINEA_DISPLAY_CONTROL_CTRL_HANDLE_STYLING_H

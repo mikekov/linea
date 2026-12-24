@@ -7,14 +7,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_CURVE_DRAG_POINT_H
-#define INKSCAPE_UI_TOOL_CURVE_DRAG_POINT_H
+#ifndef LINEA_UI_TOOL_CURVE_DRAG_POINT_H
+#define LINEA_UI_TOOL_CURVE_DRAG_POINT_H
 
 #include "control-point.h"
 #include "node.h"
 
 class SPDesktop;
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 class PathManipulator;
 struct PathSharedData;
@@ -36,7 +36,7 @@ public:
     double getTimeValue() const { return _t; }
     void setIterator(NodeList::iterator i) { first = i; }
     NodeList::iterator getIterator() { return first; }
-    bool _eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
+    bool _eventHandler(Linea::UI::Tools::ToolBase* event_context, const CanvasEvent& event) override;
 
 protected:
     Glib::ustring _getTip(unsigned state) const override;
@@ -57,6 +57,6 @@ private:
     void _insertNode(bool take_selection);
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
-#endif // INKSCAPE_UI_TOOL_CURVE_DRAG_POINT_H
+#endif // LINEA_UI_TOOL_CURVE_DRAG_POINT_H

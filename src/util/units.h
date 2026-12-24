@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UTIL_UNITS_H
-#define INKSCAPE_UTIL_UNITS_H
+#ifndef LINEA_UTIL_UNITS_H
+#define LINEA_UTIL_UNITS_H
 
 #include <memory>
 #include <unordered_map>
@@ -27,7 +27,7 @@
 #define DEFAULT_UNIT_NAME "mm"
 #endif
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 enum UnitType {
     UNIT_TYPE_DIMENSIONLESS, /* Percentage */
@@ -237,6 +237,6 @@ private:
     static Unit _empty_unit;
 };
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // define INKSCAPE_UTIL_UNITS_H
+#endif // define LINEA_UTIL_UNITS_H

@@ -13,7 +13,7 @@
 #include "object/uri-references.h"
 
 class SPItem;
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
@@ -23,7 +23,7 @@ namespace LivePathEffect {
 /**
  * The reference corresponding to href of LPE PathParam.
  */
-class PathReference : public Inkscape::URIReference {
+class PathReference : public Linea::URIReference {
 public:
     PathReference(SPObject* owner)
         : URIReference(owner) {}
@@ -39,6 +39,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !SEEN_LPE_PATH_REFERENCE_H */

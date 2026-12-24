@@ -7,8 +7,8 @@
 //
 // When buffer size is only known at runtime, one should use snprintf instead.
 
-#ifndef INKSCAPE_SAFE_PRINTF_H
-#define INKSCAPE_SAFE_PRINTF_H
+#ifndef LINEA_SAFE_PRINTF_H
+#define LINEA_SAFE_PRINTF_H
 
 #include <cstdarg>
 #include <cstddef>

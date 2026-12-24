@@ -14,7 +14,7 @@
 
 using namespace librevenge;
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 #if 0
 RvngImportDialog::RvngImportDialog(std::vector<RVNGString> const &pages)
     : _pages{pages}
@@ -194,12 +194,12 @@ std::unique_ptr<SPDocument> rvng_open(const char* uri, bool (*is_supported)(RVNG
 
     if (doc && !doc->getRoot()->viewBox_set) {
         // Scales the document to account for 72dpi scaling in librevenge(<=0.0.4)
-        doc->setWidth(Inkscape::Util::Quantity(doc->getWidth().quantity, "pt"), false);
-        doc->setHeight(Inkscape::Util::Quantity(doc->getHeight().quantity, "pt"), false);
+        doc->setWidth(Linea::Util::Quantity(doc->getWidth().quantity, "pt"), false);
+        doc->setHeight(Linea::Util::Quantity(doc->getHeight().quantity, "pt"), false);
         doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value("pt"), doc->getHeight().value("pt")));
     }
 
     return doc;
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

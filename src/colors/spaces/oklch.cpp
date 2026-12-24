@@ -17,7 +17,7 @@
 #include "colors/color.h"
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /* Chroma is stored as absolute OKLab chroma; it is technically unbounded
  * (in practice below 0.5). The 0.4 from the CSS Color Module specification
@@ -337,4 +337,4 @@ std::string OkLch::toString(std::span<const double> values, bool opacity) const 
     return os;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

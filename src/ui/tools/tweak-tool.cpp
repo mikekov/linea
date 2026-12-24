@@ -41,13 +41,13 @@
 // #include "ui/toolbar/tweak-toolbar.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 #define DDC_RED_RGBA 0xff0000ff
 
 #define DYNA_MIN_WIDTH 1.0e-6
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 TweakTool::TweakTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/tweak", "tweak-push.svg")
@@ -84,7 +84,7 @@ TweakTool::TweakTool(SPDesktop* desktop)
     style_set_connection = desktop->connectSetStyle( // catch style-setting signal in this tool
         sigc::hide(sigc::mem_fun(*this, &TweakTool::set_style)));
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/tweak/selcue")) {
         enableSelectionCue();
     }
@@ -119,11 +119,11 @@ void TweakTool::update_cursor(bool reverse) {
 
     switch (this->mode) {
         case TWEAK_MODE_MOVE:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag to <b>move</b>."), sel_message);
+            this->message_context->setF(Linea::NORMAL_MESSAGE, _("%s. Drag to <b>move</b>."), sel_message);
             this->set_cursor("tweak-move.svg");
             break;
         case TWEAK_MODE_MOVE_IN_OUT:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag or click to <b>move in</b>; with %s to <b>move out</b>."),
                                         sel_message, mod_tweak_invert->get_label().c_str());
             if (reverse) {
@@ -133,12 +133,12 @@ void TweakTool::update_cursor(bool reverse) {
             }
             break;
         case TWEAK_MODE_MOVE_JITTER:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>move randomly</b>."),
+            this->message_context->setF(Linea::NORMAL_MESSAGE, _("%s. Drag or click to <b>move randomly</b>."),
                                         sel_message);
             this->set_cursor("tweak-move-jitter.svg");
             break;
         case TWEAK_MODE_SCALE:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag or click to <b>scale down</b>; with %s to <b>scale up</b>."),
                                         sel_message, mod_tweak_invert->get_label().c_str());
             if (reverse) {
@@ -149,7 +149,7 @@ void TweakTool::update_cursor(bool reverse) {
             break;
         case TWEAK_MODE_ROTATE:
             this->message_context->setF(
-                Inkscape::NORMAL_MESSAGE,
+                Linea::NORMAL_MESSAGE,
                 _("%s. Drag or click to <b>rotate clockwise</b>; with %s, <b>counterclockwise</b>."), sel_message,
                 mod_tweak_invert->get_label().c_str());
             if (reverse) {
@@ -159,7 +159,7 @@ void TweakTool::update_cursor(bool reverse) {
             }
             break;
         case TWEAK_MODE_MORELESS:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag or click to <b>duplicate</b>; with %s, <b>delete</b>."),
                                         sel_message, mod_tweak_invert->get_label().c_str());
             if (reverse) {
@@ -169,11 +169,11 @@ void TweakTool::update_cursor(bool reverse) {
             }
             break;
         case TWEAK_MODE_PUSH:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag to <b>push paths</b>."), sel_message);
+            this->message_context->setF(Linea::NORMAL_MESSAGE, _("%s. Drag to <b>push paths</b>."), sel_message);
             this->set_cursor("tweak-push.svg");
             break;
         case TWEAK_MODE_SHRINK_GROW:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag or click to <b>inset paths</b>; with %s to <b>outset</b>."),
                                         sel_message, mod_tweak_invert->get_label().c_str());
             if (reverse) {
@@ -183,7 +183,7 @@ void TweakTool::update_cursor(bool reverse) {
             }
             break;
         case TWEAK_MODE_ATTRACT_REPEL:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag or click to <b>attract paths</b>; with %s to <b>repel</b>."),
                                         sel_message, mod_tweak_invert->get_label().c_str());
             if (reverse) {
@@ -193,22 +193,22 @@ void TweakTool::update_cursor(bool reverse) {
             }
             break;
         case TWEAK_MODE_ROUGHEN:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>roughen paths</b>."),
+            this->message_context->setF(Linea::NORMAL_MESSAGE, _("%s. Drag or click to <b>roughen paths</b>."),
                                         sel_message);
             this->set_cursor("tweak-roughen.svg");
             break;
         case TWEAK_MODE_COLORPAINT:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag or click to <b>paint objects</b> with color."), sel_message);
             this->set_cursor("tweak-color.svg");
             break;
         case TWEAK_MODE_COLORJITTER:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE, _("%s. Drag or click to <b>randomize colors</b>."),
+            this->message_context->setF(Linea::NORMAL_MESSAGE, _("%s. Drag or click to <b>randomize colors</b>."),
                                         sel_message);
             this->set_cursor("tweak-color.svg");
             break;
         case TWEAK_MODE_BLUR:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag or click to <b>increase blur</b>; with %s to <b>decrease</b>."),
                                         sel_message, mod_tweak_invert->get_label().c_str());
             this->set_cursor("tweak-color.svg");
@@ -221,7 +221,7 @@ bool TweakTool::set_style(const SPCSSAttr* css) {
     if (this->mode == TWEAK_MODE_COLORPAINT) { // intercept color setting only in this mode
         // we cannot store properties with uris
         css = sp_css_attr_unset_uris(const_cast<SPCSSAttr*>(css));
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         prefs->setStyle("/tools/tweak/style", const_cast<SPCSSAttr*>(css));
         return true;
     }
@@ -229,7 +229,7 @@ bool TweakTool::set_style(const SPCSSAttr* css) {
     return false;
 }
 
-void TweakTool::set(const Inkscape::Preferences::Entry& val) {
+void TweakTool::set(const Linea::Preferences::Entry& val) {
     Glib::ustring path = val.getEntryName();
 
     if (path == "width") {
@@ -280,7 +280,7 @@ static double get_move_force(TweakTool* tc) {
     return force * tc->force;
 }
 
-static bool sp_tweak_dilate_recursive(Inkscape::Selection* selection, SPItem* item, Geom::Point p, Geom::Point vector,
+static bool sp_tweak_dilate_recursive(Linea::Selection* selection, SPItem* item, Geom::Point p, Geom::Point vector,
                                       gint mode, double radius, double force, double fidelity, bool reverse) {
     bool did = false;
 
@@ -297,7 +297,7 @@ static bool sp_tweak_dilate_recursive(Inkscape::Selection* selection, SPItem* it
         std::vector<SPItem*> items;
         items.push_back(item);
         std::vector<SPItem*> selected;
-        std::vector<Inkscape::XML::Node*> to_select;
+        std::vector<Linea::XML::Node*> to_select;
         SPDocument* doc = item->document;
         sp_item_list_to_curves(items, selected, to_select);
         if (!to_select.empty()) {
@@ -401,17 +401,17 @@ static bool sp_tweak_dilate_recursive(Inkscape::Selection* selection, SPItem* it
                             item->deleteObject(true, true);
                         } else { // duplicate
                             SPDocument* doc = item->document;
-                            Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-                            Inkscape::XML::Node* old_repr = item->getRepr();
+                            Linea::XML::Document* xml_doc = doc->getReprDoc();
+                            Linea::XML::Node* old_repr = item->getRepr();
                             SPObject* old_obj = doc->getObjectByRepr(old_repr);
-                            Inkscape::XML::Node* parent = old_repr->parent();
-                            Inkscape::XML::Node* copy = old_repr->duplicate(xml_doc);
+                            Linea::XML::Node* parent = old_repr->parent();
+                            Linea::XML::Node* copy = old_repr->duplicate(xml_doc);
                             parent->appendChild(copy);
                             SPObject* new_obj = doc->getObjectByRepr(copy);
                             if (selection->includes(old_obj)) {
                                 selection->add(new_obj);
                             }
-                            Inkscape::GC::release(copy);
+                            Linea::GC::release(copy);
                         }
                         did = true;
                     }
@@ -419,9 +419,9 @@ static bool sp_tweak_dilate_recursive(Inkscape::Selection* selection, SPItem* it
             }
 
         } else if (is<SPPath>(item) || is<SPShape>(item)) {
-            Inkscape::XML::Node* newrepr = nullptr;
+            Linea::XML::Node* newrepr = nullptr;
             gint pos = 0;
-            Inkscape::XML::Node* parent = nullptr;
+            Linea::XML::Node* parent = nullptr;
             const char* id = nullptr;
             if (!is<SPPath>(item)) {
                 newrepr = sp_selected_item_to_curved_repr(item, 0);
@@ -542,7 +542,7 @@ static bool sp_tweak_dilate_recursive(Inkscape::Selection* selection, SPItem* it
                 }
 
                 if (newrepr) {
-                    Inkscape::GC::release(newrepr);
+                    Linea::GC::release(newrepr);
                     newrepr = nullptr;
                 }
             }
@@ -611,7 +611,7 @@ static double tweak_profile(double dist, double radius) {
     }
 }
 
-static void tweak_colors_in_gradient(SPItem* item, Inkscape::PaintTarget fill_or_stroke, const Color& goal,
+static void tweak_colors_in_gradient(SPItem* item, Linea::PaintTarget fill_or_stroke, const Color& goal,
                                      Geom::Point p_w, double radius, double force, guint mode, bool do_h, bool do_s,
                                      bool do_l, bool /*do_o*/) {
     SPGradient* gradient = getGradient(item, fill_or_stroke);
@@ -846,7 +846,7 @@ static bool sp_tweak_color_recursive(guint mode, SPItem* item, SPItem* item_at_p
 
             if (fill_goal) {
                 if (style->fill.isPaintserver()) {
-                    tweak_colors_in_gradient(item, Inkscape::FOR_FILL, *fill_goal, p, radius, this_force, mode, do_h,
+                    tweak_colors_in_gradient(item, Linea::FOR_FILL, *fill_goal, p, radius, this_force, mode, do_h,
                                              do_s, do_l, do_o);
                     did = true;
                 } else if (style->fill.isColor()) {
@@ -858,7 +858,7 @@ static bool sp_tweak_color_recursive(guint mode, SPItem* item, SPItem* item_at_p
             }
             if (stroke_goal) {
                 if (style->stroke.isPaintserver()) {
-                    tweak_colors_in_gradient(item, Inkscape::FOR_STROKE, *stroke_goal, p, radius, this_force, mode,
+                    tweak_colors_in_gradient(item, Linea::FOR_STROKE, *stroke_goal, p, radius, this_force, mode,
                                              do_h, do_s, do_l, do_o);
                     did = true;
                 } else if (style->stroke.isColor()) {
@@ -879,7 +879,7 @@ static bool sp_tweak_color_recursive(guint mode, SPItem* item, SPItem* item_at_p
 
 static bool sp_tweak_dilate(TweakTool* tc, Geom::Point event_p, Geom::Point p, Geom::Point vector, bool reverse) {
     SPDesktop* desktop = tc->getDesktop();
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     if (selection->isEmpty()) {
         return false;
@@ -960,7 +960,7 @@ static void sp_tweak_switch_mode(TweakTool* tc, gint mode, bool reverse) {
 
 static void sp_tweak_switch_mode_temporarily(TweakTool* tc, gint mode, bool reverse) {
     /*QT TODO
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Linea::Preferences *prefs = Linea::Preferences::get();
     // Juggling about so that prefs have the old value but tc->mode and the button show new mode:
     gint now_mode = prefs->getInt("/tools/tweak/mode", 0);
 
@@ -988,7 +988,7 @@ bool TweakTool::root_handler(const CanvasEvent& event) {
         [&](const LeaveEvent& event) { dilate_area->set_visible(false); },
         [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
-                if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
+                if (Linea::have_viable_layer(_desktop, defaultMessageContext()) == false) {
                     ret = true;
                 } else {
                     const Geom::Point button_dt(_desktop->w2d(event.pos));
@@ -1022,7 +1022,7 @@ bool TweakTool::root_handler(const CanvasEvent& event) {
                 num = std::ranges::distance(_desktop->getSelection()->items());
             }
             if (num == 0) {
-                message_context->flash(Inkscape::ERROR_MESSAGE, _("<b>Nothing selected!</b> Select objects to tweak."));
+                message_context->flash(Linea::ERROR_MESSAGE, _("<b>Nothing selected!</b> Select objects to tweak."));
             }
 
             // dilating:
@@ -1050,7 +1050,7 @@ bool TweakTool::root_handler(const CanvasEvent& event) {
                 }
                 is_dilating = false;
                 has_dilated = false;
-                std::optional<Inkscape::Util::Internal::ContextString> description;
+                std::optional<Linea::Util::Internal::ContextString> description;
                 switch (mode) {
                     case TWEAK_MODE_MOVE:
                         description = RC_("Undo", "Move tweak");
@@ -1285,7 +1285,7 @@ bool TweakTool::root_handler(const CanvasEvent& event) {
             }
         },
         [&](const KeyReleaseEvent& event) {
-            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            Linea::Preferences* prefs = Linea::Preferences::get();
             const auto reverse = mod_tweak_invert->active(event.modifiers);
             switch (get_latin_keyval(event)) {
                 case INK_KEY_Shift_L:
@@ -1307,4 +1307,4 @@ bool TweakTool::root_handler(const CanvasEvent& event) {
     return ret || ToolBase::root_handler(event);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

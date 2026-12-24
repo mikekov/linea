@@ -49,7 +49,7 @@ SPHatch::SPHatch()
 
 SPHatch::~SPHatch() = default;
 
-void SPHatch::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPHatch::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPPaintServer::build(doc, repr);
 
     readAttr(SPAttr::HATCHUNITS);
@@ -87,7 +87,7 @@ void SPHatch::release() {
     SPPaintServer::release();
 }
 
-void SPHatch::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPHatch::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObject::child_added(child, ref);
 
     auto path_child = cast<SPHatchPath>(document->getObjectByRepr(child));
@@ -179,8 +179,8 @@ void SPHatch::set(SPAttr key, const char* value) {
                     // Now do the attaching, which emits the changed signal.
                     if (value) {
                         try {
-                            ref.attach(Inkscape::URI(value));
-                        } catch (const Inkscape::BadURIException& e) {
+                            ref.attach(Linea::URI(value));
+                        } catch (const Linea::BadURIException& e) {
                             g_warning("%s", e.what());
                             ref.detach();
                         }
@@ -444,13 +444,13 @@ int SPHatch::_countHrefs(SPObject* obj) const {
 SPHatch* SPHatch::clone_if_necessary(SPItem* item, const char* property) {
     SPHatch* hatch = this;
     if (hatch->href.empty() || hatch->hrefcount > _countHrefs(item)) {
-        Inkscape::XML::Document* xml_doc = document->getReprDoc();
-        Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
+        Linea::XML::Document* xml_doc = document->getReprDoc();
+        Linea::XML::Node* defsrepr = document->getDefs()->getRepr();
 
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:hatch");
+        Linea::XML::Node* repr = xml_doc->createElement("svg:hatch");
         repr->setAttribute("inkscape:collect", "always");
         Glib::ustring parent_ref = Glib::ustring::compose("#%1", getRepr()->attribute("id").c_str());
-        Inkscape::setHrefAttribute(*repr, parent_ref);
+        Linea::setHrefAttribute(*repr, parent_ref);
 
         defsrepr->addChild(repr, nullptr);
         const char* child_id = repr->attribute("id").data();
@@ -488,8 +488,8 @@ bool SPHatch::isValid() const {
     return std::all_of(children.begin(), children.end(), [](auto c) { return c->isValid(); });
 }
 
-Inkscape::DrawingPattern* SPHatch::show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
-    views.emplace_back(make_drawingitem<Inkscape::DrawingPattern>(drawing), bbox, key);
+Linea::DrawingPattern* SPHatch::show(Linea::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
+    views.emplace_back(make_drawingitem<Linea::DrawingPattern>(drawing), bbox, key);
     auto& v = views.back();
     auto ai = v.drawingitem.get();
 
@@ -497,7 +497,7 @@ Inkscape::DrawingPattern* SPHatch::show(Inkscape::Drawing& drawing, unsigned key
 
     Geom::OptInterval extents = _calculateStripExtents(bbox);
     for (auto child : children) {
-        Inkscape::DrawingItem* cai = child->show(drawing, key, extents);
+        Linea::DrawingItem* cai = child->show(drawing, key, extents);
         if (cai) {
             ai->appendChild(cai);
         }

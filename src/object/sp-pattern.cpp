@@ -64,7 +64,7 @@ SPPattern::SPPattern()
 
 SPPattern::~SPPattern() = default;
 
-void SPPattern::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPPattern::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPPaintServer::build(doc, repr);
 
     readAttr(SPAttr::PATTERNUNITS);
@@ -193,8 +193,8 @@ void SPPattern::set(SPAttr key, const char* value) {
 
                 // Attempt to attach ref, which emits the changed signal.
                 try {
-                    ref.attach(Inkscape::URI(href.data()));
-                } catch (const Inkscape::BadURIException& e) {
+                    ref.attach(Linea::URI(href.data()));
+                } catch (const Linea::BadURIException& e) {
                     g_warning("%s", e.what());
                     href.clear();
                     ref.detach();
@@ -285,7 +285,7 @@ void SPPattern::modified(unsigned flags) {
 
 // The following three functions are based on SPGroup.
 
-void SPPattern::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPPattern::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPPaintServer::child_added(child, ref);
 
     auto last_child = lastChild();
@@ -314,14 +314,14 @@ void SPPattern::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPPattern::remove_child(Inkscape::XML::Node* child) {
+void SPPattern::remove_child(Linea::XML::Node* child) {
     SPPaintServer::remove_child(child);
     // no need to do anything as child will automatically remove itself
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPPattern::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_prev,
-                              Inkscape::XML::Node* new_prev) {
+void SPPattern::order_changed(Linea::XML::Node* child, Linea::XML::Node* old_prev,
+                              Linea::XML::Node* new_prev) {
     SPPaintServer::order_changed(child, old_prev, new_prev);
 
     if (auto item = cast<SPItem>(get_child_by_repr(child))) {
@@ -375,7 +375,7 @@ void SPPattern::set_shown(SPPattern* new_shown) {
     }
 }
 
-void SPPattern::attach_view(Inkscape::DrawingPattern* di, unsigned key) {
+void SPPattern::attach_view(Linea::DrawingPattern* di, unsigned key) {
     attached_views.push_back({di, key});
 
     for (auto& c : children) {
@@ -383,7 +383,7 @@ void SPPattern::attach_view(Inkscape::DrawingPattern* di, unsigned key) {
             auto item = child->invoke_show(di->drawing(), key, SP_ITEM_SHOW_DISPLAY);
             di->appendChild(item);
 
-            if (auto image = cast<Inkscape::DrawingImage>(item)) {
+            if (auto image = cast<Linea::DrawingImage>(item)) {
                 // Avoid gaps between pattern images
                 image->setExtend(CAIRO_EXTEND_PAD);
             }
@@ -391,7 +391,7 @@ void SPPattern::attach_view(Inkscape::DrawingPattern* di, unsigned key) {
     }
 }
 
-void SPPattern::unattach_view(Inkscape::DrawingPattern* di) {
+void SPPattern::unattach_view(Linea::DrawingPattern* di) {
     auto it =
         std::find_if(attached_views.begin(), attached_views.end(), [di](const auto& v) { return v.drawingitem == di; });
     assert(it != attached_views.end());
@@ -428,13 +428,13 @@ unsigned SPPattern::_countHrefs(SPObject* o) const {
 }
 
 SPPattern* SPPattern::_chain() const {
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
-    Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Node* defsrepr = document->getDefs()->getRepr();
 
-    Inkscape::XML::Node* repr = xml_doc->createElement("svg:pattern");
+    Linea::XML::Node* repr = xml_doc->createElement("svg:pattern");
     repr->setAttribute("inkscape:collect", "always");
     Glib::ustring parent_ref = Glib::ustring::compose("#%1", getRepr()->attribute("id").c_str());
-    Inkscape::setHrefAttribute(*repr, parent_ref);
+    Linea::setHrefAttribute(*repr, parent_ref);
     // this attribute is used to express uniform pattern scaling in pattern editor, so keep it
     repr->setAttribute("preserveAspectRatio", getRepr()->attribute("preserveAspectRatio").data());
 
@@ -486,12 +486,12 @@ void SPPattern::transform_multiply(Geom::Affine postmul, bool set) {
     setAttributeOrRemoveIfEmpty("patternTransform", write_transform(_pattern_transform));
 }
 
-const char* SPPattern::produce(const std::vector<Inkscape::XML::Node*>& reprs, const Geom::Rect& bounds,
+const char* SPPattern::produce(const std::vector<Linea::XML::Node*>& reprs, const Geom::Rect& bounds,
                                SPDocument* document, const Geom::Affine& transform, const Geom::Affine& move) {
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
-    Inkscape::XML::Node* defsrepr = document->getDefs()->getRepr();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Node* defsrepr = document->getDefs()->getRepr();
 
-    Inkscape::XML::Node* repr = xml_doc->createElement("svg:pattern");
+    Linea::XML::Node* repr = xml_doc->createElement("svg:pattern");
     repr->setAttribute("patternUnits", "userSpaceOnUse");
     repr->setAttributeSvgDouble("width", bounds.dimensions()[Geom::X]);
     repr->setAttributeSvgDouble("height", bounds.dimensions()[Geom::Y]);
@@ -536,7 +536,7 @@ const char* SPPattern::produce(const std::vector<Inkscape::XML::Node*>& reprs, c
         pat_object->style->readIfUnset(SPAttr::FILL, "black");
     }
 
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     return pd;
 }
 
@@ -629,8 +629,8 @@ bool SPPattern::isValid() const {
     return width() > 0 && height() > 0;
 }
 
-Inkscape::DrawingPattern* SPPattern::show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
-    views.emplace_back(make_drawingitem<Inkscape::DrawingPattern>(drawing), bbox, key);
+Linea::DrawingPattern* SPPattern::show(Linea::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) {
+    views.emplace_back(make_drawingitem<Linea::DrawingPattern>(drawing), bbox, key);
     auto& v = views.back();
     auto root = v.drawingitem.get();
 

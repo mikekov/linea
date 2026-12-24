@@ -20,7 +20,7 @@
 
 #include "live_effects/lpe-embrodery-stitch-ordering.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 using namespace Geom;
@@ -382,4 +382,4 @@ PathVector LPEEmbroderyStitch::doEffect_path(const PathVector& path_in) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

@@ -12,7 +12,7 @@
 // To create an animated GIF, prepare a document with multiple pages.
 // Export dialog "Pages" option can then be used to create an animated multiframe GIF.
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 class Gif : public Implementation::Implementation {
 public:
@@ -21,6 +21,6 @@ public:
     static void init();
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif // GIF_H

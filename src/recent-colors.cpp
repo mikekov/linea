@@ -49,9 +49,9 @@ RecentColors::RecentColors(SPDocument& document)
         if (trimmed.empty()) {
             continue;
         }
-        if (auto name = Inkscape::Css::parse_css_var(trimmed)) {
+        if (auto name = Linea::Css::parse_css_var(trimmed)) {
             _entries.emplace_back(std::move(*name));
-        } else if (auto color = Inkscape::Colors::Color::parse(std::string(trimmed))) {
+        } else if (auto color = Linea::Colors::Color::parse(std::string(trimmed))) {
             color->enableOpacity(false);
             _entries.emplace_back(std::move(*color));
         }
@@ -60,13 +60,13 @@ RecentColors::RecentColors(SPDocument& document)
 }
 
 std::string RecentColors::_key(const Entry& entry) {
-    if (const auto color = std::get_if<Inkscape::Colors::Color>(&entry)) {
+    if (const auto color = std::get_if<Linea::Colors::Color>(&entry)) {
         return color->toString();
     }
-    return Inkscape::Css::css_var(std::get<std::string>(entry));
+    return Linea::Css::css_var(std::get<std::string>(entry));
 }
 
-void RecentColors::noteColor(const Inkscape::Colors::Color& color, const char* undo_key) {
+void RecentColors::noteColor(const Linea::Colors::Color& color, const char* undo_key) {
     auto flat = color;
     flat.enableOpacity(false);
     _note(std::move(flat), undo_key);
@@ -140,7 +140,7 @@ std::vector<FlatColor> RecentColors::entries() const {
         }
         is_head = false;
 
-        if (const auto color = std::get_if<Inkscape::Colors::Color>(&entry)) {
+        if (const auto color = std::get_if<Linea::Colors::Color>(&entry)) {
             out.push_back(*color);
         } else {
             const auto& name = std::get<std::string>(entry);
@@ -155,7 +155,7 @@ std::vector<FlatColor> RecentColors::entries() const {
     return out;
 }
 
-void RecentColors::save(Inkscape::XML::Node& namedview) {
+void RecentColors::save(Linea::XML::Node& namedview) {
     _finalizeHead();
 
     std::string value;

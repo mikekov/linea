@@ -27,7 +27,7 @@
 #include "preferences.h"
 #include "selection.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -36,7 +36,7 @@ namespace Internal {
     \param  module  Unused
     \return Whether the load was successful
 */
-bool BlurEdge::load(Inkscape::Extension::Extension* /*module*/) {
+bool BlurEdge::load(Linea::Extension::Extension* /*module*/) {
     // std::cout << "Hey, I'm Blur Edge, I'm loading!" << std::endl;
     return TRUE;
 }
@@ -46,14 +46,14 @@ bool BlurEdge::load(Inkscape::Extension::Extension* /*module*/) {
     \param  module   The effect that was called (unused)
     \param  desktop What should be edited.
 */
-void BlurEdge::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*executionEnv*/, SPDesktop* desktop,
-                      Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
-    Inkscape::Selection* selection = desktop->getSelection();
+void BlurEdge::effect(Linea::Extension::Effect* module, ExecutionEnv* /*executionEnv*/, SPDesktop* desktop,
+                      Linea::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
+    Linea::Selection* selection = desktop->getSelection();
 
     double width = module->get_param_float("blur-width");
     int steps = module->get_param_int("num-steps");
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double old_offset = prefs->getDouble("/options/defaultoffsetwidth/value", 1.0, "px");
 
     // TODO need to properly refcount the items, at least
@@ -61,9 +61,9 @@ void BlurEdge::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*execu
     selection->clear();
 
     for (auto spitem : items) {
-        std::vector<Inkscape::XML::Node*> new_items(steps);
-        Inkscape::XML::Document* xml_doc = desktop->doc()->getReprDoc();
-        Inkscape::XML::Node* new_group = xml_doc->createElement("svg:g");
+        std::vector<Linea::XML::Node*> new_items(steps);
+        Linea::XML::Document* xml_doc = desktop->doc()->getReprDoc();
+        Linea::XML::Node* new_group = xml_doc->createElement("svg:g");
         spitem->getRepr()->parent()->appendChild(new_group);
 
         double orig_opacity = sp_repr_css_double_property(sp_repr_css_attr(spitem->getRepr(), "style"), "opacity", 1.0);
@@ -98,7 +98,7 @@ void BlurEdge::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*execu
             selection->clear();
         }
 
-        Inkscape::GC::release(new_group);
+        Linea::GC::release(new_group);
     }
 
     prefs->setDoubleUnit("/options/defaultoffsetwidth/value", old_offset, "px");
@@ -109,9 +109,9 @@ void BlurEdge::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*execu
     return;
 }
 
-QWidget* BlurEdge::prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* /*desktop*/,
+QWidget* BlurEdge::prefs_effect(Linea::Extension::Effect* module, SPDesktop* /*desktop*/,
                                 sigc::signal<void()>* changeSignal,
-                                Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
+                                Linea::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
     return module->autogui(nullptr, nullptr, changeSignal);
 }
 
@@ -119,7 +119,7 @@ QWidget* BlurEdge::prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* 
 
 void BlurEdge::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Inset/Outset Halo") "</name>\n"
             "<id>org.inkscape.effect.bluredge</id>\n"
@@ -138,4 +138,4 @@ void BlurEdge::init() {
 
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

@@ -30,11 +30,11 @@
 #include "xml/node.h"
 #include "xml/repr.h"
 
-Inkscape::XML::Document* sp_repr_do_read(xmlDocPtr doc, const char* default_ns);
+Linea::XML::Document* sp_repr_do_read(xmlDocPtr doc, const char* default_ns);
 
-namespace Inkscape::Extension::Implementation {
+namespace Linea::Extension::Implementation {
 
-bool XSLT::check(Inkscape::Extension::Extension* module) {
+bool XSLT::check(Linea::Extension::Extension* module) {
     if (load(module)) {
         unload(module);
         return true;
@@ -43,12 +43,12 @@ bool XSLT::check(Inkscape::Extension::Extension* module) {
     }
 }
 
-bool XSLT::load(Inkscape::Extension::Extension* module) {
+bool XSLT::load(Linea::Extension::Extension* module) {
     if (module->loaded()) {
         return true;
     }
 
-    Inkscape::XML::Node* child_repr = module->get_repr()->firstChild();
+    Linea::XML::Node* child_repr = module->get_repr()->firstChild();
     while (child_repr != nullptr) {
         if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "xslt")) {
             child_repr = child_repr->firstChild();
@@ -77,7 +77,7 @@ bool XSLT::load(Inkscape::Extension::Extension* module) {
     return true;
 }
 
-void XSLT::unload(Inkscape::Extension::Extension* module) {
+void XSLT::unload(Linea::Extension::Extension* module) {
     if (!module->loaded() && !_stylesheet) {
         return;
     }
@@ -85,7 +85,7 @@ void XSLT::unload(Inkscape::Extension::Extension* module) {
     // No need to use xmlfreedoc(_parsedDoc), it's handled by xsltFreeStylesheet(_stylesheet);
 }
 
-std::unique_ptr<SPDocument> XSLT::open(Inkscape::Extension::Input*, const char* filename, bool) {
+std::unique_ptr<SPDocument> XSLT::open(Linea::Extension::Input*, const char* filename, bool) {
     xmlDocPtr filein = xmlParseFile(filename);
     if (!filein) {
         return nullptr;
@@ -99,7 +99,7 @@ std::unique_ptr<SPDocument> XSLT::open(Inkscape::Extension::Input*, const char* 
 
     xmlFreeDoc(filein);
 
-    Inkscape::XML::Document* rdoc = sp_repr_do_read(result, SP_SVG_NS_URI);
+    Linea::XML::Document* rdoc = sp_repr_do_read(result, SP_SVG_NS_URI);
 
     xmlFreeDoc(result);
     std::setlocale(LC_NUMERIC, oldlocale.c_str());
@@ -135,7 +135,7 @@ std::unique_ptr<SPDocument> XSLT::open(Inkscape::Extension::Input*, const char* 
     return doc;
 }
 
-void XSLT::effect(Inkscape::Extension::Effect* mod, ExecutionEnv* env, SPDocument* document) {
+void XSLT::effect(Linea::Extension::Effect* mod, ExecutionEnv* env, SPDocument* document) {
     std::string tempfilename_out;
     int tempfd_out = 0;
     try {
@@ -144,17 +144,17 @@ void XSLT::effect(Inkscape::Extension::Effect* mod, ExecutionEnv* env, SPDocumen
         /// \todo Popup dialog here
         return;
     }
-    XSLT::save((Inkscape::Extension::Output*)mod, document, tempfilename_out.c_str());
+    XSLT::save((Linea::Extension::Output*)mod, document, tempfilename_out.c_str());
     close(tempfd_out);
 
-    Inkscape::XML::Document* new_xmldoc = nullptr;
+    Linea::XML::Document* new_xmldoc = nullptr;
     new_xmldoc = sp_repr_read_file(tempfilename_out.c_str(), SP_SVG_NS_URI);
     if (new_xmldoc) {
         document->rebase(new_xmldoc);
     }
 }
 
-void XSLT::save(Inkscape::Extension::Output* module, SPDocument* doc, const char* filename) {
+void XSLT::save(Linea::Extension::Output* module, SPDocument* doc, const char* filename) {
     /* TODO: Should we assume filename to be in utf8 or to be a raw filename?
      * See JavaFXOutput::save for discussion.
      *
@@ -171,7 +171,7 @@ void XSLT::save(Inkscape::Extension::Output* module, SPDocument* doc, const char
     g_return_if_fail(doc != nullptr);
     g_return_if_fail(filename != nullptr);
 
-    Inkscape::XML::Node* repr = doc->getReprRoot();
+    Linea::XML::Node* repr = doc->getReprRoot();
 
     std::string tempfilename_out;
     int tempfd_out = 0;
@@ -184,7 +184,7 @@ void XSLT::save(Inkscape::Extension::Output* module, SPDocument* doc, const char
 
     if (!sp_repr_save_rebased_file(repr->document(), tempfilename_out.c_str(), SP_SVG_NS_URI, doc->getDocumentBase(),
                                    filename)) {
-        throw Inkscape::Extension::Output::save_failed();
+        throw Linea::Extension::Output::save_failed();
     }
 
     xmlDocPtr svgdoc = xmlParseFile(tempfilename_out.c_str());
@@ -223,8 +223,8 @@ void XSLT::save(Inkscape::Extension::Output* module, SPDocument* doc, const char
     xmlCleanupParser();
 
     if (success < 1) {
-        throw Inkscape::Extension::Output::save_failed();
+        throw Linea::Extension::Output::save_failed();
     }
 }
 
-} // namespace Inkscape::Extension::Implementation
+} // namespace Linea::Extension::Implementation

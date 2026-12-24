@@ -18,7 +18,7 @@
 #include "ui/svg-renderer.h"
 #include "util/units.h"
 
-using Inkscape::UI::Widget::PatternItem;
+using Linea::UI::Widget::PatternItem;
 using namespace std::literals;
 
 // i18n shim until Qt tr() is wired up for this translation unit
@@ -26,7 +26,7 @@ using namespace std::literals;
 #define _(s) (s)
 #endif
 
-namespace Inkscape {
+namespace Linea {
 
 // pattern preview for the UI list, with a light-gray background and border
 std::unique_ptr<SPDocument> get_preview_document() {
@@ -270,7 +270,7 @@ static std::shared_ptr<PatternItem> create_pattern_item(SPPattern* pattern, bool
     auto root_pattern = pattern->rootPattern();
 
     // get label and ID from root pattern
-    Inkscape::XML::Node* repr = root_pattern->getRepr();
+    Linea::XML::Node* repr = root_pattern->getRepr();
     if (auto id = repr->attribute("id").data()) {
         item->id = id;
     }
@@ -304,16 +304,16 @@ Cairo::RefPtr<Cairo::Surface> PatternManager::get_image_surface(SPPaintServer* p
                                                                 double device_scale) {
     if (!pattern) return {};
 
-    _preview_doc->setWidth(Inkscape::Util::Quantity(width, "px"));
-    _preview_doc->setHeight(Inkscape::Util::Quantity(height, "px"));
+    _preview_doc->setWidth(Linea::Util::Quantity(width, "px"));
+    _preview_doc->setHeight(Linea::Util::Quantity(height, "px"));
     return create_pattern_surface(*_preview_doc, pattern->getId(), *pattern->document, device_scale);
 }
 
 QImage PatternManager::get_image(SPPaintServer* pattern, int width, int height, double device_scale) {
     if (!pattern) return {};
 
-    _preview_doc->setWidth(Inkscape::Util::Quantity(width, "px"));
-    _preview_doc->setHeight(Inkscape::Util::Quantity(height, "px"));
+    _preview_doc->setWidth(Linea::Util::Quantity(width, "px"));
+    _preview_doc->setHeight(Linea::Util::Quantity(height, "px"));
     return create_pattern_image(*_preview_doc, pattern->getId(), *pattern->document, device_scale);
 }
 
@@ -321,8 +321,8 @@ QImage PatternManager::get_preview(SPPaintServer* pattern, int width, int height
                                    double device_scale) {
     if (!pattern) return {};
 
-    _big_preview_doc->setWidth(Inkscape::Util::Quantity(width, "px"));
-    _big_preview_doc->setHeight(Inkscape::Util::Quantity(height, "px"));
+    _big_preview_doc->setWidth(Linea::Util::Quantity(width, "px"));
+    _big_preview_doc->setHeight(Linea::Util::Quantity(height, "px"));
 
     return create_pattern_image(*_big_preview_doc, pattern->getId(), *pattern->document, device_scale, rgba_background);
 }
@@ -354,4 +354,4 @@ const std::vector<std::shared_ptr<PatternManager::Category>>& PatternManager::ge
     return _categories;
 }
 
-} // namespace Inkscape
+} // namespace Linea

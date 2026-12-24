@@ -18,9 +18,9 @@
 #include "xml/attribute-record.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-ProcessingAction::ProcessingAction(Inkscape::XML::Node* in_repr) {
+ProcessingAction::ProcessingAction(Linea::XML::Node* in_repr) {
     if (auto action = in_repr->firstChild()->content()) {
         _action_name = action;
     }
@@ -45,7 +45,7 @@ ProcessingAction::ProcessingAction(Inkscape::XML::Node* in_repr) {
 bool ProcessingAction::is_enabled() {
     // System preferences
     if (!_pref.empty()) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         return prefs->getBool(_pref, _pref_default);
     }
     return true;
@@ -60,4 +60,4 @@ void ProcessingAction::run(SPDocument* doc) {
     }
 }
 
-} /* namespace Inkscape::Extension */
+} /* namespace Linea::Extension */

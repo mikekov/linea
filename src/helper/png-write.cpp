@@ -47,8 +47,8 @@
 
 struct SPEBP {
     unsigned long int width, height, sheight;
-    std::optional<Inkscape::Colors::Color> background;
-    Inkscape::Drawing* drawing; // it is assumed that all unneeded items are hidden
+    std::optional<Linea::Colors::Color> background;
+    Linea::Drawing* drawing; // it is assumed that all unneeded items are hidden
     guchar* px;
     unsigned (*status)(float, void*);
     void* data;
@@ -140,8 +140,8 @@ static bool sp_png_write_rgba_striped(SPDocument* doc, const gchar* filename, un
 
     /* open the file */
 
-    Inkscape::IO::dump_fopen_call(filename, "M");
-    fp = Inkscape::IO::fopen_utf8name(filename, "wb");
+    Linea::IO::dump_fopen_call(filename, "M");
+    fp = Linea::IO::fopen_utf8name(filename, "wb");
     if (fp == nullptr) return false;
 
     /* Create and initialize the png_struct with the desired error handler
@@ -338,7 +338,7 @@ static int sp_export_get_rows(const guchar** rows, void** to_free, int row, int 
     unsigned char* px = g_new(guchar, num_rows * stride);
 
     cairo_surface_t* s = cairo_image_surface_create_for_data(px, CAIRO_FORMAT_ARGB32, ebp->width, num_rows, stride);
-    Inkscape::DrawingContext dc(s, bbox.min());
+    Linea::DrawingContext dc(s, bbox.min());
     dc.setSource(*ebp->background);
     dc.setOperator(CAIRO_OPERATOR_SOURCE);
     dc.paint();
@@ -362,7 +362,7 @@ static int sp_export_get_rows(const guchar** rows, void** to_free, int row, int 
 
 ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, double x0, double y0, double x1, double y1,
                                 unsigned long int width, unsigned long int height, double xdpi, double ydpi,
-                                const Inkscape::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
+                                const Linea::Colors::Color& bgcolor, unsigned int (*status)(float, void*),
                                 void* data, bool force_overwrite, const std::vector<const SPItem*>& items_only,
                                 bool interlace, int color_type, int bit_depth, int zlib, int antialiasing) {
     return sp_export_png_file(doc, filename, Geom::Rect(Geom::Point(x0, y0), Geom::Point(x1, y1)), width, height, xdpi,
@@ -377,7 +377,7 @@ ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, double x
  * @param filename Filename and path. Value is UTF8 encoded.
  */
 ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, const Geom::Rect& area, unsigned long width,
-                                unsigned long height, double xdpi, double ydpi, const Inkscape::Colors::Color& bgcolor,
+                                unsigned long height, double xdpi, double ydpi, const Linea::Colors::Color& bgcolor,
                                 unsigned (*status)(float, void*), void* data, bool force_overwrite,
                                 const std::vector<const SPItem*>& items_only, bool interlace, int color_type,
                                 int bit_depth, int zlib, int antialiasing) {
@@ -421,12 +421,12 @@ ExportResult sp_export_png_file(SPDocument* doc, const gchar* filename, const Ge
     ebp.background = bgcolor;
 
     /* Create new drawing */
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     const unsigned dkey = SPItem::display_key_new(1);
     drawing.setRoot(doc->getRoot()->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY));
     drawing.root()->setTransform(affine);
     drawing.setExact(); // export with maximum blur rendering quality
-    drawing.setAntialiasingOverride(static_cast<Inkscape::Antialiasing>(antialiasing));
+    drawing.setAntialiasingOverride(static_cast<Linea::Antialiasing>(antialiasing));
     drawing.setCacheLimit(Geom::IntRect::from_xywh(0, 0, width, height)); // enable caching for filtered objects to
                                                                           // prevent seams at stripe boundaries #878
 

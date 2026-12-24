@@ -21,9 +21,9 @@
 #include "extension/extension.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-WidgetImage::WidgetImage(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+WidgetImage::WidgetImage(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxWidget(xml, ext) {
     std::string image_path;
 
@@ -98,4 +98,4 @@ QWidget* WidgetImage::get_widget(sigc::signal<void()>* /*changeSignal*/) {
     return label;
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

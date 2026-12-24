@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::IO::Sandbox
+ * Linea::IO::Sandbox
  *
  * Utility functions for running Inkscape inside a "sandboxed" filesystem.
  * (on Linux: xdg-portal with snap or flatpak).
@@ -25,15 +25,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_IO_SANDBOX_H
-#define SEEN_INKSCAPE_IO_SANDBOX_H
+#ifndef SEEN_LINEA_IO_SANDBOX_H
+#define SEEN_LINEA_IO_SANDBOX_H
 
 #include <optional>
 #include <giomm/file.h>
 #include <glibmm/refptr.h>
 #include <glibmm/ustring.h>
 
-namespace Inkscape::IO::Sandbox {
+namespace Linea::IO::Sandbox {
 
 /**
  * Query if the filesystem is "sandboxed", e.g., by using xdg-portal in flatpak/snap.
@@ -67,6 +67,6 @@ bool filesystem_is_sandboxed();
 Glib::ustring filesystem_get_display_path(std::optional<Glib::RefPtr<const Gio::File>> path,
                                           Glib::ustring placeholder_if_empty = "");
 
-} // namespace Inkscape::IO::Sandbox
+} // namespace Linea::IO::Sandbox
 
-#endif // SEEN_INKSCAPE_IO_SANDBOX_H
+#endif // SEEN_LINEA_IO_SANDBOX_H

@@ -30,12 +30,12 @@
 // TODO due to internal breakage in glibmm headers,
 // this has to be included last.
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 NodeSatelliteArrayParam::NodeSatelliteArrayParam(const Glib::ustring& label, const Glib::ustring& tip,
-                                                 const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
+                                                 const Glib::ustring& key, Linea::UI::Widget::Registry* wr,
                                                  Effect* effect)
     : ArrayParam<std::vector<NodeSatellite>>(label, tip, key, wr, effect, 0) {
     param_widget_is_visible(false);
@@ -60,10 +60,10 @@ void NodeSatelliteArrayParam::reloadKnots() {
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop && !_global_knot_hide) {
         // TODO: move this code to the Node Tool
-        Inkscape::UI::Tools::NodeTool* nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool());
+        Linea::UI::Tools::NodeTool* nt = dynamic_cast<Linea::UI::Tools::NodeTool*>(desktop->getTool());
         if (nt) {
             for (auto& _shape_editor : nt->_shape_editors) {
-                Inkscape::UI::ShapeEditor* shape_editor = _shape_editor.second.get();
+                Linea::UI::ShapeEditor* shape_editor = _shape_editor.second.get();
                 if (shape_editor && shape_editor->lpeknotholder) {
                     // TODO: move this code to ShapeEditor
                     SPItem* item = shape_editor->lpeknotholder->item;
@@ -163,7 +163,7 @@ void NodeSatelliteArrayParam::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, 
 }
 
 void NodeSatelliteArrayParam::param_transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     if (prefs->getBool("/options/transform/rectcorners", true)) {
         for (auto& i : _vector) {
@@ -222,7 +222,7 @@ void NodeSatelliteArrayParam::addKnotHolderEntities(KnotHolder* knotholder, SPIt
                             "<b>Ctrl+Alt+Click</b> reset");
                 }
                 FilletChamferKnotHolderEntity* e = new FilletChamferKnotHolderEntity(this, index);
-                e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:Chamfer", tip,
+                e->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:Chamfer", tip,
                           _knot_color);
                 knotholder->add(e);
             }
@@ -322,8 +322,8 @@ void FilletChamferKnotHolderEntity::knot_set(const Geom::Point& p, const Geom::P
     } else {
         nodesatellite.setPosition(s, pathv[satelite_index][subsatelite_index]);
     }
-    Inkscape::LivePathEffect::LPEFilletChamfer* filletchamfer =
-        dynamic_cast<Inkscape::LivePathEffect::LPEFilletChamfer*>(_pparam->param_effect);
+    Linea::LivePathEffect::LPEFilletChamfer* filletchamfer =
+        dynamic_cast<Linea::LivePathEffect::LPEFilletChamfer*>(_pparam->param_effect);
     filletchamfer->helperpath = true;
     _pparam->updateAmmount(nodesatellite.amount);
     _pparam->_vector[satelite_index][subsatelite_index] = nodesatellite;
@@ -344,8 +344,8 @@ void FilletChamferKnotHolderEntity::knot_ungrabbed(const Geom::Point& p, const G
     if (!_pparam->_last_pathvector_nodesatellites || _pparam->_global_knot_hide) {
         return;
     }
-    Inkscape::LivePathEffect::LPEFilletChamfer* filletchamfer =
-        dynamic_cast<Inkscape::LivePathEffect::LPEFilletChamfer*>(_pparam->param_effect);
+    Linea::LivePathEffect::LPEFilletChamfer* filletchamfer =
+        dynamic_cast<Linea::LivePathEffect::LPEFilletChamfer*>(_pparam->param_effect);
     if (filletchamfer) {
         filletchamfer->helperpath = false;
         filletchamfer->makeUndoDone(RC_("Undo", "Move handle"));
@@ -453,7 +453,7 @@ Geom::Point FilletChamferKnotHolderEntity::knot_get() const {
     } */
 
     knot->setAngle(angle + Geom::rad_from_deg(90));
-    knot->setSize(Inkscape::HandleSize::NORMAL);
+    knot->setSize(Linea::HandleSize::NORMAL);
     knot->ctrl->set_type(CANVAS_ITEM_CTRL_TYPE_POINTER);
     if (nodesatellite.amount == 0) {
         if (is_mirror) {
@@ -462,7 +462,7 @@ Geom::Point FilletChamferKnotHolderEntity::knot_get() const {
             tmp_point = contracted;
             _set_circle = true;
             knot->ctrl->set_type(CANVAS_ITEM_CTRL_TYPE_MOVE);
-            knot->setSize(Inkscape::HandleSize::TINY);
+            knot->setSize(Linea::HandleSize::TINY);
         }
     }
 
@@ -564,7 +564,7 @@ void FilletChamferKnotHolderEntity::knot_click(guint state) {
         aprox = ((d2_in)[0].degreesOfFreedom() != 2 || d2_out[0].degreesOfFreedom() != 2) && !_pparam->_use_distance
                     ? true
                     : false;
-        // QT TODO: Inkscape::UI::Dialog::FilletChamferPropertiesDialog::showDialog(
+        // QT TODO: Linea::UI::Dialog::FilletChamferPropertiesDialog::showDialog(
         //     this->desktop, amount, this, _pparam->_use_distance, aprox,
         //     _pparam->_vector[satelite_index][subsatelite_index]);
     }
@@ -620,4 +620,4 @@ void FilletChamferKnotHolderEntity::knot_set_offset(NodeSatellite nodesatellite)
 
 } /* namespace LivePathEffect */
 
-} /* namespace Inkscape */
+} /* namespace Linea */

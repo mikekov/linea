@@ -16,7 +16,7 @@ class QVariantAnimation;
 /**
  * The main application toolbar with all the primary tool buttons.
  */
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
@@ -29,7 +29,7 @@ class MainToolbar : public Toolbar {
 public:
     explicit MainToolbar(QWidget* parent = nullptr);
 
-    void setSelection(Inkscape::Selection* selection) { _selection = selection; }
+    void setSelection(Linea::Selection* selection) { _selection = selection; }
 
     void setStretch(bool stretch);
 
@@ -68,7 +68,7 @@ private:
     void applyExtraWidth(int width);
     void updateExtraVisibility();
 
-    Inkscape::Selection* _selection = nullptr;
+    Linea::Selection* _selection = nullptr;
     QAction* _current_shape_action = nullptr;
     QAction* _current_drawing_action = nullptr;
     QAction* _current_other_action = nullptr;

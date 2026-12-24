@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_FRAMECHECK_H
-#define INKSCAPE_FRAMECHECK_H
+#ifndef LINEA_FRAMECHECK_H
+#define LINEA_FRAMECHECK_H
 
 #include <glib.h>
 
-namespace Inkscape::FrameCheck {
+namespace Linea::FrameCheck {
 
 /// RAII object that logs a timing event for the duration of its lifetime.
 struct Event {
@@ -45,6 +45,6 @@ private:
     void write();
 };
 
-} // namespace Inkscape::FrameCheck
+} // namespace Linea::FrameCheck
 
-#endif // INKSCAPE_FRAMECHECK_H
+#endif // LINEA_FRAMECHECK_H

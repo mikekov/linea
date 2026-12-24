@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,13 +23,13 @@ void Negate::applyEffect(Magick::Image* image) {
     image->negate();
 }
 
-void Negate::refreshParameters(Inkscape::Extension::Effect* /*module*/) {}
+void Negate::refreshParameters(Linea::Extension::Effect* /*module*/) {}
 
 #include "../clear-n_.h"
 
 void Negate::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Negate") "</name>\n"
             "<id>org.inkscape.effect.bitmap.negate</id>\n"
@@ -47,4 +47,4 @@ void Negate::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

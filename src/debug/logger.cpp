@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::Logger - debug logging facility
+ * Linea::Debug::Logger - debug logging facility
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -22,7 +22,7 @@
 #include "debug/simple-event.h"
 #include "inkscape-version.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Debug {
 
@@ -217,4 +217,4 @@ void Logger::shutdown() {
 
 } // namespace Debug
 
-} // namespace Inkscape
+} // namespace Linea

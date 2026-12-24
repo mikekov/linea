@@ -25,7 +25,7 @@
 class SPObject;
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 class URI;
 
@@ -142,7 +142,7 @@ private:
     void _release(SPObject* object);
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 /**
  * Resolves an item referenced by a URI in CSS form contained in "url(...)"

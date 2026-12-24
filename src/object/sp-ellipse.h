@@ -56,12 +56,12 @@ public:
 
     void tag_name_changed(const gchar* oldname, const gchar* newname) override;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
 
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     const char* typeName() const override;
     const char* displayName() const override;
@@ -73,8 +73,8 @@ public:
     bool evaluatePreviewCurve(const ItemTransformPlan& plan, const TransformOptions& options,
                               Geom::PathVector& replacement) const override;
 
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
 
     void modified(unsigned int flags) override;
 
@@ -85,7 +85,7 @@ public:
 
     Geom::Point getPointAtAngle(double arg) const;
 
-    bool set_elliptical_path_attribute(Inkscape::XML::Node* repr);
+    bool set_elliptical_path_attribute(Linea::XML::Node* repr);
     void position_set(double x, double y, double rx, double ry);
 
     double getVisibleCx() const;

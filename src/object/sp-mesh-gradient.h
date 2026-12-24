@@ -33,9 +33,9 @@ public:
     std::vector<std::vector<SPGradientPatch>> getGradientPatches() const override;
 
 protected:
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 };
 

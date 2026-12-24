@@ -21,9 +21,9 @@
 #include "util-string/ustring-format.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-ParamFloat::ParamFloat(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamFloat::ParamFloat(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // get value
     if (xml->firstChild()) {
@@ -31,7 +31,7 @@ ParamFloat::ParamFloat(Inkscape::XML::Node* xml, Inkscape::Extension::Extension*
         if (value) string_to_value(value);
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _value = prefs->getDouble(pref_name(), _value);
 
     // parse and apply limits
@@ -87,14 +87,14 @@ double ParamFloat::set(double in) {
         _value = _min;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setDouble(pref_name(), _value);
 
     return _value;
 }
 
 std::string ParamFloat::value_to_string() const {
-    return Inkscape::ustring::format_classic(std::setprecision(_precision), std::fixed, _value);
+    return Linea::ustring::format_classic(std::setprecision(_precision), std::fixed, _value);
 }
 
 void ParamFloat::string_to_value(const std::string& in) {
@@ -153,4 +153,4 @@ QWidget* ParamFloat::get_widget(sigc::signal<void()>* changeSignal) {
     return hbox;
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

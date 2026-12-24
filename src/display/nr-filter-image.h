@@ -21,7 +21,7 @@
 class SPDocument;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 class Pixbuf;
 class DrawingItem;
 
@@ -42,13 +42,13 @@ public:
 
     Glib::ustring name() const override { return Glib::ustring("Image"); }
 
-    Inkscape::DrawingItem* item;
+    Linea::DrawingItem* item;
     bool from_element = false;
 
     unsigned aspect_align, aspect_clip;
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_IMAGE_H

@@ -22,7 +22,7 @@
 
 class SlotResolver;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -30,7 +30,7 @@ class FilterPrimitive;
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 void SPFeMerge::modified(unsigned flags) {
     const auto cflags = cascade_flags(flags);
@@ -42,17 +42,17 @@ void SPFeMerge::modified(unsigned flags) {
     }
 }
 
-void SPFeMerge::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPFeMerge::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPFilterPrimitive::child_added(child, ref);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeMerge::remove_child(Inkscape::XML::Node* child) {
+void SPFeMerge::remove_child(Linea::XML::Node* child) {
     SPFilterPrimitive::remove_child(child);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPFeMerge::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref, Inkscape::XML::Node* new_ref) {
+void SPFeMerge::order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref, Linea::XML::Node* new_ref) {
     SPFilterPrimitive::order_changed(child, old_ref, new_ref);
     requestModified(SP_OBJECT_MODIFIED_FLAG);
 }
@@ -66,8 +66,8 @@ void SPFeMerge::resolve_slots(SlotResolver& resolver) {
     SPFilterPrimitive::resolve_slots(resolver);
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeMerge::build_renderer(Inkscape::DrawingItem*) const {
-    auto merge = std::make_unique<Inkscape::Filters::FilterMerge>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeMerge::build_renderer(Linea::DrawingItem*) const {
+    auto merge = std::make_unique<Linea::Filters::FilterMerge>();
     build_renderer_common(merge.get());
 
     int in_nr = 0;

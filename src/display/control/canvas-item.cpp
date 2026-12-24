@@ -24,7 +24,7 @@
 constexpr bool DEBUG_LOGGING = false;
 constexpr bool DEBUG_BOUNDS = false;
 
-namespace Inkscape {
+namespace Linea {
 
 CanvasItem::CanvasItem(CanvasItemContext* context)
     : _context(context)
@@ -364,7 +364,7 @@ void CanvasItem::canvas_item_print_tree(int level, int zorder) const {
 
     std::cout << zorder << ": " << _name << std::endl;
 
-    if (auto group = dynamic_cast<const Inkscape::CanvasItemGroup*>(this)) {
+    if (auto group = dynamic_cast<const Linea::CanvasItemGroup*>(this)) {
         int i = 0;
         for (auto& item : group->items) {
             item.canvas_item_print_tree(level + 1, i);
@@ -373,4 +373,4 @@ void CanvasItem::canvas_item_print_tree(int level, int zorder) const {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

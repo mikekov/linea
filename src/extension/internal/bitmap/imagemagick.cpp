@@ -23,21 +23,21 @@
 #include "selection.h"
 #include "xml/href-attribute-helper.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
 
 namespace {
 struct ImageInfo {
-    Inkscape::XML::Node* node = nullptr;
+    Linea::XML::Node* node = nullptr;
     std::unique_ptr<Magick::Image> image;
     std::string cache;
     std::string original;
     SPItem* item = nullptr;
 };
 } // namespace
-class ImageMagickDocCache : public Inkscape::Extension::Implementation::ImplementationDocumentCache {
+class ImageMagickDocCache : public Linea::Extension::Implementation::ImplementationDocumentCache {
     friend class ImageMagick;
 
 private:
@@ -51,17 +51,17 @@ public:
 };
 
 ImageMagickDocCache::ImageMagickDocCache(SPDesktop* desktop)
-    : Inkscape::Extension::Implementation::ImplementationDocumentCache(desktop) {
+    : Linea::Extension::Implementation::ImplementationDocumentCache(desktop) {
     auto selected_item_list = desktop->getSelection()->items();
     images.reserve(std::ranges::distance(selected_item_list));
 
     // Loop through selected items
     for (auto item : selected_item_list) {
-        Inkscape::XML::Node* node = item->getRepr();
+        Linea::XML::Node* node = item->getRepr();
         if (strcmp(node->name(), "image") != 0 && strcmp(node->name(), "svg:image") != 0) {
             continue;
         }
-        const char* xlink = Inkscape::getHrefAttribute(*node).second;
+        const char* xlink = Linea::getHrefAttribute(*node).second;
         images.push_back({.node = node, .image = std::make_unique<Magick::Image>(), .original = xlink, .item = item});
         readImage(xlink, node->attribute("id").data(), *images.back().image);
     }
@@ -97,17 +97,17 @@ void ImageMagickDocCache::readImage(const char* xlink, const char* id, Magick::I
     g_free(search);
 }
 
-bool ImageMagick::load(Inkscape::Extension::Extension* /*module*/) {
+bool ImageMagick::load(Linea::Extension::Extension* /*module*/) {
     return true;
 }
 
-Inkscape::Extension::Implementation::ImplementationDocumentCache*
-ImageMagick::newDocCache(Inkscape::Extension::Extension* /*ext*/, SPDesktop* desktop) {
+Linea::Extension::Implementation::ImplementationDocumentCache*
+ImageMagick::newDocCache(Linea::Extension::Extension* /*ext*/, SPDesktop* desktop) {
     return new ImageMagickDocCache(desktop);
 }
 
-void ImageMagick::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*executionEnv*/, SPDesktop* desktop,
-                         Inkscape::Extension::Implementation::ImplementationDocumentCache* docCache) {
+void ImageMagick::effect(Linea::Extension::Effect* module, ExecutionEnv* /*executionEnv*/, SPDesktop* desktop,
+                         Linea::Extension::Implementation::ImplementationDocumentCache* docCache) {
     refreshParameters(module);
     ImageMagickDocCache* dc = dynamic_cast<ImageMagickDocCache*>(docCache);
     if (!dc) { // should really never happen
@@ -134,7 +134,7 @@ void ImageMagick::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*ex
             }
             image.cache = "data:image/" + effected_image.magick() + ";base64, \n" + base64_string;
 
-            Inkscape::setHrefAttribute(*image.node, image.cache);
+            Linea::setHrefAttribute(*image.node, image.cache);
             image.node->removeAttribute("sodipodi:absref");
         }
     } catch (Magick::Exception& error) {
@@ -148,13 +148,13 @@ void ImageMagick::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*ex
 
     Uses AutoGUI for creating the GUI.
 */
-QWidget* ImageMagick::prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* desktop,
+QWidget* ImageMagick::prefs_effect(Linea::Extension::Effect* module, SPDesktop* desktop,
                                    sigc::signal<void()>* changeSignal,
-                                   Inkscape::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
+                                   Linea::Extension::Implementation::ImplementationDocumentCache* /*docCache*/) {
     SPDocument* current_document = desktop->doc();
 
     auto selected = desktop->getSelection()->items();
-    Inkscape::XML::Node* first_select = NULL;
+    Linea::XML::Node* first_select = NULL;
     if (!selected.empty()) {
         first_select = (selected.front())->getRepr();
     }
@@ -164,4 +164,4 @@ QWidget* ImageMagick::prefs_effect(Inkscape::Extension::Effect* module, SPDeskto
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

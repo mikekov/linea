@@ -22,8 +22,8 @@ public:
     ~SPPolygon() override;
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
     const char* typeName() const override;

@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UTIL_TREEIFY_H
-#define INKSCAPE_UTIL_TREEIFY_H
+#ifndef LINEA_UTIL_TREEIFY_H
+#define LINEA_UTIL_TREEIFY_H
 
 #include <functional>
 #include <vector>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 struct TreeifyResult {
     std::vector<int> preorder;     ///< The preorder traversal of the nodes, a permutation of {0, ..., N - 1}.
@@ -19,6 +19,6 @@ struct TreeifyResult {
  */
 TreeifyResult treeify(int N, const std::function<bool(int, int)>& contains);
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_TREEIFY_H
+#endif // LINEA_UTIL_TREEIFY_H

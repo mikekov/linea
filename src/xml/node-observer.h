@@ -12,8 +12,8 @@
 /** @file
  */
 
-#ifndef SEEN_INKSCAPE_XML_NODE_OBSERVER_H
-#define SEEN_INKSCAPE_XML_NODE_OBSERVER_H
+#ifndef SEEN_LINEA_XML_NODE_OBSERVER_H
+#define SEEN_LINEA_XML_NODE_OBSERVER_H
 
 #include "util/share.h"
 typedef unsigned int GQuark;
@@ -22,7 +22,7 @@ typedef unsigned int GQuark;
 #define INK_UNUSED(x) ((void)(x))
 #endif // INK_UNUSED
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 class Node;
@@ -162,6 +162,6 @@ public:
 };
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

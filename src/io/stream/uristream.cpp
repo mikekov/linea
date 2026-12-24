@@ -15,7 +15,7 @@
 
 #include "io/sys.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace IO {
 
 // #########################################################################
@@ -131,7 +131,7 @@ int FileOutputStream::put(char ch) {
 }
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
 // #########################################################################
 // # E N D    O F    F I L E

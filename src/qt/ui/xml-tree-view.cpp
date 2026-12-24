@@ -118,7 +118,7 @@ void XmlTreeView::buildTree(SPDocument* document) {
     }
 }
 
-Inkscape::XML::Node* XmlTreeView::selectedNode() const {
+Linea::XML::Node* XmlTreeView::selectedNode() const {
     auto index = currentIndex();
     if (!index.isValid()) {
         return nullptr;
@@ -126,11 +126,11 @@ Inkscape::XML::Node* XmlTreeView::selectedNode() const {
     return _model->nodeForIndex(index);
 }
 
-void XmlTreeView::selectNode(Inkscape::XML::Node* node, bool edit) {
+void XmlTreeView::selectNode(Linea::XML::Node* node, bool edit) {
     _model->selectNode(this, node, edit);
 }
 
-Inkscape::XML::Node* XmlTreeView::nodeAt(const QModelIndex& index) const {
+Linea::XML::Node* XmlTreeView::nodeAt(const QModelIndex& index) const {
     return _model->nodeForIndex(index);
 }
 
@@ -207,7 +207,7 @@ void XmlTreeView::dragMoveEvent(QDragMoveEvent* event) {
     auto index = indexAt(event->position().toPoint());
     if (index.isValid()) {
         auto node = nodeAt(index);
-        if (node && node->type() != Inkscape::XML::NodeType::ELEMENT_NODE) {
+        if (node && node->type() != Linea::XML::NodeType::ELEMENT_NODE) {
             // Only element nodes can have children
             event->ignore();
             return;

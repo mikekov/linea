@@ -19,7 +19,7 @@
 
 namespace Linea {
 
-using namespace Inkscape;
+using namespace Linea;
 
 namespace {
 

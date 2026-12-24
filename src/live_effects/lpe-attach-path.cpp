@@ -16,7 +16,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEAttachPath::LPEAttachPath(LivePathEffectObject* lpeobject)
@@ -229,4 +229,4 @@ void LPEAttachPath::doEffect(Geom::PathVector& curve) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

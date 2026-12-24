@@ -13,7 +13,7 @@
 
 #include <2geom/path-intersection.h>
 
-Inkscape::SnappedCurve::SnappedCurve(const Geom::Point& snapped_point, const Geom::Point& tangent, int num_path,
+Linea::SnappedCurve::SnappedCurve(const Geom::Point& snapped_point, const Geom::Point& tangent, int num_path,
                                      int num_segm, const Geom::Coord& snapped_distance,
                                      const Geom::Coord& snapped_tolerance, const bool& always_snap,
                                      const bool& fully_constrained, const Geom::Curve* curve, SnapSourceType source,
@@ -37,7 +37,7 @@ Inkscape::SnappedCurve::SnappedCurve(const Geom::Point& snapped_point, const Geo
     _target_bbox = target_bbox;
 }
 
-Inkscape::SnappedCurve::SnappedCurve() {
+Linea::SnappedCurve::SnappedCurve() {
     _num_path = 0;
     _num_segm = 0;
     _distance = Geom::infinity();
@@ -57,9 +57,9 @@ Inkscape::SnappedCurve::SnappedCurve() {
     _target_bbox = Geom::OptRect();
 }
 
-Inkscape::SnappedCurve::~SnappedCurve() = default;
+Linea::SnappedCurve::~SnappedCurve() = default;
 
-Inkscape::SnappedPoint Inkscape::SnappedCurve::intersect(const SnappedCurve& curve, const Geom::Point& p,
+Linea::SnappedPoint Linea::SnappedCurve::intersect(const SnappedCurve& curve, const Geom::Point& p,
                                                          Geom::Affine dt2doc) const {
     // Calculate the intersections of two curves, which are both within snapping range, and
     // return only the closest intersection
@@ -94,8 +94,8 @@ Inkscape::SnappedPoint Inkscape::SnappedCurve::intersect(const SnappedCurve& cur
 
         // Now we've found the closest intersection, return it as a SnappedPoint
         const bool use_this_as_primary = _distance < curve.getSnapDistance();
-        const Inkscape::SnappedCurve* primaryC = use_this_as_primary ? this : &curve;
-        const Inkscape::SnappedCurve* secondaryC = use_this_as_primary ? &curve : this;
+        const Linea::SnappedCurve* primaryC = use_this_as_primary ? this : &curve;
+        const Linea::SnappedCurve* secondaryC = use_this_as_primary ? &curve : this;
 
         // The intersection should in fact be returned in desktop coordinates
         best_p = best_p * dt2doc;
@@ -107,8 +107,8 @@ Inkscape::SnappedPoint Inkscape::SnappedCurve::intersect(const SnappedCurve& cur
         // TODO: Investigate whether it is possible to use document coordinates everywhere
         // in the snapper code. Only the mouse position should be in desktop coordinates, I guess.
         // All paths are already in document coords and we are certainly not going to change THAT.
-        return SnappedPoint(best_p, Inkscape::SNAPSOURCE_UNDEFINED, primaryC->getSourceNum(),
-                            Inkscape::SNAPTARGET_PATH_INTERSECTION, primaryDist, primaryC->getTolerance(),
+        return SnappedPoint(best_p, Linea::SNAPSOURCE_UNDEFINED, primaryC->getSourceNum(),
+                            Linea::SNAPTARGET_PATH_INTERSECTION, primaryDist, primaryC->getTolerance(),
                             primaryC->getAlwaysSnap(), true, false, true, secondaryDist, secondaryC->getTolerance(),
                             secondaryC->getAlwaysSnap());
     }
@@ -118,7 +118,7 @@ Inkscape::SnappedPoint Inkscape::SnappedCurve::intersect(const SnappedCurve& cur
                         Geom::infinity(), 0, false, false, false, false, Geom::infinity(), 0, false);
 }
 
-Inkscape::SnappedPoint Inkscape::SnappedCurve::intersect(const SnappedLine& line, const Geom::Point& p,
+Linea::SnappedPoint Linea::SnappedCurve::intersect(const SnappedLine& line, const Geom::Point& p,
                                                          Geom::Affine dt2doc) const {
     // Calculate the intersections of a curve with a line, which are both within snapping range, and
     // return only the closest intersection
@@ -156,13 +156,13 @@ Inkscape::SnappedPoint Inkscape::SnappedCurve::intersect(const SnappedLine& line
         // Now we've found the closest intersection, return it as a SnappedPoint
         if (_distance < line.getSnapDistance()) {
             // curve is the closest, so this is our primary snap target
-            return SnappedPoint(best_p, Inkscape::SNAPSOURCE_UNDEFINED, this->getSourceNum(),
-                                Inkscape::SNAPTARGET_PATH_GUIDE_INTERSECTION, Geom::L2(best_p - this->getPoint()),
+            return SnappedPoint(best_p, Linea::SNAPSOURCE_UNDEFINED, this->getSourceNum(),
+                                Linea::SNAPTARGET_PATH_GUIDE_INTERSECTION, Geom::L2(best_p - this->getPoint()),
                                 this->getTolerance(), this->getAlwaysSnap(), true, false, true,
                                 Geom::L2(best_p - line.getPoint()), line.getTolerance(), line.getAlwaysSnap());
         } else {
-            return SnappedPoint(best_p, Inkscape::SNAPSOURCE_UNDEFINED, line.getSourceNum(),
-                                Inkscape::SNAPTARGET_PATH_GUIDE_INTERSECTION, Geom::L2(best_p - line.getPoint()),
+            return SnappedPoint(best_p, Linea::SNAPSOURCE_UNDEFINED, line.getSourceNum(),
+                                Linea::SNAPTARGET_PATH_GUIDE_INTERSECTION, Geom::L2(best_p - line.getPoint()),
                                 line.getTolerance(), line.getAlwaysSnap(), true, false, true,
                                 Geom::L2(best_p - this->getPoint()), this->getTolerance(), this->getAlwaysSnap());
         }
@@ -174,12 +174,12 @@ Inkscape::SnappedPoint Inkscape::SnappedCurve::intersect(const SnappedLine& line
 }
 
 // search for the closest snapped line
-bool getClosestCurve(const std::list<Inkscape::SnappedCurve>& list, Inkscape::SnappedCurve& result, bool exclude_paths,
+bool getClosestCurve(const std::list<Linea::SnappedCurve>& list, Linea::SnappedCurve& result, bool exclude_paths,
                      bool paths_only) {
     bool success = false;
 
-    for (std::list<Inkscape::SnappedCurve>::const_iterator i = list.begin(); i != list.end(); ++i) {
-        if (exclude_paths && ((*i).getTarget() == Inkscape::SNAPTARGET_PATH)) {
+    for (std::list<Linea::SnappedCurve>::const_iterator i = list.begin(); i != list.end(); ++i) {
+        if (exclude_paths && ((*i).getTarget() == Linea::SNAPTARGET_PATH)) {
             continue;
         }
         if (paths_only && (not(*i).getOnPath())) {
@@ -196,20 +196,20 @@ bool getClosestCurve(const std::list<Inkscape::SnappedCurve>& list, Inkscape::Sn
 }
 
 // search for the closest intersection of two snapped curves, which are both member of the same collection
-bool getClosestIntersectionCS(const std::list<Inkscape::SnappedCurve>& list, const Geom::Point& p,
-                              Inkscape::SnappedPoint& result, Geom::Affine dt2doc) {
+bool getClosestIntersectionCS(const std::list<Linea::SnappedCurve>& list, const Geom::Point& p,
+                              Linea::SnappedPoint& result, Geom::Affine dt2doc) {
     bool success = false;
 
-    for (std::list<Inkscape::SnappedCurve>::const_iterator i = list.begin(); i != list.end(); ++i) {
-        if ((*i).getTarget() != Inkscape::SNAPTARGET_BBOX_EDGE) { // We don't support snapping to intersections of
+    for (std::list<Linea::SnappedCurve>::const_iterator i = list.begin(); i != list.end(); ++i) {
+        if ((*i).getTarget() != Linea::SNAPTARGET_BBOX_EDGE) { // We don't support snapping to intersections of
                                                                   // bboxes,
             // as this would require two bboxes two be flashed in the snap indicator
-            std::list<Inkscape::SnappedCurve>::const_iterator j = i;
+            std::list<Linea::SnappedCurve>::const_iterator j = i;
             ++j;
             for (; j != list.end(); ++j) {
-                if ((*j).getTarget() != Inkscape::SNAPTARGET_BBOX_EDGE) { // We don't support snapping to intersections
+                if ((*j).getTarget() != Linea::SNAPTARGET_BBOX_EDGE) { // We don't support snapping to intersections
                                                                           // of bboxes
-                    Inkscape::SnappedPoint sp = (*i).intersect(*j, p, dt2doc);
+                    Linea::SnappedPoint sp = (*i).intersect(*j, p, dt2doc);
                     if (sp.getAtIntersection()) {
                         // if it's the first point
                         const bool c1 = !success;
@@ -234,18 +234,18 @@ bool getClosestIntersectionCS(const std::list<Inkscape::SnappedCurve>& list, con
 }
 
 // search for the closest intersection of two snapped curves, which are member of two different collections
-bool getClosestIntersectionCL(const std::list<Inkscape::SnappedCurve>& curve_list,
-                              const std::list<Inkscape::SnappedLine>& line_list, const Geom::Point& p,
-                              Inkscape::SnappedPoint& result, Geom::Affine dt2doc) {
+bool getClosestIntersectionCL(const std::list<Linea::SnappedCurve>& curve_list,
+                              const std::list<Linea::SnappedLine>& line_list, const Geom::Point& p,
+                              Linea::SnappedPoint& result, Geom::Affine dt2doc) {
     bool success = false;
 
     for (const auto& i : curve_list) {
-        if (i.getTarget() != Inkscape::SNAPTARGET_BBOX_EDGE) { // We don't support snapping to intersections of bboxes,
+        if (i.getTarget() != Linea::SNAPTARGET_BBOX_EDGE) { // We don't support snapping to intersections of bboxes,
             // as this would require two bboxes two be flashed in the snap indicator
             for (const auto& j : line_list) {
-                if (j.getTarget() != Inkscape::SNAPTARGET_BBOX_EDGE) { // We don't support snapping to intersections of
+                if (j.getTarget() != Linea::SNAPTARGET_BBOX_EDGE) { // We don't support snapping to intersections of
                                                                        // bboxes
-                    Inkscape::SnappedPoint sp = i.intersect(j, p, dt2doc);
+                    Linea::SnappedPoint sp = i.intersect(j, p, dt2doc);
                     if (sp.getAtIntersection()) {
                         // if it's the first point
                         const bool c1 = !success;

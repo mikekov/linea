@@ -26,16 +26,16 @@
 #include "path-chemistry.h"
 #include "rdf.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-bool PdfOutput::check(Inkscape::Extension::Extension*) {
-    return Inkscape::Extension::db.get("org.inkscape.output.pdf.capypdf");
+bool PdfOutput::check(Linea::Extension::Extension*) {
+    return Linea::Extension::db.get("org.inkscape.output.pdf.capypdf");
 }
 
 /**
  * Save the PDF file
  */
-void PdfOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const char* filename) {
+void PdfOutput::save(Linea::Extension::Output* mod, SPDocument* doc, const char* filename) {
     capypdf::DocumentProperties opt;
 
     auto root = doc->getRoot();
@@ -70,11 +70,11 @@ void PdfOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const ch
         pdf.set_filter_resolution(mod->get_param_int("resolution"));
     }
     if (mod->get_param_optiongroup_is("textToPath", "paths")) {
-        Inkscape::convert_text_to_curves(doc);
+        Linea::convert_text_to_curves(doc);
     } else if (mod->get_param_optiongroup_is("textToPath", "LaTeX")) {
         pdf.set_text_enabled(false);
         if (!latex_render_document_text_to_file(doc, filename, true)) {
-            throw Inkscape::Extension::Output::save_failed();
+            throw Linea::Extension::Output::save_failed();
         }
     }
 
@@ -127,7 +127,7 @@ void PdfOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const ch
 
 void PdfOutput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>Portable Document Format</name>\n"
             "<id>org.inkscape.output.pdf.capypdf</id>\n"
@@ -152,4 +152,4 @@ void PdfOutput::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

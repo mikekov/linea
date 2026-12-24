@@ -13,7 +13,7 @@
 
 #include "xyz.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 // CIE LUV constants
 constexpr double KAPPA = 903.29629629629629629630;
@@ -135,6 +135,6 @@ public:
     std::string toString(std::span<const double> values, bool opacity) const override { return ""; }
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_LUV_H

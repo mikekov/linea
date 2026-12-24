@@ -79,14 +79,14 @@ void PathWidget::onPathButtonClicked() {
         _popup->setContent(_pointWidget);
         _popup->setResizable(true, kMinimumPopupSize, kMaximumPopupSize);
 
-        auto prefs = Inkscape::Preferences::get();
+        auto prefs = Linea::Preferences::get();
         const auto popupSize = QSize(prefs->getIntLimited(kPopupWidthPreference, kDefaultPopupSize.width(),
                                                           kMinimumPopupSize.width(), kMaximumPopupSize.width()),
                                      prefs->getIntLimited(kPopupHeightPreference, kDefaultPopupSize.height(),
                                                           kMinimumPopupSize.height(), kMaximumPopupSize.height()));
         _popup->resize(popupSize);
         connect(_popup, &PopupMenu::resized, this, [](QSize size) {
-            auto prefs = Inkscape::Preferences::get();
+            auto prefs = Linea::Preferences::get();
             prefs->setInt(kPopupWidthPreference, size.width());
             prefs->setInt(kPopupHeightPreference, size.height());
         });

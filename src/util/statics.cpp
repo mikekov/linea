@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "statics.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 Statics* Statics::instance = nullptr;
 
@@ -37,4 +37,4 @@ void Statics::clear_list() {
     }
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

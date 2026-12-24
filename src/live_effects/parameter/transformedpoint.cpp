@@ -21,11 +21,11 @@
 #include "ui/knot/knot-holder-entity.h"
 #include "ui/knot/knot-holder.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 TransformedPointParam::TransformedPointParam(const Glib::ustring& label, const Glib::ustring& tip,
-                                             const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
+                                             const Glib::ustring& key, Linea::UI::Widget::Registry* wr,
                                              Effect* effect, Geom::Point default_vector, bool dontTransform)
     : Parameter(label, tip, key, wr, effect)
     , defvalue(default_vector)
@@ -63,13 +63,13 @@ bool TransformedPointParam::param_readSVGValue(const gchar* strvalue) {
 }
 
 Glib::ustring TransformedPointParam::param_getSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << origin << " , " << vector;
     return os.str();
 }
 
 Glib::ustring TransformedPointParam::param_getDefaultSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << defvalue;
     return os.str();
 }
@@ -164,10 +164,10 @@ private:
 
 void TransformedPointParam::addKnotHolderEntities(KnotHolder* knotholder, SPDesktop* desktop, SPItem* item) {
     TransformedPointParamKnotHolderEntity_Vector* vector_e = new TransformedPointParamKnotHolderEntity_Vector(this);
-    vector_e->create(desktop, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:Point", handleTip(),
+    vector_e->create(desktop, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:Point", handleTip(),
                      vec_knot_color);
     knotholder->add(vector_e);
 }
 
 } /* namespace LivePathEffect */
-} /* namespace Inkscape */
+} /* namespace Linea */

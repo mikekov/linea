@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_COPY_ROTATE_H
-#define INKSCAPE_LPE_COPY_ROTATE_H
+#ifndef LINEA_LPE_COPY_ROTATE_H
+#define LINEA_LPE_COPY_ROTATE_H
 
 /** \file
  * LPE <copy_rotate> implementation, see lpe-copy_rotate.cpp.
@@ -24,7 +24,7 @@
 // this is only to fillrule
 #include "livarot/LivarotDefs.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum RotateMethod { RM_NORMAL, RM_KALEIDOSCOPE, RM_FUSE, RM_END };
@@ -49,7 +49,7 @@ public:
     Geom::PathVector doEffect_path_post(const Geom::PathVector& path_in, FillRule fillrule);
     void toItem(Geom::Affine transform, size_t i, bool reset, bool& write);
     void cloneD(SPObject* orig, SPObject* dest);
-    Inkscape::XML::Node* createPathBase(SPObject* elemref);
+    Linea::XML::Node* createPathBase(SPObject* elemref);
     // virtual void setFusion(Geom::PathVector &path_in, Geom::Path divider, double sizeDivider);
     BoolParam split_items;
 
@@ -87,6 +87,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

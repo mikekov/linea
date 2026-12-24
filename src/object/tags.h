@@ -67,16 +67,16 @@ SPOBJECT_HIERARCHY_DATA(X)
 SPOBJECT_HIERARCHY_DATA(X)
 #undef X
 
-// Special case for Inkscape::ColorProfile which lives in its own namespace.
+// Special case for Linea::ColorProfile which lives in its own namespace.
 
-namespace Inkscape {
+namespace Linea {
 class ColorProfile;
 }
 
 template <>
-inline constexpr int first_tag<Inkscape::ColorProfile> = first_tag<ColorProfile_PLACEHOLDER>;
+inline constexpr int first_tag<Linea::ColorProfile> = first_tag<ColorProfile_PLACEHOLDER>;
 template <>
-inline constexpr int last_tag<Inkscape::ColorProfile> = last_tag<ColorProfile_PLACEHOLDER>;
+inline constexpr int last_tag<Linea::ColorProfile> = last_tag<ColorProfile_PLACEHOLDER>;
 
 #undef SPOBJECT_HIERARCHY_DATA
 

@@ -85,7 +85,7 @@ std::map<SPFilter*, int> filter_usage_counts(SPDocument* document) {
     return counts;
 }
 
-std::string builtin_filter_uid(Inkscape::Filters::FilterPrimitiveType type) {
+std::string builtin_filter_uid(Linea::Filters::FilterPrimitiveType type) {
     // e.g. "org.linea.filter.builtin.feGaussianBlur"; parallel to the
     // "org.inkscape.effect.filter.*" ids extension effects are tagged with
     auto key = FPConverter.get_key(type);
@@ -97,10 +97,10 @@ SPFilter* new_filter(SPDocument* document) {
 
     SPDefs* defs = document->getDefs();
 
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
 
     // create a new filter
-    Inkscape::XML::Node* repr;
+    Linea::XML::Node* repr;
     repr = xml_doc->createElement("svg:filter");
 
     // Inkscape now supports both sRGB and linear color-interpolation-filters.
@@ -114,7 +114,7 @@ SPFilter* new_filter(SPDocument* document) {
 
     // Append the new filter node to defs
     defs->appendChild(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     // get corresponding object
     auto f = cast<SPFilter>(document->getObjectByRepr(repr));
@@ -124,55 +124,55 @@ SPFilter* new_filter(SPDocument* document) {
     return f;
 }
 
-SPFilterPrimitive* filter_add_primitive(SPFilter* filter, const Inkscape::Filters::FilterPrimitiveType type) {
-    Inkscape::XML::Document* xml_doc = filter->document->getReprDoc();
+SPFilterPrimitive* filter_add_primitive(SPFilter* filter, const Linea::Filters::FilterPrimitiveType type) {
+    Linea::XML::Document* xml_doc = filter->document->getReprDoc();
 
     // create filter primitive node
-    Inkscape::XML::Node* repr;
+    Linea::XML::Node* repr;
     repr = xml_doc->createElement(FPConverter.get_key(type).c_str());
 
     // set default values
     switch (type) {
-        case Inkscape::Filters::NR_FILTER_BLEND:
+        case Linea::Filters::NR_FILTER_BLEND:
             repr->setAttribute("mode", "normal");
             break;
-        case Inkscape::Filters::NR_FILTER_COLORMATRIX:
+        case Linea::Filters::NR_FILTER_COLORMATRIX:
             break;
-        case Inkscape::Filters::NR_FILTER_COMPONENTTRANSFER:
+        case Linea::Filters::NR_FILTER_COMPONENTTRANSFER:
             break;
-        case Inkscape::Filters::NR_FILTER_COMPOSITE:
+        case Linea::Filters::NR_FILTER_COMPOSITE:
             break;
-        case Inkscape::Filters::NR_FILTER_CONVOLVEMATRIX:
+        case Linea::Filters::NR_FILTER_CONVOLVEMATRIX:
             repr->setAttribute("order", "3 3");
             repr->setAttribute("kernelMatrix", "0 0 0 0 0 0 0 0 0");
             break;
-        case Inkscape::Filters::NR_FILTER_DIFFUSELIGHTING:
+        case Linea::Filters::NR_FILTER_DIFFUSELIGHTING:
             break;
-        case Inkscape::Filters::NR_FILTER_DISPLACEMENTMAP:
+        case Linea::Filters::NR_FILTER_DISPLACEMENTMAP:
             break;
-        case Inkscape::Filters::NR_FILTER_FLOOD:
+        case Linea::Filters::NR_FILTER_FLOOD:
             repr->setAttribute("flood-color", "#000000");
             repr->setAttribute("flood-opacity", "1");
             break;
-        case Inkscape::Filters::NR_FILTER_GAUSSIANBLUR:
+        case Linea::Filters::NR_FILTER_GAUSSIANBLUR:
             repr->setAttribute("stdDeviation", "1");
             break;
-        case Inkscape::Filters::NR_FILTER_IMAGE:
+        case Linea::Filters::NR_FILTER_IMAGE:
             break;
-        case Inkscape::Filters::NR_FILTER_MERGE:
+        case Linea::Filters::NR_FILTER_MERGE:
             break;
-        case Inkscape::Filters::NR_FILTER_MORPHOLOGY:
+        case Linea::Filters::NR_FILTER_MORPHOLOGY:
             repr->setAttribute("radius", "1");
             break;
-        case Inkscape::Filters::NR_FILTER_OFFSET:
+        case Linea::Filters::NR_FILTER_OFFSET:
             repr->setAttribute("dx", "0");
             repr->setAttribute("dy", "0");
             break;
-        case Inkscape::Filters::NR_FILTER_SPECULARLIGHTING:
+        case Linea::Filters::NR_FILTER_SPECULARLIGHTING:
             break;
-        case Inkscape::Filters::NR_FILTER_TILE:
+        case Linea::Filters::NR_FILTER_TILE:
             break;
-        case Inkscape::Filters::NR_FILTER_TURBULENCE:
+        case Linea::Filters::NR_FILTER_TURBULENCE:
             break;
         default:
             break;
@@ -181,7 +181,7 @@ SPFilterPrimitive* filter_add_primitive(SPFilter* filter, const Inkscape::Filter
     // set primitive as child of filter node
     //  XML tree being used directly while/where it shouldn't be...
     filter->appendChild(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     // get corresponding object
     auto prim = cast<SPFilterPrimitive>(filter->document->getObjectByRepr(repr));
@@ -200,12 +200,12 @@ SPFilter* new_filter_gaussian_blur(SPDocument* document, gdouble radius, double 
 
     SPDefs* defs = document->getDefs();
 
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
 
     // create a new filter
-    Inkscape::XML::Node* repr;
+    Linea::XML::Node* repr;
     repr = xml_doc->createElement("svg:filter");
-    repr->setAttribute("inkscape:uid", builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
+    repr->setAttribute("inkscape:uid", builtin_filter_uid(Linea::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
     // repr->setAttribute("inkscape:collect", "always");
 
     /* Inkscape now supports both sRGB and linear color-interpolation-filters.
@@ -218,7 +218,7 @@ SPFilter* new_filter_gaussian_blur(SPDocument* document, gdouble radius, double 
     sp_repr_css_attr_unref(css);
 
     // create feGaussianBlur node
-    Inkscape::XML::Node* b_repr;
+    Linea::XML::Node* b_repr;
     b_repr = xml_doc->createElement("svg:feGaussianBlur");
     // b_repr->setAttribute("inkscape:collect", "always");
 
@@ -230,11 +230,11 @@ SPFilter* new_filter_gaussian_blur(SPDocument* document, gdouble radius, double 
 
     // set feGaussianBlur as child of filter node
     repr->appendChild(b_repr);
-    Inkscape::GC::release(b_repr);
+    Linea::GC::release(b_repr);
 
     // Append the new filter node to defs
     defs->appendChild(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     // get corresponding object
     auto f = cast<SPFilter>(document->getObjectByRepr(repr));
@@ -256,12 +256,12 @@ static SPFilter* new_filter_blend_gaussian_blur(SPDocument* document, const char
 
     SPDefs* defs = document->getDefs();
 
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
 
     // create a new filter
-    Inkscape::XML::Node* repr;
+    Linea::XML::Node* repr;
     repr = xml_doc->createElement("svg:filter");
-    repr->setAttribute("inkscape:uid", builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
+    repr->setAttribute("inkscape:uid", builtin_filter_uid(Linea::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
     repr->setAttribute("inkscape:collect", "always");
 
     /* Inkscape now supports both sRGB and linear color-interpolation-filters.
@@ -275,14 +275,14 @@ static SPFilter* new_filter_blend_gaussian_blur(SPDocument* document, const char
 
     // Append the new filter node to defs
     defs->appendChild(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     // get corresponding object
     auto f = cast<SPFilter>(document->getObjectByRepr(repr));
     // Gaussian blur primitive
     if (radius != 0) {
         // create feGaussianBlur node
-        Inkscape::XML::Node* b_repr;
+        Linea::XML::Node* b_repr;
         b_repr = xml_doc->createElement("svg:feGaussianBlur");
         b_repr->setAttribute("inkscape:collect", "always");
 
@@ -294,14 +294,14 @@ static SPFilter* new_filter_blend_gaussian_blur(SPDocument* document, const char
 
         // set feGaussianBlur as child of filter node
         repr->appendChild(b_repr);
-        Inkscape::GC::release(b_repr);
+        Linea::GC::release(b_repr);
 
         auto b = cast<SPGaussianBlur>(document->getObjectByRepr(b_repr));
         g_assert(b != nullptr);
     }
     // Blend primitive
     if (strcmp(blendmode, "normal")) {
-        Inkscape::XML::Node* b_repr;
+        Linea::XML::Node* b_repr;
         b_repr = xml_doc->createElement("svg:feBlend");
         b_repr->setAttribute("inkscape:collect", "always");
         b_repr->setAttribute("mode", blendmode);
@@ -309,10 +309,10 @@ static SPFilter* new_filter_blend_gaussian_blur(SPDocument* document, const char
 
         // set feBlend as child of filter node
         repr->appendChild(b_repr);
-        Inkscape::GC::release(b_repr);
+        Linea::GC::release(b_repr);
 
         // Enable background image buffer for document
-        Inkscape::XML::Node* root = b_repr->root();
+        Linea::XML::Node* root = b_repr->root();
         if (root->attribute("enable-background").missing()) {
             root->setAttribute("enable-background", "new");
         }
@@ -346,7 +346,7 @@ static SPFilter* find_blur_filter(SPItem* item) {
     }
     SPFilter* single = nullptr;
     for (auto filter : item->style->filters()) {
-        if (filter->filter_uid == builtin_filter_uid(Inkscape::Filters::NR_FILTER_GAUSSIANBLUR)) {
+        if (filter->filter_uid == builtin_filter_uid(Linea::Filters::NR_FILTER_GAUSSIANBLUR)) {
             return filter;
         }
         if (!single && filter_is_single_gaussian_blur(filter)) {
@@ -364,17 +364,17 @@ static SPFilter* find_blur_filter(SPItem* item) {
  */
 static SPFilter* set_gaussian_blur_radius(SPDocument* document, SPItem* item, SPFilter* filter,
                                           gdouble radius) {
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
 
     // If there are more users for this filter, duplicate it
     if (filter->hrefcount > count_filter_hrefs(item, filter)) {
-        Inkscape::XML::Node* repr = filter->getRepr()->duplicate(xml_doc);
+        Linea::XML::Node* repr = filter->getRepr()->duplicate(xml_doc);
         SPDefs* defs = document->getDefs();
         defs->appendChild(repr);
 
         SPFilter* old_filter = filter;
         filter = cast<SPFilter>(document->getObjectByRepr(repr));
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
 
         // Re-point this item's filter list at the duplicate only;
         // other users of the shared filter are unaffected.
@@ -388,10 +388,10 @@ static SPFilter* set_gaussian_blur_radius(SPDocument* document, SPItem* item, SP
     if (expansion != 0) stdDeviation /= expansion;
 
     // Set the filter effects area
-    Inkscape::XML::Node* repr = filter->getRepr();
+    Linea::XML::Node* repr = filter->getRepr();
     // Search for gaussian blur primitives. If found, set the stdDeviation
     // of the first one and return.
-    Inkscape::XML::Node* primitive = repr->firstChild();
+    Linea::XML::Node* primitive = repr->firstChild();
     while (primitive) {
         if (strcmp("svg:feGaussianBlur", primitive->name()) == 0) {
             primitive->setAttributeSvgDouble("stdDeviation", stdDeviation);
@@ -403,7 +403,7 @@ static SPFilter* set_gaussian_blur_radius(SPDocument* document, SPItem* item, SP
     // If there were no gaussian blur primitives, create a new one
 
     // create feGaussianBlur node
-    Inkscape::XML::Node* b_repr;
+    Linea::XML::Node* b_repr;
     b_repr = xml_doc->createElement("svg:feGaussianBlur");
     // b_repr->setAttribute("inkscape:collect", "always");
 
@@ -412,7 +412,7 @@ static SPFilter* set_gaussian_blur_radius(SPDocument* document, SPItem* item, SP
 
     // set feGaussianBlur as child of filter node
     filter->getRepr()->appendChild(b_repr);
-    Inkscape::GC::release(b_repr);
+    Linea::GC::release(b_repr);
 
     return filter;
 }
@@ -557,8 +557,8 @@ bool remove_filter_gaussian_blur(SPObject* item) {
     if (item->style && item->style->filter.set) {
         for (auto filter : item->style->filters()) {
             // Search for the first blur primitive and remove it. (if found)
-            Inkscape::XML::Node* repr = filter->getRepr();
-            Inkscape::XML::Node* primitive = repr->firstChild();
+            Linea::XML::Node* repr = filter->getRepr();
+            Linea::XML::Node* primitive = repr->firstChild();
             while (primitive) {
                 if (strcmp("svg:feGaussianBlur", primitive->name()) == 0) {
                     sp_repr_unparent(primitive);

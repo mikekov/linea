@@ -43,11 +43,11 @@
 #include "util/units.h"
 #include "widget-utils.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::FontDiscovery;
-using Inkscape::FontInfo;
-using Inkscape::Util::Unit;
-using Inkscape::Util::UnitTable;
+using Linea::DocumentUndo;
+using Linea::FontDiscovery;
+using Linea::FontInfo;
+using Linea::Util::Unit;
+using Linea::Util::UnitTable;
 
 namespace Linea::UI {
 
@@ -62,8 +62,8 @@ int unit_to_css_unit(const Unit* unit) {
 TextPanel::TextPanel(QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::TextPanel>())
-    , _tracker_fs(new UnitTracker(Inkscape::Util::UNIT_TYPE_LINEAR, this))
-    , _tracker_lh(new UnitTracker(Inkscape::Util::UNIT_TYPE_LINEAR, this)) {
+    , _tracker_fs(new UnitTracker(Linea::Util::UNIT_TYPE_LINEAR, this))
+    , _tracker_lh(new UnitTracker(Linea::Util::UNIT_TYPE_LINEAR, this)) {
     _ui->setupUi(this);
     fixColumnToolButtons(this);
 
@@ -262,8 +262,8 @@ void TextPanel::setupConnections() {
         _fontBrowser->fontList()->setFonts(_font_families);
         if (auto font = getSelectedFont()) {
             auto family = font->ff->get_name();
-            auto face = font->face ? Inkscape::get_face_style(font->face->describe()) : Glib::ustring();
-            auto spec = Inkscape::get_fontspec(family, face);
+            auto face = font->face ? Linea::get_face_style(font->face->describe()) : Glib::ustring();
+            auto spec = Linea::get_fontspec(family, face);
             _fontBrowser->setCurrentFont(QString::fromUtf8(spec.c_str()));
         }
         // Make the font browser as tall as the main window.
@@ -302,7 +302,7 @@ void TextPanel::setupFontDiscovery() {
     _font_stream = FontDiscovery::get().connect_to_fonts([this](const FontDiscovery::MessageType& msg) {
         if (auto r = Async::Msg::get_result(msg)) {
             _font_families = **r;
-            Inkscape::sort_font_families(_font_families, true);
+            Linea::sort_font_families(_font_families, true);
             populateFamilies();
         } else if (auto p = Async::Msg::get_progress(msg)) {
             auto&& family = std::get<std::vector<FontInfo>>(*p);
@@ -410,9 +410,9 @@ void TextPanel::bind(Props::Binder& binder) {
     binder.visibleWhen(this, Props::Cond::allOf<&Props::Counts::textual>);
 }
 
-Inkscape::UI::Tools::TextTool* TextPanel::getTextTool() const {
+Linea::UI::Tools::TextTool* TextPanel::getTextTool() const {
     if (!_desktop) return nullptr;
-    return dynamic_cast<Inkscape::UI::Tools::TextTool*>(_desktop->getTool());
+    return dynamic_cast<Linea::UI::Tools::TextTool*>(_desktop->getTool());
 }
 
 bool TextPanel::canUpdate() const {
@@ -426,7 +426,7 @@ void TextPanel::updateTypographyState() {
     updateTypographyState(getTextTool());
 }
 
-void TextPanel::updateTypographyState(Inkscape::UI::Tools::TextTool* text_tool) {
+void TextPanel::updateTypographyState(Linea::UI::Tools::TextTool* text_tool) {
     auto scoped = _update.block();
 
     // Kerning and character rotation pushes moved with the widgets.
@@ -445,7 +445,7 @@ void TextPanel::populateFamilies() {
     _family_names.clear();
 
     for (auto& family : _font_families) {
-        auto& regular = Inkscape::get_family_font(family);
+        auto& regular = Linea::get_family_font(family);
         auto name = regular.ff->get_name();
         _family_names.push_back(name);
         _ui->fontFamily->addItem(QString::fromUtf8(name.c_str()));
@@ -478,13 +478,13 @@ void TextPanel::populateStyles(int family_data_index) {
             if (font.face) {
                 auto style = font.face->get_name();
                 if (style.empty()) {
-                    style = Inkscape::get_face_style(font.face->describe());
+                    style = Linea::get_face_style(font.face->describe());
                 }
                 _style_names.push_back(style);
                 _style_font_indices.push_back(font_index);
                 _ui->fontStyle->addItem(QString::fromUtf8(style.c_str()));
                 _ui->fontStyle->setItemData(_ui->fontStyle->count() - 1,
-                                            QString::fromUtf8(Inkscape::get_face_style(font.face->describe()).c_str()),
+                                            QString::fromUtf8(Linea::get_face_style(font.face->describe()).c_str()),
                                             Qt::UserRole);
             }
         }
@@ -517,9 +517,9 @@ void TextPanel::syncFontStyle(const Props::SelectionState& s) {
     } else if (s.typography.font_style.is_single()) {
         int idx = -1;
         auto family_name = s.typography.font_family.is_single() ? s.typography.font_family.value() : Glib::ustring();
-        auto fonts = Inkscape::FontDiscovery::get().fonts();
+        auto fonts = Linea::FontDiscovery::get().fonts();
         if (fonts && !family_name.empty()) {
-            if (auto family = Inkscape::find_font_family(*fonts, family_name)) {
+            if (auto family = Linea::find_font_family(*fonts, family_name)) {
                 auto target = Pango::FontDescription((family_name + " " + s.typography.font_style.value()).c_str());
                 if (s.typography.font_variation.is_single()) {
                     const auto& axes = s.typography.font_variation.value().axes;
@@ -527,7 +527,7 @@ void TextPanel::syncFontStyle(const Props::SelectionState& s) {
                         target.set_weight(static_cast<Pango::Weight>(it->second));
                     }
                 }
-                if (auto font = Inkscape::find_closest_face(*family, target)) {
+                if (auto font = Linea::find_closest_face(*family, target)) {
                     auto font_index = static_cast<int>(font - family->data());
                     for (int i = 0; i < static_cast<int>(_style_font_indices.size()); ++i) {
                         if (_style_font_indices[i] == font_index) {
@@ -560,7 +560,7 @@ void TextPanel::syncFontVariations(const Props::SelectionState& s) {
     auto font = getSelectedFont();
     // Fall back to the raw family name when the font is not in the discovery
     // database; FaceFromFontSpecification may still resolve it.
-    auto fontspec = font ? Inkscape::get_inkscape_fontspec(font->ff, font->face, font->variations)
+    auto fontspec = font ? Linea::get_inkscape_fontspec(font->ff, font->face, font->variations)
                          : (s.typography.font_family.is_single() ? s.typography.font_family.value() : Glib::ustring());
     updateFontVariants(fontspec, vars);
 }
@@ -582,7 +582,7 @@ void TextPanel::selectFontspec(const QString& fontspec) {
     if (!canUpdate()) return;
 
     // strip the variable-font variations suffix, leaving "Family, Face"
-    auto spec = Inkscape::get_fontspec_without_variants(Glib::ustring(fontspec.toUtf8().constData()));
+    auto spec = Linea::get_fontspec_without_variants(Glib::ustring(fontspec.toUtf8().constData()));
     auto comma = spec.find(", ");
     auto family = comma != Glib::ustring::npos ? spec.substr(0, comma) : spec;
     int idx = findFamilyIndex(family);
@@ -627,7 +627,7 @@ void TextPanel::showCharacterViewer() {
     if (auto info = getSelectedFont(); info && info->ff) {
         auto desc = info->face ? info->face->describe() : Pango::FontDescription(info->ff->get_name());
         font = FontFactory::get().FaceFromPangoString(desc.to_string().c_str());
-        name = Inkscape::get_full_font_name(info->ff, info->face);
+        name = Linea::get_full_font_name(info->ff, info->face);
     }
 
     // Combo text fallback: family and pango-style face name parsed separately.
@@ -718,10 +718,10 @@ const FontInfo* TextPanel::findFontByStyle(const Glib::ustring& style_name) cons
     auto index = _ui->fontFamily->currentIndex();
     if (index >= 0 && index < static_cast<int>(_font_families.size())) {
         auto& family = _font_families[index];
-        if (auto font = Inkscape::find_font_face(family, style_name)) {
+        if (auto font = Linea::find_font_face(family, style_name)) {
             return font;
         }
-        return &Inkscape::get_family_font(family);
+        return &Linea::get_family_font(family);
     }
     return nullptr;
 }

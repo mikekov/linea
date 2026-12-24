@@ -90,9 +90,9 @@ TEST(StyleInternalTest, testSPIPaint)
 class SPIColorInterpolationTest : public ::testing::Test {
 protected:
     void SetUp() override {
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
 
-        auto &cms = Inkscape::Colors::CMS::System::get();
+        auto &cms = Linea::Colors::CMS::System::get();
         cms.clearDirectoryPaths();
         std::string icc_dir = INKSCAPE_TESTS_DIR "/data/colors/";
         cms.addDirectoryPath(icc_dir, false);

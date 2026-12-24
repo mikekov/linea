@@ -29,13 +29,13 @@
 class SPPattern;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-class SPPatternReference : public Inkscape::URIReference {
+class SPPatternReference : public Linea::URIReference {
 public:
     SPPatternReference(SPPattern* owner);
     SPPattern* getObject() const;
@@ -78,24 +78,24 @@ public:
      * @brief create a new pattern in XML tree
      * @return created pattern id
      */
-    static const char* produce(const std::vector<Inkscape::XML::Node*>& reprs, const Geom::Rect& bounds,
+    static const char* produce(const std::vector<Linea::XML::Node*>& reprs, const Geom::Rect& bounds,
                                SPDocument* document, const Geom::Affine& transform, const Geom::Affine& move);
 
     bool isValid() const override;
     bool hasItemChildren() const;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned flags) override;
     void modified(unsigned flags) override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
-    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref, Inkscape::XML::Node* new_ref) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
+    void order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref, Linea::XML::Node* new_ref) override;
 
-    Inkscape::DrawingPattern* show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) override;
+    Linea::DrawingPattern* show(Linea::Drawing& drawing, unsigned key, const Geom::OptRect& bbox) override;
     void hide(unsigned key) override;
     void setBBox(unsigned key, const Geom::OptRect& bbox) override;
 
@@ -148,14 +148,14 @@ private:
      * They will be updated in sync with this pattern's children.
      */
     struct AttachedView {
-        Inkscape::DrawingPattern* drawingitem;
+        Linea::DrawingPattern* drawingitem;
         unsigned key;
     };
     std::vector<AttachedView> attached_views;
-    void attach_view(Inkscape::DrawingPattern* di, unsigned key);
-    void unattach_view(Inkscape::DrawingPattern* di);
+    void attach_view(Linea::DrawingPattern* di, unsigned key);
+    void unattach_view(Linea::DrawingPattern* di);
 
-    using View = ObjectView<Inkscape::DrawingPattern>;
+    using View = ObjectView<Linea::DrawingPattern>;
     std::vector<View> views;
     void update_view(View& v);
 };

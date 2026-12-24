@@ -26,18 +26,18 @@ public:
     char* title = nullptr;
     SPDocument* page = nullptr;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     virtual void updatePageAnchor();
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, unsigned flags) override;
     void getLinked(std::vector<SPObject*>& objects, LinkedObjectNature direction) const override;
 
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
 
-    std::unique_ptr<Inkscape::URIReference> local_link;
+    std::unique_ptr<Linea::URIReference> local_link;
 };
 
 #endif

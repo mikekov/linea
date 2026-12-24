@@ -19,11 +19,11 @@
 #include "number-opt-number.h"
 #include "sp-filter-primitive.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 class FilterDiffuseLighting;
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 class SPFeDiffuseLighting final : public SPFilterPrimitive {
 public:
@@ -33,7 +33,7 @@ private:
     float surfaceScale = 1.0f;
     float diffuseConstant = 1.0f;
 
-    std::optional<Inkscape::Colors::Color> lighting_color;
+    std::optional<Linea::Colors::Color> lighting_color;
 
     bool surfaceScale_set = false;
     bool diffuseConstant_set = false;
@@ -41,17 +41,17 @@ private:
     NumberOptNumber kernelUnitLength; // TODO
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
     void modified(unsigned flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
-    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr,
-                       Inkscape::XML::Node* new_repr) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
+    void order_changed(Linea::XML::Node* child, Linea::XML::Node* old_repr,
+                       Linea::XML::Node* new_repr) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_FEDIFFUSELIGHTING_H_SEEN

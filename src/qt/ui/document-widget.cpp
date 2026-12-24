@@ -24,16 +24,16 @@
 #include "svg/svg-length.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::Util::Quantity;
-using Inkscape::Util::Unit;
-using Inkscape::Util::UnitTable;
+using Linea::DocumentUndo;
+using Linea::Util::Quantity;
+using Linea::Util::Unit;
+using Linea::Util::UnitTable;
 
 namespace Linea::UI {
 
 namespace {
 
-void set_namedview_bool(SPNamedView* nv, Inkscape::Util::Internal::ContextString operation, SPAttr key, bool on) {
+void set_namedview_bool(SPNamedView* nv, Linea::Util::Internal::ContextString operation, SPAttr key, bool on) {
     if (!nv || !nv->document) return;
     nv->change_bool_setting(key, on);
     nv->document->setModifiedSinceSave();

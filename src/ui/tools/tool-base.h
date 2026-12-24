@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_TOOL_BASE_H
-#define INKSCAPE_UI_TOOLS_TOOL_BASE_H
+#ifndef LINEA_UI_TOOLS_TOOL_BASE_H
+#define LINEA_UI_TOOLS_TOOL_BASE_H
 
 #include <QCursor>
 #include <optional>
@@ -35,7 +35,7 @@ class SPItem;
 class SPGroup;
 class KnotHolder;
 
-namespace Inkscape {
+namespace Linea {
 class MessageContext;
 class SelCue;
 struct CanvasEvent;
@@ -290,6 +290,6 @@ void sp_toggle_dropper(SPDesktop* dt);
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOLS_TOOL_BASE_H
+#endif // LINEA_UI_TOOLS_TOOL_BASE_H

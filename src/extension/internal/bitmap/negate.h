@@ -9,7 +9,7 @@
 
 #include "imagemagick.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -17,11 +17,11 @@ namespace Bitmap {
 class Negate : public ImageMagick {
 public:
     void applyEffect(Magick::Image* image) override;
-    void refreshParameters(Inkscape::Extension::Effect* module) override;
+    void refreshParameters(Linea::Extension::Effect* module) override;
     static void init();
 };
 
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

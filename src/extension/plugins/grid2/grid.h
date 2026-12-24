@@ -17,7 +17,7 @@
 #include "extension/implementation/implementation.h"
 #include "inkscape-version.cpp"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Effect;
@@ -28,21 +28,21 @@ namespace Internal {
 /** \brief  Implementation class of the GIMP gradient plugin.  This mostly
             just creates a namespace for the GIMP gradient plugin today.
 */
-class Grid : public Inkscape::Extension::Implementation::Implementation {
+class Grid : public Linea::Extension::Implementation::Implementation {
 public:
-    bool load(Inkscape::Extension::Extension* module) override;
-    void effect(Inkscape::Extension::Effect* module, ExecutionEnv*, SPDesktop* desktop,
-                Inkscape::Extension::Implementation::ImplementationDocumentCache* docCache) override;
-    QWidget* prefs_effect(Inkscape::Extension::Effect* module, SPDesktop* desktop, sigc::signal<void()>* changeSignal,
-                          Inkscape::Extension::Implementation::ImplementationDocumentCache* docCache) override;
+    bool load(Linea::Extension::Extension* module) override;
+    void effect(Linea::Extension::Effect* module, ExecutionEnv*, SPDesktop* desktop,
+                Linea::Extension::Implementation::ImplementationDocumentCache* docCache) override;
+    QWidget* prefs_effect(Linea::Extension::Effect* module, SPDesktop* desktop, sigc::signal<void()>* changeSignal,
+                          Linea::Extension::Implementation::ImplementationDocumentCache* docCache) override;
 };
 
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
-extern "C" G_MODULE_EXPORT Inkscape::Extension::Implementation::Implementation* GetImplementation() {
-    return new Inkscape::Extension::Internal::Grid();
+extern "C" G_MODULE_EXPORT Linea::Extension::Implementation::Implementation* GetImplementation() {
+    return new Linea::Extension::Internal::Grid();
 }
 extern "C" G_MODULE_EXPORT const gchar* GetInkscapeVersion() {
     return Inkscape::version_string;

@@ -22,7 +22,7 @@
 #define SP_REPR_ATTRIBUTE_KEY(a) g_quark_to_string((a)->key)
 #define SP_REPR_ATTRIBUTE_VALUE(a) ((a)->value)
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 /**
@@ -31,22 +31,22 @@ namespace XML {
  * Internally, the attributes of each node in the XML tree are
  * represented by this structure.
  */
-class AttributeRecord : public Inkscape::GC::Managed<> {
+class AttributeRecord : public Linea::GC::Managed<> {
 public:
-    AttributeRecord(GQuark k, Inkscape::Util::ptr_shared v)
+    AttributeRecord(GQuark k, Linea::Util::ptr_shared v)
         : key(k)
         , value(v) {}
 
     /** @brief GQuark corresponding to the name of the attribute */
     GQuark key;
     /** @brief Shared pointer to the value of the attribute */
-    Inkscape::Util::ptr_shared value;
+    Linea::Util::ptr_shared value;
     bool operator == (const AttributeRecord& o) const { return key == o.key && value == o.value; }
 
     // accept default copy constructor and assignment operator
 };
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !SEEN_XML_SP_REPR_ATTR_H */

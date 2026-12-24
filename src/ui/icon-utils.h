@@ -14,10 +14,10 @@
 #include <QIcon>
 #include <string>
 
-namespace Inkscape {
+namespace Linea {
 
 QIcon load_svg_icon(const std::string& file_name, int icon_size, double device_pixel_ratio = 1.0);
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // INK_ICON_UTILITIES_H

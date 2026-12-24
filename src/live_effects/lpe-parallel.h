@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_PARALLEL_H
-#define INKSCAPE_LPE_PARALLEL_H
+#ifndef LINEA_LPE_PARALLEL_H
+#define LINEA_LPE_PARALLEL_H
 
 /** \file
  * LPE <parallel> implementation
@@ -19,7 +19,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace Pl {
@@ -61,6 +61,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

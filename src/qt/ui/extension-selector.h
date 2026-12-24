@@ -11,7 +11,7 @@
 
 #include "icon-combobox.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 class Output;
 }
 
@@ -23,12 +23,12 @@ class ExtensionSelector final : public IconComboBox {
 public:
     explicit ExtensionSelector(QWidget* parent = nullptr);
 
-    Inkscape::Extension::Output* selectedExtension() const;
+    Linea::Extension::Output* selectedExtension() const;
 
 private:
     void populate();
 
-    std::vector<Inkscape::Extension::Output*> _extensions;
+    std::vector<Linea::Extension::Output*> _extensions;
 };
 
 } // namespace Linea::UI

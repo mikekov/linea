@@ -15,7 +15,7 @@
 
 #include "build-drawing.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 class PageContext : public DrawContext {
 public:
@@ -39,6 +39,6 @@ private:
     capypdf::PageProperties page_props;
 };
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder
 
 #endif /* !EXTENSION_INTERNAL_PDFOUTPUT_BUILD_PAGE_H */

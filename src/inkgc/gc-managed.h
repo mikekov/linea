@@ -10,12 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_GC_MANAGED_H
-#define SEEN_INKSCAPE_GC_MANAGED_H
+#ifndef SEEN_LINEA_GC_MANAGED_H
+#define SEEN_LINEA_GC_MANAGED_H
 
 #include "inkgc/gc-core.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace GC {
 
@@ -39,6 +39,6 @@ public:
 
 } // namespace GC
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

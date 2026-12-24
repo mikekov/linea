@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_MESSAGE_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_MESSAGE_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_MESSAGE_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_MESSAGE_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Authors:
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
@@ -13,14 +13,14 @@
 
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class MessageParam : public Parameter {
 public:
     MessageParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                 Inkscape::UI::Widget::Registry* wr, Effect* effect, const gchar* default_message = "Default message",
+                 Linea::UI::Widget::Registry* wr, Effect* effect, const gchar* default_message = "Default message",
                  Glib::ustring legend = "Use Label", Qt::Alignment halign = Qt::AlignLeft,
                  Qt::Alignment valign = Qt::AlignVCenter, double marginstart = 6, double marginend = 6);
     ~MessageParam() override = default;
@@ -53,6 +53,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -35,7 +35,7 @@ PathOperationsPopup::~PathOperationsPopup() = default;
 // Note: It would be better to have actions update themselves based on the selection,
 // but efficient update mechanism is not yet in place.
 // This function is called once before popup is opened.
-void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
+void PathOperationsPopup::updateButtons(Linea::Selection* sel) {
     struct Curved {
         SPItem* item;
         Geom::PathVector curve; // item-local space
@@ -204,7 +204,7 @@ void PathOperationsPopup::updateButtons(Inkscape::Selection* sel) {
                         }
                     }
                 }
-                splitApplies = separate || Inkscape::split_non_intersecting_paths(
+                splitApplies = separate || Linea::split_non_intersecting_paths(
                                                std::move(*curve), to_livarot(path->style->fill_rule.computed))
                                                    .size() >= 2;
                 if (splitApplies) break;

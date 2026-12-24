@@ -8,12 +8,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_NODE_H
+#ifndef SEEN_LINEA_XML_NODE_H
 #error  You have included xml/simple-node.h in your document, which is an implementation.  Chances are that you want xml/node.h.  Please fix that.
 #endif
 
-#ifndef SEEN_INKSCAPE_XML_SIMPLE_NODE_H
-#define SEEN_INKSCAPE_XML_SIMPLE_NODE_H
+#ifndef SEEN_LINEA_XML_SIMPLE_NODE_H
+#define SEEN_LINEA_XML_SIMPLE_NODE_H
 
 #include <cassert>
 #include <iostream>
@@ -23,18 +23,18 @@
 #include "xml/composite-node-observer.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
 /**
  * @brief Default implementation of the XML node stored in memory.
  *
- * @see Inkscape::XML::Node
+ * @see Linea::XML::Node
  */
 class SimpleNode
     : virtual public Node
-    , public Inkscape::GC::Managed<> {
+    , public Linea::GC::Managed<> {
 public:
     const char* name() const override;
     int code() const override { return _name; }
@@ -115,7 +115,7 @@ private:
 
     AttributeVector _attributes;
 
-    Inkscape::Util::ptr_shared _content;
+    Linea::Util::ptr_shared _content;
 
     unsigned _child_count{0};
     mutable bool _cached_positions_valid{false};
@@ -128,6 +128,6 @@ private:
 
 } // namespace XML
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

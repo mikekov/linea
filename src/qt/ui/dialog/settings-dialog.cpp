@@ -68,7 +68,7 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     connect(_ui->darkRadio, &QRadioButton::clicked, this, [&settings] { applyTheme(ThemeMode::Dark, settings); });
     connect(_ui->lightRadio, &QRadioButton::clicked, this, [&settings] { applyTheme(ThemeMode::Light, settings); });
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     constexpr auto opengl_pref = "/options/rendering/request_opengl";
     if (prefs->getBool(opengl_pref, false)) {
         _ui->gpuRadio->setChecked(true);
@@ -95,15 +95,15 @@ SettingsDialog::SettingsDialog(QWidget* parent)
     connect(_ui->monoFontCheck, &QCheckBox::toggled, this,
             [prefs](bool checked) { prefs->setBool(mono_font_pref, checked); });
 
-    if (prefs->getBool(Inkscape::UI::PANEL_BORDER_PREF, false)) {
+    if (prefs->getBool(Linea::UI::PANEL_BORDER_PREF, false)) {
         _ui->panelBorderRadio->setChecked(true);
     } else {
         _ui->panelShadowRadio->setChecked(true);
     }
     connect(_ui->panelBorderRadio, &QRadioButton::clicked, this,
-            [prefs] { prefs->setBool(Inkscape::UI::PANEL_BORDER_PREF, true); });
+            [prefs] { prefs->setBool(Linea::UI::PANEL_BORDER_PREF, true); });
     connect(_ui->panelShadowRadio, &QRadioButton::clicked, this,
-            [prefs] { prefs->setBool(Inkscape::UI::PANEL_BORDER_PREF, false); });
+            [prefs] { prefs->setBool(Linea::UI::PANEL_BORDER_PREF, false); });
 
     constexpr auto rgb_hex_pref = "/options/svgoutput/rgb_hex_colors";
     if (prefs->getBool(rgb_hex_pref, true)) {
@@ -145,7 +145,7 @@ SettingsDialog::SettingsDialog(QWidget* parent)
 SettingsDialog::~SettingsDialog() = default;
 
 void SettingsDialog::done(int r) {
-    Inkscape::Preferences::get()->setInt("/dialogs/settings/height", height());
+    Linea::Preferences::get()->setInt("/dialogs/settings/height", height());
     QDialog::done(r);
 }
 

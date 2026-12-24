@@ -28,13 +28,13 @@
 #include "object/sp-object.h"
 #include "svg/svg-length.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class Drawing;
 class DrawingShape;
 class DrawingItem;
 
-} // namespace Inkscape
+} // namespace Linea
 
 class SPHatchPath final : public SPObject {
 public:
@@ -46,7 +46,7 @@ public:
 
     bool isValid() const;
 
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, Geom::OptInterval extents);
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, Geom::OptInterval extents);
     void hide(unsigned int key);
 
     void setStripExtents(unsigned int key, const Geom::OptInterval& extents);
@@ -55,17 +55,17 @@ public:
     Geom::PathVector calculateRenderCurve(unsigned key) const;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const gchar* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
 
 private:
     struct View {
-        DrawingItemPtr<Inkscape::DrawingShape> drawingitem;
+        DrawingItemPtr<Linea::DrawingShape> drawingitem;
         Geom::OptInterval extents;
         unsigned key;
-        View(DrawingItemPtr<Inkscape::DrawingShape> drawingitem, const Geom::OptInterval& extents, unsigned key);
+        View(DrawingItemPtr<Linea::DrawingShape> drawingitem, const Geom::OptInterval& extents, unsigned key);
     };
     std::vector<View> views;
 

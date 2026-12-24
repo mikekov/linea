@@ -31,13 +31,13 @@ void SPTRefReference::updateObserver() {
             subtreeObserved->removeObserver(*this);
         }
 
-        subtreeObserved = std::make_unique<Inkscape::XML::Subtree>(*referred->getRepr());
+        subtreeObserved = std::make_unique<Linea::XML::Subtree>(*referred->getRepr());
         subtreeObserved->addObserver(*this);
     }
 }
 
-void SPTRefReference::notifyChildAdded(Inkscape::XML::Node& /*node*/, Inkscape::XML::Node& /*child*/,
-                                       Inkscape::XML::Node* /*prev*/) {
+void SPTRefReference::notifyChildAdded(Linea::XML::Node& /*node*/, Linea::XML::Node& /*child*/,
+                                       Linea::XML::Node* /*prev*/) {
     SPObject* owner = getOwner();
 
     if (owner && is<SPTRef>(owner)) {
@@ -45,8 +45,8 @@ void SPTRefReference::notifyChildAdded(Inkscape::XML::Node& /*node*/, Inkscape::
     }
 }
 
-void SPTRefReference::notifyChildRemoved(Inkscape::XML::Node& /*node*/, Inkscape::XML::Node& /*child*/,
-                                         Inkscape::XML::Node* /*prev*/) {
+void SPTRefReference::notifyChildRemoved(Linea::XML::Node& /*node*/, Linea::XML::Node& /*child*/,
+                                         Linea::XML::Node* /*prev*/) {
     SPObject* owner = getOwner();
 
     if (owner && is<SPTRef>(owner)) {
@@ -54,8 +54,8 @@ void SPTRefReference::notifyChildRemoved(Inkscape::XML::Node& /*node*/, Inkscape
     }
 }
 
-void SPTRefReference::notifyChildOrderChanged(Inkscape::XML::Node& /*node*/, Inkscape::XML::Node& /*child*/,
-                                              Inkscape::XML::Node* /*old_prev*/, Inkscape::XML::Node* /*new_prev*/) {
+void SPTRefReference::notifyChildOrderChanged(Linea::XML::Node& /*node*/, Linea::XML::Node& /*child*/,
+                                              Linea::XML::Node* /*old_prev*/, Linea::XML::Node* /*new_prev*/) {
     SPObject* owner = getOwner();
 
     if (owner && is<SPTRef>(owner)) {
@@ -63,8 +63,8 @@ void SPTRefReference::notifyChildOrderChanged(Inkscape::XML::Node& /*node*/, Ink
     }
 }
 
-void SPTRefReference::notifyContentChanged(Inkscape::XML::Node& /*node*/, Inkscape::Util::ptr_shared /*old_content*/,
-                                           Inkscape::Util::ptr_shared /*new_content*/) {
+void SPTRefReference::notifyContentChanged(Linea::XML::Node& /*node*/, Linea::Util::ptr_shared /*old_content*/,
+                                           Linea::Util::ptr_shared /*new_content*/) {
     SPObject* owner = getOwner();
 
     if (owner && is<SPTRef>(owner)) {
@@ -72,8 +72,8 @@ void SPTRefReference::notifyContentChanged(Inkscape::XML::Node& /*node*/, Inksca
     }
 }
 
-void SPTRefReference::notifyAttributeChanged(Inkscape::XML::Node& /*node*/, GQuark /*name*/,
-                                             Inkscape::Util::ptr_shared /*old_value*/,
-                                             Inkscape::Util::ptr_shared /*new_value*/) {
+void SPTRefReference::notifyAttributeChanged(Linea::XML::Node& /*node*/, GQuark /*name*/,
+                                             Linea::Util::ptr_shared /*old_value*/,
+                                             Linea::Util::ptr_shared /*new_value*/) {
     // Do nothing - tref only cares about textual content
 }

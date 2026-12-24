@@ -16,7 +16,7 @@
 #include "colors/spaces/enum.h"
 #include "transform.h"
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 class Profile;
 class TransformColor : public Transform {
@@ -43,6 +43,6 @@ public:
     bool check_gamut(std::span<const double> input) const;
 };
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS
 
 #endif // SEEN_COLORS_CMS_TRANSFORM_COLOR_H

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_PAGES_TOOL_H
-#define INKSCAPE_UI_TOOLS_PAGES_TOOL_H
+#ifndef LINEA_UI_TOOLS_PAGES_TOOL_H
+#define LINEA_UI_TOOLS_PAGES_TOOL_H
 
 /*
  * Page editing tool
@@ -18,9 +18,9 @@
 #include "display/control/canvas-item-ptr.h"
 #include "ui/tools/tool-base.h"
 
-#define SP_PAGES_CONTEXT(obj) (dynamic_cast<Inkscape::UI::Tools::PagesTool*>((Inkscape::UI::Tools::ToolBase*)obj))
+#define SP_PAGES_CONTEXT(obj) (dynamic_cast<Linea::UI::Tools::PagesTool*>((Linea::UI::Tools::ToolBase*)obj))
 #define SP_IS_PAGES_CONTEXT(obj) \
-    (dynamic_cast<const Inkscape::UI::Tools::PagesTool*>((const Inkscape::UI::Tools::ToolBase*)obj) != NULL)
+    (dynamic_cast<const Linea::UI::Tools::PagesTool*>((const Linea::UI::Tools::ToolBase*)obj) != NULL)
 
 class SPDocument;
 class SPObject;
@@ -28,16 +28,16 @@ class SPPage;
 class SPKnot;
 class SnapManager;
 
-namespace Inkscape {
+namespace Linea {
 struct SelectionState;
 class SnapCandidatePoint;
 class CanvasItemGroup;
 class CanvasItemRect;
 class CanvasItemBpath;
 class ObjectSet;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class PagesTool : public ToolBase {
 public:
@@ -95,9 +95,9 @@ private:
     std::optional<Geom::Rect> on_screen_rect; ///< On-screen rectangle, in desktop coordinates.
     CanvasItemPtr<CanvasItemRect> visual_box;
     CanvasItemPtr<CanvasItemGroup> drag_group;
-    std::vector<Inkscape::CanvasItemBpath*> drag_shapes;
-    std::vector<Inkscape::SnapCandidatePoint> _bbox_points;
-    std::unique_ptr<Inkscape::SelectionState> _selection_state;
+    std::vector<Linea::CanvasItemBpath*> drag_shapes;
+    std::vector<Linea::SnapCandidatePoint> _bbox_points;
+    std::unique_ptr<Linea::SelectionState> _selection_state;
 
     Modifiers::Modifier* mod_move_no_snapping;
     Modifiers::Modifier* mod_trans_confine;
@@ -105,6 +105,6 @@ private:
     static Geom::Point middleOfSide(int side, const Geom::Rect& rect);
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_PAGES_TOOL_H
+#endif // LINEA_UI_TOOLS_PAGES_TOOL_H

@@ -18,7 +18,7 @@
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-utils.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterMerge::FilterMerge()
@@ -97,4 +97,4 @@ void FilterMerge::set_input(int input, int slot) {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

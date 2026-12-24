@@ -3,8 +3,8 @@
  *  Run code on scope exit.
  */
 
-#ifndef INKSCAPE_UTIL_SCOPE_EXIT_H
-#define INKSCAPE_UTIL_SCOPE_EXIT_H
+#ifndef LINEA_UTIL_SCOPE_EXIT_H
+#define LINEA_UTIL_SCOPE_EXIT_H
 
 #include <type_traits>
 #include <utility>
@@ -23,4 +23,4 @@ private:
     std::decay_t<F> f;
 };
 
-#endif // INKSCAPE_UTIL_SCOPE_EXIT_H
+#endif // LINEA_UTIL_SCOPE_EXIT_H

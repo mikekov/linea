@@ -3,7 +3,7 @@
 
 #include "colors/gradient-averager.h"
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 TEST(LinearGradientAverage, rgb)
 {

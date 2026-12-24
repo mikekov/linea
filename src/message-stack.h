@@ -14,8 +14,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_MESSAGE_STACK_H
-#define SEEN_INKSCAPE_MESSAGE_STACK_H
+#ifndef SEEN_LINEA_MESSAGE_STACK_H
+#define SEEN_LINEA_MESSAGE_STACK_H
 
 #include <cstdarg>
 #include <cstddef>
@@ -25,7 +25,7 @@
 
 #include "message.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * A class which holds a stack of displayed messages.
@@ -168,6 +168,6 @@ private:
     MessageId _next_id; ///< the next message id to assign
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

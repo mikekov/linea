@@ -18,7 +18,7 @@
 #include "uwmf.h"
 #include "text_reassemble.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -138,20 +138,20 @@ typedef struct {
     PWMF_OBJECT wmf_obj;
 } WMF_CALLBACK_DATA, *PWMF_CALLBACK_DATA;
 
-class Wmf : Inkscape::Extension::Implementation::Implementation { //This is a derived class
+class Wmf : Linea::Extension::Implementation::Implementation { //This is a derived class
 
 public:
     Wmf(); // Empty constructor
 
     virtual ~Wmf();//Destructor
 
-    bool check(Inkscape::Extension::Extension *module); //Can this module load (always yes for now)
+    bool check(Linea::Extension::Extension *module); //Can this module load (always yes for now)
 
-    void save(Inkscape::Extension::Output *mod, // Save the given document to the given filename
+    void save(Linea::Extension::Output *mod, // Save the given document to the given filename
               SPDocument *doc,
               gchar const *filename);
 
-    virtual SPDocument *open( Inkscape::Extension::Input *mod,
+    virtual SPDocument *open( Linea::Extension::Input *mod,
                                 const gchar *uri );
 
     static void init(void);//Initialize the class
@@ -196,7 +196,7 @@ protected:
 
 };
 
-} } }  /* namespace Inkscape, Extension, Implementation */
+} } }  /* namespace Linea, Extension, Implementation */
 
 
 #endif /* EXTENSION_INTERNAL_WMF_H */

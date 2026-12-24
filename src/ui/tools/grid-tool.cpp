@@ -23,9 +23,9 @@
 #include "ui/modifiers.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 GridTool::GridTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/grid", "select.svg")
@@ -214,7 +214,7 @@ bool GridTool::vpKnotRequest(SPKnot* knot, Geom::Point* point, guint state) {
     if (!mod_move_no_snapping || !mod_move_no_snapping->active(state)) {
         auto& m = _desktop->getNamedView()->snap_manager;
         m.setup(_desktop);
-        m.freeSnapReturnByRef(*point, Inkscape::SNAPSOURCE_OTHER_HANDLE);
+        m.freeSnapReturnByRef(*point, Linea::SNAPSOURCE_OTHER_HANDLE);
         m.unSetup();
     }
 
@@ -243,4 +243,4 @@ bool GridTool::root_handler(const CanvasEvent& event) {
     return ToolBase::root_handler(event);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

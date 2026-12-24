@@ -30,7 +30,7 @@
 #include "util/format.h"
 #include "xml/node-fns.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
@@ -298,7 +298,7 @@ void SimpleNode::setAttributeImpl(const gchar* name, const gchar* value) {
     // Only check elements in SVG name space and don't block setting attribute to NULL.
     // .raw() is only for performance reasons because Glib::ustring.== is slow
     if (value != nullptr && element.raw().starts_with("svg:")) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         if (prefs->getBool("/options/svgoutput/check_on_editing")) {
             const gchar* id_char = attribute("id").data();
             Glib::ustring id = (id_char == nullptr ? "" : id_char);
@@ -708,4 +708,4 @@ void SimpleNode::mergeFrom(const Node* source, const gchar* key, bool replace_mi
 
 } // namespace XML
 
-} // namespace Inkscape
+} // namespace Linea

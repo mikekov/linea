@@ -105,7 +105,7 @@ SPOffset::~SPOffset() {
     this->_transformed_connection.disconnect();
 }
 
-void SPOffset::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPOffset::build(SPDocument* document, Linea::XML::Node* repr) {
     SPShape::build(document, repr);
 
     // XML Tree being used directly here while it shouldn't be.
@@ -156,7 +156,7 @@ void SPOffset::build(SPDocument* document, Inkscape::XML::Node* repr) {
     }
 }
 
-Inkscape::XML::Node* SPOffset::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPOffset::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:path");
     }
@@ -280,8 +280,8 @@ void SPOffset::set(SPAttr key, const gchar* value) {
                     this->sourceHref = g_strdup(value);
 
                     try {
-                        this->sourceRef->attach(Inkscape::URI(value));
-                    } catch (Inkscape::BadURIException& e) {
+                        this->sourceRef->attach(Linea::URI(value));
+                    } catch (Linea::BadURIException& e) {
                         g_warning("%s", e.what());
                         this->sourceRef->detach();
                     }
@@ -640,8 +640,8 @@ void SPOffset::set_shape() {
     }
 }
 
-void SPOffset::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                          const Inkscape::SnapPreferences* snapprefs) const {
+void SPOffset::snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                          const Linea::SnapPreferences* snapprefs) const {
     SPShape::snappoints(p, snapprefs);
 }
 
@@ -943,7 +943,7 @@ static void sp_offset_href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/, SPO
 }
 
 static void sp_offset_move_compensate(const Geom::Affine* mp, SPItem* /*original*/, SPOffset* self) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     guint mode = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_PARALLEL);
 
     Geom::Affine m(*mp);
@@ -980,7 +980,7 @@ static void sp_offset_move_compensate(const Geom::Affine* mp, SPItem* /*original
 }
 
 static void sp_offset_delete_self(SPObject* /*deleted*/, SPOffset* offset) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     const guint mode = prefs->getInt("/options/cloneorphans/value", SP_CLONE_ORPHANS_UNLINK);
 
     if (mode == SP_CLONE_ORPHANS_UNLINK) {

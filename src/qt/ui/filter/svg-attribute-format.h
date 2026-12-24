@@ -17,7 +17,7 @@ namespace Linea::UI::Filter {
 inline constexpr int form_label_column_width = 150;
 
 inline QString format_number(double value) {
-    Inkscape::CSSOStringStream stream;
+    Linea::CSSOStringStream stream;
     stream << value;
     return QString::fromStdString(stream.str());
 }

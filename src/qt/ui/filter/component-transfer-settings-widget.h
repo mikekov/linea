@@ -39,7 +39,7 @@ private:
     void writeAttribute(const char* attribute, const QString& value);
     void updateSensitivity();
 
-    Inkscape::SPWeakPtr<SPFilterPrimitive> _primitive;
+    Linea::SPWeakPtr<SPFilterPrimitive> _primitive;
     QGridLayout* _form = nullptr;
     QComboBox* _channelCombo = nullptr;
     QComboBox* _typeCombo = nullptr;

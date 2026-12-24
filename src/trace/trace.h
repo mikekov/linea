@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_TRACE_H
-#define INKSCAPE_TRACE_H
+#ifndef LINEA_TRACE_H
+#define LINEA_TRACE_H
 
 #include <QImage>
 #include <functional>
@@ -23,7 +23,7 @@
 #include "object/sp-image.h"
 #include "object/weakptr.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Async {
 template <typename... T>
@@ -34,7 +34,7 @@ namespace Trace {
 
 /**
  * Non-owning view into ARGB32 premultiplied pixel data (Cairo's native format).
- * This is the format Inkscape::Pixbuf stores images in for rendering.
+ * This is the format Linea::Pixbuf stores images in for rendering.
  * On little-endian, bytes in memory are: B, G, R, A per pixel.
  */
 struct BitmapView {
@@ -117,6 +117,6 @@ TraceFuture trace(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::
 TraceFuture preview(std::unique_ptr<TracingEngine> engine, bool sioxEnabled, std::function<void(QImage)> onfinished);
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TRACE_H
+#endif // LINEA_TRACE_H

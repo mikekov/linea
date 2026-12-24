@@ -27,7 +27,7 @@ namespace Avoid {
 class ConnRef;
 }
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemBpath;
 class Selection;
 namespace XML {
@@ -36,10 +36,10 @@ class Node;
 struct ButtonPressEvent;
 struct MotionEvent;
 struct ButtonReleaseEvent;
-} // namespace Inkscape
+} // namespace Linea
 
 #define SP_CONNECTOR_CONTEXT(obj) \
-    (dynamic_cast<Inkscape::UI::Tools::ConnectorTool*>((Inkscape::UI::Tools::ToolBase*)obj))
+    (dynamic_cast<Linea::UI::Tools::ConnectorTool*>((Linea::UI::Tools::ToolBase*)obj))
 
 enum {
     SP_CONNECTOR_CONTEXT_IDLE,
@@ -52,22 +52,22 @@ enum {
 
 using SPKnotList = std::map<SPKnot*, int>;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class ConnectorTool;
 
-class CCToolShapeNodeObserver : public Inkscape::XML::NodeObserver {
+class CCToolShapeNodeObserver : public Linea::XML::NodeObserver {
     friend class ConnectorTool;
     ~CCToolShapeNodeObserver() override = default; // can only exist as a direct base of ConnectorTool
 
-    void notifyAttributeChanged(Inkscape::XML::Node&, GQuark, Util::ptr_shared, Util::ptr_shared) final;
+    void notifyAttributeChanged(Linea::XML::Node&, GQuark, Util::ptr_shared, Util::ptr_shared) final;
 };
 
-class CCToolLayerNodeObserver : public Inkscape::XML::NodeObserver {
+class CCToolLayerNodeObserver : public Linea::XML::NodeObserver {
     friend class ConnectorTool;
     ~CCToolLayerNodeObserver() override = default; // can only exist as a direct base of ConnectorTool
 
-    void notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*) final;
+    void notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*) final;
 };
 
 class ConnectorTool
@@ -78,7 +78,7 @@ public:
     ConnectorTool(SPDesktop* desktop);
     ~ConnectorTool() override;
 
-    Inkscape::Selection* selection{nullptr};
+    Linea::Selection* selection{nullptr};
     Geom::Point p[5];
 
     /** \invar npoints in {0, 2}. */
@@ -86,7 +86,7 @@ public:
     unsigned int state : 4;
 
     // Red curve
-    Inkscape::CanvasItemBpath* red_bpath{nullptr};
+    Linea::CanvasItemBpath* red_bpath{nullptr};
     std::optional<Geom::PathVector> red_curve;
     uint32_t red_color{0xff00007f};
 
@@ -101,12 +101,12 @@ public:
 
     // The active shape
     SPItem* active_shape{nullptr};
-    Inkscape::XML::Node* active_shape_repr{nullptr};
-    Inkscape::XML::Node* active_shape_layer_repr{nullptr};
+    Linea::XML::Node* active_shape_repr{nullptr};
+    Linea::XML::Node* active_shape_layer_repr{nullptr};
 
     // Same as above, but for the active connector
     SPWeakPtr<SPItem> active_conn;
-    Inkscape::XML::Node* active_conn_repr{nullptr};
+    Linea::XML::Node* active_conn_repr{nullptr};
     sigc::connection sel_changed_connection;
 
     // The activehandle
@@ -135,7 +135,7 @@ public:
     void cc_clear_active_conn();
 
 private:
-    void _selectionChanged(Inkscape::Selection* selection);
+    void _selectionChanged(Linea::Selection* selection);
 
     bool _handleButtonPress(const ButtonPressEvent& bevent);
     bool _handleMotionNotify(const MotionEvent& mevent);
@@ -170,6 +170,6 @@ void cc_create_connection_point(ConnectorTool* cc);
 void cc_remove_connection_point(ConnectorTool* cc);
 bool cc_item_is_connector(SPItem* item);
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
 #endif /* !SEEN_CONNECTOR_CONTEXT_H */

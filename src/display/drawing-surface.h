@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DRAWING_SURFACE_H
-#define INKSCAPE_DISPLAY_DRAWING_SURFACE_H
+#ifndef LINEA_DISPLAY_DRAWING_SURFACE_H
+#define LINEA_DISPLAY_DRAWING_SURFACE_H
 
 #include <cairo.h>
 #include <2geom/affine.h>
@@ -24,7 +24,7 @@ typedef struct _cairo_surface cairo_surface_t;
 typedef struct _cairo_region cairo_region_t;
 }
 
-namespace Inkscape {
+namespace Linea {
 class DrawingContext;
 
 class DrawingSurface {
@@ -85,6 +85,6 @@ private:
     void _dumpCache(const Geom::OptIntRect& area);
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_SURFACE_H
+#endif // LINEA_DISPLAY_DRAWING_SURFACE_H

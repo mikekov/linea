@@ -47,7 +47,7 @@ constexpr double DDC_MIN_PRESSURE = 0.0;
 constexpr double DDC_MAX_PRESSURE = 1.0;
 constexpr double DDC_DEFAULT_PRESSURE = 1.0;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 static Geom::Point pencil_drag_origin_w(0, 0);
 static bool pencil_within_tolerance = false;
@@ -67,7 +67,7 @@ PencilTool::PencilTool(SPDesktop* desktop)
     , mod_move_no_snapping(Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING))
     , mod_pencil_sketch(Modifiers::Modifier::get(Modifiers::Type::PENCIL_SKETCH))
     , mod_select_add_to(Modifiers::Modifier::get(Modifiers::Type::SELECT_ADD_TO)) {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/freehand/pencil/selcue")) {
         enableSelectionCue();
     }
@@ -129,9 +129,9 @@ bool PencilTool::root_handler(const CanvasEvent& event) {
 bool PencilTool::_handleButtonPress(const ButtonPressEvent& event) {
     bool ret = false;
     if (event.num_press == 1 && event.button == 1) {
-        Inkscape::Selection* selection = _desktop->getSelection();
+        Linea::Selection* selection = _desktop->getSelection();
 
-        if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
+        if (Linea::have_viable_layer(_desktop, defaultMessageContext()) == false) {
             return true;
         }
 
@@ -148,7 +148,7 @@ bool PencilTool::_handleButtonPress(const ButtonPressEvent& event) {
         }
         pencil_drag_origin_w = event.pos;
         pencil_within_tolerance = true;
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         tablet_enabled = prefs->getBool("/tools/freehand/pencil/pressure", false);
 
         switch (this->_state) {
@@ -162,7 +162,7 @@ bool PencilTool::_handleButtonPress(const ButtonPressEvent& event) {
                 if (mod_freehand_dot->active(event.modifiers)) {
                     m.setup(_desktop, true);
                     if (!mod_move_no_snapping->active(event.modifiers)) {
-                        m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                        m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_NODE_HANDLE);
                     }
                     spdc_create_single_dot(this, p, "/tools/freehand/pencil", event.modifiers);
                     m.unSetup();
@@ -177,7 +177,7 @@ bool PencilTool::_handleButtonPress(const ButtonPressEvent& event) {
                     } else {
                         sa_overwrited = std::make_shared<Geom::PathVector>(*anchor->curve);
                     }
-                    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Continuing selected path"));
+                    _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Continuing selected path"));
                 } else {
                     m.setup(_desktop, true);
                     if (tablet_enabled) {
@@ -185,17 +185,17 @@ bool PencilTool::_handleButtonPress(const ButtonPressEvent& event) {
                         // this curve is not combined with it (unless it is drawn from its
                         // anchor, which is handled by the sibling branch above)
                         selection->clear();
-                        _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Creating new path"));
+                        _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Creating new path"));
                     } else if (!mod_select_add_to->active(event.modifiers)) {
                         // This is the first click of a new curve; deselect item so that
                         // this curve is not combined with it (unless it is drawn from its
                         // anchor, which is handled by the sibling branch above)
                         selection->clear();
-                        _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Creating new path"));
-                        m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                        _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Creating new path"));
+                        m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_NODE_HANDLE);
                     } else if (selection->singleItem() && is<SPPath>(selection->singleItem())) {
-                        _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Appending to selected path"));
-                        m.freeSnapReturnByRef(p, Inkscape::SNAPSOURCE_NODE_HANDLE);
+                        _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Appending to selected path"));
+                        m.freeSnapReturnByRef(p, Linea::SNAPSOURCE_NODE_HANDLE);
                     }
                     m.unSetup();
                 }
@@ -241,7 +241,7 @@ bool PencilTool::_handleMotionNotify(const MotionEvent& event) {
     /* Find desktop coordinates */
     Geom::Point p = _desktop->w2d(event.pos);
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     if (pencil_within_tolerance) {
         const gint tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
         if (Geom::LInfty(event.pos - pencil_drag_origin_w) < tolerance) {
@@ -308,7 +308,7 @@ bool PencilTool::_handleMotionNotify(const MotionEvent& event) {
                     ret = true;
                 }
                 if (anchor && !anchor_statusbar) {
-                    message_context->set(Inkscape::NORMAL_MESSAGE,
+                    message_context->set(Linea::NORMAL_MESSAGE,
                                          _("<b>Release</b> here to close and finish the path."));
                     anchor_statusbar = true;
                     ea = anchor;
@@ -317,13 +317,13 @@ bool PencilTool::_handleMotionNotify(const MotionEvent& event) {
                     anchor_statusbar = false;
                     ea = nullptr;
                 } else if (!anchor) {
-                    message_context->set(Inkscape::NORMAL_MESSAGE, _("Drawing a freehand path"));
+                    message_context->set(Linea::NORMAL_MESSAGE, _("Drawing a freehand path"));
                     ea = nullptr;
                 }
 
             } else {
                 if (anchor && !anchor_statusbar) {
-                    message_context->set(Inkscape::NORMAL_MESSAGE,
+                    message_context->set(Linea::NORMAL_MESSAGE,
                                          _("<b>Drag</b> to continue the path from this point."));
                     anchor_statusbar = true;
                 } else if (!anchor && anchor_statusbar) {
@@ -338,7 +338,7 @@ bool PencilTool::_handleMotionNotify(const MotionEvent& event) {
             if (!tablet_enabled && !sp_event_context_knot_mouseover()) {
                 SnapManager& m = _desktop->getNamedView()->snap_manager;
                 m.setup(_desktop, true);
-                m.preSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_NODE_HANDLE));
+                m.preSnap(Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_NODE_HANDLE));
                 m.unSetup();
             }
             break;
@@ -374,7 +374,7 @@ bool PencilTool::_handleButtonRelease(const ButtonReleaseEvent& event) {
                     if (item && (!white_item || item != white_item)) {
                         if (auto lpeitem = cast<SPLPEItem>(item)) {
                             if (auto lpe = lpeitem->getCurrentLPE()) {
-                                if (dynamic_cast<Inkscape::LivePathEffect::LPEPowerStroke*>(lpe)) {
+                                if (dynamic_cast<Linea::LivePathEffect::LPEPowerStroke*>(lpe)) {
                                     _desktop->getSelection()->clear();
                                     _desktop->getSelection()->add(item);
                                 }
@@ -426,9 +426,9 @@ bool PencilTool::_handleButtonRelease(const ButtonReleaseEvent& event) {
 
                     ea = anchor;
                     /* Write curves to object */
-                    _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Finishing freehand"));
+                    _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Finishing freehand"));
                     _interpolate();
-                    auto prefs = Inkscape::Preferences::get();
+                    auto prefs = Linea::Preferences::get();
                     if (tablet_enabled) {
                         int shapetype = prefs->getInt("/tools/freehand/pencil/shape", 0);
                         int simplify = prefs->getInt("/tools/freehand/pencil/simplify", 0);
@@ -481,7 +481,7 @@ void PencilTool::_cancel() {
     green_anchor.reset();
 
     message_context->clear();
-    message_context->flash(Inkscape::NORMAL_MESSAGE, _("Drawing cancelled"));
+    message_context->flash(Linea::NORMAL_MESSAGE, _("Drawing cancelled"));
 }
 
 bool PencilTool::_handleKeyPress(const KeyPressEvent& event) {
@@ -551,7 +551,7 @@ bool PencilTool::_handleKeyRelease(const KeyReleaseEvent& event) {
             green_anchor.reset();
             _state = SP_PENCIL_CONTEXT_IDLE;
             discard_delayed_snap_event();
-            _desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Finishing freehand sketch"));
+            _desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Finishing freehand sketch"));
             ret = true;
         } else {
             defaultMessageContext()->clear();
@@ -633,8 +633,8 @@ void PencilTool::addPowerStrokePencil() {
         return;
     }
 
-    using namespace Inkscape::LivePathEffect;
-    auto prefs = Inkscape::Preferences::get();
+    using namespace Linea::LivePathEffect;
+    auto prefs = Linea::Preferences::get();
     double tol = prefs->getDoubleLimited("/tools/freehand/pencil/base-simplify", 25.0, 0.0, 100.0) * 0.4;
     double tolerance_sq = 0.02 * Geom::sqr(_desktop->w2d().descrim() * tol) * std::exp(0.2 * tol - 2);
     int n_points = ps.size();
@@ -651,12 +651,12 @@ void PencilTool::addPowerStrokePencil() {
         }
         path *= currentLayer()->i2dt_affine().inverse();
 
-        Inkscape::XML::Document* xml_doc = document->getReprDoc();
-        Inkscape::XML::Node* pp = nullptr;
+        Linea::XML::Document* xml_doc = document->getReprDoc();
+        Linea::XML::Node* pp = nullptr;
         pp = xml_doc->createElement("svg:path");
         pp->setAttribute("d", sp_svg_write_path(path));
         pp->setAttribute("id", "power_stroke_preview");
-        Inkscape::GC::release(pp);
+        Linea::GC::release(pp);
 
         auto powerpreview = cast<SPShape>(currentLayer()->appendChildRepr(pp));
         auto lpeitem = powerpreview;
@@ -667,11 +667,11 @@ void PencilTool::addPowerStrokePencil() {
         tol = prefs->getDoubleLimited("/tools/freehand/pencil/tolerance", 10.0, 0.0, 100.0) + 30;
         if (tol > 30) {
             tol = tol / (130.0 * (132.0 - tol));
-            Inkscape::SVGOStringStream threshold;
+            Linea::SVGOStringStream threshold;
             threshold << tol;
             Effect::createAndApply(SIMPLIFY, document, lpeitem);
             Effect* lpe = lpeitem->getCurrentLPE();
-            Inkscape::LivePathEffect::LPESimplify* simplify = static_cast<Inkscape::LivePathEffect::LPESimplify*>(lpe);
+            Linea::LivePathEffect::LPESimplify* simplify = static_cast<Linea::LivePathEffect::LPESimplify*>(lpe);
             if (simplify) {
                 sp_lpe_item_enable_path_effects(lpeitem, false);
                 Glib::ustring pref_path = "/live_effects/simplify/smooth_angles";
@@ -702,12 +702,12 @@ void PencilTool::addPowerStrokePencil() {
             path = curvepressure->front();
         }
         powerStrokeInterpolate(path);
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         Glib::ustring pref_path_pp = "/live_effects/powerstroke/powerpencil";
         prefs->setBool(pref_path_pp, true);
         Effect::createAndApply(POWERSTROKE, document, lpeitem);
         Effect* lpe = lpeitem->getCurrentLPE();
-        Inkscape::LivePathEffect::LPEPowerStroke* pspreview = static_cast<LPEPowerStroke*>(lpe);
+        Linea::LivePathEffect::LPEPowerStroke* pspreview = static_cast<LPEPowerStroke*>(lpe);
         if (pspreview) {
             sp_lpe_item_enable_path_effects(lpeitem, false);
             Glib::ustring pref_path = "/live_effects/powerstroke/interpolator_type";
@@ -760,7 +760,7 @@ void PencilTool::_addFreehandPoint(const Geom::Point& p, guint /*state*/, bool l
         this->ps.push_back(p);
     }
     if (tablet_enabled && in_svg_plane(p)) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         double min = prefs->getIntLimited("/tools/freehand/pencil/minpressure", 0, 0, 100) / 100.0;
         double max = prefs->getIntLimited("/tools/freehand/pencil/maxpressure", 30, 0, 100) / 100.0;
         if (min > max) {
@@ -874,7 +874,7 @@ void PencilTool::_interpolate() {
     }
     using Geom::X;
     using Geom::Y;
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double tol = prefs->getDoubleLimited("/tools/freehand/pencil/tolerance", 10.0, 0.0, 100.0) * 0.4;
     bool simplify = prefs->getInt("/tools/freehand/pencil/simplify", 0);
     if (simplify) {
@@ -899,7 +899,7 @@ void PencilTool::_interpolate() {
     if (n_segs > 0) {
         /* Fit and draw and reset state */
         *green_curve = Geom::Path{b[0]};
-        auto prefs = Inkscape::Preferences::get();
+        auto prefs = Linea::Preferences::get();
         int mode = prefs->getInt("/tools/freehand/pencil/freehand-mode", 0);
         for (int c = 0; c < n_segs; c++) {
             // if we are in BSpline we modify the trace to create adhoc nodes
@@ -947,7 +947,7 @@ void PencilTool::_sketchInterpolate() {
         return;
     }
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     double tol = prefs->getDoubleLimited("/tools/freehand/pencil/tolerance", 10.0, 1.0, 100.0) * 0.4;
     bool simplify = prefs->getInt("/tools/freehand/pencil/simplify", 0);
     if (simplify) {
@@ -1038,7 +1038,7 @@ void PencilTool::_fitAndSplit() {
 
     Geom::Point b[4];
     g_assert(is_zero(_req_tangent) || is_unit_vector(_req_tangent));
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     const int n_segs =
         Geom::bezier_fit_cubic_full(b, nullptr, p_array, _npoints, _req_tangent, Geom::Point{}, tolerance_sq, 1);
     if (n_segs > 0 && unsigned(_npoints) < G_N_ELEMENTS(p_array)) {
@@ -1089,7 +1089,7 @@ void PencilTool::_fitAndSplit() {
         }
         highlight_color = layer_color.toRGBA();
 
-        auto cshape = new Inkscape::CanvasItemBpath(_desktop->getCanvasSketch(), red_curve, true);
+        auto cshape = new Linea::CanvasItemBpath(_desktop->getCanvasSketch(), red_curve, true);
         cshape->set_stroke(green_color);
         cshape->set_fill(0x0, SP_WIND_RULE_NONZERO);
 
@@ -1099,4 +1099,4 @@ void PencilTool::_fitAndSplit() {
     }
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

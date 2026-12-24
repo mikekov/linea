@@ -51,9 +51,9 @@
 #include "ui/icon-names.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 EraserTool::EraserTool(SPDesktop* desktop)
     : DynamicBase(desktop, "/tools/eraser", "eraser.svg")
@@ -337,7 +337,7 @@ bool EraserTool::root_handler(const CanvasEvent& event) {
                 repr = nullptr;
 
                 if (mode == EraserToolMode::DELETE) {
-                    auto rubberband = Inkscape::Rubberband::get(_desktop);
+                    auto rubberband = Linea::Rubberband::get(_desktop);
                     rubberband->setMode(Rubberband::Mode::TOUCHPATH);
                     rubberband->setHandle(RUBBERBAND_TOUCHPATH_ERASER);
                     rubberband->start(_desktop, button_dt);
@@ -360,7 +360,7 @@ bool EraserTool::root_handler(const CanvasEvent& event) {
             if (is_drawing && (event.modifiers & INK_BUTTON1_MASK)) {
                 dragging = true;
 
-                message_context->set(Inkscape::NORMAL_MESSAGE, _("<b>Drawing</b> an eraser stroke"));
+                message_context->set(Linea::NORMAL_MESSAGE, _("<b>Drawing</b> an eraser stroke"));
 
                 auto handle_motion = [&, this](const Geom::Point& pt) {
                     if (!_apply(motion_dt)) {
@@ -385,7 +385,7 @@ bool EraserTool::root_handler(const CanvasEvent& event) {
             }
             if (mode == EraserToolMode::DELETE) {
                 accumulated.clear();
-                Inkscape::Rubberband::get(_desktop)->move(motion_dt);
+                Linea::Rubberband::get(_desktop)->move(motion_dt);
             }
         },
 
@@ -430,7 +430,7 @@ bool EraserTool::root_handler(const CanvasEvent& event) {
             }
 
             if (mode == EraserToolMode::DELETE) {
-                auto r = Inkscape::Rubberband::get(_desktop);
+                auto r = Linea::Rubberband::get(_desktop);
                 if (r->isStarted()) {
                     r->stop();
                 }
@@ -492,7 +492,7 @@ bool EraserTool::_handleKeypress(const KeyPressEvent& key) {
 
         case INK_KEY_Escape:
             if (mode == EraserToolMode::DELETE) {
-                Inkscape::Rubberband::get(_desktop)->stop();
+                Linea::Rubberband::get(_desktop)->stop();
             }
             if (is_drawing) {
                 // if drawing, cancel, otherwise pass it up for deselecting
@@ -521,7 +521,7 @@ bool EraserTool::_handleKeypress(const KeyPressEvent& key) {
 SPItem* EraserTool::_insertAcidIntoDocument(SPDocument* document) {
     auto* top_layer = _desktop->layerManager().currentRoot();
     auto* eraser_item = cast<SPItem>(top_layer->appendChildRepr(repr));
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
     eraser_item->updateRepr();
     auto pathv = accumulated * (_desktop->dt2doc() * eraser_item->i2doc_affine().inverse());
     repr->setAttribute("d", sp_svg_write_path(pathv));
@@ -557,8 +557,8 @@ bool EraserTool::_doWork() {
     SPDocument* document = _desktop->getDocument();
     if (!repr) {
         // Create eraser repr
-        Inkscape::XML::Document* xml_doc = document->getReprDoc();
-        Inkscape::XML::Node* eraser_repr = xml_doc->createElement("svg:path");
+        Linea::XML::Document* xml_doc = document->getReprDoc();
+        Linea::XML::Node* eraser_repr = xml_doc->createElement("svg:path");
 
         _desktop->applyCurrentOrToolStyle(eraser_repr, "/tools/eraser", false);
         repr = eraser_repr;
@@ -835,12 +835,12 @@ void EraserTool::_clearStatusBar() {
 
 /** Clips through an item */
 void EraserTool::_clipErase(SPItem* item) const {
-    Inkscape::ObjectSet w_selection(_desktop);
+    Linea::ObjectSet w_selection(_desktop);
     Geom::OptRect bbox = item->documentVisualBounds();
-    Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
-    Inkscape::XML::Node* dup = repr->duplicate(xml_doc);
+    Linea::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+    Linea::XML::Node* dup = repr->duplicate(xml_doc);
     repr->parent()->appendChild(dup);
-    Inkscape::GC::release(dup); // parent takes over
+    Linea::GC::release(dup); // parent takes over
     w_selection.set(dup);
     w_selection.pathUnion(true);
     bool delete_old_clip_path = false;
@@ -848,18 +848,18 @@ void EraserTool::_clipErase(SPItem* item) const {
     if (clip_path) {
         std::vector<SPItem*> selected;
         selected.push_back(cast<SPItem>(clip_path->firstChild()));
-        std::vector<Inkscape::XML::Node*> to_select;
+        std::vector<Linea::XML::Node*> to_select;
         std::vector<SPItem*> items(selected);
         sp_item_list_to_curves(items, selected, to_select);
-        Inkscape::XML::Node* clip_data = cast<SPItem>(clip_path->firstChild())->getRepr();
+        Linea::XML::Node* clip_data = cast<SPItem>(clip_path->firstChild())->getRepr();
         if (!clip_data && !to_select.empty()) {
             clip_data = *(to_select.begin());
         }
         if (clip_data) {
-            Inkscape::XML::Node* dup_clip = clip_data->duplicate(xml_doc);
+            Linea::XML::Node* dup_clip = clip_data->duplicate(xml_doc);
             if (dup_clip) {
                 auto dup_clip_obj = cast<SPItem>(item->parent->appendChildRepr(dup_clip));
-                Inkscape::GC::release(dup_clip);
+                Linea::GC::release(dup_clip);
                 if (dup_clip_obj) {
                     dup_clip_obj->transform *= item->getRelativeTransform(cast<SPItem>(item->parent));
                     dup_clip_obj->updateRepr();
@@ -871,10 +871,10 @@ void EraserTool::_clipErase(SPItem* item) const {
             }
         }
     } else {
-        Inkscape::XML::Node* rect_repr = xml_doc->createElement("svg:rect");
+        Linea::XML::Node* rect_repr = xml_doc->createElement("svg:rect");
         _desktop->applyCurrentOrToolStyle(rect_repr, "/tools/eraser", false);
         auto rect = cast<SPRect>(item->parent->appendChildRepr(rect_repr));
-        Inkscape::GC::release(rect_repr);
+        Linea::GC::release(rect_repr);
         rect->setPosition(bbox->left(), bbox->top(), bbox->width(), bbox->height());
         rect->transform = cast<SPItem>(rect->parent)->i2doc_affine().inverse();
 
@@ -1269,7 +1269,7 @@ void EraserTool::_fitDrawLastPoint() {
     double fillOpacity = sp_desktop_get_opacity_tool(_desktop, "/tools/eraser", true);
 
     // TODO This removes color space information from the color
-    auto cbp = new Inkscape::CanvasItemBpath(_desktop->getCanvasSketch(), currentcurve, true);
+    auto cbp = new Linea::CanvasItemBpath(_desktop->getCanvasSketch(), currentcurve, true);
     cbp->set_fill(fillColor ? fillColor->toRGBA(opacity * fillOpacity) : 0x0, trace_wind_rule);
     cbp->set_stroke(0x0);
 
@@ -1303,4 +1303,4 @@ void EraserTool::_drawTemporaryBox() {
     currentshape->set_bpath(currentcurve, true);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

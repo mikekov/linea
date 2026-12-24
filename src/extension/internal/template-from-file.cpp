@@ -30,9 +30,9 @@
 #include "xml/node.h"                              // for Node
 #include "xml/repr.h"                              // for sp_repr_lookup_co...
 
-using namespace Inkscape::IO::Resource;
+using namespace Linea::IO::Resource;
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 /**
  * A file based template preset.
@@ -47,11 +47,11 @@ TemplatePresetFile::TemplatePresetFile(Template* mod, const std::string& filenam
     std::replace(_name.begin(), _name.end(), '_', '-');
     _name.replace(_name.rfind(".svg"), 4, 1, ' ');
 
-    Inkscape::XML::Document* rdoc = sp_repr_read_file(filename.c_str(), SP_SVG_NS_URI);
+    Linea::XML::Document* rdoc = sp_repr_read_file(filename.c_str(), SP_SVG_NS_URI);
     if (rdoc) {
-        Inkscape::XML::Node* root = rdoc->root();
+        Linea::XML::Node* root = rdoc->root();
         if (!strcmp(root->name(), "svg:svg")) {
-            Inkscape::XML::Node* templateinfo = sp_repr_lookup_name(root, "inkscape:templateinfo");
+            Linea::XML::Node* templateinfo = sp_repr_lookup_name(root, "inkscape:templateinfo");
             if (!templateinfo) {
                 templateinfo = sp_repr_lookup_name(root, "inkscape:_templateinfo"); // backwards-compatibility
             }
@@ -67,7 +67,7 @@ TemplatePresetFile::TemplatePresetFile(Template* mod, const std::string& filenam
     std::replace(_key.begin(), _key.end(), '\\', '.');
 }
 
-void TemplatePresetFile::_load_data(const Inkscape::XML::Node* root) {
+void TemplatePresetFile::_load_data(const Linea::XML::Node* root) {
     _name = sp_repr_lookup_content(root, "inkscape:name", _name);
     _name = sp_repr_lookup_content(root, "inkscape:_name", _name); // backwards-compatibility
     _desc = sp_repr_lookup_content(root, "inkscape:shortdesc", _key);
@@ -91,9 +91,9 @@ void TemplatePresetFile::_load_data(const Inkscape::XML::Node* root) {
     // _keywords = sp_repr_lookup_name(root, "inkscape:_keywords");
 }
 
-std::unique_ptr<SPDocument> TemplateFromFile::new_from_template(Inkscape::Extension::Template* tmod) {
+std::unique_ptr<SPDocument> TemplateFromFile::new_from_template(Linea::Extension::Template* tmod) {
     auto filename = tmod->get_param_string("filename", "");
-    if (Inkscape::IO::file_test(filename, G_FILE_TEST_EXISTS)) {
+    if (Linea::IO::file_test(filename, G_FILE_TEST_EXISTS)) {
         return ink_file_new(filename);
     }
     // Default template
@@ -103,7 +103,7 @@ std::unique_ptr<SPDocument> TemplateFromFile::new_from_template(Inkscape::Extens
 
 void TemplateFromFile::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">"
             "<id>org.inkscape.template.from-file</id>"
             "<name>" N_("Load from User File") "</name>"
@@ -129,4 +129,4 @@ void TemplateFromFile::get_template_presets(const Template *tmod, TemplatePreset
     }
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

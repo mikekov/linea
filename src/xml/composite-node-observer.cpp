@@ -8,7 +8,7 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 /*
- * Inkscape::XML::CompositeNodeObserver - combine multiple observers
+ * Linea::XML::CompositeNodeObserver - combine multiple observers
  *
  * Copyright 2005 MenTaLguY <mental@rydia.net>
  *
@@ -30,7 +30,7 @@
 #include "debug/event-tracker.h"
 #include "debug/simple-event.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
@@ -196,4 +196,4 @@ void CompositeNodeObserver::remove(NodeObserver& observer) {
 }
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea

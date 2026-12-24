@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_ENUM_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_ENUM_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_ENUM_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_ENUM_H
 
 #include <QComboBox>
 #include <QHBoxLayout>
@@ -21,13 +21,13 @@
 #include "ui/icon-names.h"
 #include "util/enums.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 template <typename E>
 class EnumParam : public Parameter {
 public:
     EnumParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-              const Util::EnumDataConverter<E>& c, Inkscape::UI::Widget::Registry* wr, Effect* effect, E default_value,
+              const Util::EnumDataConverter<E>& c, Linea::UI::Widget::Registry* wr, Effect* effect, E default_value,
               bool sort = true)
         : Parameter(label, tip, key, wr, effect) {
         enumdataconv = &c;
@@ -106,6 +106,6 @@ private:
     const Util::EnumDataConverter<E>* enumdataconv;
 };
 
-}; // namespace Inkscape::LivePathEffect
+}; // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_ENUM_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_ENUM_H

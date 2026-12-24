@@ -25,10 +25,10 @@
 #include "widget-spacer.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
-InxWidget* InxWidget::make(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext) {
+InxWidget* InxWidget::make(Linea::XML::Node* in_repr, Linea::Extension::Extension* in_ext) {
     InxWidget* widget = nullptr;
 
     const char* name = in_repr->name();
@@ -76,7 +76,7 @@ bool InxWidget::is_valid_widget_name(const char* name) {
     }
 }
 
-InxWidget::InxWidget(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* ext)
+InxWidget::InxWidget(Linea::XML::Node* in_repr, Linea::Extension::Extension* ext)
     : _extension(ext) {
     // translatable (optional)
     const char* translatable = in_repr->attribute("translatable").data();
@@ -154,4 +154,4 @@ void InxWidget::get_widgets(std::vector<InxWidget*>& list) {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

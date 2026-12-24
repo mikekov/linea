@@ -21,7 +21,7 @@
 #include "enum.h"
 #include "oklch.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 static const std::vector<Components> get_color_spaces() {
     static const std::vector<Components> color_spaces = {
@@ -237,4 +237,4 @@ std::optional<unsigned> Components::hue_index() const {
     return std::nullopt;
 }
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space

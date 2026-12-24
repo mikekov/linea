@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_IMAGE_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_IMAGE_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_IMAGE_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_IMAGE_H__
 /* Change the 'IMAGE' above to be your file name */
 
 /*
@@ -20,7 +20,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -35,9 +35,9 @@ namespace Filter {
     * Level (0.01->10., default 1.) -> convolve (divisor)
     * Inverted (boolean, default false) -> convolve (bias)
 */
-class EdgeDetect : public Inkscape::Extension::Internal::Filter::Filter {
+class EdgeDetect : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     EdgeDetect()
@@ -49,7 +49,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Edge Detect") "</name>\n"
               "<id>org.inkscape.effect.filter.EdgeDetect</id>\n"
@@ -74,7 +74,7 @@ public:
     };
 };
 
-const gchar* EdgeDetect::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* EdgeDetect::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream matrix;
@@ -112,7 +112,7 @@ const gchar* EdgeDetect::get_filter_text(Inkscape::Extension::Extension* ext) {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'IMAGE' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_IMAGE_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_IMAGE_H__ */

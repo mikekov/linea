@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LayerManager - a view of a document's layers, relative
+ * Linea::LayerManager - a view of a document's layers, relative
  *                          to a particular desktop
  *
  * Copyright 2006  MenTaLguY  <mental@rydia.net>
@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_LAYER_MANAGER_H
-#define SEEN_INKSCAPE_LAYER_MANAGER_H
+#ifndef SEEN_LINEA_LAYER_MANAGER_H
+#define SEEN_LINEA_LAYER_MANAGER_H
 
 #include <memory>
 #include <glibmm/ustring.h>
@@ -20,7 +20,7 @@
 class SPDesktop;
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 class ObjectHierarchy;
 
@@ -71,7 +71,7 @@ private:
     SPDesktop* _desktop;
     SPDocument* _document;
 
-    std::unique_ptr<Inkscape::ObjectHierarchy> _layer_hierarchy;
+    std::unique_ptr<Linea::ObjectHierarchy> _layer_hierarchy;
     sigc::signal<void(SPGroup*)> _layer_changed_signal;
 };
 
@@ -85,6 +85,6 @@ SPObject* create_layer(SPObject* root, SPObject* layer, LayerRelativePosition po
 SPObject* next_layer(SPObject* root, SPObject* layer);
 SPObject* previous_layer(SPObject* root, SPObject* layer);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_LAYER_MANAGER_H
+#endif // SEEN_LINEA_LAYER_MANAGER_H

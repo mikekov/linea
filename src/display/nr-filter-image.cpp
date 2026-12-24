@@ -23,7 +23,7 @@
 #include "nr-filter-units.h"
 #include "nr-filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 void FilterImage::update() {
@@ -77,7 +77,7 @@ void FilterImage::render_cairo(FilterSlot& slot) const {
         cairo_image_surface_create(CAIRO_FORMAT_ARGB32, sa.width() * device_scale, sa.height() * device_scale);
     cairo_surface_set_device_scale(out, device_scale, device_scale);
 
-    Inkscape::DrawingContext dc(out, sa.min());
+    Linea::DrawingContext dc(out, sa.min());
     Geom::Affine user2pb = slot.get_units().get_matrix_user2pb();
     dc.transform(user2pb); // we are now in primitive units
 
@@ -210,4 +210,4 @@ void FilterImage::set_clip(unsigned clip) {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

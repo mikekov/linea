@@ -18,7 +18,7 @@
 using Geom::X;
 using Geom::Y;
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 bool DrawContext::set_shape(const SPShape* shape) {
     if (auto rect = cast<SPRect>(shape)) {
@@ -94,4 +94,4 @@ void DrawContext::set_shape_path(const Geom::Path& path) {
     }
 }
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder

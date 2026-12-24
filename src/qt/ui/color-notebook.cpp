@@ -74,7 +74,7 @@ void ColorNotebook::setDropperVisible(bool visible) {
 }
 
 void ColorNotebook::initUI() {
-    _pickers = Inkscape::Colors::Manager::get().spaces(Inkscape::Colors::Space::Traits::Picker);
+    _pickers = Linea::Colors::Manager::get().spaces(Linea::Colors::Space::Traits::Picker);
 
     // Add all universal (non-document icc profile) color spaces
     for (int i = 0; i < _pickers.size(); i++) {
@@ -91,7 +91,7 @@ void ColorNotebook::initUI() {
     });
 
     // Restore the last active page from preferences, defaulting to HSL
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     std::string page_name = prefs->getString("/colorselector/page", "HSL");
     bool matched = false;
     for (auto& space : _pickers) {
@@ -127,11 +127,11 @@ void ColorNotebook::initUI() {
         if (_onetimepick) {
             _onetimepick.disconnect();
         } else {
-            Inkscape::UI::Tools::sp_toggle_dropper(SP_ACTIVE_DESKTOP);
-            auto tool = dynamic_cast<Inkscape::UI::Tools::DropperTool*>(SP_ACTIVE_DESKTOP->getTool());
+            Linea::UI::Tools::sp_toggle_dropper(SP_ACTIVE_DESKTOP);
+            auto tool = dynamic_cast<Linea::UI::Tools::DropperTool*>(SP_ACTIVE_DESKTOP->getTool());
             if (tool) {
                 _onetimepick = tool->onetimepick_signal.connect(
-                    [this](const Inkscape::Colors::Color& color) { _colors->set(color); });
+                    [this](const Linea::Colors::Color& color) { _colors->set(color); });
             }
         }
     });
@@ -149,7 +149,7 @@ void ColorNotebook::wireColorHolder() {
 
     delete _swatchMenu;
     _swatchMenu = createColorClipboardMenu(
-        _colors, [this] { return _current_space ? _current_space->getType() : Inkscape::Colors::Space::Type::NONE; },
+        _colors, [this] { return _current_space ? _current_space->getType() : Linea::Colors::Space::Type::NONE; },
         this, _ui->rgbaEntry);
 }
 
@@ -159,7 +159,7 @@ void ColorNotebook::updateSwatch() {
     _ui->swatch->setRgba32(_colors->getOrDefault().toRGBA());
 }
 
-void ColorNotebook::switchToSpace(std::shared_ptr<Inkscape::Colors::Space::AnySpace>& space) {
+void ColorNotebook::switchToSpace(std::shared_ptr<Linea::Colors::Space::AnySpace>& space) {
     // Delete current page if exists
     if (_current_page) {
         _ui->mainLayout->removeWidget(_current_page);
@@ -184,7 +184,7 @@ void ColorNotebook::switchToSpace(std::shared_ptr<Inkscape::Colors::Space::AnySp
     }
 
     // Remember the page selection in preferences
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     prefs->setString("/colorselector/page", space->getName());
 }
 

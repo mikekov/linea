@@ -18,7 +18,7 @@
 
 #include "svg.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -29,5 +29,5 @@ public:
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 #endif // SEEN_SVGZ_H

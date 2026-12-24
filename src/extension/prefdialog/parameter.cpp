@@ -32,7 +32,7 @@
 #include "widget.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 // Re-implement ParamDescription for backwards-compatibility, deriving from both, WidgetLabel and InxParameter.
@@ -41,7 +41,7 @@ class ParamDescription
     : public virtual WidgetLabel
     , public virtual InxParameter {
 public:
-    ParamDescription(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+    ParamDescription(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
         : WidgetLabel(xml, ext)
         , InxParameter(xml, ext) {}
 
@@ -53,7 +53,7 @@ public:
     std::string value_to_string() const override { return ""; }
 };
 
-InxParameter* InxParameter::make(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* in_ext) {
+InxParameter* InxParameter::make(Linea::XML::Node* in_repr, Linea::Extension::Extension* in_ext) {
     InxParameter* param = nullptr;
 
     try {
@@ -108,7 +108,7 @@ int InxParameter::get_int() const {
     const ParamInt* intpntr = dynamic_cast<const ParamInt*>(this);
     if (!intpntr) {
         // This allows option groups to contain integers. Consider just using this.
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         return prefs->getInt(this->pref_name());
     }
     return intpntr->get();
@@ -146,7 +146,7 @@ bool InxParameter::get_optiongroup_contains(const char* value) const {
     return param->contains(value);
 }
 
-Inkscape::Colors::Color InxParameter::get_color() const {
+Linea::Colors::Color InxParameter::get_color() const {
     const ParamColor* param = dynamic_cast<const ParamColor*>(this);
     if (!param) {
         throw param_not_color_param();
@@ -187,13 +187,13 @@ const char* InxParameter::set_optiongroup(const char* in) {
     return param->set(in).c_str();
 }
 
-void InxParameter::set_color(const Inkscape::Colors::Color& in) {
+void InxParameter::set_color(const Linea::Colors::Color& in) {
     ParamColor* param = dynamic_cast<ParamColor*>(this);
     if (param == nullptr) throw param_not_color_param();
     param->set(in);
 }
 
-InxParameter::InxParameter(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* ext)
+InxParameter::InxParameter(Linea::XML::Node* in_repr, Linea::Extension::Extension* ext)
     : InxWidget(in_repr, ext) {
     // name (mandatory for all parameters)
     const char* name = in_repr->attribute("name").data();
@@ -267,10 +267,10 @@ void InxParameter::string_to_value(const std::string& in) {
 const std::string& InxParameter::set(const std::string& in) {
     // Default and generic setter where in and out are consistant
     string_to_value(in);
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setString(pref_name(), value_to_string());
     return in;
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

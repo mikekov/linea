@@ -35,13 +35,13 @@
 #include "ui/widget/events/canvas-event.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 ArcTool::ArcTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/shapes/arc", "arc.svg") {
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     this->shape_editor = new ShapeEditor(desktop);
 
@@ -53,7 +53,7 @@ ArcTool::ArcTool(SPDesktop* desktop)
     this->sel_changed_connection.disconnect();
     this->sel_changed_connection = selection->connectChanged(sigc::mem_fun(*this, &ArcTool::selection_changed));
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/tools/shapes/selcue")) {
         this->enableSelectionCue();
     }
@@ -85,7 +85,7 @@ ArcTool::~ArcTool() {
  * Callback that processes the "changed" signal on the selection;
  * destroys old and creates new knotholder.
  */
-void ArcTool::selection_changed(Inkscape::Selection* selection) {
+void ArcTool::selection_changed(Linea::Selection* selection) {
     this->shape_editor->unset_item();
     this->shape_editor->set_item(selection->singleItem());
 }
@@ -257,13 +257,13 @@ bool ArcTool::root_handler(const CanvasEvent& event) {
 
 void ArcTool::drag(const Geom::Point& pt, unsigned state) {
     if (!this->arc) {
-        if (Inkscape::have_viable_layer(_desktop, defaultMessageContext()) == false) {
+        if (Linea::have_viable_layer(_desktop, defaultMessageContext()) == false) {
             return;
         }
 
         // Create object
-        Inkscape::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+        Linea::XML::Document* xml_doc = _desktop->doc()->getReprDoc();
+        Linea::XML::Node* repr = xml_doc->createElement("svg:path");
         repr->setAttribute("sodipodi:type", "arc");
 
         // Set style
@@ -271,7 +271,7 @@ void ArcTool::drag(const Geom::Point& pt, unsigned state) {
 
         auto layer = currentLayer();
         this->arc = cast<SPGenericEllipse>(layer->appendChildRepr(repr));
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
         this->arc->transform = layer->i2doc_affine().inverse();
         this->arc->updateRepr();
     }
@@ -281,7 +281,7 @@ void ArcTool::drag(const Geom::Point& pt, unsigned state) {
     auto circle_edge = Modifiers::Modifier::get(Modifiers::Type::TRANS_INCREMENT)->active(state);
     auto off_center = Modifiers::Modifier::get(Modifiers::Type::TRANS_OFF_CENTER)->active(state);
 
-    Geom::Rect r = Inkscape::snap_rectangular_box(_desktop, arc.get(), pt, this->center, state);
+    Geom::Rect r = Linea::snap_rectangular_box(_desktop, arc.get(), pt, this->center, state);
 
     Geom::Point dir = r.dimensions() / 2;
 
@@ -319,8 +319,8 @@ void ArcTool::drag(const Geom::Point& pt, unsigned state) {
     double rdimx = r.dimensions()[Geom::X];
     double rdimy = r.dimensions()[Geom::Y];
 
-    Inkscape::Util::Quantity rdimx_q = Inkscape::Util::Quantity(rdimx, "px");
-    Inkscape::Util::Quantity rdimy_q = Inkscape::Util::Quantity(rdimy, "px");
+    Linea::Util::Quantity rdimx_q = Linea::Util::Quantity(rdimx, "px");
+    Linea::Util::Quantity rdimy_q = Linea::Util::Quantity(rdimy, "px");
     Glib::ustring xs = rdimx_q.string(_desktop->getNamedView()->display_units);
     Glib::ustring ys = rdimy_q.string(_desktop->getNamedView()->display_units);
 
@@ -345,25 +345,25 @@ void ArcTool::drag(const Geom::Point& pt, unsigned state) {
         }
 
         if (!is_golden_ratio) {
-            this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+            this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                         _("<b>Ellipse</b>: %s &#215; %s (constrained to ratio %d:%d); with "
                                           "<b>Shift</b> to draw around the starting point"),
                                         xs.c_str(), ys.c_str(), ratio_x, ratio_y);
         } else {
             if (ratio_y == 1) {
-                this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+                this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                             _("<b>Ellipse</b>: %s &#215; %s (constrained to golden ratio 1.618 : 1); "
                                               "with <b>Shift</b> to draw around the starting point"),
                                             xs.c_str(), ys.c_str());
             } else {
-                this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+                this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                             _("<b>Ellipse</b>: %s &#215; %s (constrained to golden ratio 1 : 1.618); "
                                               "with <b>Shift</b> to draw around the starting point"),
                                             xs.c_str(), ys.c_str());
             }
         }
     } else {
-        this->message_context->setF(Inkscape::IMMEDIATE_MESSAGE,
+        this->message_context->setF(Linea::IMMEDIATE_MESSAGE,
                                     _("<b>Ellipse</b>: %s &#215; %s; with <b>Ctrl</b> to make circle, integer-ratio, "
                                       "or golden-ratio ellipse; with <b>Shift</b> to draw around the starting point"),
                                     xs.c_str(), ys.c_str());
@@ -407,4 +407,4 @@ void ArcTool::cancel() {
     DocumentUndo::cancel(_desktop->getDocument());
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

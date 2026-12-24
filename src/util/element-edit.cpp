@@ -7,7 +7,7 @@
 #include "text-utils.h"
 #include "variant-visitor.h"
 
-using namespace Inkscape::UI;
+using namespace Linea::UI;
 
 namespace Linea::Util {
 

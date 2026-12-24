@@ -10,7 +10,7 @@
 
 #include "href-attribute-helper.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Get the 'href' or 'xlink:href' (fallback) attribute from an XML node.
@@ -41,4 +41,4 @@ void setHrefAttribute(XML::Node& node, Util::const_char_ptr value) {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

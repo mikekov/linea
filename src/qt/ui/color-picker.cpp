@@ -29,11 +29,11 @@ namespace Linea::UI {
 ColorPicker::ColorPicker(QWidget* parent)
     : QPushButton(parent)
     , _colors(std::make_shared<ColorHolder>(nullptr, _use_transparency)) {
-    _colors->set(Inkscape::Colors::Color::black());
+    _colors->set(Linea::Colors::Color::black());
     init();
 }
 
-ColorPicker::ColorPicker(SPDesktop* desktop, QString title, QString tip, const Inkscape::Colors::Color& initial,
+ColorPicker::ColorPicker(SPDesktop* desktop, QString title, QString tip, const Linea::Colors::Color& initial,
                          bool undo, bool use_transparency, QWidget* parent)
     : QPushButton(parent)
     , _desktop(desktop)
@@ -78,7 +78,7 @@ ColorPicker::~ColorPicker() {
     }
 }
 
-void ColorPicker::setColor(const Inkscape::Colors::Color& color) {
+void ColorPicker::setColor(const Linea::Colors::Color& color) {
     auto scoped = _update.block();
     _colors->set(color);
     setPreview(color.toRGBA());
@@ -148,14 +148,14 @@ void ColorPicker::setUseTransparency(bool use_transparency) {
     }
 }
 
-Inkscape::Colors::Color ColorPicker::getCurrentColor() const {
+Linea::Colors::Color ColorPicker::getCurrentColor() const {
     if (_colors->isEmpty()) {
-        return Inkscape::Colors::Color::transparent();
+        return Linea::Colors::Color::transparent();
     }
     return _colors->getOrDefault();
 }
 
-sigc::connection ColorPicker::connectChanged(sigc::slot<void(const Inkscape::Colors::Color&)> slot) {
+sigc::connection ColorPicker::connectChanged(sigc::slot<void(const Linea::Colors::Color&)> slot) {
     return _changed_signal.connect(std::move(slot));
 }
 
@@ -175,7 +175,7 @@ void ColorPicker::onSelectedColorChanged() {
     onColorChanged(color);
 }
 
-void ColorPicker::onColorChanged(const Inkscape::Colors::Color& color) {
+void ColorPicker::onColorChanged(const Linea::Colors::Color& color) {
     if (_undo && _desktop) {
         DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Set Color"), "");
     }
@@ -189,9 +189,9 @@ void ColorPicker::constructPopup() {
 
     // Create ColorPickerPanel on first popup open (delayed creation);
     // restore the last used color space, defaulting to the first picker
-    auto prefs = Inkscape::Preferences::get();
-    auto pickers = Inkscape::Colors::Manager::get().spaces(Inkscape::Colors::Space::Traits::Picker);
-    auto type = pickers.empty() ? Inkscape::Colors::Space::Type::NONE : pickers.front()->getType();
+    auto prefs = Linea::Preferences::get();
+    auto pickers = Linea::Colors::Manager::get().spaces(Linea::Colors::Space::Traits::Picker);
+    auto type = pickers.empty() ? Linea::Colors::Space::Type::NONE : pickers.front()->getType();
     std::string page_name = prefs->getString("/colorselector/page", "HSL");
     for (auto& space : pickers) {
         if (space->getName() == page_name) {
@@ -207,9 +207,9 @@ void ColorPicker::constructPopup() {
     // fixed width to make color plate a bit more square-like
     panel->setFixedWidth(220);
     // remember the last used color space
-    panel->colorSpaceChanged().connect([](Inkscape::Colors::Space::Type type) {
-        if (auto space = Inkscape::Colors::Manager::get().find(type)) {
-            Inkscape::Preferences::get()->setString("/colorselector/page", space->getName());
+    panel->colorSpaceChanged().connect([](Linea::Colors::Space::Type type) {
+        if (auto space = Linea::Colors::Manager::get().find(type)) {
+            Linea::Preferences::get()->setString("/colorselector/page", space->getName());
         }
     });
     // remember the color plate visibility

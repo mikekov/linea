@@ -222,7 +222,7 @@ inline auto id(std::string name = "id") {
 }
 
 /// Paint value: none | inherit | N% | any CSS color (validated via
-/// Inkscape::Colors::Color::parse — #hex, names, rgb()/hsl()/etc.).
+/// Linea::Colors::Color::parse — #hex, names, rgb()/hsl()/etc.).
 /// Quote the value if it contains spaces ("rgb(1, 2, 3)").
 inline auto paint(std::string name) {
     return (detail::quoted_str |
@@ -235,7 +235,7 @@ inline auto paint(std::string name) {
             ok = end == v.c_str() + v.size() - 1 && 0.0 <= p && p <= 100.0;
         }
         if (!ok) {
-            ok = Inkscape::Colors::Color::parse(v).has_value();
+            ok = Linea::Colors::Color::parse(v).has_value();
         }
         if (!ok) {
             detail::fail(ctx, name + ": expected none|inherit|NN%|css-color");

@@ -18,7 +18,7 @@
 #include "display/nr-filter-units.h"
 #include "object/filters/displacementmap.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterDisplacementMap : public FilterPrimitive {
@@ -41,6 +41,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_DISPLACEMENT_MAP_H

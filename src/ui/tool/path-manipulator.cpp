@@ -28,7 +28,7 @@
 #include "ui/tool/multi-path-manipulator.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 namespace {
 
@@ -48,22 +48,22 @@ static Geom::Translate handle_cubic_gap(0.001, 0.001);
  * Notifies the path manipulator when something changes the path being edited
  * (e.g. undo / redo)
  */
-class PathManipulatorObserver : public Inkscape::XML::NodeObserver {
+class PathManipulatorObserver : public Linea::XML::NodeObserver {
 public:
-    PathManipulatorObserver(PathManipulator* p, Inkscape::XML::Node* node)
+    PathManipulatorObserver(PathManipulator* p, Linea::XML::Node* node)
         : _pm(p)
         , _node(node)
         , _blocked(false) {
-        Inkscape::GC::anchor(_node);
+        Linea::GC::anchor(_node);
         _node->addObserver(*this);
     }
 
     ~PathManipulatorObserver() override {
         _node->removeObserver(*this);
-        Inkscape::GC::release(_node);
+        Linea::GC::release(_node);
     }
 
-    void notifyAttributeChanged(Inkscape::XML::Node& /*node*/, GQuark attr, Util::ptr_shared,
+    void notifyAttributeChanged(Linea::XML::Node& /*node*/, GQuark attr, Util::ptr_shared,
                                 Util::ptr_shared) override {
         // do nothing if blocked
         if (_blocked) return;
@@ -85,7 +85,7 @@ public:
 
 private:
     PathManipulator* _pm;
-    Inkscape::XML::Node* _node;
+    Linea::XML::Node* _node;
     bool _blocked;
 };
 
@@ -112,7 +112,7 @@ PathManipulator::PathManipulator(MultiPathManipulator& mpm, SPObject* path, cons
 
     _getGeometry();
 
-    _outline = make_canvasitem<Inkscape::CanvasItemBpath>(_multi_path_manipulator._path_data.outline_group);
+    _outline = make_canvasitem<Linea::CanvasItemBpath>(_multi_path_manipulator._path_data.outline_group);
     _outline->set_visible(false);
     _outline->set_stroke(outline_color);
     _outline->set_fill(0x0, SP_WIND_RULE_NONZERO);
@@ -772,7 +772,7 @@ unsigned PathManipulator::_deleteStretch(NodeList::iterator start, NodeList::ite
     bool keep_shape = mode == NodeDeleteMode::automatic || mode == NodeDeleteMode::curve_fit;
 
     if ((mode == NodeDeleteMode::automatic || mode == NodeDeleteMode::inverse_auto) && start.prev() && end) {
-        auto angle_flat = Inkscape::Preferences::get()->getDoubleLimited("/tools/node/flat-cusp-angle", 135, 1, 180);
+        auto angle_flat = Linea::Preferences::get()->getDoubleLimited("/tools/node/flat-cusp-angle", 135, 1, 180);
         for (NodeList::iterator cur = start; cur != end; cur = cur.next()) {
             auto back = cur->back()->isDegenerate() ? cur.prev()->position() : cur->back()->position();
             auto front = cur->front()->isDegenerate() ? cur.next()->position() : cur->front()->position();
@@ -993,7 +993,7 @@ void PathManipulator::scaleHandle(Node* n, int which, int dir, bool pixel) {
     if (pixel) {
         length_change = 1.0 / _desktop->current_zoom() * dir;
     } else {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         length_change = prefs->getDoubleLimited("/options/defaultscale/value", 2, 1, 1000, "px");
         length_change *= dir;
     }
@@ -1027,7 +1027,7 @@ void PathManipulator::rotateHandle(Node* n, int which, int dir, bool pixel) {
         // Rotate by "one pixel"
         angle = atan2(1.0 / _desktop->current_zoom(), h->length()) * dir;
     } else {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
         angle = M_PI * dir / snaps;
     }
@@ -1416,8 +1416,8 @@ int PathManipulator::_bsplineGetSteps() const {
     auto path = cast<SPLPEItem>(_path);
     if (path) {
         if (path->hasPathEffect()) {
-            const Inkscape::LivePathEffect::Effect* this_effect =
-                path->getFirstPathEffectOfType(Inkscape::LivePathEffect::BSPLINE);
+            const Linea::LivePathEffect::Effect* this_effect =
+                path->getFirstPathEffectOfType(Linea::LivePathEffect::BSPLINE);
             if (this_effect) {
                 lpe_bsp = dynamic_cast<const LivePathEffect::LPEBSpline*>(this_effect->getLPEObj()->get_lpe());
             }
@@ -1434,8 +1434,8 @@ int PathManipulator::_bsplineGetSteps() const {
 void PathManipulator::_recalculateIsBSpline() {
     auto path = cast<SPPath>(_path);
     if (path && path->hasPathEffect()) {
-        const Inkscape::LivePathEffect::Effect* this_effect =
-            path->getFirstPathEffectOfType(Inkscape::LivePathEffect::BSPLINE);
+        const Linea::LivePathEffect::Effect* this_effect =
+            path->getFirstPathEffectOfType(Linea::LivePathEffect::BSPLINE);
         if (this_effect) {
             _is_bspline = true;
             return;
@@ -1537,12 +1537,12 @@ void PathManipulator::_createGeometryFromControlPoints(bool alert_LPE) {
     }
     _spcurve = pathv;
     if (alert_LPE) {
-        /// \todo note that _path can be an Inkscape::LivePathEffect::Effect* too, kind of confusing, rework member
+        /// \todo note that _path can be an Linea::LivePathEffect::Effect* too, kind of confusing, rework member
         /// naming?
         auto path = cast<SPPath>(_path);
         if (path && path->hasPathEffect()) {
-            Inkscape::LivePathEffect::Effect* this_effect =
-                path->getFirstPathEffectOfType(Inkscape::LivePathEffect::POWERSTROKE);
+            Linea::LivePathEffect::Effect* this_effect =
+                path->getFirstPathEffectOfType(Linea::LivePathEffect::POWERSTROKE);
             LivePathEffect::LPEPowerStroke* lpe_pwr = dynamic_cast<LivePathEffect::LPEPowerStroke*>(this_effect);
             if (lpe_pwr) {
                 lpe_pwr->adjustForNewPath();
@@ -1605,7 +1605,7 @@ void PathManipulator::_updateOutline() {
 
 /** Retrieve the geometry of the edited object from the object tree */
 void PathManipulator::_getGeometry() {
-    using namespace Inkscape::LivePathEffect;
+    using namespace Linea::LivePathEffect;
     auto lpeobj = cast<LivePathEffectObject>(_path);
     auto path = cast<SPPath>(_path);
     if (lpeobj) {
@@ -1625,7 +1625,7 @@ void PathManipulator::_getGeometry() {
 
 /** Set the geometry of the edited object in the object tree, but do not commit to XML */
 void PathManipulator::_setGeometry() {
-    using namespace Inkscape::LivePathEffect;
+    using namespace Linea::LivePathEffect;
     auto lpeobj = cast<LivePathEffectObject>(_path);
     auto path = cast<SPPath>(_path);
     if (lpeobj) {
@@ -1668,7 +1668,7 @@ Glib::ustring PathManipulator::_nodetypesKey() {
 
 /** Return the XML node we are editing.
  * This method is wrong but necessary at the moment. */
-Inkscape::XML::Node* PathManipulator::_getXMLNode() {
+Linea::XML::Node* PathManipulator::_getXMLNode() {
     // XML Tree being used here directly while it shouldn't be.
     auto lpeobj = cast<LivePathEffectObject>(_path);
     if (!lpeobj) return _path->getRepr();
@@ -1801,14 +1801,14 @@ void PathManipulator::_removeNodesFromSelection() {
 }
 
 /** Update the XML representation and put the specified annotation on the undo stack */
-void PathManipulator::_commit(Inkscape::Util::Internal::ContextString annotation) {
+void PathManipulator::_commit(Linea::Util::Internal::ContextString annotation) {
     writeXML();
     if (_desktop) {
         DocumentUndo::done(_desktop->getDocument(), annotation, INKSCAPE_ICON("tool-node-editor"));
     }
 }
 
-void PathManipulator::_commit(Inkscape::Util::Internal::ContextString annotation, const gchar* key) {
+void PathManipulator::_commit(Linea::Util::Internal::ContextString annotation, const gchar* key) {
     writeXML();
     DocumentUndo::maybeDone(_desktop->getDocument(), key, annotation, INKSCAPE_ICON("tool-node-editor"));
 }
@@ -1818,8 +1818,8 @@ void PathManipulator::_commit(Inkscape::Util::Internal::ContextString annotation
 Geom::Coord PathManipulator::_updateDragPoint(const Geom::Point& evp) {
     auto& m = _desktop->getNamedView()->snap_manager;
     m.setup(_desktop);
-    Inkscape::SnapCandidatePoint scp(_desktop->w2d(evp), Inkscape::SNAPSOURCE_OTHER_HANDLE);
-    Inkscape::SnappedPoint sp = m.freeSnap(scp, Geom::OptRect(), false);
+    Linea::SnapCandidatePoint scp(_desktop->w2d(evp), Linea::SNAPSOURCE_OTHER_HANDLE);
+    Linea::SnappedPoint sp = m.freeSnap(scp, Geom::OptRect(), false);
     m.unSetup();
 
     Geom::Coord dist = HUGE_VAL;
@@ -1867,7 +1867,7 @@ void PathManipulator::_updateOutlineOnZoomChange() {
 double PathManipulator::_getStrokeTolerance() {
     /* Stroke event tolerance is equal to half the stroke's width plus the global
      * drag tolerance setting.  */
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double ret = prefs->getIntLimited("/options/dragtolerance/value", 2, 0, 100);
     if (_path && _path->style && !_path->style->stroke.isNone()) {
         ret += _path->style->stroke_width.computed * 0.5 * _getTransform().descrim() // scale to desktop coords
@@ -1876,4 +1876,4 @@ double PathManipulator::_getStrokeTolerance() {
     return ret;
 }
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI

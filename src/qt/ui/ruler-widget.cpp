@@ -60,7 +60,7 @@ RulerWidget::RulerWidget(Qt::Orientation orientation, QWidget* parent)
 
 RulerWidget::~RulerWidget() = default;
 
-void RulerWidget::setUnit(const Inkscape::Util::Unit* unit) {
+void RulerWidget::setUnit(const Linea::Util::Unit* unit) {
     if (!unit) return;
 
     if (_unit != unit) {
@@ -178,8 +178,8 @@ void RulerWidget::drawRuler(QPainter& painter) {
     };
 
     // Color in page indication box
-    auto aligned_page = Inkscape::pixel_align(Geom::Interval(_page_lower, _page_upper),
-                                              Inkscape::RectLineAlignment::CenterInside, 0, pixel_scale);
+    auto aligned_page = Linea::pixel_align(Geom::Interval(_page_lower, _page_upper),
+                                              Linea::RectLineAlignment::CenterInside, 0, pixel_scale);
     if (const auto interval = aligned_page & Geom::Interval(0, aparallel)) {
         painter.fillRect(to_rect(interval.value().min(), 0, interval.value().max(), aperp), page_fill);
     }
@@ -189,8 +189,8 @@ void RulerWidget::drawRuler(QPainter& painter) {
         constexpr double line_width = 2.0;
         const auto delta = _sel_upper - _sel_lower;
         if (std::abs(delta) >= 1) {
-            auto sel_range = Inkscape::pixel_align(Geom::Interval(_sel_lower, _sel_upper),
-                                                   Inkscape::RectLineAlignment::CenterOutside, 0, pixel_scale);
+            auto sel_range = Linea::pixel_align(Geom::Interval(_sel_lower, _sel_upper),
+                                                   Linea::RectLineAlignment::CenterOutside, 0, pixel_scale);
             double sy0 = sel_range.min();
             double sy1 = sel_range.max();
             const double x = aperp - line_width;
@@ -260,7 +260,7 @@ void RulerWidget::drawRuler(QPainter& painter) {
         // Draw sub-ticks for this major interval
         for (int i = 0; i < subdivisions; ++i) {
             const int tick_width = 1;
-            double position = Inkscape::pixel_align_line(i * pixels_per_tick, tick_width * pixel_scale, pixel_scale) -
+            double position = Linea::pixel_align_line(i * pixels_per_tick, tick_width * pixel_scale, pixel_scale) -
                               0.5 * tick_width;
             double abs_pos = major_pos + position;
 
@@ -384,10 +384,10 @@ void RulerWidget::drawRuler(QPainter& painter) {
     painter.setRenderHint(QPainter::Antialiasing, false);
     const int edge_thickness = 1;
     if (horiz) {
-        double y = Inkscape::pixel_align_line(h, edge_thickness * pixel_scale, pixel_scale);
+        double y = Linea::pixel_align_line(h, edge_thickness * pixel_scale, pixel_scale);
         painter.fillRect(QRectF(0, y, w, edge_thickness), tick_color);
     } else {
-        double x = Inkscape::pixel_align_line(w, edge_thickness * pixel_scale, pixel_scale);
+        double x = Linea::pixel_align_line(w, edge_thickness * pixel_scale, pixel_scale);
         painter.fillRect(QRectF(x, 0, edge_thickness, h), tick_color);
     }
 #endif
@@ -453,7 +453,7 @@ void RulerWidget::mouseMoveEvent(QMouseEvent* event) {
     if (_pressed && !_dragged) {
         // Discard small movements without starting a drag, matching the GTK
         // ruler's use of /options/dragtolerance/value (see canvas-grid.cpp).
-        auto prefs = Inkscape::Preferences::get();
+        auto prefs = Linea::Preferences::get();
         const int tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
         if ((event->position() - _press_pos).manhattanLength() > tolerance) {
             _dragged = true;
@@ -480,7 +480,7 @@ void RulerWidget::createContextMenu() {
     _unit_action_group = new QActionGroup(_menu);
     _unit_action_group->setExclusive(true);
 
-    for (auto unit_ptr : Inkscape::Util::UnitTable::get().units(Inkscape::Util::UNIT_TYPE_LINEAR)) {
+    for (auto unit_ptr : Linea::Util::UnitTable::get().units(Linea::Util::UNIT_TYPE_LINEAR)) {
         auto abbr = QString::fromStdString(unit_ptr->abbr);
         auto action = _menu->addAction(abbr);
         action->setCheckable(true);

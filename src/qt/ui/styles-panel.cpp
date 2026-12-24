@@ -39,9 +39,9 @@ StylesPanel::StylesPanel(QWidget* parent)
     connect(&_editor->getEditor(), &QPlainTextEdit::textChanged, this, &StylesPanel::onEditorTextChanged);
 
     _savedPanePosition =
-        Inkscape::Preferences::get()->getIntLimited("/dialogs/stylePanel/stylesHandlePos", 400, 40, 9999);
+        Linea::Preferences::get()->getIntLimited("/dialogs/stylePanel/stylesHandlePos", 400, 40, 9999);
     connect(_ui->splitter, &QSplitter::splitterMoved, this,
-            [](int pos, int) { Inkscape::Preferences::get()->setInt("/dialogs/stylePanel/stylesHandlePos", pos); });
+            [](int pos, int) { Linea::Preferences::get()->setInt("/dialogs/stylePanel/stylesHandlePos", pos); });
 }
 
 // setSizes distributes space proportionally, so the saved handle position
@@ -110,7 +110,7 @@ void StylesPanel::onEditorTextChanged() {
     // The stylesheet watcher fires synchronously on element creation inside
     // setStyleSheetText; the pending update keeps the editor as the authority.
     _document->setStyleSheetText(std::string(text.toUtf8().constData()));
-    Inkscape::DocumentUndo::maybeDone(_document, "document-styles", RC_("Undo", "Edit document styles"), "");
+    Linea::DocumentUndo::maybeDone(_document, "document-styles", RC_("Undo", "Edit document styles"), "");
 }
 
 } // namespace Linea::UI

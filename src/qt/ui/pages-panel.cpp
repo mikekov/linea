@@ -42,7 +42,7 @@ public:
 
         if (auto* root = _document->getRoot()) {
             _visionkey = SPItem::display_key_new(1);
-            _drawing = std::make_shared<Inkscape::Drawing>();
+            _drawing = std::make_shared<Linea::Drawing>();
             if (auto* di = root->invoke_show(*_drawing, _visionkey, SP_ITEM_SHOW_DISPLAY)) {
                 _drawing->setRoot(di);
             }
@@ -61,13 +61,13 @@ public:
         _document = nullptr;
     }
 
-    std::shared_ptr<Inkscape::Drawing> drawing() const { return _drawing; }
+    std::shared_ptr<Linea::Drawing> drawing() const { return _drawing; }
     unsigned visionkey() const { return _visionkey; }
     bool valid() const { return _drawing != nullptr; }
 
 private:
     SPDocument* _document = nullptr;
-    std::shared_ptr<Inkscape::Drawing> _drawing;
+    std::shared_ptr<Linea::Drawing> _drawing;
     unsigned _visionkey = 0;
 };
 
@@ -317,14 +317,14 @@ QImage PagesPanel::renderPagePreview(int index, qreal dpr) {
         return *cached;
     }
 
-    auto surface = Inkscape::UI::Preview::render_page_preview(_document, drawing, page_rect, page_color, border_color,
+    auto surface = Linea::UI::Preview::render_page_preview(_document, drawing, page_rect, page_color, border_color,
                                                               shadow_color, show_border, show_shadow, scaled_size,
                                                               scaled_height, dpr);
 
     if (!surface) return {};
 
     surface->flush();
-    QImage img = Inkscape::UI::cairo_surface_to_qimage(surface->cobj());
+    QImage img = Linea::UI::cairo_surface_to_qimage(surface->cobj());
     if (img.isNull()) return {};
 
     _preview_cache.insert(key, img);

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_UTIL_H
-#define INKSCAPE_UI_WIDGET_CANVAS_UTIL_H
+#ifndef LINEA_UI_WIDGET_CANVAS_UTIL_H
+#define LINEA_UI_WIDGET_CANVAS_UTIL_H
 
 #include <cairomm/context.h>
 #include <cairomm/refptr.h>
@@ -8,7 +8,7 @@
 
 #include "colors/color.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -56,6 +56,6 @@ inline std::array<float, 3> checkerboard_darken(uint32_t rgba) {
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_UTIL_H
+#endif // LINEA_UI_WIDGET_CANVAS_UTIL_H

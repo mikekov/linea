@@ -181,8 +181,8 @@ void MetadataPanel::onEntryChanged(rdf_work_entity_t* entity, QLineEdit* entry) 
 
     QString text = entry->text();
     if (rdf_set_work_entity(_document, entity, text.toUtf8().constData())) {
-        if (Inkscape::DocumentUndo::getUndoSensitive(_document)) {
-            Inkscape::DocumentUndo::done(_document, RC_("Undo", "Document metadata updated"), "");
+        if (Linea::DocumentUndo::getUndoSensitive(_document)) {
+            Linea::DocumentUndo::done(_document, RC_("Undo", "Document metadata updated"), "");
         }
     }
 }
@@ -194,8 +194,8 @@ void MetadataPanel::onTextChanged(rdf_work_entity_t* entity, QTextEdit* textedit
 
     QString text = textedit->toPlainText();
     if (rdf_set_work_entity(_document, entity, text.toUtf8().constData())) {
-        if (Inkscape::DocumentUndo::getUndoSensitive(_document)) {
-            Inkscape::DocumentUndo::done(_document, RC_("Undo", "Document metadata updated"), "");
+        if (Linea::DocumentUndo::getUndoSensitive(_document)) {
+            Linea::DocumentUndo::done(_document, RC_("Undo", "Document metadata updated"), "");
         }
     }
 }
@@ -203,7 +203,7 @@ void MetadataPanel::onTextChanged(rdf_work_entity_t* entity, QTextEdit* textedit
 void MetadataPanel::saveToPreferences(const Row& row) {
     if (!_document || !row.entity) return;
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     auto text = rdf_get_work_entity(_document, row.entity);
     prefs->setString(PREFS_METADATA + Glib::ustring(row.entity->name), Glib::ustring(text ? text : ""));
 }
@@ -213,7 +213,7 @@ void MetadataPanel::loadFromPreferences(const Row& row) {
 
     auto scoped(_update.block());
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     auto text = prefs->getString(PREFS_METADATA + Glib::ustring(row.entity->name));
     if (text.empty()) return;
 

@@ -18,7 +18,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEPathLength::LPEPathLength(LivePathEffectObject* lpeobject)
@@ -41,7 +41,7 @@ LPEPathLength::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2
 
     /* convert the measured length to the correct unit ... */
     double lengthval = Geom::length(pwd2_in) * scale;
-    lengthval = Inkscape::Util::Quantity::convert(lengthval, "px", unit.get_abbreviation());
+    lengthval = Linea::Util::Quantity::convert(lengthval, "px", unit.get_abbreviation());
 
     /* ... set it as the canvas text ... */
     gchar* arc_length = g_strdup_printf("%.2f %s", lengthval, display_unit ? unit.get_abbreviation() : "");
@@ -66,4 +66,4 @@ LPEPathLength::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& pwd2
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

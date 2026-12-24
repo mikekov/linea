@@ -12,7 +12,7 @@
 #include <gtest/gtest.h>
 #include <testfiles/store-integrity-test.h>
 
-using namespace Inkscape;
+using namespace Linea;
 
 class StoreTest : public StoreIntegrityTest {
 public:

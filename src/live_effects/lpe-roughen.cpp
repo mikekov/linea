@@ -30,7 +30,7 @@
 #include "preferences.h"
 #include "util-string/ustring-format.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<DivisionMethod> DivisionMethodData[] = {{DM_SEGMENTS, N_("Number of segments"), "segments"},
@@ -101,7 +101,7 @@ LPERoughen::~LPERoughen() = default;
 void LPERoughen::doOnApply(const SPLPEItem* lpeitem) {
     Geom::OptRect bbox = lpeitem->bounds(SPItem::GEOMETRIC_BBOX);
     if (bbox) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
 
         for (const auto param : param_vector) {
             const auto pref_path =
@@ -110,13 +110,13 @@ void LPERoughen::doOnApply(const SPLPEItem* lpeitem) {
 
             if (param->param_key == "max_segment_size") {
                 const auto minor = std::min(bbox->width(), bbox->height());
-                const auto max_segment_size_str = Inkscape::ustring::format_classic(minor / 50.0);
+                const auto max_segment_size_str = Linea::ustring::format_classic(minor / 50.0);
                 param->param_readSVGValue(max_segment_size_str.c_str());
             } else if (param->param_key == "displace_x") {
-                const auto displace_x_str = Inkscape::ustring::format_classic(bbox->width() / 150.0);
+                const auto displace_x_str = Linea::ustring::format_classic(bbox->width() / 150.0);
                 param->param_readSVGValue(displace_x_str.c_str());
             } else if (param->param_key == "displace_y") {
-                const auto displace_y_str = Inkscape::ustring::format_classic(bbox->height() / 150.0);
+                const auto displace_y_str = Linea::ustring::format_classic(bbox->height() / 150.0);
                 param->param_readSVGValue(displace_y_str.c_str());
             }
         }
@@ -520,4 +520,4 @@ Geom::Point LPERoughen::tPoint(Geom::Point A, Geom::Point B, double t) {
 }
 
 }; // namespace LivePathEffect
-}; /* namespace Inkscape */
+}; /* namespace Linea */

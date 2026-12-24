@@ -66,13 +66,13 @@ public:
 
     // Select object(s) in the tree
     void selectObject(SPObject* object, bool edit = false);
-    void selectObjects(const Inkscape::RandomAccessIndex& objects);
+    void selectObjects(const Linea::RandomAccessIndex& objects);
 
     // Select object(s) and emit the selection signal so listeners (properties
     // panel, desktop selection) are driven by the tree. Used after buildTree
     // to restore the tree's selection from the desktop and let the tree drive
     // the panel, rather than bypassing it.
-    void restoreSelection(const Inkscape::RandomAccessIndex& objects);
+    void restoreSelection(const Linea::RandomAccessIndex& objects);
 
     // Select a virtual node (DocumentProps, Pages, Guides, etc.), revealing it
     // inside collapsed ancestors, and emit the signal so listeners (properties

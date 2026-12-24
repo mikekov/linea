@@ -13,15 +13,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_SYSTEM_H__
-#define INKSCAPE_EXTENSION_SYSTEM_H__
+#ifndef LINEA_EXTENSION_SYSTEM_H__
+#define LINEA_EXTENSION_SYSTEM_H__
 
 #include <memory>
 #include <glibmm/ustring.h>
 
 class SPDocument;
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 class Extension;
 class Print;
@@ -46,7 +46,7 @@ enum FileSaveMethod {
 
 std::unique_ptr<SPDocument> open(Extension* key, const char* filename, bool is_importing = false);
 void save(Extension* key, SPDocument* doc, const char* filename, bool check_overwrite, bool official,
-          Inkscape::Extension::FileSaveMethod save_method);
+          Linea::Extension::FileSaveMethod save_method);
 Print* get_print(const char* key);
 void build_from_file(const char* filename);
 void build_from_mem(const char* buffer, std::unique_ptr<Implementation::Implementation> in_imp);
@@ -86,6 +86,6 @@ void store_file_extension_in_prefs(Glib::ustring extension, FileSaveMethod metho
  */
 void store_save_path_in_prefs(Glib::ustring path, FileSaveMethod method);
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension
 
-#endif /* INKSCAPE_EXTENSION_SYSTEM_H__ */
+#endif /* LINEA_EXTENSION_SYSTEM_H__ */

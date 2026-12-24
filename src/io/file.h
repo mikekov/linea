@@ -29,7 +29,7 @@ std::unique_ptr<SPDocument> ink_file_new(const std::string& Template = "");
 std::unique_ptr<SPDocument> ink_file_open(std::span<const char> buffer);
 std::pair<std::unique_ptr<SPDocument>, Linea::IO::FileError> ink_file_open(const Glib::RefPtr<Gio::File>& file);
 
-namespace Inkscape::IO {
+namespace Linea::IO {
 
 class TempFilename {
 public:
@@ -45,7 +45,7 @@ private:
 
 std::string find_original_file(const std::string& filepath, const std::string& name);
 
-} // namespace Inkscape::IO
+} // namespace Linea::IO
 
 // To do:
 // ink_file_save()

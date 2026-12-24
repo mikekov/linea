@@ -6,13 +6,13 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_UTIL_PARSE_INT_RANGE_H
-#define INKSCAPE_UTIL_PARSE_INT_RANGE_H
+#ifndef LINEA_UTIL_PARSE_INT_RANGE_H
+#define LINEA_UTIL_PARSE_INT_RANGE_H
 
 #include <set>
 #include <string>
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Parse integer ranges out of a string.
@@ -26,6 +26,6 @@ namespace Inkscape {
  */
 std::set<unsigned> parseIntRange(const std::string& input, unsigned start = 1, unsigned end = 0);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UTIL_PARSE_INT_RANGE_H
+#endif // LINEA_UTIL_PARSE_INT_RANGE_H

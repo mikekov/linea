@@ -21,7 +21,7 @@ class SPFeDistantLight;
 class SPFePointLight;
 class SPFeSpotLight;
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterSlot;
@@ -50,6 +50,6 @@ public:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_SPECULARLIGHTING_H

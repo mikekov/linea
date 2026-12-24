@@ -17,13 +17,13 @@
 #include "sp-item.h"
 #include "uri-references.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
-} // namespace Inkscape
+} // namespace Linea
 
-class SPUseReference : public Inkscape::URIReference {
+class SPUseReference : public Linea::URIReference {
 public:
     SPUseReference(SPObject* owner)
         : URIReference(owner) {}
@@ -41,7 +41,7 @@ public:
 
     SPObject* owner;
     char* sourceHref{nullptr};
-    Inkscape::XML::Node* sourceRepr{nullptr};
+    Linea::XML::Node* sourceRepr{nullptr};
     SPObject* sourceObject{nullptr};
 
     sigc::connection _modified_connection;

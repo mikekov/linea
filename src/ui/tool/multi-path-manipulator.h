@@ -9,8 +9,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_MULTI_PATH_MANIPULATOR_H
-#define INKSCAPE_UI_TOOL_MULTI_PATH_MANIPULATOR_H
+#ifndef LINEA_UI_TOOL_MULTI_PATH_MANIPULATOR_H
+#define LINEA_UI_TOOL_MULTI_PATH_MANIPULATOR_H
 
 #include <2geom/affine.h>
 
@@ -25,7 +25,7 @@ namespace Geom {
 class PathBuilder;
 }
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 enum class NodeDeleteMode;
 
@@ -42,7 +42,7 @@ public:
     MultiPathManipulator(PathSharedData& data);
     ~MultiPathManipulator() override;
 
-    bool event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
+    bool event(Linea::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
 
     bool empty() const { return _mmap.empty(); }
     size_t size() const { return _mmap.size(); }
@@ -123,8 +123,8 @@ private:
     }
 
     void _commit(CommitEvent cps);
-    void _done(Inkscape::Util::Internal::ContextString reason, bool alert_LPE = true);
-    void _doneWithCleanup(Inkscape::Util::Internal::ContextString reason, bool alert_LPE = false);
+    void _done(Linea::Util::Internal::ContextString reason, bool alert_LPE = true);
+    void _doneWithCleanup(Linea::Util::Internal::ContextString reason, bool alert_LPE = false);
     Colors::Color _getOutlineColor(ShapeRole role, SPObject* object);
 
     MapType _mmap;
@@ -144,6 +144,6 @@ private:
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOL_MULTI_PATH_MANIPULATOR_H
+#endif // LINEA_UI_TOOL_MULTI_PATH_MANIPULATOR_H

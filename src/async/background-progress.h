@@ -2,15 +2,15 @@
 /** \file Background-progress
  * A Progress object that reports progress thread-safely over a Channel.
  */
-#ifndef INKSCAPE_ASYNC_BACKGROUND_PROGRESS_H
-#define INKSCAPE_ASYNC_BACKGROUND_PROGRESS_H
+#ifndef LINEA_ASYNC_BACKGROUND_PROGRESS_H
+#define LINEA_ASYNC_BACKGROUND_PROGRESS_H
 
 #include <functional>
 
 #include "channel.h"
 #include "progress.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 
 template <typename... T>
@@ -35,6 +35,6 @@ private:
 };
 
 } // namespace Async
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_ASYNC_BACKGROUND_PROGRESS_H
+#endif // LINEA_ASYNC_BACKGROUND_PROGRESS_H

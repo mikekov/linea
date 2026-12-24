@@ -34,7 +34,7 @@ namespace Linea::UI {
 class SpinScale;
 class TabStrip;
 
-namespace Trace = Inkscape::Trace;
+namespace Trace = Linea::Trace;
 
 class TracePanel : public QWidget {
     Q_OBJECT

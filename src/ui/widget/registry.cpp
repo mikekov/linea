@@ -10,7 +10,7 @@
 
 #include "registry.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -39,4 +39,4 @@ void Registry::setDesktop(SPDesktop* desktop) { //
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

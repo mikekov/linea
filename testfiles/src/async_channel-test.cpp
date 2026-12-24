@@ -4,7 +4,7 @@
 #include <glibmm/main.h>
 #include <gtest/gtest.h>
 #include "async/channel.h"
-using namespace Inkscape::Async;
+using namespace Linea::Async;
 
 TEST(Channel, channel)
 {

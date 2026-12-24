@@ -11,8 +11,8 @@
  * @brief SweepTreeList definition
  */
 
-#ifndef INKSCAPE_LIVAROT_SWEEP_TREE_LIST_H
-#define INKSCAPE_LIVAROT_SWEEP_TREE_LIST_H
+#ifndef LINEA_LIVAROT_SWEEP_TREE_LIST_H
+#define LINEA_LIVAROT_SWEEP_TREE_LIST_H
 
 class Shape;
 class SweepTree;
@@ -69,4 +69,4 @@ public:
     SweepTree* add(Shape* iSrc, int iBord, int iWeight, int iStartPoint, Shape* iDst);
 };
 
-#endif /* !INKSCAPE_LIVAROT_SWEEP_TREE_LIST_H */
+#endif /* !LINEA_LIVAROT_SWEEP_TREE_LIST_H */

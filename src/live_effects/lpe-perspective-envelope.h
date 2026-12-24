@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_PERSPECTIVE_ENVELOPE_H
-#define INKSCAPE_LPE_PERSPECTIVE_ENVELOPE_H
+#ifndef LINEA_LPE_PERSPECTIVE_ENVELOPE_H
+#define LINEA_LPE_PERSPECTIVE_ENVELOPE_H
 
 /** \file
  * LPE <perspective-envelope> implementation , see lpe-perspective-envelope.cpp.
@@ -23,7 +23,7 @@
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEPerspectiveEnvelope
@@ -76,6 +76,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

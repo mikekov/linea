@@ -27,7 +27,7 @@
 #include "uri.h"
 #include "util/uri.h"
 
-namespace Inkscape {
+namespace Linea {
 
 URIReference::URIReference(SPObject* owner)
     : _owner(owner)
@@ -197,12 +197,12 @@ void URIReference::attach(const URI& uri) {
 bool URIReference::try_attach(const char* uri) {
     if (uri && uri[0]) {
         try {
-            attach(Inkscape::URI(uri));
+            attach(Linea::URI(uri));
             return true;
-        } catch (Inkscape::UnsupportedURIException& e) {
+        } catch (Linea::UnsupportedURIException& e) {
             // Explicitly SILENCE this (no g_warning).
             // Just fall through to detach() and return false.
-        } catch (Inkscape::BadURIException& e) {
+        } catch (Linea::BadURIException& e) {
             g_warning("%s", e.what());
         }
     }
@@ -248,7 +248,7 @@ void URIReference::_release(SPObject* obj) {
     _setObject(nullptr);
 }
 
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 SPObject* sp_css_uri_reference_resolve(SPDocument* document, const gchar* uri) {
     SPObject* ref = nullptr;

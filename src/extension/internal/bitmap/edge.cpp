@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void Edge::applyEffect(Magick::Image* image) {
     image->edge(_radius);
 }
 
-void Edge::refreshParameters(Inkscape::Extension::Effect* module) {
+void Edge::refreshParameters(Linea::Extension::Effect* module) {
     _radius = module->get_param_int("radius");
 }
 
@@ -31,7 +31,7 @@ void Edge::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Edge::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Edge") "</name>\n"
             "<id>org.inkscape.effect.bitmap.edge</id>\n"
@@ -50,4 +50,4 @@ void Edge::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

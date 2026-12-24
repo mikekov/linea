@@ -67,7 +67,7 @@ namespace Linea {
 class RecentColors;
 }
 
-namespace Inkscape::Css {
+namespace Linea::Css {
 class DocumentStyleSheet;
 }
 
@@ -81,7 +81,7 @@ class SPNamedView;
 class SPObject;
 class SPRoot;
 
-namespace Inkscape {
+namespace Linea {
 class DocumentUndo;
 class Event;
 class EventLog;
@@ -100,7 +100,7 @@ namespace Util {
 class Unit;
 class Quantity;
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
 /// Typed SVG document implementation.
 class SPDocument {
@@ -116,7 +116,7 @@ public:
     static int get_new_doc_number();
 
     // Document creation ------------------
-    static std::unique_ptr<SPDocument> createDoc(Inkscape::XML::Document* rdoc, const char* filename, const char* base,
+    static std::unique_ptr<SPDocument> createDoc(Linea::XML::Document* rdoc, const char* filename, const char* base,
                                                  const char* name, SPDocument* parent = nullptr);
     static std::unique_ptr<SPDocument> createNewDoc(const char* filename, bool make_new = false,
                                                     SPDocument* parent = nullptr);
@@ -141,11 +141,11 @@ public:
         Single,        // Keep single object at root, group when needed
         UngroupSingle, // Single+ungroup when possible
     };
-    void import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inkscape::XML::Node* after_node,
-                Geom::Affine transform, std::vector<Inkscape::XML::Node*>* pasted_objects_result = nullptr,
+    void import(SPDocument& input_doc, Linea::XML::Node* parent, Linea::XML::Node* after_node,
+                Geom::Affine transform, std::vector<Linea::XML::Node*>* pasted_objects_result = nullptr,
                 ImportRoot rootMode = ImportRoot::None, ImportLayersMode layerMode = ImportLayersMode::None);
     // Substitute doc root
-    void rebase(Inkscape::XML::Document* new_xmldoc, bool keep_namedview = true);
+    void rebase(Linea::XML::Document* new_xmldoc, bool keep_namedview = true);
     // Substitute doc root with a file
     void rebase(const gchar* file, bool keep_namedview = true);
     // Substitute doc root with file in disk
@@ -177,20 +177,20 @@ public:
     void setXMLDialogSelectedObject(SPObject* activexmltree) { _activexmltree = activexmltree; }
     SPObject* getXMLDialogSelectedObject() { return _activexmltree; }
 
-    Inkscape::EventLog* get_event_log() { return _event_log.get(); }
+    Linea::EventLog* get_event_log() { return _event_log.get(); }
 
-    Inkscape::PageManager& getPageManager() { return *_page_manager; }
-    const Inkscape::PageManager& getPageManager() const { return *_page_manager; }
+    Linea::PageManager& getPageManager() { return *_page_manager; }
+    const Linea::PageManager& getPageManager() const { return *_page_manager; }
 
-    Inkscape::Colors::DocumentCMS& getDocumentCMS() { return *_cms_manager; }
-    const Inkscape::Colors::DocumentCMS& getDocumentCMS() const { return *_cms_manager; }
+    Linea::Colors::DocumentCMS& getDocumentCMS() { return *_cms_manager; }
+    const Linea::Colors::DocumentCMS& getDocumentCMS() const { return *_cms_manager; }
 
 private:
-    void _importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, Inkscape::XML::Node* target_defs);
+    void _importDefsNode(SPDocument* source, Linea::XML::Node* defs, Linea::XML::Node* target_defs);
     SPObject* _activexmltree;
 
-    std::unique_ptr<Inkscape::PageManager> _page_manager;
-    std::unique_ptr<Inkscape::Colors::DocumentCMS> _cms_manager;
+    std::unique_ptr<Linea::PageManager> _page_manager;
+    std::unique_ptr<Linea::Colors::DocumentCMS> _cms_manager;
 
     std::queue<GQuark> pending_resource_changes;
 
@@ -201,7 +201,7 @@ private:
     // swatch list — the color-valued custom properties of its ':root' rule,
     // in stylesheet order and keyed by property name ("--name"). Bound in
     // createDoc once the repr root exists.
-    std::unique_ptr<Inkscape::Css::DocumentStyleSheet> _style_sheet;
+    std::unique_ptr<Linea::Css::DocumentStyleSheet> _style_sheet;
     Linea::SwatchSet _swatches;
     sigc::signal<void()> _stylesheet_changed_signal;
     void onStyleSheetChanged();
@@ -230,20 +230,20 @@ public:
     /** Return the main defs object for the document. */
     SPDefs* getDefs();
 
-    Inkscape::XML::Node* getReprRoot() { return rroot; }
-    Inkscape::XML::Node* getReprNamedView();
+    Linea::XML::Node* getReprRoot() { return rroot; }
+    Linea::XML::Node* getReprNamedView();
     SPNamedView* getNamedView();
 
-    /** Our Inkscape::XML::Document. */
-    Inkscape::XML::Document* getReprDoc() { return rdoc; }
-    const Inkscape::XML::Document* getReprDoc() const { return rdoc; }
+    /** Our Linea::XML::Document. */
+    Linea::XML::Document* getReprDoc() { return rdoc; }
+    const Linea::XML::Document* getReprDoc() const { return rdoc; }
 
     std::vector<Glib::ustring> getLanguages() const;
 
     SPDocument* getParent() { return _parent_document; }
     const SPDocument* getParent() const { return _parent_document; }
 
-    Inkscape::Selection* getSelection() { return _selection.get(); }
+    Linea::Selection* getSelection() { return _selection.get(); }
 
     // Per-document most-recently-used color list (lazily created; loads
     // persisted entries from the namedview on first access).
@@ -282,21 +282,21 @@ public:
     const char* getDocumentName() const { return document_name; }
 
     // Document geometry ------------------------
-    const Inkscape::Util::Unit* getDisplayUnit();
+    const Linea::Util::Unit* getDisplayUnit();
 
     void setDocumentScale(const double scaleX, const double scaleY);
     void setDocumentScale(const double scale);
     Geom::Scale getDocumentScale(bool computed = true) const;
     void scaleContentBy(const Geom::Scale& delta);
 
-    void setWidthAndHeight(const Inkscape::Util::Quantity& width, const Inkscape::Util::Quantity& height,
+    void setWidthAndHeight(const Linea::Util::Quantity& width, const Linea::Util::Quantity& height,
                            bool changeSize = true);
     Geom::Point getDimensions() const;
 
-    void setWidth(const Inkscape::Util::Quantity& width, bool changeSize = true);
-    void setHeight(const Inkscape::Util::Quantity& height, bool changeSize = true);
-    Inkscape::Util::Quantity getWidth() const;
-    Inkscape::Util::Quantity getHeight() const;
+    void setWidth(const Linea::Util::Quantity& width, bool changeSize = true);
+    void setHeight(const Linea::Util::Quantity& height, bool changeSize = true);
+    Linea::Util::Quantity getWidth() const;
+    Linea::Util::Quantity getHeight() const;
 
     void setViewBox();
     void setViewBox(const Geom::Rect& viewBox);
@@ -332,8 +332,8 @@ public:
     SPObject* getObjectByHref(const std::string& href) const;
     SPObject* getObjectByHref(const char* href) const;
 
-    void bindObjectToRepr(Inkscape::XML::Node* repr, SPObject* object);
-    SPObject* getObjectByRepr(Inkscape::XML::Node* repr) const;
+    void bindObjectToRepr(Linea::XML::Node* repr, SPObject* object);
+    SPObject* getObjectByRepr(Linea::XML::Node* repr) const;
 
     std::vector<SPObject*> getObjectsByClass(const Glib::ustring& klass) const;
     std::vector<SPObject*> getObjectsByElement(const Glib::ustring& element, bool custom = false) const;
@@ -416,7 +416,7 @@ public:
 private:
     // Document ------------------------------
     std::unique_ptr<Avoid::Router> _router; // Instance of the connector router
-    std::unique_ptr<Inkscape::Selection> _selection;
+    std::unique_ptr<Linea::Selection> _selection;
 
     // Document status -----------------------
 
@@ -430,8 +430,8 @@ private:
     QObject _qtGuard;
 
     // Document structure --------------------
-    Inkscape::XML::Document* rdoc; ///< Our Inkscape::XML::Document
-    Inkscape::XML::Node* rroot;    ///< Root element of Inkscape::XML::Document
+    Linea::XML::Document* rdoc; ///< Our Linea::XML::Document
+    Linea::XML::Node* rroot;    ///< Root element of Linea::XML::Document
 
     SPRoot* root; ///< Our SPRoot
 
@@ -458,26 +458,26 @@ private:
 
     // Find items ----------------------------
     std::map<std::string, SPObject*> iddef;
-    std::map<Inkscape::XML::Node*, SPObject*> reprdef;
+    std::map<Linea::XML::Node*, SPObject*> reprdef;
 
     // Box tool ----------------------------
     Persp3D* current_persp3d; /**< Currently 'active' perspective (to which, e.g., newly created boxes are attached) */
     Persp3DImpl* current_persp3d_impl;
 
     // Document undo/redo ----------------------
-    friend Inkscape::DocumentUndo;
-    std::unique_ptr<Inkscape::EventLog> _event_log;
+    friend Linea::DocumentUndo;
+    std::unique_ptr<Linea::EventLog> _event_log;
 
     /* Undo/Redo state */
     bool sensitive;                    /* If we save actions to undo stack */
-    Inkscape::XML::Event* partial;     /* partial undo log when interrupted */
-    std::deque<Inkscape::Event*> undo; /* Undo stack of reprs */
-    std::deque<Inkscape::Event*> redo; /* Redo stack of reprs */
+    Linea::XML::Event* partial;     /* partial undo log when interrupted */
+    std::deque<Linea::Event*> undo; /* Undo stack of reprs */
+    std::deque<Linea::Event*> redo; /* Redo stack of reprs */
     /* Undo listener */
-    Inkscape::CompositeUndoStackObserver undoStackObservers;
+    Linea::CompositeUndoStackObserver undoStackObservers;
 
     // XXX only for testing!
-    std::unique_ptr<Inkscape::UndoStackObserver> console_output_undo_observer;
+    std::unique_ptr<Linea::UndoStackObserver> console_output_undo_observer;
 
     bool seeking;                                        // Related to undo/redo/unique id
     unsigned long _serial;                               // Unique document number (used by undo/redo).
@@ -519,8 +519,8 @@ private:
     SPDocument::FilenameSetSignal filename_set_signal;
     SPDocument::ReconstructionStart _reconstruction_start_signal;
     SPDocument::ReconstructionFinish _reconstruction_finish_signal;
-    SPDocument::CommitSignal commit_signal;              // Used by friend Inkscape::DocumentUndo
-    SPDocument::BeforeCommitSignal before_commit_signal; // Used by friend Inkscape::DocumentUndo
+    SPDocument::CommitSignal commit_signal;              // Used by friend Linea::DocumentUndo
+    SPDocument::BeforeCommitSignal before_commit_signal; // Used by friend Linea::DocumentUndo
 
     sigc::signal<void()> destroySignal;
     sigc::signal<void()> _saved_or_modified_signal;
@@ -532,8 +532,8 @@ public:
      * The caller is in charge of freeing any memory allocated to the observer
      * @param observer
      */
-    void addUndoObserver(Inkscape::UndoStackObserver& observer);
-    void removeUndoObserver(Inkscape::UndoStackObserver& observer);
+    void addUndoObserver(Linea::UndoStackObserver& observer);
+    void removeUndoObserver(Linea::UndoStackObserver& observer);
 
     sigc::connection connectDestroy(sigc::signal<void()>::slot_type slot);
     sigc::connection connectModified(ModifiedSignal::slot_type slot);

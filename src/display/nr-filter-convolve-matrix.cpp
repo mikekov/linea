@@ -21,7 +21,7 @@
 #include "display/nr-filter-units.h"
 #include "display/nr-filter-utils.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterConvolveMatrix::FilterConvolveMatrix() = default;
@@ -213,4 +213,4 @@ double FilterConvolveMatrix::complexity(const Geom::Affine&) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

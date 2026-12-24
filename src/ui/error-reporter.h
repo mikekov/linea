@@ -14,7 +14,7 @@
 
 // #include "ui/dialog-run.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class ErrorReporter {
 public:
@@ -26,7 +26,7 @@ public:
 #if 0 // Qt TODO
             Gtk::MessageDialog err(primary, false, Gtk::MessageType::WARNING, Gtk::ButtonsType::OK, true);
             err.set_secondary_text(secondary);
-            Inkscape::UI::dialog_run(err);
+            Linea::UI::dialog_run(err);
 #endif
         } else {
             g_message("%s", primary.data());
@@ -38,6 +38,6 @@ private:
     bool _with_gui;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_ERROR_HANDLER_H
+#endif // LINEA_UI_ERROR_HANDLER_H

@@ -16,7 +16,7 @@
 
 class SPGrid;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Snapper class for grids
@@ -51,6 +51,6 @@ private:
     LineList get_snap_lines(const Geom::Point& p, int limit) const;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_GRID_SNAPPER_H_

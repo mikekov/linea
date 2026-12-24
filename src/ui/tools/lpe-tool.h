@@ -13,8 +13,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_LPE_TOOL_H
-#define INKSCAPE_UI_TOOLS_LPE_TOOL_H
+#ifndef LINEA_UI_TOOLS_LPE_TOOL_H
+#define LINEA_UI_TOOLS_LPE_TOOL_H
 
 #include "ui/tools/pen-tool.h"
 
@@ -22,7 +22,7 @@
 extern const int num_subtools;
 
 struct SubtoolEntry {
-    Inkscape::LivePathEffect::EffectType type;
+    Linea::LivePathEffect::EffectType type;
     const char* icon_name;
 };
 
@@ -30,13 +30,13 @@ extern const SubtoolEntry lpesubtools[];
 
 class ShapeEditor;
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemText;
 class CanvasItemRect;
 class Selection;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class LpeTool : public PenTool {
 public:
@@ -73,10 +73,10 @@ int lpetool_item_has_construction(SPItem* item);
 bool lpetool_try_construction(SPDesktop* desktop, LivePathEffect::EffectType type);
 std::pair<Geom::Point, Geom::Point> lpetool_get_limiting_bbox_corners(const SPDocument* document);
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-inline auto SP_LPETOOL_CONTEXT(Inkscape::UI::Tools::ToolBase* tool) {
-    return dynamic_cast<Inkscape::UI::Tools::LpeTool*>(tool);
+inline auto SP_LPETOOL_CONTEXT(Linea::UI::Tools::ToolBase* tool) {
+    return dynamic_cast<Linea::UI::Tools::LpeTool*>(tool);
 }
 
-#endif // INKSCAPE_UI_TOOLS_LPE_TOOL_H
+#endif // LINEA_UI_TOOLS_LPE_TOOL_H

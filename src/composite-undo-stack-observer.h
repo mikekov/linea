@@ -15,7 +15,7 @@
 
 #include "undo-stack-observer.h"
 
-namespace Inkscape {
+namespace Linea {
 
 struct Event;
 
@@ -23,7 +23,7 @@ struct Event;
  * Aggregates UndoStackObservers for management and triggering in an SPDocument's undo/redo
  * system.
  *
- * Heavily inspired by Inkscape::XML::CompositeNodeObserver.
+ * Heavily inspired by Linea::XML::CompositeNodeObserver.
  */
 class CompositeUndoStackObserver : public UndoStackObserver {
 public:
@@ -171,6 +171,6 @@ private:
     void _unlock();
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_COMPOSITE_UNDO_COMMIT_OBSERVER_H

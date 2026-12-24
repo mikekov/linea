@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2008 <j.b.c.engelen@utwente.nl>
  *
@@ -20,10 +20,10 @@
 #include "svg/svg.h"
 #include "ui/knot/knot-holder-entity.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 ScalarArrayParam::ScalarArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                                   Inkscape::UI::Widget::Registry* wr, Effect* effect, double default_value,
+                                   Linea::UI::Widget::Registry* wr, Effect* effect, double default_value,
                                    bool visible, size_t n)
     : ArrayParam<double>(label, tip, key, wr, effect, n)
     , defvalue(default_value)
@@ -82,7 +82,7 @@ void ScalarArrayParam::on_value_changed() {
 }
 
 Glib::ustring ScalarArrayParam::param_getDefaultSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << defvalue;
     return os.str();
 }
@@ -144,4 +144,4 @@ void ScalarArrayParam::param_set_increments(double step, double page) {
     inc_page = page;
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

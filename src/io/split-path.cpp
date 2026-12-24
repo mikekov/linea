@@ -7,7 +7,7 @@
 #include <string_view>
 #include <vector>
 
-namespace Inkscape::IO {
+namespace Linea::IO {
 
 using std::operator ""sv;
 using Range = std::ranges::subrange<const char*>;
@@ -405,4 +405,4 @@ PathParts split_path(std::string_view path) {
 
 #endif
 
-} // namespace Inkscape::IO
+} // namespace Linea::IO

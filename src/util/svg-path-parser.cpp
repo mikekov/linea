@@ -12,7 +12,7 @@
 #include <unordered_map>
 #include <boost/spirit/home/x3.hpp>
 
-namespace Inkscape {
+namespace Linea {
 
 /** @brief Reformat a path 'd' attibute for better readability. */
 Glib::ustring SvgPathParser::prettify_svgd(const Glib::ustring& d) {

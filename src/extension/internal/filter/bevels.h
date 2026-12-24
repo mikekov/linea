@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BEVELS_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BEVELS_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BEVELS_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BEVELS_H__
 /* Change the 'BEVELS' above to be your file name */
 
 /*
@@ -22,7 +22,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -39,9 +39,9 @@ namespace Filter {
     * Lighting color (guint, default -1 [white]) -> diffuse (lighting-color)
 */
 
-class DiffuseLight : public Inkscape::Extension::Internal::Filter::Filter {
+class DiffuseLight : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     DiffuseLight()
@@ -53,7 +53,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Diffuse Light") "</name>\n"
               "<id>org.inkscape.effect.filter.DiffuseLight</id>\n"
@@ -75,7 +75,7 @@ public:
     };
 };
 
-const gchar* DiffuseLight::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* DiffuseLight::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream smooth;
@@ -117,9 +117,9 @@ const gchar* DiffuseLight::get_filter_text(Inkscape::Extension::Extension* ext) 
     * Lighting color (guint, default -1 [white]) -> specular (lighting-color)
 */
 
-class MatteJelly : public Inkscape::Extension::Internal::Filter::Filter {
+class MatteJelly : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     MatteJelly()
@@ -131,7 +131,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Matte Jelly") "</name>\n"
               "<id>org.inkscape.effect.filter.MatteJelly</id>\n"
@@ -154,7 +154,7 @@ public:
     };
 };
 
-const gchar* MatteJelly::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* MatteJelly::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream smooth;
@@ -201,9 +201,9 @@ const gchar* MatteJelly::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Lighting color (guint, default -1 [white]) -> specular (lighting-color)
 */
 
-class SpecularLight : public Inkscape::Extension::Internal::Filter::Filter {
+class SpecularLight : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     SpecularLight()
@@ -215,7 +215,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Specular Light") "</name>\n"
               "<id>org.inkscape.effect.filter.SpecularLight</id>\n"
@@ -238,7 +238,7 @@ public:
     };
 };
 
-const gchar* SpecularLight::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* SpecularLight::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream smooth;
@@ -273,7 +273,7 @@ const gchar* SpecularLight::get_filter_text(Inkscape::Extension::Extension* ext)
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'BEVELS' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_BEVELS_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_BEVELS_H__ */

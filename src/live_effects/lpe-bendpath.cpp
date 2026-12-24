@@ -46,7 +46,7 @@ Of course this formula needs some minor adaptations (as is it depends on the abs
 little translation is needed first) but I think we can first forget about them.
 */
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace BeP {
@@ -124,7 +124,7 @@ void LPEBendPath::doBeforeEffect(const SPLPEItem* lpeitem) {
 }
 
 void LPEBendPath::transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     SPItem* linked = nullptr;
     if (SP_ACTIVE_DESKTOP) {
         selection = SP_ACTIVE_DESKTOP->getSelection();
@@ -223,7 +223,7 @@ void LPEBendPath::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<
 void LPEBendPath::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     _knotholder = knotholder;
     KnotHolderEntity* knot_entity = new BeP::KnotHolderEntityWidthBendPath(this);
-    knot_entity->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:WidthBend",
+    knot_entity->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:WidthBend",
                         _("Change the width"));
     _knotholder->add(knot_entity);
     if (hide_knot) {
@@ -256,7 +256,7 @@ void KnotHolderEntityWidthBendPath::knot_set(const Geom::Point& p, const Geom::P
     if (!_effect->original_height) {
         _effect->prop_scale.param_set_value(0);
     }
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setDouble("/live_effects/bend_path/width", _effect->prop_scale);
 
     sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), false, true);
@@ -286,4 +286,4 @@ Geom::Point KnotHolderEntityWidthBendPath::knot_get() const {
 }
 } // namespace BeP
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

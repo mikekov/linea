@@ -23,7 +23,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 namespace Filters {
 class FilterPrimitive;
@@ -31,34 +31,34 @@ class FilterPrimitive;
 namespace XML {
 class Node;
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
-void SPFeMorphology::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFeMorphology::build(SPDocument* document, Linea::XML::Node* repr) {
     SPFilterPrimitive::build(document, repr);
 
     readAttr(SPAttr::OPERATOR);
     readAttr(SPAttr::RADIUS);
 }
 
-static Inkscape::Filters::FilterMorphologyOperator read_operator(const char* value) {
+static Linea::Filters::FilterMorphologyOperator read_operator(const char* value) {
     if (!value) {
-        return Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE; // erode is default
+        return Linea::Filters::MORPHOLOGY_OPERATOR_ERODE; // erode is default
     }
 
     switch (value[0]) {
         case 'e':
             if (std::strcmp(value, "erode") == 0) {
-                return Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE;
+                return Linea::Filters::MORPHOLOGY_OPERATOR_ERODE;
             }
             break;
         case 'd':
             if (std::strcmp(value, "dilate") == 0) {
-                return Inkscape::Filters::MORPHOLOGY_OPERATOR_DILATE;
+                return Linea::Filters::MORPHOLOGY_OPERATOR_DILATE;
             }
             break;
     }
 
-    return Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE; // erode is default
+    return Linea::Filters::MORPHOLOGY_OPERATOR_ERODE; // erode is default
 }
 
 void SPFeMorphology::set(SPAttr key, const char* value) {
@@ -87,8 +87,8 @@ void SPFeMorphology::set(SPAttr key, const char* value) {
     }
 }
 
-std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeMorphology::build_renderer(Inkscape::DrawingItem*) const {
-    auto morphology = std::make_unique<Inkscape::Filters::FilterMorphology>();
+std::unique_ptr<Linea::Filters::FilterPrimitive> SPFeMorphology::build_renderer(Linea::DrawingItem*) const {
+    auto morphology = std::make_unique<Linea::Filters::FilterMorphology>();
     build_renderer_common(morphology.get());
 
     morphology->set_operator(Operator);
@@ -105,13 +105,13 @@ std::unique_ptr<Inkscape::Filters::FilterPrimitive> SPFeMorphology::build_render
  */
 Geom::Rect SPFeMorphology::calculate_region(const Geom::Rect& region) const {
     auto r = region;
-    if (Operator == Inkscape::Filters::MORPHOLOGY_OPERATOR_DILATE) {
+    if (Operator == Linea::Filters::MORPHOLOGY_OPERATOR_DILATE) {
         if (radius.optNumIsSet()) {
             r.expandBy(radius.getNumber(), radius.getOptNumber());
         } else {
             r.expandBy(radius.getNumber());
         }
-    } else if (Operator == Inkscape::Filters::MORPHOLOGY_OPERATOR_ERODE) {
+    } else if (Operator == Linea::Filters::MORPHOLOGY_OPERATOR_ERODE) {
         if (radius.optNumIsSet()) {
             r.expandBy(-1 * radius.getNumber(), -1 * radius.getOptNumber());
         } else {

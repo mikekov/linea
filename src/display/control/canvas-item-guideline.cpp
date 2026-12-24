@@ -24,7 +24,7 @@
 #include "colors/utils.h"
 #include "display/control/canvas-item-enums.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create a control guide line. Points are in document units.
@@ -121,7 +121,7 @@ void CanvasItemGuideLine::_update(bool) {
 /**
  * Render guideLine to screen via Cairo.
  */
-void CanvasItemGuideLine::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemGuideLine::_render(Linea::CanvasItemBuffer& buf) const {
     // Document to canvas
     const Geom::Point normal = _normal * affine().withoutTranslation(); // Direction only
     const Geom::Point origin = _origin * affine();
@@ -246,4 +246,4 @@ double CanvasItemGuideHandle::radius() const {
     return 0.5 * static_cast<double>(width); // radius is half the width
 }
 
-} // namespace Inkscape
+} // namespace Linea

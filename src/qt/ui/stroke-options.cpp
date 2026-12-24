@@ -125,7 +125,7 @@ void StrokeOptions::setupMarkers() {
         connect(combo, &MarkerComboBox::editRequested, this, [this, combo]() {
             if (!_desktop) return;
             set_active_tool(_desktop, "Marker");
-            if (auto mt = dynamic_cast<Inkscape::UI::Tools::MarkerTool*>(_desktop->getTool())) {
+            if (auto mt = dynamic_cast<Linea::UI::Tools::MarkerTool*>(_desktop->getTool())) {
                 mt->editMarkerMode = combo->getLoc();
                 mt->selection_changed(_desktop->getSelection());
             }

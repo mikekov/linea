@@ -13,7 +13,7 @@
 
 #include "base.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Return the XYZ D65 color profile
@@ -29,7 +29,7 @@ public:
     XYZBase(Type type, std::string name, std::string shortName, std::string icon, bool spaceIsUnbounded = false)
         : ConvertableSpace<T>(type, std::move(name), std::move(shortName), std::move(icon), spaceIsUnbounded) {}
 
-    const std::shared_ptr<Inkscape::Colors::CMS::Profile> getProfile() const override { return getXYZ65Profile(); }
+    const std::shared_ptr<Linea::Colors::CMS::Profile> getProfile() const override { return getXYZ65Profile(); }
 };
 
 class XYZ : public ProfileSpace<true> {
@@ -43,7 +43,7 @@ public:
     }
     ~XYZ() override = default;
 
-    const std::shared_ptr<Inkscape::Colors::CMS::Profile> getProfile() const override { return getXYZ65Profile(); }
+    const std::shared_ptr<Linea::Colors::CMS::Profile> getProfile() const override { return getXYZ65Profile(); }
 
     std::string toString(std::span<const double> values, bool opacity = true) const override;
 };
@@ -56,11 +56,11 @@ public:
     }
     ~XYZ50() override = default;
 
-    const std::shared_ptr<Inkscape::Colors::CMS::Profile> getProfile() const override;
+    const std::shared_ptr<Linea::Colors::CMS::Profile> getProfile() const override;
 
     std::string toString(std::span<const double> values, bool opacity = true) const override;
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_XYZ_H

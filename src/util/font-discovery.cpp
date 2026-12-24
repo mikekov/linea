@@ -39,7 +39,7 @@
 
 namespace filesystem = std::filesystem;
 
-namespace Inkscape {
+namespace Linea {
 
 // Attempt to estimate how heavy given typeface is by drawing some capital letters and counting
 // black pixels (alpha channel). This is imperfect, but reasonable proxy for font weight, as long
@@ -342,7 +342,7 @@ void save_font_cache(const std::vector<std::vector<FontInfo>>& fonts) {
         }
     }
 
-    std::string filename = Glib::build_filename(Inkscape::IO::Resource::profile_path(), font_cache);
+    std::string filename = Glib::build_filename(Linea::IO::Resource::profile_path(), font_cache);
     keyfile->save_to_file(filename);
 }
 
@@ -358,7 +358,7 @@ void save_merged_font_cache(const std::unordered_map<std::string, FontInfo>& cac
         save_font_cache_entry(keyfile, group, font);
     }
 
-    std::string filename = Glib::build_filename(Inkscape::IO::Resource::profile_path(), font_cache);
+    std::string filename = Glib::build_filename(Linea::IO::Resource::profile_path(), font_cache);
     keyfile->save_to_file(filename);
 }
 
@@ -367,7 +367,7 @@ std::unordered_map<std::string, FontInfo> load_cached_font_info() {
 
     try {
         auto keyfile = Glib::KeyFile::create();
-        std::string filename = Glib::build_filename(Inkscape::IO::Resource::profile_path(), font_cache);
+        std::string filename = Glib::build_filename(Linea::IO::Resource::profile_path(), font_cache);
 
 #ifdef G_OS_WIN32
         bool exists = filesystem::exists(filesystem::u8path(filename));
@@ -610,4 +610,4 @@ sigc::scoped_connection FontDiscovery::connect_to_fonts(std::function<void(const
     return con;
 }
 
-} // namespace Inkscape
+} // namespace Linea

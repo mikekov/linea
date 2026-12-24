@@ -117,9 +117,9 @@
 #include "internal/filter/filter.h"
 #include "util/statics.h"
 
-using namespace Inkscape::IO::Resource;
+using namespace Linea::IO::Resource;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 /** This is the extension that all files are that are pulled from
@@ -138,9 +138,9 @@ static void check_extensions();
  * \param     extension_family List of extensions to search
  */
 static void update_pref(const Glib::ustring& pref_path, const gchar* pref_default) {
-    Glib::ustring pref = Inkscape::Preferences::get()->getString(pref_path);
-    if (!Inkscape::Extension::db.get(pref.data()) /*missing*/) {
-        Inkscape::Preferences::get()->setString(pref_path, pref_default);
+    Glib::ustring pref = Linea::Preferences::get()->getString(pref_path);
+    if (!Linea::Extension::db.get(pref.data()) /*missing*/) {
+        Linea::Preferences::get()->setString(pref_path, pref_default);
     }
 }
 
@@ -295,7 +295,7 @@ void init() {
      * names in the prefs...
      */
     update_pref("/dialogs/save_as/default", SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE
-                // Inkscape::Extension::db.get_output_list()
+                // Linea::Extension::db.get_output_list()
     );
 }
 
@@ -355,13 +355,13 @@ static void check_extensions_internal(Extension* in_plug, gpointer in_data) {
 static void check_extensions() {
     int count = 1;
 
-    Inkscape::Extension::Extension::error_file_open();
+    Linea::Extension::Extension::error_file_open();
     while (count != 0) {
         count = 0;
         db.foreach (check_extensions_internal, (gpointer)&count);
     }
-    Inkscape::Extension::Extension::error_file_close();
+    Linea::Extension::Extension::error_file_close();
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

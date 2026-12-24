@@ -16,16 +16,16 @@
 #include "xml/node.h"
 #include "xml/node.h" // for Node
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 struct Document;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 SPTitle::SPTitle()
     : SPObject() {}
 
 SPTitle::~SPTitle() = default;
 
-Inkscape::XML::Node* SPTitle::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPTitle::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     SPTitle* object = this;
 
     if (!repr) {

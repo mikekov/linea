@@ -40,7 +40,7 @@ public:
 
 private:
     void onCheckToggled(bool checked, PageProperties::Check element);
-    void onDimensionChanged(double x, double y, const Inkscape::Util::Unit* unit, PageProperties::Dimension element);
+    void onDimensionChanged(double x, double y, const Linea::Util::Unit* unit, PageProperties::Dimension element);
     void onResizeToFit();
 
     void updateViewboxUi(SPDocument* document);

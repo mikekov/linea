@@ -12,7 +12,7 @@
 #include "object/sp-lpe-item.h"
 #include "path/path-curve.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEEnvelope::LPEEnvelope(LivePathEffectObject* lpeobject)
@@ -260,4 +260,4 @@ void LPEEnvelope::resetDefaults(const SPItem* item) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

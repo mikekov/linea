@@ -11,7 +11,7 @@
 class QSortFilterProxyModel;
 class QStandardItemModel;
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 class Effect;
 }
 

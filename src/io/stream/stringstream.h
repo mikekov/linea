@@ -7,14 +7,14 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef SEEN_INKSCAPE_IO_STRINGSTREAM_H
-#define SEEN_INKSCAPE_IO_STRINGSTREAM_H
+#ifndef SEEN_LINEA_IO_STRINGSTREAM_H
+#define SEEN_LINEA_IO_STRINGSTREAM_H
 
 #include <glibmm/ustring.h>
 
 #include "inkscapestream.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace IO {
 
 // #########################################################################
@@ -74,6 +74,6 @@ private:
 }; // class StringOutputStream
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_IO_STRINGSTREAM_H
+#endif // SEEN_LINEA_IO_STRINGSTREAM_H

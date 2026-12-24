@@ -20,30 +20,30 @@
 #include "extension/extension.h"
 #include "extension/system.h"
 
-using namespace Inkscape::IO::Resource;
+using namespace Linea::IO::Resource;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
 
 void filters_load_file(Glib::ustring filename, gchar* menuname) {
-    Inkscape::XML::Document* doc = sp_repr_read_file(filename.c_str(), INKSCAPE_EXTENSION_URI);
+    Linea::XML::Document* doc = sp_repr_read_file(filename.c_str(), INKSCAPE_EXTENSION_URI);
     if (doc == nullptr) {
         g_warning("File (%s) is not parseable as XML.  Ignored.", filename.c_str());
         return;
     }
 
-    Inkscape::XML::Node* root = doc->root();
+    Linea::XML::Node* root = doc->root();
     if (strcmp(root->name(), "svg:svg")) {
-        Inkscape::GC::release(doc);
+        Linea::GC::release(doc);
         g_warning("File (%s) is not SVG.  Ignored.", filename.c_str());
         return;
     }
 
-    for (Inkscape::XML::Node* child = root->firstChild(); child != nullptr; child = child->next()) {
+    for (Linea::XML::Node* child = root->firstChild(); child != nullptr; child = child->next()) {
         if (!strcmp(child->name(), "svg:defs")) {
-            for (Inkscape::XML::Node* defs = child->firstChild(); defs != nullptr; defs = defs->next()) {
+            for (Linea::XML::Node* defs = child->firstChild(); defs != nullptr; defs = defs->next()) {
                 if (!strcmp(defs->name(), "svg:filter")) {
                     Filter::filters_load_node(defs, menuname);
                 } // oh!  a filter
@@ -51,7 +51,7 @@ void filters_load_file(Glib::ustring filename, gchar* menuname) {
         } // is defs
     } // children of root
 
-    Inkscape::GC::release(doc);
+    Linea::GC::release(doc);
     return;
 }
 
@@ -69,7 +69,7 @@ void Filter::filters_all_files() {
 
 #include "extension/internal/clear-n_.h"
 
-class mywriter : public Inkscape::IO::BasicWriter {
+class mywriter : public Linea::IO::BasicWriter {
     Glib::ustring _str;
 
 public:
@@ -89,7 +89,7 @@ void mywriter::put(char ch) {
     _str += ch;
 }
 
-void Filter::filters_load_node(Inkscape::XML::Node* node, gchar* menuname) {
+void Filter::filters_load_node(Linea::XML::Node* node, gchar* menuname) {
     const gchar* label = node->attribute("inkscape:label").data();
     const gchar* menu = node->attribute("inkscape:menu").data();
     const gchar* menu_tooltip = node->attribute("inkscape:menu-tooltip").data();
@@ -124,7 +124,7 @@ void Filter::filters_load_node(Inkscape::XML::Node* node, gchar* menuname) {
     mywriter writer;
     sp_repr_write_stream(node, writer, 0, FALSE, g_quark_from_static_string("svg"), 0, 0);
 
-    Inkscape::Extension::build_from_mem(xml_str, std::make_unique<Filter>(g_strdup(writer.c_str())));
+    Linea::Extension::build_from_mem(xml_str, std::make_unique<Filter>(g_strdup(writer.c_str())));
     g_free(xml_str);
     return;
 }
@@ -132,4 +132,4 @@ void Filter::filters_load_node(Inkscape::XML::Node* node, gchar* menuname) {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

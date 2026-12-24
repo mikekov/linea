@@ -8,13 +8,13 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_UTIL_ENUMS_H
-#define INKSCAPE_UTIL_ENUMS_H
+#ifndef LINEA_UTIL_ENUMS_H
+#define LINEA_UTIL_ENUMS_H
 
 #include <type_traits>
 #include <glibmm/ustring.h>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /**
  * Simplified management of enumerations of svg items with UI labels.
@@ -113,6 +113,6 @@ constexpr bool has_flag(T test, T flag) {
     return any_flag(test & flag);
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_ENUMS_H
+#endif // LINEA_UTIL_ENUMS_H

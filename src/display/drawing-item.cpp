@@ -34,7 +34,7 @@
 
 static constexpr auto CACHE_SCORE_THRESHOLD = 50000.0; ///< Do not consider objects for caching below this score.
 
-namespace Inkscape {
+namespace Linea {
 
 // --- TEMP DEBUG INSTRUMENTATION (see matching blocks in canvas.cpp / optglarea.cpp) --------
 // Enabled by LINEA_DEBUG_TILES=1. Separate translation unit, duplicated minimally here.
@@ -1097,7 +1097,7 @@ void DrawingItem::_renderOutline(DrawingContext& dc, RenderContext& rc, const Ge
  * the result of this call using the IN operator. See the implementation
  * of render() for details.
  */
-void DrawingItem::clip(DrawingContext& dc, Inkscape::RenderContext& rc, const Geom::IntRect& area) const {
+void DrawingItem::clip(DrawingContext& dc, Linea::RenderContext& rc, const Geom::IntRect& area) const {
     // don't bother if the object does not implement clipping (e.g. DrawingImage)
     if (!_canClip()) return;
     if (!_visible) return;
@@ -1327,7 +1327,7 @@ void DrawingItem::_markForUpdate(unsigned flags, bool propagate) {
  * Compute the caching score.
  *
  * Higher scores mean the item is more aggressively prioritized for automatic
- * caching by Inkscape::Drawing.
+ * caching by Linea::Drawing.
  */
 double DrawingItem::_cacheScore() {
     if (is<DrawingGlyphs>(this)) {
@@ -1451,4 +1451,4 @@ void DrawingItem::unlink() {
     });
 }
 
-} // namespace Inkscape
+} // namespace Linea

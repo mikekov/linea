@@ -25,7 +25,7 @@
 
 /* Namespaces */
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 /** This is the actual database object. There is only one of these. */
@@ -62,8 +62,8 @@ struct ModuleOutputCmp {
         // special case: two extensions for the same file type. I only one of them is a script, prefer the other one
         if (Glib::ustring(module1->get_extension()).lowercase() ==
             Glib::ustring(module2->get_extension()).lowercase()) {
-            bool module1_is_script = dynamic_cast<Inkscape::Extension::Implementation::Script*>(module1->get_imp());
-            bool module2_is_script = dynamic_cast<Inkscape::Extension::Implementation::Script*>(module2->get_imp());
+            bool module1_is_script = dynamic_cast<Linea::Extension::Implementation::Script*>(module1->get_imp());
+            bool module2_is_script = dynamic_cast<Linea::Extension::Implementation::Script*>(module2->get_imp());
             if (module1_is_script != module2_is_script) {
                 return module1_is_script ? false : true;
             }
@@ -83,8 +83,8 @@ void DB::take_ownership(std::unique_ptr<Extension> module) {
 }
 
 /**
-    \return    A reference to the Inkscape::Extension::Extension specified by the input key.
-    \brief     This function looks up a Inkscape::Extension::Extension by using its unique
+    \return    A reference to the Linea::Extension::Extension specified by the input key.
+    \brief     This function looks up a Linea::Extension::Extension by using its unique
                id.  It then returns a reference to that module.
     \param     key   The unique ID of the module
 
@@ -244,4 +244,4 @@ std::vector<Effect*> DB::get_effect_list() {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

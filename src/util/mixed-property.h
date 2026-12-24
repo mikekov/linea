@@ -89,8 +89,8 @@ private:
 
 } // namespace Linea
 
-// Backward-compat alias: files inside namespace Inkscape can still use
+// Backward-compat alias: files inside namespace Linea can still use
 // bare mixed_property<T> without a qualifier change.
-// namespace Inkscape { using Linea::mixed_property; }
+// namespace Linea { using Linea::mixed_property; }
 
 #endif // LINEA_MIXED_PROPERTY_H

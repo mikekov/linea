@@ -22,7 +22,7 @@
 #include "display/nr-filter-primitive.h"
 #include "style-enums.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterBlend : public FilterPrimitive {
@@ -48,6 +48,6 @@ private:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_BLEND_H

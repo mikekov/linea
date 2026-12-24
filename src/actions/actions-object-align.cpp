@@ -46,8 +46,8 @@ namespace {
 
 enum class ObjectAlignTarget { LAST, FIRST, BIGGEST, SMALLEST, PAGE, DRAWING, SELECTION };
 
-void object_align(const QString& value, Inkscape::Selection* selection) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+void object_align(const QString& value, Linea::Selection* selection) {
+    Linea::Preferences* prefs = Linea::Preferences::get();
     Glib::ustring s = value.toStdString();
     std::vector<Glib::ustring> tokens = Glib::Regex::split_simple(" ", s);
 
@@ -118,12 +118,12 @@ void object_align(const QString& value, Inkscape::Selection* selection) {
     auto list = selection->items();
     std::size_t total = std::distance(list.begin(), list.end());
     std::vector<SPItem*> selected;
-    std::vector<Inkscape::LivePathEffect::Effect*> bools;
+    std::vector<Linea::LivePathEffect::Effect*> bools;
     for (auto item : list) {
         if (total == 2) {
             auto lpeitem = cast<SPLPEItem>(item);
             if (lpeitem) {
-                for (auto lpe : lpeitem->getPathEffectsOfType(Inkscape::LivePathEffect::EffectType::BOOL_OP)) {
+                for (auto lpe : lpeitem->getPathEffectsOfType(Linea::LivePathEffect::EffectType::BOOL_OP)) {
                     if (lpe->getRepr()->attribute("is_visible") == "true") {
                         lpe->getRepr()->setAttribute("is_visible", "false");
                         bools.emplace_back(lpe);
@@ -145,8 +145,8 @@ void object_align(const QString& value, Inkscape::Selection* selection) {
     // - The bounding box of the page, drawing, or selection.
     SPItem* focus = nullptr;
     Geom::OptRect b = Geom::OptRect();
-    Inkscape::Selection::CompareSize direction =
-        (mx0 != 0.0 || mx1 != 0.0) ? Inkscape::Selection::VERTICAL : Inkscape::Selection::HORIZONTAL;
+    Linea::Selection::CompareSize direction =
+        (mx0 != 0.0 || mx1 != 0.0) ? Linea::Selection::VERTICAL : Linea::Selection::HORIZONTAL;
 
     switch (target) {
         case ObjectAlignTarget::LAST:
@@ -193,7 +193,7 @@ void object_align(const QString& value, Inkscape::Selection* selection) {
     if (group) {
         if (focus) {
             // Use bounding box of all selected elements except the "focused" element.
-            Inkscape::ObjectSet copy(document);
+            Linea::ObjectSet copy(document);
             copy.add(selection->objects().begin(), selection->objects().end());
             copy.remove(focus);
             b = copy.preferredBounds();
@@ -224,11 +224,11 @@ void object_align(const QString& value, Inkscape::Selection* selection) {
     }
 
     if (changed) {
-        Inkscape::DocumentUndo::done(document, RC_("Undo", "Align"), INKSCAPE_ICON("dialog-align-and-distribute"));
+        Linea::DocumentUndo::done(document, RC_("Undo", "Align"), INKSCAPE_ICON("dialog-align-and-distribute"));
     }
 }
 
-void object_distribute(const QString& value, Inkscape::Selection* selection) {
+void object_distribute(const QString& value, Linea::Selection* selection) {
     Glib::ustring token = value.toStdString();
 
     auto document = selection->document();
@@ -255,7 +255,7 @@ void object_distribute(const QString& value, Inkscape::Selection* selection) {
     else if (token == "bottom"  ) { gap = false; orientation = Geom::Y; a = 0.0, b = 1.0; }
     // clang-format on
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int prefs_bbox = prefs->getBool("/tools/bounding_box");
 
     // Make a list of objects, sorted by anchors.
@@ -334,7 +334,7 @@ void object_distribute(const QString& value, Inkscape::Selection* selection) {
     prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
     if (changed) {
-        Inkscape::DocumentUndo::done(document, RC_("Undo", "Distribute"), INKSCAPE_ICON("dialog-align-and-distribute"));
+        Linea::DocumentUndo::done(document, RC_("Undo", "Distribute"), INKSCAPE_ICON("dialog-align-and-distribute"));
     }
 }
 
@@ -352,7 +352,7 @@ public:
     Geom::Dim2 _orientation;
 };
 
-void object_distribute_text(const QString& value, Inkscape::Selection* selection) {
+void object_distribute_text(const QString& value, Linea::Selection* selection) {
     Glib::ustring token = value.toStdString();
 
     Geom::Dim2 orientation = Geom::Dim2::X;
@@ -375,7 +375,7 @@ void object_distribute_text(const QString& value, Inkscape::Selection* selection
 
     for (auto item : selection->items()) {
         if (is<SPText>(item) || cast<SPFlowtext>(item)) {
-            const Inkscape::Text::Layout* layout = te_get_layout(item);
+            const Linea::Text::Layout* layout = te_get_layout(item);
             std::optional<Geom::Point> pt = layout->baselineAnchorPoint();
             if (pt) {
                 Geom::Point base = *pt * item->i2dt_affine();
@@ -403,20 +403,20 @@ void object_distribute_text(const QString& value, Inkscape::Selection* selection
         ++i;
     }
 
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Distribute"), INKSCAPE_ICON("dialog-align-and-distribute"));
+    Linea::DocumentUndo::done(document, RC_("Undo", "Distribute"), INKSCAPE_ICON("dialog-align-and-distribute"));
 }
 
-void object_align_text(const QString& value, Inkscape::Selection* selection) {
+void object_align_text(const QString& value, Linea::Selection* selection) {
     Glib::ustring s = value.toStdString();
     std::vector<Glib::ustring> tokens = Glib::Regex::split_simple(" ", s);
 
     // Defaults
     auto target = ObjectAlignTarget::SELECTION;
     auto orientation = Geom::Dim2::X;
-    auto direction = Inkscape::Selection::HORIZONTAL;
+    auto direction = Linea::Selection::HORIZONTAL;
 
     // Preference request allows alignment action to remember for key-presses
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (std::find(tokens.begin(), tokens.end(), "pref") != tokens.end()) {
         tokens.push_back(prefs->getString("/dialogs/align/objects-align-to", "selection"));
     }
@@ -441,7 +441,7 @@ void object_align_text(const QString& value, Inkscape::Selection* selection) {
         // Direction
         if (token == "vertical") {
             orientation = Geom::Dim2::Y;
-            direction = Inkscape::Selection::VERTICAL;
+            direction = Linea::Selection::VERTICAL;
         }
     }
 
@@ -497,7 +497,7 @@ void object_align_text(const QString& value, Inkscape::Selection* selection) {
 
     for (auto item : selection->items()) {
         if (is<SPText>(item) || cast<SPFlowtext>(item)) {
-            const Inkscape::Text::Layout* layout = te_get_layout(item);
+            const Linea::Text::Layout* layout = te_get_layout(item);
             std::optional<Geom::Point> pt = layout->baselineAnchorPoint();
             if (pt) {
                 Geom::Point base = *pt * (item)->i2dt_affine();
@@ -508,7 +508,7 @@ void object_align_text(const QString& value, Inkscape::Selection* selection) {
         }
     }
 
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Align"), INKSCAPE_ICON("dialog-align-and-distribute"));
+    Linea::DocumentUndo::done(document, RC_("Undo", "Align"), INKSCAPE_ICON("dialog-align-and-distribute"));
 }
 
 /* --------------- Rearrange ----------------- */
@@ -541,7 +541,7 @@ static bool PositionCompare(const SPItem* a, const SPItem* b) {
     return sp_item_repr_compare_position_bool(a, b);
 }
 
-void exchange(Inkscape::Selection* selection, SortOrder order) {
+void exchange(Linea::Selection* selection, SortOrder order) {
     auto items = selection->items_vector();
 
     // Reorder items.
@@ -574,7 +574,7 @@ void exchange(Inkscape::Selection* selection, SortOrder order) {
  *  ensures there is no growth or shrinking or drift of the overall area of the items on sequential
  *  randomizations.
  */
-void randomize(Inkscape::Selection* selection) {
+void randomize(Linea::Selection* selection) {
     auto items = selection->items_vector();
 
     // Do 'x' and 'y' independently.
@@ -623,7 +623,7 @@ void randomize(Inkscape::Selection* selection) {
     }
 }
 
-void object_rearrange(const QString& value, Inkscape::Selection* selection) {
+void object_rearrange(const QString& value, Linea::Selection* selection) {
     Glib::ustring token = value.toStdString();
 
     auto document = selection->document();
@@ -636,7 +636,7 @@ void object_rearrange(const QString& value, Inkscape::Selection* selection) {
         return;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
     prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
 
@@ -655,10 +655,10 @@ void object_rearrange(const QString& value, Inkscape::Selection* selection) {
     // Restore compensation setting.
     prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Rearrange"), INKSCAPE_ICON("dialog-align-and-distribute"));
+    Linea::DocumentUndo::done(document, RC_("Undo", "Rearrange"), INKSCAPE_ICON("dialog-align-and-distribute"));
 }
 
-void object_remove_overlaps(const QString& value, Inkscape::Selection* selection) {
+void object_remove_overlaps(const QString& value, Linea::Selection* selection) {
     auto document = selection->document();
     if (!document) {
         return;
@@ -679,7 +679,7 @@ void object_remove_overlaps(const QString& value, Inkscape::Selection* selection
         vgap = parts[1].toDouble();
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
     prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
 
@@ -688,13 +688,13 @@ void object_remove_overlaps(const QString& value, Inkscape::Selection* selection
     // Restore compensation setting.
     prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Remove overlaps"),
+    Linea::DocumentUndo::done(document, RC_("Undo", "Remove overlaps"),
                                  INKSCAPE_ICON("dialog-align-and-distribute"));
 }
 
 const Glib::ustring SECTION = NC_("Action Section", "Align and Distribute");
 
-static auto object_align_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
+static auto object_align_action_defs = std::to_array<ActionSpec<Linea::Selection*>>({
     // clang-format off
     {"object-align-left-pref",                 N_("Align to Left Edge"),          SECTION, N_("Align selection horizontally to left edge"),                 nullptr, [](auto selection){ object_align(QStringLiteral("left pref"), selection); }},
     {"object-align-hcenter-pref",              N_("Align to Horizontal Center"),  SECTION, N_("Align selection horizontally to the center"),                 nullptr, [](auto selection){ object_align(QStringLiteral("hcenter pref"), selection); }},
@@ -737,13 +737,13 @@ void add_actions_object_align(LineaApplication* app) {
 
     registry.registerActions(app, object_align_action_defs);
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     bool on_canvas = prefs->getBool("/dialogs/align/oncanvas");
 
     auto on_canvas_action = registry.createBoolAction(
         ActionSpec<>{"object-align-on-canvas", N_("Enable On-Canvas Alignment"), SECTION,
                      N_("Enable on-canvas alignment handles"), nullptr},
-        [](bool checked) { Inkscape::Preferences::get()->setBool("/dialogs/align/oncanvas", checked); },
-        []() -> bool { return Inkscape::Preferences::get()->getBool("/dialogs/align/oncanvas"); }, on_canvas);
+        [](bool checked) { Linea::Preferences::get()->setBool("/dialogs/align/oncanvas", checked); },
+        []() -> bool { return Linea::Preferences::get()->getBool("/dialogs/align/oncanvas"); }, on_canvas);
     app->get_active_window()->addAction(on_canvas_action);
 }

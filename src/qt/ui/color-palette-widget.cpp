@@ -25,7 +25,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::UI::Dialog::PaletteFileData;
+using Linea::UI::Dialog::PaletteFileData;
 
 namespace {
 
@@ -252,7 +252,7 @@ void ColorPaletteWidget::paintColor(QPainter* painter, const Geom::IntRect& rect
                                     const PaletteFileData::ColorItem& item, bool swatch) const {
     auto rgb = QColor::fromRgba(0xffffffff);
     bool none = false;
-    auto c = std::get_if<Inkscape::Colors::Color>(&item);
+    auto c = std::get_if<Linea::Colors::Color>(&item);
     if (c) {
         rgb = QColor::fromRgba(static_cast<QRgb>(c->toARGB()));
     } else if (std::holds_alternative<PaletteFileData::None>(item)) {
@@ -274,7 +274,7 @@ void ColorPaletteWidget::paintColor(QPainter* painter, const Geom::IntRect& rect
 
     paintColorTile(painter, rect, palette(),
                    ColorTileParams{
-                       .color = c ? std::optional<Inkscape::Colors::Color>{*c} : std::nullopt,
+                       .color = c ? std::optional<Linea::Colors::Color>{*c} : std::nullopt,
                        .none = none,
                        .swatch = swatch,
                        .fill = is_fill,
@@ -283,7 +283,7 @@ void ColorPaletteWidget::paintColor(QPainter* painter, const Geom::IntRect& rect
 }
 
 QString ColorPaletteWidget::colorTooltip(const PaletteFileData::ColorItem& item) const {
-    if (const auto& color = std::get_if<Inkscape::Colors::Color>(&item)) {
+    if (const auto& color = std::get_if<Linea::Colors::Color>(&item)) {
         return Linea::UI::colorTooltip(*color);
     }
     if (std::holds_alternative<PaletteFileData::None>(item)) {
@@ -294,7 +294,7 @@ QString ColorPaletteWidget::colorTooltip(const PaletteFileData::ColorItem& item)
 
 void ColorPaletteWidget::emitColorClicked(const PaletteFileData::ColorItem& item, Qt::KeyboardModifiers modifiers,
                                           Qt::MouseButtons buttons) {
-    if (const auto& color = std::get_if<Inkscape::Colors::Color>(&item)) {
+    if (const auto& color = std::get_if<Linea::Colors::Color>(&item)) {
         Q_EMIT cellClicked(*color, modifiers, buttons);
     } else if (std::holds_alternative<PaletteFileData::None>(item)) {
         Q_EMIT cellClicked(std::monostate{}, modifiers, buttons);

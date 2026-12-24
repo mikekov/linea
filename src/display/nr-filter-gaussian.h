@@ -27,7 +27,7 @@ enum {
     BLUR_QUALITY_WORST = -2
 };
 
-namespace Inkscape {
+namespace Linea {
 class dispatch_pool;
 
 namespace Filters {
@@ -82,6 +82,6 @@ typedef struct _cairo_surface cairo_surface_t;
 void blur_surface(cairo_surface_t* surface, double deviation_x, double deviation_y);
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_GAUSSIAN_H

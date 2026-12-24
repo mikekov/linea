@@ -7,8 +7,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef SEEN_INKSCAPE_LIVAROT_PATH_DESCRIPTION_H
-#define SEEN_INKSCAPE_LIVAROT_PATH_DESCRIPTION_H
+#ifndef SEEN_LINEA_LIVAROT_PATH_DESCRIPTION_H
+#define SEEN_LINEA_LIVAROT_PATH_DESCRIPTION_H
 
 #include <2geom/point.h>
 
@@ -72,7 +72,7 @@ struct PathDescr {
      * @param last The last point before this path description. This is needed for the computation
      * of SVG descriptions of instructions such as Cubic and Arc.
      */
-    virtual void dumpSVG(Inkscape::SVGOStringStream& /*s*/, const Geom::Point& /*last*/) const {}
+    virtual void dumpSVG(Linea::SVGOStringStream& /*s*/, const Geom::Point& /*last*/) const {}
 
     /**
      * A virtual function that derived classes will implement. Returns a newly allocated copy
@@ -105,7 +105,7 @@ struct PathDescrMoveTo : public PathDescr {
         : PathDescr(descr_moveto)
         , p(pp) {}
 
-    void dumpSVG(Inkscape::SVGOStringStream& s, const Geom::Point& last) const override;
+    void dumpSVG(Linea::SVGOStringStream& s, const Geom::Point& last) const override;
     PathDescr* clone() const override;
     void dump(std::ostream& s) const override;
 
@@ -120,7 +120,7 @@ struct PathDescrLineTo : public PathDescr {
         : PathDescr(descr_lineto)
         , p(pp) {}
 
-    void dumpSVG(Inkscape::SVGOStringStream& s, const Geom::Point& last) const override;
+    void dumpSVG(Linea::SVGOStringStream& s, const Geom::Point& last) const override;
     PathDescr* clone() const override;
     void dump(std::ostream& s) const override;
 
@@ -144,7 +144,7 @@ struct PathDescrCubicTo : public PathDescr {
         , start(s)
         , end(e) {}
 
-    void dumpSVG(Inkscape::SVGOStringStream& s, const Geom::Point& last) const override;
+    void dumpSVG(Linea::SVGOStringStream& s, const Geom::Point& last) const override;
     PathDescr* clone() const override;
     void dump(std::ostream& s) const override;
 
@@ -170,7 +170,7 @@ struct PathDescrArcTo : public PathDescr {
         , large(l)
         , clockwise(c) {}
 
-    void dumpSVG(Inkscape::SVGOStringStream& s, const Geom::Point& last) const override;
+    void dumpSVG(Linea::SVGOStringStream& s, const Geom::Point& last) const override;
     PathDescr* clone() const override;
     void dump(std::ostream& s) const override;
 
@@ -207,7 +207,7 @@ struct PathDescrClose : public PathDescr {
     PathDescrClose()
         : PathDescr(descr_close) {}
 
-    void dumpSVG(Inkscape::SVGOStringStream& s, const Geom::Point& last) const override;
+    void dumpSVG(Linea::SVGOStringStream& s, const Geom::Point& last) const override;
     PathDescr* clone() const override;
 
     /* FIXME: not sure whether _forced should have a point associated with it;

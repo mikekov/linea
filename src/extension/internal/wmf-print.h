@@ -9,14 +9,14 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_WMF_PRINT_H
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_WMF_PRINT_H
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_WMF_PRINT_H
+#define SEEN_LINEA_EXTENSION_INTERNAL_WMF_PRINT_H
 
 #include <libuemf/uwmf.h>
 
 #include "extension/internal/metafile-print.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -31,21 +31,21 @@ public:
     PrintWmf();
 
     /* Print functions */
-    unsigned int setup(Inkscape::Extension::Print* module) override;
+    unsigned int setup(Linea::Extension::Print* module) override;
 
-    unsigned int begin(Inkscape::Extension::Print* module, SPDocument* doc) override;
-    unsigned int finish(Inkscape::Extension::Print* module) override;
+    unsigned int begin(Linea::Extension::Print* module, SPDocument* doc) override;
+    unsigned int finish(Linea::Extension::Print* module) override;
 
     /* Rendering methods */
-    unsigned int fill(Inkscape::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
+    unsigned int fill(Linea::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
                       const SPStyle* style, const Geom::OptRect& pbox, const Geom::OptRect& dbox,
                       const Geom::OptRect& bbox) override;
-    unsigned int stroke(Inkscape::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
+    unsigned int stroke(Linea::Extension::Print* module, const Geom::PathVector& pathv, const Geom::Affine& ctm,
                         const SPStyle* style, const Geom::OptRect& pbox, const Geom::OptRect& dbox,
                         const Geom::OptRect& bbox) override;
-    unsigned int image(Inkscape::Extension::Print* module, unsigned char* px, unsigned int w, unsigned int h,
+    unsigned int image(Linea::Extension::Print* module, unsigned char* px, unsigned int w, unsigned int h,
                        unsigned int rs, const Geom::Affine& transform, const SPStyle* style) override;
-    unsigned int text(Inkscape::Extension::Print* module, const char* text, const Geom::Point& p,
+    unsigned int text(Linea::Extension::Print* module, const char* text, const Geom::Point& p,
                       const SPStyle* style) override;
 
     static void init();
@@ -61,6 +61,6 @@ protected:
 
 } /* namespace Internal */
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
-#endif // SEEN_INKSCAPE_EXTENSION_INTERNAL_WMF_PRINT_H
+#endif // SEEN_LINEA_EXTENSION_INTERNAL_WMF_PRINT_H

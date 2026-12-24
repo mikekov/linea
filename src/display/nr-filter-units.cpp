@@ -20,7 +20,7 @@
 using Geom::X;
 using Geom::Y;
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterUnits::FilterUnits()
@@ -99,7 +99,7 @@ Geom::Affine FilterUnits::get_matrix_units2pb(SPFilterUnits units) const {
     } else if (units == SP_FILTER_UNITS_USERSPACEONUSE) {
         return get_matrix_user2pb();
     } else {
-        g_warning("Error in Inkscape::Filters::FilterUnits::get_matrix_units2pb: unrecognized unit type (%d)", units);
+        g_warning("Error in Linea::Filters::FilterUnits::get_matrix_units2pb: unrecognized unit type (%d)", units);
         return Geom::Affine();
     }
 }
@@ -137,7 +137,7 @@ Geom::Affine FilterUnits::get_matrix_user2units(SPFilterUnits units) const {
     } else if (units == SP_FILTER_UNITS_USERSPACEONUSE) {
         return Geom::identity();
     } else {
-        g_warning("Error in Inkscape::Filters::FilterUnits::get_matrix_user2units: unrecognized unit type (%d)", units);
+        g_warning("Error in Linea::Filters::FilterUnits::get_matrix_user2units: unrecognized unit type (%d)", units);
         return Geom::Affine();
     }
 }
@@ -162,4 +162,4 @@ Geom::IntRect FilterUnits::get_pixblock_filterarea_paraller() const {
 FilterUnits& FilterUnits::operator = (const FilterUnits& other) = default;
 
 } /* namespace Filters */
-} /* namespace Inkscape */
+} /* namespace Linea */

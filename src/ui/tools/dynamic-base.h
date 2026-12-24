@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_DYNAMIC_BASE_H
-#define INKSCAPE_UI_TOOLS_DYNAMIC_BASE_H
+#ifndef LINEA_UI_TOOLS_DYNAMIC_BASE_H
+#define LINEA_UI_TOOLS_DYNAMIC_BASE_H
 
 /*
  * Common drawing mode. Base class of Eraser and Calligraphic tools.
@@ -27,7 +27,7 @@
 
 inline constexpr int SAMPLING_SIZE = 8;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemBpath;
 namespace XML {
@@ -113,6 +113,6 @@ protected:
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOLS_DYNAMIC_BASE_H
+#endif // LINEA_UI_TOOLS_DYNAMIC_BASE_H

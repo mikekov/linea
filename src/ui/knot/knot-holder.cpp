@@ -61,7 +61,7 @@ Glib::ustring get_icon_name(SPObject* object) {
     return icon_name;
 }
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 KnotHolder::KnotHolder(SPDesktop* desktop, SPItem* item)
     : desktop(desktop)
@@ -137,9 +137,9 @@ bool KnotHolder::knot_selected() const {
 void KnotHolder::knot_mousedown_handler(SPKnot* knot, guint state) {
     if (!(state & INK_SHIFT_MASK)) {
         // TODO: handle this event in the Node Tool
-        if (auto* nt = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
+        if (auto* nt = dynamic_cast<Linea::UI::Tools::NodeTool*>(desktop->getTool())) {
             for (auto& _shape_editor : nt->_shape_editors) {
-                Inkscape::UI::ShapeEditor* shape_editor = _shape_editor.second.get();
+                Linea::UI::ShapeEditor* shape_editor = _shape_editor.second.get();
                 if (shape_editor && shape_editor->knotholder) {
                     shape_editor->knotholder->unselect_knots();
                 }
@@ -314,14 +314,14 @@ void KnotHolder::add_pattern_knotholder() {
         auto entity_xy = new PatternKnotHolderEntityXY(true);
         auto entity_angle = new PatternKnotHolderEntityAngle(true);
         auto entity_scale = new PatternKnotHolderEntityScale(true);
-        entity_xy->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Pattern:Fill:xy",
+        entity_xy->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Pattern:Fill:xy",
                           // TRANSLATORS: This refers to the pattern that's inside the object
                           _("<b>Move</b> the pattern fill inside the object"));
 
-        entity_scale->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Pattern:Fill:scale",
+        entity_scale->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Pattern:Fill:scale",
                              _("<b>Scale</b> the pattern fill; uniformly if with <b>Ctrl</b>"));
 
-        entity_angle->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Pattern:Fill:angle",
+        entity_angle->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Pattern:Fill:angle",
                              _("<b>Rotate</b> the pattern fill; with <b>Ctrl</b> to snap angle"));
 
         entity.push_back(entity_xy);
@@ -333,14 +333,14 @@ void KnotHolder::add_pattern_knotholder() {
         auto entity_xy = new PatternKnotHolderEntityXY(false);
         auto entity_angle = new PatternKnotHolderEntityAngle(false);
         auto entity_scale = new PatternKnotHolderEntityScale(false);
-        entity_xy->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Pattern:Stroke:xy",
+        entity_xy->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Pattern:Stroke:xy",
                           // TRANSLATORS: This refers to the pattern that's inside the object
                           _("<b>Move</b> the stroke's pattern inside the object"));
 
-        entity_scale->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Pattern:Stroke:scale",
+        entity_scale->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Pattern:Stroke:scale",
                              _("<b>Scale</b> the stroke's pattern; uniformly if with <b>Ctrl</b>"));
 
-        entity_angle->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Pattern:Stroke:angle",
+        entity_angle->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Pattern:Stroke:angle",
                              _("<b>Rotate</b> the stroke's pattern; with <b>Ctrl</b> to snap angle"));
 
         entity.push_back(entity_xy);
@@ -357,14 +357,14 @@ void KnotHolder::add_hatch_knotholder() {
         HatchKnotHolderEntityXY* entity_xy = new HatchKnotHolderEntityXY(true);
         HatchKnotHolderEntityAngle* entity_angle = new HatchKnotHolderEntityAngle(true);
         HatchKnotHolderEntityScale* entity_scale = new HatchKnotHolderEntityScale(true);
-        entity_xy->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Hatch:Fill:xy",
+        entity_xy->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Hatch:Fill:xy",
                           // TRANSLATORS: This refers to the hatch that's inside the object
                           _("<b>Move</b> the hatch fill inside the object"));
 
-        entity_scale->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Hatch:Fill:scale",
+        entity_scale->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Hatch:Fill:scale",
                              _("<b>Scale</b> the hatch fill; uniformly if with <b>Ctrl</b>"));
 
-        entity_angle->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Hatch:Fill:angle",
+        entity_angle->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Hatch:Fill:angle",
                              _("<b>Rotate</b> the hatch fill; with <b>Ctrl</b> to snap angle"));
 
         entity.push_back(entity_xy);
@@ -376,14 +376,14 @@ void KnotHolder::add_hatch_knotholder() {
         HatchKnotHolderEntityXY* entity_xy = new HatchKnotHolderEntityXY(false);
         HatchKnotHolderEntityAngle* entity_angle = new HatchKnotHolderEntityAngle(false);
         HatchKnotHolderEntityScale* entity_scale = new HatchKnotHolderEntityScale(false);
-        entity_xy->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Hatch:Stroke:xy",
+        entity_xy->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Hatch:Stroke:xy",
                           // TRANSLATORS: This refers to the pattern that's inside the object
                           _("<b>Move</b> the hatch stroke inside the object"));
 
-        entity_scale->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "Hatch:Stroke:scale",
+        entity_scale->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "Hatch:Stroke:scale",
                              _("<b>Scale</b> the hatch stroke; uniformly if with <b>Ctrl</b>"));
 
-        entity_angle->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Hatch:Stroke:angle",
+        entity_angle->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE, "Hatch:Stroke:angle",
                              _("<b>Rotate</b> the hatch stroke; with <b>Ctrl</b> to snap angle"));
 
         entity.push_back(entity_xy);
@@ -397,9 +397,9 @@ void KnotHolder::add_filter_knotholder() {
         if (!filter->auto_region) {
             auto entity_tl = new FilterKnotHolderEntity(true);
             auto entity_br = new FilterKnotHolderEntity(false);
-            entity_tl->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Filter:TopLeft",
+            entity_tl->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Filter:TopLeft",
                               _("<b>Resize</b> the filter effect region"));
-            entity_br->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER, "Filter:BottomRight",
+            entity_br->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER, "Filter:BottomRight",
                               _("<b>Resize</b> the filter effect region"));
             entity.push_back(entity_tl);
             entity.push_back(entity_br);
@@ -409,10 +409,10 @@ void KnotHolder::add_filter_knotholder() {
     // always install blur nodes, they default to disabled.
     auto entity_x = new BlurKnotHolderEntity(Geom::X);
     auto entity_y = new BlurKnotHolderEntity(Geom::Y);
-    entity_x->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, "Filter:BlurX",
+    entity_x->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, "Filter:BlurX",
                      _("<b>Drag</b> to <b>adjust</b> blur in x direction; <b>Ctrl</b>+<b>Drag</b> makes x equal to y; "
                        "<b>Shift</b>+<b>Ctrl</b>+<b>Drag</b> scales blur proportionately "));
-    entity_y->create(desktop, item, this, Inkscape::CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, "Filter:BlurY",
+    entity_y->create(desktop, item, this, Linea::CANVAS_ITEM_CTRL_TYPE_FILTER_BLUR, "Filter:BlurY",
                      _("<b>Drag</b> to <b>adjust</b> blur in y direction; <b>Ctrl</b>+<b>Drag</b> makes y equal to x; "
                        "<b>Shift</b>+<b>Ctrl</b>+<b>Drag</b> scales blur proportionately "));
     entity.push_back(entity_x);

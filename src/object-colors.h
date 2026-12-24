@@ -9,8 +9,8 @@
  * Copyright (C) 2025 authors
  */
 
-#ifndef INKSCAPE_OBJECT_COLORS_H
-#define INKSCAPE_OBJECT_COLORS_H
+#ifndef LINEA_OBJECT_COLORS_H
+#define LINEA_OBJECT_COLORS_H
 
 #include <unordered_map>
 
@@ -21,7 +21,7 @@ class SPObject;
 class SPStop;
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 enum class ObjectStyleType {
     None,
@@ -123,10 +123,10 @@ struct RecolorEntry {
 /// item that actually contains more than one color (its own fill/stroke,
 /// descendants — including a use's cloned content — mask, or pattern
 /// paint server). Does not collect colors.
-bool selection_supports_recolor(Inkscape::Selection* selection);
+bool selection_supports_recolor(Linea::Selection* selection);
 
 /// Collect the distinct colors used by a selection's items.
-ObjectColorSet collect_selection_colors(Inkscape::Selection* selection);
+ObjectColorSet collect_selection_colors(Linea::Selection* selection);
 
 /// List the distinct colors of a set in stable (insertion) order.
 std::vector<RecolorEntry> recolor_entries(const ObjectColorSet& set);
@@ -141,6 +141,6 @@ void apply_recolor(SPDocument* document, ObjectColorSet& set, const PaintKey& ke
 /// Restore all recorded colors to their originals and record an undo step.
 void reset_recolors(SPDocument* document, ObjectColorSet& set, unsigned tag = 0);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_OBJECT_COLORS_H
+#endif // LINEA_OBJECT_COLORS_H

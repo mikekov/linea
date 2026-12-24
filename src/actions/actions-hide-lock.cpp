@@ -68,7 +68,7 @@ bool hide_lock_lock(SPItem* item, bool lock) {
 }
 
 // Unhide all
-void hide_lock_unhide_all(Inkscape::Selection* selection) {
+void hide_lock_unhide_all(Linea::Selection* selection) {
     auto document = selection->document();
     if (!document) {
         return;
@@ -78,12 +78,12 @@ void hide_lock_unhide_all(Inkscape::Selection* selection) {
     bool changed = hide_lock_recurse(&hide_lock_hide, root, false); // Unhide
 
     if (changed) {
-        Inkscape::DocumentUndo::done(document, RC_("Undo", "Unhid all objects in the current layer"), "");
+        Linea::DocumentUndo::done(document, RC_("Undo", "Unhid all objects in the current layer"), "");
     }
 }
 
 // Unlock all
-void hide_lock_unlock_all(Inkscape::Selection* selection) {
+void hide_lock_unlock_all(Linea::Selection* selection) {
     auto document = selection->document();
     if (!document) {
         return;
@@ -93,12 +93,12 @@ void hide_lock_unlock_all(Inkscape::Selection* selection) {
     bool changed = hide_lock_recurse(&hide_lock_lock, root, false); // Unlock
 
     if (changed) {
-        Inkscape::DocumentUndo::done(document, RC_("Undo", "Unlocked all objects in the current layer"), "");
+        Linea::DocumentUndo::done(document, RC_("Undo", "Unlocked all objects in the current layer"), "");
     }
 }
 
 // Unhide selected items and their descendents.
-void hide_lock_unhide_below(Inkscape::Selection* selection) {
+void hide_lock_unhide_below(Linea::Selection* selection) {
     auto document = selection->document();
     if (!document) {
         return;
@@ -112,12 +112,12 @@ void hide_lock_unhide_below(Inkscape::Selection* selection) {
     }
 
     if (changed) {
-        Inkscape::DocumentUndo::done(document, RC_("Undo", "Unhid selected items and their descendents."), "");
+        Linea::DocumentUndo::done(document, RC_("Undo", "Unhid selected items and their descendents."), "");
     }
 }
 
 // Unlock selected items and their descendents.
-void hide_lock_unlock_below(Inkscape::Selection* selection) {
+void hide_lock_unlock_below(Linea::Selection* selection) {
     auto document = selection->document();
     if (!document) {
         return;
@@ -131,12 +131,12 @@ void hide_lock_unlock_below(Inkscape::Selection* selection) {
     }
 
     if (changed) {
-        Inkscape::DocumentUndo::done(document, RC_("Undo", "Unlocked selected items and their descendents."), "");
+        Linea::DocumentUndo::done(document, RC_("Undo", "Unlocked selected items and their descendents."), "");
     }
 }
 
 // Hide/unhide selected items.
-void hide_lock_hide_selected(Inkscape::Selection* selection, bool hide) {
+void hide_lock_hide_selected(Linea::Selection* selection, bool hide) {
     bool changed = false;
     for (auto item : selection->items()) {
         if (hide_lock_hide(item, hide)) {
@@ -149,14 +149,14 @@ void hide_lock_hide_selected(Inkscape::Selection* selection, bool hide) {
         if (!document) {
             return;
         }
-        Inkscape::DocumentUndo::done(
+        Linea::DocumentUndo::done(
             document, (hide ? RC_("Undo", "Hid selected items.") : RC_("Undo", "Unhid selected items.")), "");
         selection->clear();
     }
 }
 
 // Lock/Unlock selected items.
-void hide_lock_lock_selected(Inkscape::Selection* selection, bool lock) {
+void hide_lock_lock_selected(Linea::Selection* selection, bool lock) {
     bool changed = false;
     for (auto item : selection->items()) {
         if (hide_lock_lock(item, lock)) {
@@ -169,7 +169,7 @@ void hide_lock_lock_selected(Inkscape::Selection* selection, bool lock) {
         if (!document) {
             return;
         }
-        Inkscape::DocumentUndo::done(
+        Linea::DocumentUndo::done(
             document, (lock ? RC_("Undo", "Locked selected items.") : RC_("Undo", "Unlocked selected items.")), "");
         selection->clear();
     }
@@ -177,7 +177,7 @@ void hide_lock_lock_selected(Inkscape::Selection* selection, bool lock) {
 
 const Glib::ustring SECTION = NC_("Action Section", "Hide and Lock");
 
-static auto hide_lock_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
+static auto hide_lock_action_defs = std::to_array<ActionSpec<Linea::Selection*>>({
     // clang-format off
     {"unhide-all",              N_("Unhide All"),         SECTION, N_("Unhide all objects"),                           nullptr, hide_lock_unhide_all},
     {"unlock-all",              N_("Unlock All"),         SECTION, N_("Unlock all objects"),                           nullptr, hide_lock_unlock_all},

@@ -15,7 +15,7 @@
 
 class SPItem;
 
-namespace Inkscape::Display {
+namespace Linea::Display {
 
 class TranslucencyGroups {
 public:
@@ -46,6 +46,6 @@ private:
     void _update();
 };
 
-} /* namespace Inkscape::Display */
+} /* namespace Linea::Display */
 
 #endif // SEEN_DISPLAY_TRANSLUCENCY_GROUPS

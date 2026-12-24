@@ -22,7 +22,7 @@
 static const int minprec = 1;
 static const int maxprec = 16;
 
-namespace Inkscape {
+namespace Linea {
 namespace SVG {
 
 /**
@@ -30,7 +30,7 @@ namespace SVG {
  */
 PathString::PathString() {
     // Load the pathstring configuration from a standard set of preferences
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _format = (PATHSTRING_FORMAT)prefs->getIntLimited("/options/svgoutput/pathstring_format", 1, 0,
                                                       PATHSTRING_FORMAT_SIZE - 1);
     _force_repeat_commands = !prefs->getBool("/options/svgoutput/disable_optimizations") &&
@@ -193,4 +193,4 @@ void PathString::State::appendNumber(double v, int precision, int minexp, double
 }
 
 } // namespace SVG
-} // namespace Inkscape
+} // namespace Linea

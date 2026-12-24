@@ -12,8 +12,8 @@
 #include "style.h"
 #include "util/units.h"
 
-using namespace Inkscape;
-using namespace Inkscape::XML;
+using namespace Linea;
+using namespace Linea::XML;
 
 static std::string const TEST_DIR = INKSCAPE_TESTS_DIR "/data/doc_import/";
 
@@ -124,7 +124,7 @@ TEST_P(SPDocumentTestImportTransform, ImportParentTransform)
         ASSERT_NE(parent, nullptr);
         Geom::Point translation(mm->convert(1, "px"), mm->convert(2, "px"));
         auto transform = Geom::Translate(translation);
-        std::vector<Inkscape::XML::Node *> result;
+        std::vector<Linea::XML::Node *> result;
         target_doc->import(*source_doc, parent->getRepr(), nullptr, transform, &result);
 
         EXPECT_FALSE(result.empty());
@@ -132,7 +132,7 @@ TEST_P(SPDocumentTestImportTransform, ImportParentTransform)
             EXPECT_EQ(item->parent(), parent->getRepr());
         }
         target_doc->ensureUpToDate();
-        Inkscape::ObjectSet imported_items(target_doc.get());
+        Linea::ObjectSet imported_items(target_doc.get());
         imported_items.setReprList(result);
         target_doc->ensureUpToDate();
 

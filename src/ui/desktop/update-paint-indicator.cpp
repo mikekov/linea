@@ -54,7 +54,7 @@ void updatePaintIndicatorPart(PaintIndicator* p, const std::optional<Linea::Pain
     } else if (paint->mode == PaintMode::Pattern || paint->mode == PaintMode::Hatch) {
         auto rect = p->indicatorSize();
         constexpr unsigned int BG_WHITE = 0xffffffff;
-        auto image = Inkscape::PatternManager::get().get_preview(paint->server, rect.width(), rect.height(), BG_WHITE,
+        auto image = Linea::PatternManager::get().get_preview(paint->server, rect.width(), rect.height(), BG_WHITE,
                                                                  p->devicePixelRatioF());
         p->setPattern(image, part);
     } else if (paint->mode == PaintMode::Mesh) {
@@ -76,7 +76,7 @@ void updatePaintIndicatorPart(PaintIndicator* p, const std::optional<Linea::Pain
 
 // Return true if there are no SPItems selected; ignore selected SPObjects,
 // as those do not affect the paint indicator
-bool isSelectionEmpty(Inkscape::Selection* selection) {
+bool isSelectionEmpty(Linea::Selection* selection) {
     return !selection || selection->items().empty();
 }
 

@@ -18,7 +18,7 @@
 #include <array>
 #include <cmath>
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Utility function used to convert from the XYZ colorspace to CIELuv.
@@ -61,4 +61,4 @@ std::vector<double> Luv::toCoordinates(std::span<const double> in) {
     return out;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

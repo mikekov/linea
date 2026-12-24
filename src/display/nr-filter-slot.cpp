@@ -25,7 +25,7 @@
 #include "nr-filter-types.h"
 #include "nr-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterSlot::FilterSlot(DrawingContext& graphic, const FilterUnits& units, RenderContext& rc, int blurquality)
@@ -277,4 +277,4 @@ Geom::Rect FilterSlot::get_slot_area() const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

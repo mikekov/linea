@@ -10,7 +10,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEdoEffectStackTest::LPEdoEffectStackTest(LivePathEffectObject* lpeobject)
@@ -22,7 +22,7 @@ LPEdoEffectStackTest::LPEdoEffectStackTest(LivePathEffectObject* lpeobject)
     registerParameter(&point);
     registerParameter(&path);
 
-    point.set_oncanvas_looks(Inkscape::CANVAS_ITEM_CTRL_SHAPE_SQUARE, 0x00ff0000);
+    point.set_oncanvas_looks(Linea::CANVAS_ITEM_CTRL_SHAPE_SQUARE, 0x00ff0000);
     point.param_setValue(point);
 }
 
@@ -55,4 +55,4 @@ LPEdoEffectStackTest::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

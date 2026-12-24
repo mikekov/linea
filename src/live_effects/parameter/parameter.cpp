@@ -31,9 +31,9 @@
 
 #define noLPEREALPARAM_DEBUG
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
-Parameter::Parameter(Glib::ustring label, Glib::ustring tip, Glib::ustring key, Inkscape::UI::Widget::Registry* wr,
+Parameter::Parameter(Glib::ustring label, Glib::ustring tip, Glib::ustring key, Linea::UI::Widget::Registry* wr,
                      Effect* effect)
     : param_key(std::move(key))
     , param_wr(wr)
@@ -116,7 +116,7 @@ void Parameter::param_higlight(bool highlight) {
                 }
                 if (!c.empty()) {
                     desktop->remove_temporary_canvasitem(ownerlocator);
-                    auto tmpitem = new Inkscape::CanvasItemBpath(desktop->getCanvasTemp(), std::move(c), true);
+                    auto tmpitem = new Linea::CanvasItemBpath(desktop->getCanvasTemp(), std::move(c), true);
                     tmpitem->set_stroke(0x0000ff9a);
                     tmpitem->set_fill(0x0, SP_WIND_RULE_NONZERO); // No fill
                     ownerlocator = desktop->add_temporary_canvasitem(tmpitem, 0);
@@ -126,14 +126,14 @@ void Parameter::param_higlight(bool highlight) {
     }
 }
 
-void Parameter::change_selection(Inkscape::Selection* selection) {
+void Parameter::change_selection(Linea::Selection* selection) {
     update_satellites();
 }
 
 void Parameter::connect_selection_changed() {
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop) {
-        Inkscape::Selection* selection = desktop->getSelection();
+        Linea::Selection* selection = desktop->getSelection();
         if (selection) {
             std::vector<SPObject*> satellites = param_get_satellites();
             if (!selection_changed_connection) {
@@ -156,7 +156,7 @@ void Parameter::update_satellites() {
             if (lpeitems.size() == 1) {
                 DocumentUndo::ScopedInsensitive _no_undo(desktop->getDocument());
                 param_higlight(false);
-                Inkscape::Selection* selection = desktop->getSelection();
+                Linea::Selection* selection = desktop->getSelection();
                 if (selection) {
                     std::vector<SPObject*> satellites = param_get_satellites();
                     connect_selection_changed();
@@ -248,7 +248,7 @@ Linea::UI::NumberEdit* Parameter::create_param_spin() const {
  *   REAL PARAM
  */
 ScalarParam::ScalarParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                         Inkscape::UI::Widget::Registry* const wr, Effect* const effect, const double default_value,
+                         Linea::UI::Widget::Registry* const wr, Effect* const effect, const double default_value,
                          const Glib::ustring& unit)
     : Parameter(label, tip, key, wr, effect)
     , value(default_value)
@@ -276,13 +276,13 @@ bool ScalarParam::param_readSVGValue(const char* const strvalue) {
 }
 
 Glib::ustring ScalarParam::param_getSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << value;
     return os.str();
 }
 
 Glib::ustring ScalarParam::param_getDefaultSVGValue() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     os << defvalue;
     return os.str();
 }
@@ -305,7 +305,7 @@ void ScalarParam::param_update_default(const char* const default_value) {
 
 void ScalarParam::param_transform_multiply(const Geom::Affine& postmul, bool set) {
     // Check if proportional stroke-width scaling is on
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool transform_stroke = prefs ? prefs->getBool("/options/transform/stroke", true) : true;
     if (transform_stroke || set) {
         param_set_value(value * postmul.descrim());
@@ -423,4 +423,4 @@ void ScalarParam::param_set_increments(double step, double page) {
     inc_page = page;
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

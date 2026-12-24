@@ -24,7 +24,7 @@
 #include "canvas-item.h"
 #include "style-enums.h" // Fill rule
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemBpath final : public CanvasItem {
 public:
@@ -47,7 +47,7 @@ protected:
     ~CanvasItemBpath() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
 
     // Geometry
     Geom::PathVector _path;
@@ -58,6 +58,6 @@ protected:
     bool _phantom_line = false;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_BPATH_H

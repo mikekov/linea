@@ -18,7 +18,7 @@
 
 #include "spaces/components.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 namespace Space {
 enum class Type;
 class AnySpace;
@@ -62,6 +62,6 @@ private:
     std::map<std::string, std::shared_ptr<Space::AnySpace>, cmpCaseInsensitive> _svg_names_lookup;
 };
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_MANAGER_H

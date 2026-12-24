@@ -60,20 +60,20 @@ private Q_SLOTS:
 
 private:
     void setImage(SPImage* image);
-    void update(std::shared_ptr<const Inkscape::Pixbuf> pixbuf, double opacity = 1.0);
+    void update(std::shared_ptr<const Linea::Pixbuf> pixbuf, double opacity = 1.0);
     void resetPreview();
     void rebuildPreview();
 
     SPDesktop* _desktop = nullptr;
     SPImage* _image = nullptr;
-    std::shared_ptr<const Inkscape::Pixbuf> _pixbuf;
+    std::shared_ptr<const Linea::Pixbuf> _pixbuf;
     double _imageOpacity = 1.0;
     std::unique_ptr<Ui::ImageWidget> _ui;
     OperationBlocker _update;
     bool _hasPreview = false;
     TracePanel* _tracePanel = nullptr;
-    Inkscape::Trace::TraceFuture _traceFuture;
-    Inkscape::Trace::TraceFuture _previewFuture;
+    Linea::Trace::TraceFuture _traceFuture;
+    Linea::Trace::TraceFuture _previewFuture;
 };
 
 } // namespace Linea::UI

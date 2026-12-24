@@ -25,7 +25,7 @@ namespace Linea::UI {
 class ColorButton;
 }
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -37,7 +37,7 @@ class ParamColor : public InxParameter {
 public:
     enum AppearanceMode { DEFAULT, COLOR_BUTTON };
 
-    ParamColor(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    ParamColor(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
     ~ParamColor() override;
 
     Colors::Color get() const { return _colors->getAverage(); } // copy
@@ -52,7 +52,7 @@ public:
 
 private:
     void _onColorChanged();
-    void _onColorButtonChanged(const Inkscape::Colors::Color& color);
+    void _onColorButtonChanged(const Linea::Colors::Color& color);
 
     /** Internal value of this parameter */
     std::shared_ptr<Colors::ColorSet> _colors;
@@ -67,6 +67,6 @@ private:
 
 } // namespace Extension
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_INK_EXTENSION_PARAMCOLOR_H

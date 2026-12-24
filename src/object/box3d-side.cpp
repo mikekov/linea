@@ -32,13 +32,13 @@ Box3DSide::Box3DSide()
 
 Box3DSide::~Box3DSide() = default;
 
-void Box3DSide::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void Box3DSide::build(SPDocument* document, Linea::XML::Node* repr) {
     SPPolygon::build(document, repr);
 
     this->readAttr(SPAttr::INKSCAPE_BOX3D_SIDE_TYPE);
 }
 
-Inkscape::XML::Node* Box3DSide::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* Box3DSide::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         // this is where we end up when saving as plain SVG (also in other circumstances?)
         // thus we don' set "sodipodi:type" so that the box is only saved as an ordinary svg:path
@@ -109,9 +109,9 @@ void Box3DSide::update(SPCtx* ctx, guint flags) {
 /* Create a new Box3DSide and append it to the parent box */
 Box3DSide* Box3DSide::createBox3DSide(SPBox3D* box) {
     Box3DSide* box3d_side = nullptr;
-    Inkscape::XML::Document* xml_doc = box->document->getReprDoc();
+    Linea::XML::Document* xml_doc = box->document->getReprDoc();
     ;
-    Inkscape::XML::Node* repr_side = xml_doc->createElement("svg:path");
+    Linea::XML::Node* repr_side = xml_doc->createElement("svg:path");
     repr_side->setAttribute("sodipodi:type", "inkscape:box3dside");
     box3d_side = static_cast<Box3DSide*>(box->appendChildRepr(repr_side));
     return box3d_side;
@@ -245,12 +245,12 @@ Persp3D* Box3DSide::perspective() const {
     return box ? box->persp_ref->getObject() : nullptr;
 }
 
-Inkscape::XML::Node* Box3DSide::convert_to_path() const {
+Linea::XML::Node* Box3DSide::convert_to_path() const {
     // TODO: Copy over all important attributes (see sp_selected_item_to_curved_repr() for an example)
     SPDocument* doc = this->document;
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
-    Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+    Linea::XML::Node* repr = xml_doc->createElement("svg:path");
     repr->setAttribute("d", this->getAttribute("d"));
     repr->setAttribute("style", this->getAttribute("style"));
 

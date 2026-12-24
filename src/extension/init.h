@@ -13,10 +13,10 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_EXTENSION_INIT_H__
-#define INKSCAPE_EXTENSION_INIT_H__
+#ifndef LINEA_EXTENSION_INIT_H__
+#define LINEA_EXTENSION_INIT_H__
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 void shallow_init();
@@ -25,6 +25,6 @@ void load_user_extensions();
 void load_shared_extensions();
 void refresh_user_extensions();
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
-#endif /* INKSCAPE_EXTENSION_INIT_H__ */
+#endif /* LINEA_EXTENSION_INIT_H__ */

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Theodore Janeczko 2012 <flutterguy317@gmail.com>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_ORIGINALPATHARRAY_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_ORIGINALPATHARRAY_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_ORIGINALPATHARRAY_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_ORIGINALPATHARRAY_H
 
 #include <vector>
 #include <glibmm/ustring.h>
@@ -20,7 +20,7 @@
 
 class SPObject;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 class PathAndDirectionAndVisible {
 public:
@@ -41,7 +41,7 @@ public:
 class PathArrayParam : public Parameter {
 public:
     PathArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                   Inkscape::UI::Widget::Registry* wr, Effect* effect);
+                   Linea::UI::Widget::Registry* wr, Effect* effect);
     ~PathArrayParam() override;
 
     PathArrayParam(const PathArrayParam&) = delete;
@@ -86,6 +86,6 @@ private:
     void update();
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_ORIGINALPATHARRAY_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_ORIGINALPATHARRAY_H

@@ -22,12 +22,12 @@
 #include "src/document.h"
 #include "xml/node.h"
 #include "style.h"
-using namespace Inkscape;
+using namespace Linea;
 
 class ObjectColorSetFixture : public DocPerCaseTest
 {
 protected:
-    std::vector<Inkscape::XML::Node *> nodes;
+    std::vector<Linea::XML::Node *> nodes;
     std::vector<SPObject *> vector;
 
     ObjectColorSet set;
@@ -36,18 +36,18 @@ protected:
     {
         SetUpTestCase();
 
-        Inkscape::XML::Document *xml_doc = _doc->getReprDoc();
+        Linea::XML::Document *xml_doc = _doc->getReprDoc();
 
-        Inkscape::XML::Node *grad_node = xml_doc->createElement("svg:linearGradient");
+        Linea::XML::Node *grad_node = xml_doc->createElement("svg:linearGradient");
         grad_node->setAttribute("id", "test-gradient");
 
-        Inkscape::XML::Node *stop1_node = xml_doc->createElement("svg:stop");
+        Linea::XML::Node *stop1_node = xml_doc->createElement("svg:stop");
         stop1_node->setAttribute("offset", "0");
         stop1_node->setAttribute("stop-color", "#ffA000ff");
         stop1_node->setAttribute("stop-opacity", "1");
         grad_node->appendChild(stop1_node);
 
-        Inkscape::XML::Node *stop2_node = xml_doc->createElement("svg:stop");
+        Linea::XML::Node *stop2_node = xml_doc->createElement("svg:stop");
         stop2_node->setAttribute("offset", "1");
         stop2_node->setAttribute("stop-color", "#00ffffff");
         stop2_node->setAttribute("stop-opacity", "1");
@@ -197,11 +197,11 @@ TEST_F(ObjectColorSetFixture, ChangeObjectsColors)
 TEST_F(ObjectColorSetFixture, HandleLargeColorSets)
 {
     set.clearData();
-    Inkscape::XML::Document *xml_doc = _doc->getReprDoc();
+    Linea::XML::Document *xml_doc = _doc->getReprDoc();
     std::vector<SPObject *> large_vector;
     
     for (int i = 0; i < 100000; ++i) {
-        Inkscape::XML::Node *rect = xml_doc->createElement("svg:rect");
+        Linea::XML::Node *rect = xml_doc->createElement("svg:rect");
         char color_str[16];
         snprintf(color_str, sizeof(color_str), "#%06xff", i % 0xFFFFFF);
         rect->setAttribute("fill", color_str);

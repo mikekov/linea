@@ -35,18 +35,18 @@
 
 namespace {
 Glib::ustring image_get_editor_name(bool is_svg) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (is_svg) {
         return prefs->getString("/options/svgeditor/value", "inkscape");
     }
     return prefs->getString("/options/bitmapeditor/value", "gimp");
 }
 
-Inkscape::URI get_base_path_uri(const SPDocument& document) {
+Linea::URI get_base_path_uri(const SPDocument& document) {
     if (const char* document_base = document.getDocumentBase()) {
-        return Inkscape::URI::from_dirname(document_base);
+        return Linea::URI::from_dirname(document_base);
     }
-    return Inkscape::URI::from_dirname(Glib::get_current_dir().c_str());
+    return Linea::URI::from_dirname(Glib::get_current_dir().c_str());
 }
 
 bool has_svg_extension(const std::string& filename) {
@@ -71,13 +71,13 @@ void image_edit(InkscapeApplication* app) {
             continue;
         }
 
-        const char* href = Inkscape::getHrefAttribute(*item->getRepr()).second;
+        const char* href = Linea::getHrefAttribute(*item->getRepr()).second;
         if (!href) {
             show_output("image_edit: no xlink:href");
             continue;
         }
 
-        const auto uri = Inkscape::URI(href, get_base_path_uri(*selection->document()));
+        const auto uri = Linea::URI(href, get_base_path_uri(*selection->document()));
         if (uri.hasScheme("data")) {
             // data URL scheme, see https://www.ietf.org/rfc/rfc2397.txt
             g_warning("Edit Externally: Editing embedded images (data URL) is not supported");
@@ -112,7 +112,7 @@ void image_edit(InkscapeApplication* app) {
                 dialog->set_title(_("External Edit Image:"));
                 dialog->set_secondary_text(
                     Glib::ustring::compose(_("System error message: %1"), error.what()));
-                Inkscape::UI::dialog_show_modal_and_selfdestruct(std::move(dialog));
+                Linea::UI::dialog_show_modal_and_selfdestruct(std::move(dialog));
                 */
             } else {
                 show_output(Glib::ustring("image_edit: ") + message);
@@ -137,7 +137,7 @@ void image_crop(InkscapeApplication* app) {
 
     auto selection = app->get_active_selection();
     if (selection->isEmpty()) {
-        msg->flash(Inkscape::ERROR_MESSAGE, _("Nothing selected."));
+        msg->flash(Linea::ERROR_MESSAGE, _("Nothing selected."));
         return;
     }
 
@@ -176,7 +176,7 @@ void image_crop(InkscapeApplication* app) {
     // Tell the user what happened, since so many things could have changed.
     if (done) {
         // The select tool has no idea the image description needs updating. Force it.
-        if (auto selector = dynamic_cast<Inkscape::UI::Tools::SelectTool*>(tool)) {
+        if (auto selector = dynamic_cast<Linea::UI::Tools::SelectTool*>(tool)) {
             selector->updateDescriber(selection);
         }
         std::stringstream ss;
@@ -187,11 +187,11 @@ void image_crop(InkscapeApplication* app) {
             ss << ", <b>" << ngettext("%s byte added!", "%s bytes added!", bytes) << "</b>";
         }
         // Do flashing after select tool update.
-        msg->flashF(Inkscape::INFORMATION_MESSAGE, ss.str().c_str(), done,
-                    Inkscape::Util::format_size(abs(bytes)).c_str());
-        Inkscape::DocumentUndo::done(doc, RC_("Undo", "Crop Images"), "ActionImageCrop");
+        msg->flashF(Linea::INFORMATION_MESSAGE, ss.str().c_str(), done,
+                    Linea::Util::format_size(abs(bytes)).c_str());
+        Linea::DocumentUndo::done(doc, RC_("Undo", "Crop Images"), "ActionImageCrop");
     } else {
-        msg->flash(Inkscape::WARNING_MESSAGE, _("No images cropped!"));
+        msg->flash(Linea::WARNING_MESSAGE, _("No images cropped!"));
     }
 }
 

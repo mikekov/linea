@@ -23,7 +23,7 @@
 #include "helper/geom.h"
 #include "ui/util.h"
 
-namespace Inkscape {
+namespace Linea {
 
 auto constexpr PATTERN_MATRIX_EPSILON = 1e-18;
 
@@ -209,7 +209,7 @@ cairo_pattern_t* DrawingPattern::renderPattern(RenderContext& rc, const Geom::In
     auto [surface, dirty] = get_surface();
 
     // Draw the pattern contents to the dirty areas of the surface, taking care of possible wrapping.
-    Inkscape::DrawingContext dc(surface->surface->cobj(), surface->rect.min());
+    Linea::DrawingContext dc(surface->surface->cobj(), surface->rect.min());
     if (rc.antialiasing_override) {
         apply_antialias(dc, rc.antialiasing_override.value());
     }
@@ -304,4 +304,4 @@ void DrawingPattern::_dropPatternCache() {
     surfaces.clear();
 }
 
-} // namespace Inkscape
+} // namespace Linea

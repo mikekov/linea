@@ -22,7 +22,7 @@
 
 #include "canvas-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemCurve final : public CanvasItem {
 public:
@@ -47,7 +47,7 @@ protected:
     ~CanvasItemCurve() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
 
     // Display
     std::unique_ptr<Geom::BezierCurve> _curve;
@@ -58,6 +58,6 @@ protected:
     float bg_alpha = 0.5f;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_CURVE_H

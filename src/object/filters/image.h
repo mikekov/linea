@@ -21,12 +21,12 @@
 
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 class URIReference;
 class DrawingItem;
 class Drawing;
 class Pixbuf;
-} // namespace Inkscape
+} // namespace Linea
 
 class SPFeImage final : public SPFilterPrimitive {
 public:
@@ -47,9 +47,9 @@ private:
         NONE   // Neither of the above.
     };
     Type type = NONE;
-    std::unique_ptr<Inkscape::URIReference> elemref; // Tracks href if it is a valid URI.
+    std::unique_ptr<Linea::URIReference> elemref; // Tracks href if it is a valid URI.
     SPItem* elem;                                    // If type == ELEM, the referenced element.
-    std::shared_ptr<const Inkscape::Pixbuf> pixbuf;  // If type == IMAGE, the loaded image.
+    std::shared_ptr<const Linea::Pixbuf> pixbuf;  // If type == IMAGE, the loaded image.
 
     sigc::connection _href_changed_connection;  // Tracks the reference being reattached.
     sigc::connection _href_modified_connection; // If type == ELEM, tracks the referenced object being modified.
@@ -61,8 +61,8 @@ private:
     void on_href_modified();
 
     struct View {
-        Inkscape::DrawingItem* parent; // The item to which the filter is applied.
-        Inkscape::DrawingItem* child;  // The element or image shown by the filter.
+        Linea::DrawingItem* parent; // The item to which the filter is applied.
+        Linea::DrawingItem* child;  // The element or image shown by the filter.
         unsigned inner_key;            // The display key at which child is shown at.
     };
     std::vector<View> views;
@@ -72,14 +72,14 @@ private:
     bool valid_for(const SPObject* obj) const override;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
 
-    void show(Inkscape::DrawingItem* item) override;
-    void hide(Inkscape::DrawingItem* item) override;
+    void show(Linea::DrawingItem* item) override;
+    void hide(Linea::DrawingItem* item) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_FEIMAGE_H_SEEN

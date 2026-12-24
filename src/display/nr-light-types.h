@@ -10,7 +10,7 @@
 #ifndef SEEN_NR_LIGHT_TYPES_H
 #define SEEN_NR_LIGHT_TYPES_H
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 enum LightType { NO_LIGHT = 0, DISTANT_LIGHT, POINT_LIGHT, SPOT_LIGHT };
@@ -31,6 +31,6 @@ struct SpotLightData {
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_LIGHT_TYPES_H

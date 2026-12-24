@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_FILL_BETWEEN_MANY_H
-#define INKSCAPE_LPE_FILL_BETWEEN_MANY_H
+#ifndef LINEA_LPE_FILL_BETWEEN_MANY_H
+#define LINEA_LPE_FILL_BETWEEN_MANY_H
 
 /*
- * Inkscape::LPEFillBetweenStrokes
+ * Linea::LPEFillBetweenStrokes
  *
  * Copyright (C) Theodore Janeczko 2012 <flutterguy317@gmail.com>
  *
@@ -15,7 +15,7 @@
 #include "live_effects/parameter/hidden.h"
 #include "live_effects/parameter/patharray.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum Filllpemethod { FLM_ORIGINALD, FLM_BSPLINESPIRO, FLM_D, FLM_END };
@@ -45,6 +45,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

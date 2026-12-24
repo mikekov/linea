@@ -8,7 +8,7 @@
 
 #include "util/statics.h"
 
-namespace Inkscape::Async::detail {
+namespace Linea::Async::detail {
 namespace {
 
 // Todo: Replace when C++ gets an .is_ready().
@@ -55,4 +55,4 @@ void extend(std::future<void>&& future) {
     AsyncBin::get().add(std::move(future));
 }
 
-} // namespace Inkscape::Async::detail
+} // namespace Linea::Async::detail

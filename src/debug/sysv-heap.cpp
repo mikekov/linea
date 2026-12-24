@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::SysVHeap - malloc() statistics via System V interface
+ * Linea::Debug::SysVHeap - malloc() statistics via System V interface
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -20,7 +20,7 @@
 
 #include "debug/sysv-heap.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Debug {
 
 int SysVHeap::features() const {
@@ -70,4 +70,4 @@ Heap::Stats SysVHeap::stats() const {
 }
 
 } // namespace Debug
-} // namespace Inkscape
+} // namespace Linea

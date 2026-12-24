@@ -11,7 +11,7 @@
 #include <string>
 #include <giomm/file.h>
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 class QueryFileInfo final {
 public:
@@ -31,6 +31,6 @@ private:
     Glib::RefPtr<Gio::Cancellable> _operation;
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
 #endif // QUERY_FILE_INFO_H

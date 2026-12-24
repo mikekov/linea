@@ -5,12 +5,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_TEXTURECACHE_H
-#define INKSCAPE_UI_WIDGET_CANVAS_TEXTURECACHE_H
+#ifndef LINEA_UI_WIDGET_CANVAS_TEXTURECACHE_H
+#define LINEA_UI_WIDGET_CANVAS_TEXTURECACHE_H
 
 #include "texture.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 class TextureCache {
 public:
@@ -30,6 +30,6 @@ public:
     virtual void finish(Texture tex) = 0;
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_TEXTURECACHE_H
+#endif // LINEA_UI_WIDGET_CANVAS_TEXTURECACHE_H

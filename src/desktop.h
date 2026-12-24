@@ -74,7 +74,7 @@ namespace Linea::UI {
 class SPDesktopWidget;
 }
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItem;
 class CanvasItemCatchall;
 class CanvasItemDrawing;
@@ -120,7 +120,7 @@ namespace QtUI {
 class QtEventConverter;
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Linea {
 struct PresentationState;
@@ -192,34 +192,34 @@ public:
     bool scroll_to_point(const Geom::Point& s_dt, double autoscrollspeed = 0);
 
     // Canvas access
-    Inkscape::UI::Widget::Canvas* canvas() const { return _canvas.get(); }
-    Inkscape::UI::Widget::Canvas* getCanvas() const { return _canvas.get(); }
+    Linea::UI::Widget::Canvas* canvas() const { return _canvas.get(); }
+    Linea::UI::Widget::Canvas* getCanvas() const { return _canvas.get(); }
 
     // SPDesktop compatibility stubs (for ToolBase migration)
     // These return nullptr in Qt mode since there's no GTK Canvas/DesktopWidget
-    Inkscape::UI::Widget::Canvas* get_gtk_canvas() const { return nullptr; }
+    Linea::UI::Widget::Canvas* get_gtk_canvas() const { return nullptr; }
 
     // CanvasItemGroup accessors (delegate to QtCanvasWidget)
-    Inkscape::CanvasItemGroup* getCanvasControls() const;
-    Inkscape::CanvasItemGroup* getCanvasTemp() const;
-    Inkscape::CanvasItemGroup* getCanvasGuides() const;
-    Inkscape::CanvasItemCatchall* getCanvasCatchall() const;
-    Inkscape::CanvasItemGroup* getCanvasSketch() const;
-    Inkscape::CanvasItemGroup* getCanvasGrids() const;
-    Inkscape::CanvasItemGroup* getCanvasGridsBelow() const;
-    Inkscape::CanvasItemGroup* getCanvasPagesBg() const;
-    Inkscape::CanvasItemGroup* getCanvasPagesFg() const;
-    Inkscape::CanvasItemDrawing* getCanvasDrawing() const { return _canvasDrawing; }
+    Linea::CanvasItemGroup* getCanvasControls() const;
+    Linea::CanvasItemGroup* getCanvasTemp() const;
+    Linea::CanvasItemGroup* getCanvasGuides() const;
+    Linea::CanvasItemCatchall* getCanvasCatchall() const;
+    Linea::CanvasItemGroup* getCanvasSketch() const;
+    Linea::CanvasItemGroup* getCanvasGrids() const;
+    Linea::CanvasItemGroup* getCanvasGridsBelow() const;
+    Linea::CanvasItemGroup* getCanvasPagesBg() const;
+    Linea::CanvasItemGroup* getCanvasPagesFg() const;
+    Linea::CanvasItemDrawing* getCanvasDrawing() const { return _canvasDrawing; }
 
     // Additional desktop methods for ToolBase compatibility
     Geom::Point current_center() const;
     bool quick_zoomed() const;
     void setToolboxFocusTo(const std::string& id);
     void setToolboxAdjustmentValue(const std::string& id, double value);
-    // void applyCurrentOrToolStyle(Inkscape::XML::Node* repr, const std::string& tool_path, bool is_shape_tool);
+    // void applyCurrentOrToolStyle(Linea::XML::Node* repr, const std::string& tool_path, bool is_shape_tool);
     void quick_preview(bool active);
     void zoom_quick(bool active);
-    void emit_text_cursor_moved(Inkscape::UI::Tools::TextTool* tool);
+    void emit_text_cursor_moved(Linea::UI::Tools::TextTool* tool);
     void setToolboxAdjustmentValueInt(const std::string& id, int value);
 
     // temp desktop style, to be replaced by getter; used by desktop-style.cpp
@@ -237,7 +237,7 @@ public:
     }
     void applyCurrentOrToolStyle(SPObject* obj, const Glib::ustring& tool_path, bool with_text,
                                  const Glib::ustring& use_current = "") const;
-    void applyCurrentOrToolStyle(Inkscape::XML::Node* repr, const Glib::ustring& tool_path, bool with_text,
+    void applyCurrentOrToolStyle(Linea::XML::Node* repr, const Glib::ustring& tool_path, bool with_text,
                                  const Glib::ustring& use_current = "") const;
     SPCSSAttr* getCurrentOrToolStyle(const Glib::ustring& tool_path, bool with_text,
                                      const Glib::ustring& use_current = "") const;
@@ -247,18 +247,18 @@ public:
     CanvasItemDrawing* canvasDrawing() const { return _canvasDrawing; }
 
     // Snap indicator
-    Inkscape::Display::SnapIndicator* getSnapIndicator() const { return _snapindicator.get(); }
+    Linea::Display::SnapIndicator* getSnapIndicator() const { return _snapindicator.get(); }
 
     // Rubberband selector (lazy init, owned by this desktop)
-    Inkscape::Rubberband* getRubberband();
+    Linea::Rubberband* getRubberband();
 
     // Message context
-    Inkscape::MessageStack* messageStack() const { return _message_stack.get(); }
-    Inkscape::MessageContext* tipsMessageContext() const { return _tips_message_context.get(); }
-    Inkscape::MessageContext* guidesMessageContext() const { return _guides_message_context.get(); }
+    Linea::MessageStack* messageStack() const { return _message_stack.get(); }
+    Linea::MessageContext* tipsMessageContext() const { return _tips_message_context.get(); }
+    Linea::MessageContext* guidesMessageContext() const { return _guides_message_context.get(); }
 
     // Signal emission methods
-    void emit_control_point_selected(Inkscape::UI::ControlPointSelection* selection);
+    void emit_control_point_selected(Linea::UI::ControlPointSelection* selection);
     void emit_gradient_stop_selected(SPStop* stop);
 
     // Signal connection methods
@@ -274,18 +274,18 @@ public:
 
     // Connection methods for various signals (matching gtk-desktop.h interface)
     sigc::connection connect_gradient_stop_selected(const sigc::slot<void(SPStop*)>& slot);
-    sigc::connection connect_control_point_selected(const sigc::slot<void(Inkscape::UI::ControlPointSelection*)>& slot);
-    sigc::connection connect_text_cursor_moved(const sigc::slot<void(Inkscape::UI::Tools::TextTool*)>& slot);
+    sigc::connection connect_control_point_selected(const sigc::slot<void(Linea::UI::ControlPointSelection*)>& slot);
+    sigc::connection connect_text_cursor_moved(const sigc::slot<void(Linea::UI::Tools::TextTool*)>& slot);
 
     // Temporary item management (stubs)
-    Inkscape::Display::TemporaryItem* add_temporary_canvasitem(Inkscape::CanvasItem* item, int lifetime_msecs,
+    Linea::Display::TemporaryItem* add_temporary_canvasitem(Linea::CanvasItem* item, int lifetime_msecs,
                                                                bool move_to_bottom = true);
-    void remove_temporary_canvasitem(Inkscape::Display::TemporaryItem* tempitem);
+    void remove_temporary_canvasitem(Linea::Display::TemporaryItem* tempitem);
 
-    Inkscape::Display::TranslucencyGroups& getTranslucencyGroups() const { return *_translucency_groups; }
+    Linea::Display::TranslucencyGroups& getTranslucencyGroups() const { return *_translucency_groups; }
 
     // Layer management
-    Inkscape::LayerManager& layerManager() const;
+    Linea::LayerManager& layerManager() const;
 
     // Point query
     Geom::Point point() const;
@@ -296,7 +296,7 @@ public:
     // Tool management
     void setTool(std::string toolName);
     // Tool access (stub)
-    Inkscape::UI::Tools::ToolBase* getTool() const { return _currentTool.get(); }
+    Linea::UI::Tools::ToolBase* getTool() const { return _currentTool.get(); }
     const std::string& getActiveTool() const { return _currentToolName; }
     ToolEnum currentTool() const;
 
@@ -307,13 +307,13 @@ public:
     /// (e.g. an eye dropper started from a color panel). The desktop owns it and discards it when a
     /// new overlay tool is set, the current tool changes, the document is detached, or the desktop
     /// is deactivated or destroyed.
-    void setOverlayTool(std::unique_ptr<Inkscape::UI::Tools::ToolBase> tool);
+    void setOverlayTool(std::unique_ptr<Linea::UI::Tools::ToolBase> tool);
     /// Discard the overlay tool (only if it is @a tool, when given) and restore the current tool's state.
     /// Safe to call from the overlay tool's own event handler: destruction is deferred until dispatch ends.
-    void discardOverlayTool(const Inkscape::UI::Tools::ToolBase* tool = nullptr);
-    Inkscape::UI::Tools::ToolBase* getOverlayTool() const { return _overlayTool.get(); }
+    void discardOverlayTool(const Linea::UI::Tools::ToolBase* tool = nullptr);
+    Linea::UI::Tools::ToolBase* getOverlayTool() const { return _overlayTool.get(); }
     /// Tool receiving canvas input: the overlay tool if any, otherwise the current tool.
-    Inkscape::UI::Tools::ToolBase* getInputTool() const {
+    Linea::UI::Tools::ToolBase* getInputTool() const {
         return _overlayTool ? _overlayTool.get() : _currentTool.get();
     }
     /// Route a canvas event to the overlay tool; the canvas calls this instead of regular dispatch while one is set.
@@ -323,7 +323,7 @@ public:
     SPItem* gr_item = nullptr;
     GrPointType gr_point_type = POINT_LG_BEGIN;
     unsigned int gr_point_i = 0;
-    Inkscape::PaintTarget gr_fill_or_stroke = Inkscape::FOR_FILL;
+    Linea::PaintTarget gr_fill_or_stroke = Linea::FOR_FILL;
 
     // Public state variables (matching gtk-desktop.h)
     unsigned interaction_disabled_counter = 0;
@@ -409,8 +409,8 @@ public:
     void setDocument(SPDocument* doc);
 
     // Render/color modes
-    void setRenderMode(Inkscape::RenderMode mode);
-    void setColorMode(Inkscape::ColorMode mode);
+    void setRenderMode(Linea::RenderMode mode);
+    void setColorMode(Linea::ColorMode mode);
 
     // UI toggles (stubs for Qt)
     void toggleCommandPalette();
@@ -495,19 +495,19 @@ private:
     SPNamedView* _namedview = nullptr;
     int _view_number = 0;
     SPDocument* _document = nullptr;
-    std::unique_ptr<Inkscape::UI::Widget::Canvas> _canvas;
+    std::unique_ptr<Linea::UI::Widget::Canvas> _canvas;
 
     // The CanvasItemDrawing that wraps the Drawing render tree
     CanvasItemDrawing* _canvasDrawing = nullptr;
 
     // Canvas item catchall (for unclaimed events)
-    Inkscape::CanvasItemCatchall* _canvas_catchall = nullptr;
+    Linea::CanvasItemCatchall* _canvas_catchall = nullptr;
 
     // Tools
-    std::unique_ptr<Inkscape::UI::Tools::ToolBase> _currentTool;
+    std::unique_ptr<Linea::UI::Tools::ToolBase> _currentTool;
     std::string _currentToolName;
-    std::unique_ptr<Inkscape::UI::Tools::ToolBase> _overlayTool;
-    std::unique_ptr<Inkscape::UI::Tools::ToolBase> _retiredOverlayTool; ///< discarded during its own dispatch
+    std::unique_ptr<Linea::UI::Tools::ToolBase> _overlayTool;
+    std::unique_ptr<Linea::UI::Tools::ToolBase> _retiredOverlayTool; ///< discarded during its own dispatch
     bool _overlayDispatching = false;
 
     // Selection
@@ -599,17 +599,17 @@ private:
     DesktopAffine _quick_zoom_affine; ///< The transform of the screen before quick zoom
 
     // Message stack (for status messages)
-    std::unique_ptr<Inkscape::MessageStack> _message_stack;
-    std::unique_ptr<Inkscape::MessageContext> _tips_message_context;
-    std::unique_ptr<Inkscape::MessageContext> _guides_message_context;
+    std::unique_ptr<Linea::MessageStack> _message_stack;
+    std::unique_ptr<Linea::MessageContext> _tips_message_context;
+    std::unique_ptr<Linea::MessageContext> _guides_message_context;
 
     // Layer manager (lazy init)
-    mutable std::unique_ptr<Inkscape::LayerManager> _layerManager;
+    mutable std::unique_ptr<Linea::LayerManager> _layerManager;
 
-    std::unique_ptr<Inkscape::Display::TranslucencyGroups> _translucency_groups;
-    std::unique_ptr<Inkscape::Display::SnapIndicator> _snapindicator;
-    std::unique_ptr<Inkscape::Display::TemporaryItemList> _temporary_item_list;
-    std::unique_ptr<Inkscape::Rubberband> _rubberband;
+    std::unique_ptr<Linea::Display::TranslucencyGroups> _translucency_groups;
+    std::unique_ptr<Linea::Display::SnapIndicator> _snapindicator;
+    std::unique_ptr<Linea::Display::TemporaryItemList> _temporary_item_list;
+    std::unique_ptr<Linea::Rubberband> _rubberband;
 
     // Cursor state
     bool _waiting_cursor = false;
@@ -632,14 +632,14 @@ private:
     // Signals (for compatibility with SPDesktop interface)
     sigc::signal<void(SPDesktop*)> _destroy_signal;
     sigc::signal<void(SPDesktop*, SPDocument*)> _document_replaced_signal;
-    sigc::signal<void(SPDesktop*, Inkscape::UI::Tools::ToolBase*)> _event_context_changed_signal;
+    sigc::signal<void(SPDesktop*, Linea::UI::Tools::ToolBase*)> _event_context_changed_signal;
     sigc::signal<void(SPItem*)> _hover_item_changed_signal;
-    Inkscape::SPWeakPtr<SPItem> _hoveredItem;
+    Linea::SPWeakPtr<SPItem> _hoveredItem;
 
     // Style signals
     sigc::signal<void(SPStop*)> signal_gradient_stop_selected;
     sigc::signal<void(bool)> signal_hide_selection_boxes_changed;
-    sigc::signal<void(Inkscape::UI::Tools::TextTool*)> signal_text_cursor_moved;
+    sigc::signal<void(Linea::UI::Tools::TextTool*)> signal_text_cursor_moved;
 
     // Selection boxes visibility
     bool _hide_selection_boxes = false;
@@ -653,7 +653,7 @@ private:
 
     sigc::scoped_connection _y_axis_flipped;
     sigc::scoped_connection _layer_changed_connection;
-    Inkscape::PrefObserver _translucency_pref_observer;
+    Linea::PrefObserver _translucency_pref_observer;
 
     void reconstruction_start();
     void reconstruction_finish();
@@ -679,7 +679,7 @@ private:
 
 public:
     sigc::signal<void(double)> signal_zoom_changed;
-    sigc::signal<void(Inkscape::UI::ControlPointSelection*)> signal_control_point_selected;
+    sigc::signal<void(Linea::UI::ControlPointSelection*)> signal_control_point_selected;
 
     template <typename F>
     sigc::connection connectDestroy(F&& slot) {

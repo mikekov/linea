@@ -28,7 +28,7 @@
 #include "object/sp-namedview.h"
 #include "object/sp-shape.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 using Avoid::Router;
 

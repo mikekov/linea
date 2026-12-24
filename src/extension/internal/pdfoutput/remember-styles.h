@@ -23,7 +23,7 @@
 
 class SPStyle;
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 using StyleMap = std::map<SPAttr, std::string>;
 
@@ -98,6 +98,6 @@ private:
     }
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* !EXTENSION_INTERNAL_PDFOUTPUT_REMEMBERSTYLES_H */

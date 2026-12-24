@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_FRAGMENT_H
-#define INKSCAPE_UI_WIDGET_CANVAS_FRAGMENT_H
+#ifndef LINEA_UI_WIDGET_CANVAS_FRAGMENT_H
+#define LINEA_UI_WIDGET_CANVAS_FRAGMENT_H
 
 #include <2geom/affine.h>
 #include <2geom/int-rect.h>
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 /// A "fragment" is a rectangle of drawn content at a specfic place.
 struct Fragment {
@@ -16,6 +16,6 @@ struct Fragment {
     Geom::IntRect rect;
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_FRAGMENT_H
+#endif // LINEA_UI_WIDGET_CANVAS_FRAGMENT_H

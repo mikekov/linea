@@ -7,8 +7,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_LIVAROT_SWEEP_EVENT_H
-#define INKSCAPE_LIVAROT_SWEEP_EVENT_H
+#ifndef LINEA_LIVAROT_SWEEP_EVENT_H
+#define LINEA_LIVAROT_SWEEP_EVENT_H
 /** \file
  * Intersection events.
  */
@@ -54,4 +54,4 @@ public:
     void MakeDelete();
 };
 
-#endif /* !INKSCAPE_LIVAROT_SWEEP_EVENT_H */
+#endif /* !LINEA_LIVAROT_SWEEP_EVENT_H */

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_CONTAINERIZE_H
-#define INKSCAPE_UI_CONTAINERIZE_H
+#ifndef LINEA_UI_CONTAINERIZE_H
+#define LINEA_UI_CONTAINERIZE_H
 
 #include <gtkmm/widget.h>
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 /**
  * Make a custom widget implement sensible memory management for its children.
@@ -33,6 +33,6 @@ inline void containerize(Gtk::Widget& widget) {
                      nullptr);
 }
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
-#endif // INKSCAPE_UI_CONTAINERIZE_H
+#endif // LINEA_UI_CONTAINERIZE_H

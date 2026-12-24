@@ -14,7 +14,7 @@
 #include <map>
 #include <string>
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 enum class RenderingIntent {
     UNKNOWN = 0,
     AUTO = 1,
@@ -71,6 +71,6 @@ enum class Type {
 };
 
 } // namespace Space
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_SPACES_ENUM_H

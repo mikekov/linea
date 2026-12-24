@@ -13,13 +13,13 @@
  * Autotrace is available at http://github.com/autotrace/autotrace.
  *
  */
-#ifndef INKSCAPE_TRACE_AUTOTRACE_H
-#define INKSCAPE_TRACE_AUTOTRACE_H
+#ifndef LINEA_TRACE_AUTOTRACE_H
+#define LINEA_TRACE_AUTOTRACE_H
 
 #include "trace/trace.h"
 using at_fitting_opts_type = struct _at_fitting_opts_type;
 
-namespace Inkscape::Trace::Autotrace {
+namespace Linea::Trace::Autotrace {
 
 class AutotraceTracingEngine final : public TracingEngine {
 public:
@@ -39,6 +39,6 @@ private:
     at_fitting_opts_type* opts;
 };
 
-} // namespace Inkscape::Trace::Autotrace
+} // namespace Linea::Trace::Autotrace
 
-#endif // INKSCAPE_TRACE_AUTOTRACE_H
+#endif // LINEA_TRACE_AUTOTRACE_H

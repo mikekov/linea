@@ -71,7 +71,7 @@ extern "C" {
 }
 
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -281,13 +281,13 @@ PrintWmf::~PrintWmf (void)
 }
 
 
-unsigned int PrintWmf::setup (Inkscape::Extension::Print * /*mod*/)
+unsigned int PrintWmf::setup (Linea::Extension::Print * /*mod*/)
 {
     return TRUE;
 }
 
 
-unsigned int PrintWmf::begin (Inkscape::Extension::Print *mod, SPDocument *doc)
+unsigned int PrintWmf::begin (Linea::Extension::Print *mod, SPDocument *doc)
 {
     char           *rec;
     gchar const    *utf8_fn = mod->get_param_string("destination");
@@ -309,7 +309,7 @@ unsigned int PrintWmf::begin (Inkscape::Extension::Print *mod, SPDocument *doc)
     hbrush = hpen = 0;
     use_stroke = use_fill = simple_shape = usebk = false;
 
-    Inkscape::XML::Node *nv = sp_repr_lookup_name (doc->rroot, "sodipodi:namedview");
+    Linea::XML::Node *nv = sp_repr_lookup_name (doc->rroot, "sodipodi:namedview");
     if(nv){
         const char *p1 = nv->attribute("pagecolor");
         char *p2;
@@ -438,7 +438,7 @@ unsigned int PrintWmf::begin (Inkscape::Extension::Print *mod, SPDocument *doc)
 }
 
 
-unsigned int PrintWmf::finish (Inkscape::Extension::Print * /*mod*/)
+unsigned int PrintWmf::finish (Linea::Extension::Print * /*mod*/)
 {
     char *rec;
     if (!wt) return 0;
@@ -474,7 +474,7 @@ unsigned int PrintWmf::finish (Inkscape::Extension::Print * /*mod*/)
 }
 
 
-unsigned int PrintWmf::comment ( Inkscape::Extension::Print * /*module*/, const char * /*comment*/)
+unsigned int PrintWmf::comment ( Linea::Extension::Print * /*module*/, const char * /*comment*/)
 {
     if (!wt) return 0;
 
@@ -936,7 +936,7 @@ void PrintWmf::destroy_pen()
 
 
 
-unsigned int PrintWmf::bind(Inkscape::Extension::Print * /*mod*/, Geom::Affine const &transform, float /*opacity*/)
+unsigned int PrintWmf::bind(Linea::Extension::Print * /*mod*/, Geom::Affine const &transform, float /*opacity*/)
 {   
     if (!m_tr_stack.empty()) {
         Geom::Affine tr_top = m_tr_stack.top();
@@ -948,7 +948,7 @@ unsigned int PrintWmf::bind(Inkscape::Extension::Print * /*mod*/, Geom::Affine c
     return 1;
 }
 
-unsigned int PrintWmf::release(Inkscape::Extension::Print * /*mod*/)
+unsigned int PrintWmf::release(Linea::Extension::Print * /*mod*/)
 {
     m_tr_stack.pop();
     return 1;
@@ -1100,7 +1100,7 @@ FillRule PrintWmf::SPWR_to_LVFR(SPWindRule wr){
 
 
 unsigned int PrintWmf::fill(
-    Inkscape::Extension::Print * /*mod*/,
+    Linea::Extension::Print * /*mod*/,
     Geom::PathVector const &pathv, Geom::Affine const & /*transform*/, SPStyle const *style,
     Geom::OptRect const &/*pbox*/, Geom::OptRect const &/*dbox*/, Geom::OptRect const &/*bbox*/)
 {
@@ -1287,7 +1287,7 @@ unsigned int PrintWmf::fill(
 
 
 unsigned int PrintWmf::stroke (
-    Inkscape::Extension::Print * /*mod*/,
+    Linea::Extension::Print * /*mod*/,
     Geom::PathVector const &pathv, const Geom::Affine &/*transform*/, const SPStyle *style,
     Geom::OptRect const &/*pbox*/, Geom::OptRect const &/*dbox*/, Geom::OptRect const &/*bbox*/)
 {
@@ -1538,7 +1538,7 @@ bool PrintWmf::print_simple_shape(Geom::PathVector const &pathv, const Geom::Aff
 */
 
 unsigned int PrintWmf::image(
-    Inkscape::Extension::Print * /* module */,  /** not used */
+    Linea::Extension::Print * /* module */,  /** not used */
     unsigned char *rgba_px,   /** array of pixel values, Gdk::Pixbuf bitmap format */
     unsigned int w,      /** width of bitmap */
     unsigned int h,      /** height of bitmap */
@@ -1745,12 +1745,12 @@ unsigned int PrintWmf::print_pathv(Geom::PathVector const &pathv, const Geom::Af
 }
 
 
-bool PrintWmf::textToPath(Inkscape::Extension::Print * ext)
+bool PrintWmf::textToPath(Linea::Extension::Print * ext)
 {
     return ext->get_param_bool("textToPath");
 }
 
-unsigned int PrintWmf::text(Inkscape::Extension::Print * /*mod*/, char const *text, Geom::Point const &p,
+unsigned int PrintWmf::text(Linea::Extension::Print * /*mod*/, char const *text, Geom::Point const &p,
                     SPStyle const *const style)
 {
     if (!wt) return 0;
@@ -1942,7 +1942,7 @@ void PrintWmf::init (void)
     read_system_fflist();
 
     /* WMF print */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
         "<name>Windows Metafile Print</name>\n"
         "<id>org.inkscape.print.wmf</id>\n"
@@ -1961,7 +1961,7 @@ void PrintWmf::init (void)
 
 }  /* namespace Internal */
 }  /* namespace Extension */
-}  /* namespace Inkscape */
+}  /* namespace Linea */
 
 
 /*

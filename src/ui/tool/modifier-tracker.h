@@ -9,13 +9,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_MODIFIER_TRACKER_H
-#define INKSCAPE_UI_TOOL_MODIFIER_TRACKER_H
+#ifndef LINEA_UI_TOOL_MODIFIER_TRACKER_H
+#define LINEA_UI_TOOL_MODIFIER_TRACKER_H
 
-namespace Inkscape {
+namespace Linea {
 struct CanvasEvent;
 }
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 class ModifierTracker {
 public:
@@ -39,6 +39,6 @@ private:
     bool _right_alt = false;
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
-#endif // INKSCAPE_UI_TOOL_MODIFIER_TRACKER_H
+#endif // LINEA_UI_TOOL_MODIFIER_TRACKER_H

@@ -9,15 +9,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_BOOLEANS_SUBITEMS_H
-#define INKSCAPE_UI_TOOLS_BOOLEANS_SUBITEMS_H
+#ifndef LINEA_UI_TOOLS_BOOLEANS_SUBITEMS_H
+#define LINEA_UI_TOOLS_BOOLEANS_SUBITEMS_H
 
 #include <2geom/pathvector.h>
 
 class SPItem;
 class SPStyle;
 
-namespace Inkscape {
+namespace Linea {
 
 class SubItem;
 using WorkItem = std::shared_ptr<SubItem>;
@@ -68,6 +68,6 @@ private:
     bool _is_image = false;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOLS_BOOLEANS_SUBITEMS_H
+#endif // LINEA_UI_TOOLS_BOOLEANS_SUBITEMS_H

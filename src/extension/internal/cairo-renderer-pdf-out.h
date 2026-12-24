@@ -17,14 +17,14 @@
 
 #include "extension/implementation/implementation.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
-class CairoRendererPdfOutput : public Inkscape::Extension::Implementation::Implementation {
+class CairoRendererPdfOutput : public Linea::Extension::Implementation::Implementation {
 public:
-    bool check(Inkscape::Extension::Extension* module) override;
-    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
+    bool check(Linea::Extension::Extension* module) override;
+    void save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
     static void init();
 };
 
@@ -38,6 +38,6 @@ struct PDFOptions {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !EXTENSION_INTERNAL_CAIRO_RENDERER_PDF_OUT_H */

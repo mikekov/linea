@@ -31,7 +31,7 @@ void edit_remove_filter(SPDesktop* desktop) {
 }
 
 void last_effect(SPDesktop* desktop) {
-    Inkscape::Extension::Effect* effect = Inkscape::Extension::Effect::get_last_effect();
+    Linea::Extension::Effect* effect = Linea::Extension::Effect::get_last_effect();
 
     if (effect == nullptr) {
         return;
@@ -42,7 +42,7 @@ void last_effect(SPDesktop* desktop) {
 }
 
 void last_effect_pref(SPDesktop* desktop) {
-    Inkscape::Extension::Effect* effect = Inkscape::Extension::Effect::get_last_effect();
+    Linea::Extension::Effect* effect = Linea::Extension::Effect::get_last_effect();
 
     if (effect == nullptr) {
         return;

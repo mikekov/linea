@@ -31,7 +31,7 @@ SPLine::SPLine()
 
 SPLine::~SPLine() = default;
 
-void SPLine::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPLine::build(SPDocument* document, Linea::XML::Node* repr) {
     SPShape::build(document, repr);
 
     this->readAttr(SPAttr::X1);
@@ -90,7 +90,7 @@ void SPLine::update(SPCtx* ctx, guint flags) {
     SPShape::update(ctx, flags);
 }
 
-Inkscape::XML::Node* SPLine::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPLine::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:line");
     }

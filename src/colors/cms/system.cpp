@@ -25,7 +25,7 @@
 #endif
 // clang-format on
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 System& System::get() {
     static System instance;
@@ -33,7 +33,7 @@ System& System::get() {
 }
 
 System::System() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _prefs_observer = prefs->createObserver("/options/displayprofile", [this]() {
         _display_profile.reset();
         _display_transform.reset();
@@ -49,7 +49,7 @@ void System::refreshProfiles() {
     // Get list of all possible file directories, with flag if they are "home" directories or not.
     // Look for icc files in specified directories.
     for (const auto& directory_path : getDirectoryPaths()) {
-        using Inkscape::IO::Resource::get_filenames;
+        using Linea::IO::Resource::get_filenames;
         for (auto&& filename : get_filenames(directory_path.first, {".icc", ".icm"})) {
             // Check if files are ICC files and extract out basic information, add to list.
             if (!Profile::isIccFile(filename)) {
@@ -158,7 +158,7 @@ std::vector<std::shared_ptr<Profile>> System::getProfiles() const {
  * Get the user set display profile, if set.
  */
 const std::shared_ptr<Profile>& System::getDisplayProfile(bool& updated) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     std::string uri = prefs->getString("/options/displayprofile/uri");
 
     if (!uri.empty() && (!_display_profile || _display_profile->getPath() != uri)) {
@@ -234,7 +234,7 @@ const std::shared_ptr<Profile>& System::getProfile(const std::string& name) cons
 const std::shared_ptr<TransformSurface>& System::getDisplayTransform() {
     bool need_to_update = false;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool display = prefs->getIntLimited("/options/displayprofile/enabled", false);
     int display_intent = prefs->getIntLimited("/options/displayprofile/intent", 0, 0, 3);
 
@@ -268,4 +268,4 @@ const std::shared_ptr<TransformSurface>& System::getDisplayTransform() {
     return _display_transform;
 }
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS

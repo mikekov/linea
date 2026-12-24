@@ -1,6 +1,6 @@
 ---
 name: linea-conventions
-description: Build, event system, toolkit blocks, and code-style rules for the Linea (Inkscape Qt port) workspace
+description: Build, event system, toolkit blocks, and code-style rules for the Linea workspace
 triggers:
   - user
   - model

@@ -43,7 +43,7 @@ SPSpiral::SPSpiral()
 
 SPSpiral::~SPSpiral() = default;
 
-void SPSpiral::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPSpiral::build(SPDocument* document, Linea::XML::Node* repr) {
     SPShape::build(document, repr);
 
     this->readAttr(SPAttr::SODIPODI_CX);
@@ -55,7 +55,7 @@ void SPSpiral::build(SPDocument* document, Inkscape::XML::Node* repr) {
     this->readAttr(SPAttr::SODIPODI_T0);
 }
 
-Inkscape::XML::Node* SPSpiral::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPSpiral::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:path");
     }
@@ -333,20 +333,20 @@ void SPSpiral::setPosition(gdouble cx, gdouble cy, gdouble exp, gdouble revo, gd
     this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-void SPSpiral::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                          const Inkscape::SnapPreferences* snapprefs) const {
+void SPSpiral::snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                          const Linea::SnapPreferences* snapprefs) const {
     // We will determine the spiral's midpoint ourselves, instead of trusting on the base class
     // Therefore snapping to object midpoints is temporarily disabled
-    Inkscape::SnapPreferences local_snapprefs = *snapprefs;
-    local_snapprefs.setTargetSnappable(Inkscape::SNAPTARGET_OBJECT_MIDPOINT, false);
+    Linea::SnapPreferences local_snapprefs = *snapprefs;
+    local_snapprefs.setTargetSnappable(Linea::SNAPTARGET_OBJECT_MIDPOINT, false);
 
     SPShape::snappoints(p, &local_snapprefs);
 
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_OBJECT_MIDPOINT)) {
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_OBJECT_MIDPOINT)) {
         const Geom::Affine i2dt(this->i2dt_affine());
 
-        p.emplace_back(Geom::Point(this->cx, this->cy) * i2dt, Inkscape::SNAPSOURCE_OBJECT_MIDPOINT,
-                       Inkscape::SNAPTARGET_OBJECT_MIDPOINT);
+        p.emplace_back(Geom::Point(this->cx, this->cy) * i2dt, Linea::SNAPSOURCE_OBJECT_MIDPOINT,
+                       Linea::SNAPTARGET_OBJECT_MIDPOINT);
         // This point is the start-point of the spiral, which is also returned when _snap_to_itemnode has been set
         // in the object snapper. In that case we will get a duplicate!
     }

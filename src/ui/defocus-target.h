@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_DEFOCUS_TARGET_H
-#define INKSCAPE_UI_DEFOCUS_TARGET_H
+#ifndef LINEA_UI_DEFOCUS_TARGET_H
+#define LINEA_UI_DEFOCUS_TARGET_H
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 /**
  * Interface for objects that would like to be informed when another widget loses focus.
@@ -15,6 +15,6 @@ protected:
     ~DefocusTarget() = default;
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
-#endif // INKSCAPE_UI_DEFOCUS_TARGET_H
+#endif // LINEA_UI_DEFOCUS_TARGET_H

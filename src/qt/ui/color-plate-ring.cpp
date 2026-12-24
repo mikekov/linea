@@ -19,8 +19,8 @@
 
 namespace Linea::UI {
 
-using namespace Inkscape::Colors;
-using namespace Inkscape::Colors::Space;
+using namespace Linea::Colors;
+using namespace Linea::Colors::Space;
 
 // inner radius of a ring plate, as a fraction of its outer radius
 constexpr double RING_INNER_RATIO = 0.90;

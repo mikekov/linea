@@ -18,7 +18,7 @@
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterTile::FilterTile() = default;
@@ -116,4 +116,4 @@ double FilterTile::complexity(const Geom::Affine&) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

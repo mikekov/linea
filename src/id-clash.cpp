@@ -41,7 +41,7 @@ enum ID_REF_TYPE { REF_HREF, REF_STYLE, REF_SHAPES, REF_URL, REF_CLIPBOARD };
 
 struct IdReference {
     ID_REF_TYPE type;
-    Inkscape::XML::Node* repr;
+    Linea::XML::Node* repr;
     const char* attr; // property or href-like attribute
 };
 
@@ -161,10 +161,10 @@ static void fix_ref(const IdReference& idref, SPObject* to_obj, const char* old_
 
 // Note: elem might be null in some cases (like inkscape:clipboard handling, where its SPObject
 //  counterpart does not exist). So guard any uses of it.
-static void _find_references_helper(SPObject* elem, Inkscape::XML::Node* repr_elem, refmap_type& refmap) {
+static void _find_references_helper(SPObject* elem, Linea::XML::Node* repr_elem, refmap_type& refmap) {
     if (elem && elem->cloned) return;
     if (!repr_elem) return;
-    if (repr_elem->type() != Inkscape::XML::NodeType::ELEMENT_NODE) return;
+    if (repr_elem->type() != Linea::XML::NodeType::ELEMENT_NODE) return;
 
     /* check for references in inkscape:clipboard elements */
     if (!std::strcmp(repr_elem->name(), "inkscape:clipboard")) {
@@ -185,15 +185,15 @@ static void _find_references_helper(SPObject* elem, Inkscape::XML::Node* repr_el
     if (!std::strcmp(repr_elem->name(), "inkscape:path-effect")) {
         auto lpeobj = cast<LivePathEffectObject>(elem);
         if (lpeobj) {
-            Inkscape::LivePathEffect::Effect* effect = lpeobj->get_lpe();
+            Linea::LivePathEffect::Effect* effect = lpeobj->get_lpe();
             if (effect) {
                 for (auto& p : effect->param_vector) {
-                    if (p->paramType() == Inkscape::LivePathEffect::SATELLITE ||
-                        p->paramType() == Inkscape::LivePathEffect::SATELLITE_ARRAY ||
-                        p->paramType() == Inkscape::LivePathEffect::PATH ||
-                        p->paramType() == Inkscape::LivePathEffect::PATH_ARRAY ||
-                        p->paramType() == Inkscape::LivePathEffect::ORIGINAL_PATH ||
-                        p->paramType() == Inkscape::LivePathEffect::ORIGINAL_SATELLITE) {
+                    if (p->paramType() == Linea::LivePathEffect::SATELLITE ||
+                        p->paramType() == Linea::LivePathEffect::SATELLITE_ARRAY ||
+                        p->paramType() == Linea::LivePathEffect::PATH ||
+                        p->paramType() == Linea::LivePathEffect::PATH_ARRAY ||
+                        p->paramType() == Linea::LivePathEffect::ORIGINAL_PATH ||
+                        p->paramType() == Linea::LivePathEffect::ORIGINAL_SATELLITE) {
                         const gchar* val = repr_elem->attribute(p->param_key.c_str()).data();
                         if (val) {
                             gchar** strarray = g_strsplit(val, "|", 0);
@@ -216,13 +216,13 @@ static void _find_references_helper(SPObject* elem, Inkscape::XML::Node* repr_el
                                         // special tweak to allow clone original LPE keep cloned on copypase without
                                         // operand also added to path parameters
                                         bool cloneoriginal =
-                                            p->effectType() == Inkscape::LivePathEffect::CLONE_ORIGINAL;
+                                            p->effectType() == Linea::LivePathEffect::CLONE_ORIGINAL;
                                         bool bypass = ((p->param_key == "linkeditem") && cloneoriginal);
-                                        bypass = bypass || p->paramType() == Inkscape::LivePathEffect::ParamType::PATH;
+                                        bypass = bypass || p->paramType() == Linea::LivePathEffect::ParamType::PATH;
                                         bypass = bypass ||
-                                                 p->paramType() == Inkscape::LivePathEffect::ParamType::ORIGINAL_PATH;
+                                                 p->paramType() == Linea::LivePathEffect::ParamType::ORIGINAL_PATH;
                                         bypass =
-                                            bypass || p->paramType() == Inkscape::LivePathEffect::ParamType::PATH_ARRAY;
+                                            bypass || p->paramType() == Linea::LivePathEffect::ParamType::PATH_ARRAY;
                                         bypass = bypass && !refobj;
                                         if (refobj || bypass) {
                                             if (!bypass) {

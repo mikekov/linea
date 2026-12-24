@@ -9,7 +9,7 @@
 
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 const Node* NodeSiblingIteratorStrategy::next(const Node* node) {
@@ -21,4 +21,4 @@ const Node* NodeParentIteratorStrategy::next(const Node* node) {
 }
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea

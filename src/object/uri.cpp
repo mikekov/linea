@@ -21,7 +21,7 @@
 
 #include "bad-uri-exception.h"
 
-namespace Inkscape {
+namespace Linea {
 
 const auto URI_ALLOWED_NON_ALNUM = "!#$%&'()*+,-./:;=?@_~";
 
@@ -428,4 +428,4 @@ std::string uri_to_iri(const char* uri) {
     return iri;
 }
 
-} // namespace Inkscape
+} // namespace Linea

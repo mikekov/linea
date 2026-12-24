@@ -51,8 +51,8 @@ public:
     void setLabel(const QString& label);
 
     // Color accessors
-    Inkscape::Colors::Color color() const;
-    void setColor(const Inkscape::Colors::Color& color);
+    Linea::Colors::Color color() const;
+    void setColor(const Linea::Colors::Color& color);
 
     // Position accessors
     double x() const;
@@ -74,7 +74,7 @@ public:
 
 Q_SIGNALS:
     void labelChanged(const QString& label);
-    void colorChanged(const Inkscape::Colors::Color& color);
+    void colorChanged(const Linea::Colors::Color& color);
     void positionChanged(double x, double y);
     void angleChanged(double angle);
     void lockedChanged(bool locked);
@@ -82,7 +82,7 @@ Q_SIGNALS:
 
 private Q_SLOTS:
     void onLabelChanged(const QString& label);
-    void onColorChanged(const Inkscape::Colors::Color& color);
+    void onColorChanged(const Linea::Colors::Color& color);
     void onXChanged(double x);
     void onYChanged(double y);
     void onAngleChanged(double angle);

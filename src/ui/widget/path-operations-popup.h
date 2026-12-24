@@ -17,7 +17,7 @@ class PathOperationsPopup;
 }
 QT_END_NAMESPACE
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
@@ -34,7 +34,7 @@ public:
     explicit PathOperationsPopup(QWidget* parent = nullptr);
     ~PathOperationsPopup() override;
 
-    void updateButtons(Inkscape::Selection* sel);
+    void updateButtons(Linea::Selection* sel);
 
 private:
     std::unique_ptr<Ui::PathOperationsPopup> _ui;

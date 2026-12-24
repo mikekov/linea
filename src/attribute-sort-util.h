@@ -14,7 +14,7 @@
 
 #include "xml/node.h"
 
-using Inkscape::XML::Node;
+using Linea::XML::Node;
 
 /**
  * Utility functions for sorting attributes.

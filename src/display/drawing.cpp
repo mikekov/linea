@@ -21,7 +21,7 @@
 #include "nr-filter-types.h"
 #include "threading.h"
 
-namespace Inkscape {
+namespace Linea {
 
 // Hardcoded grayscale color matrix values as default.
 static auto constexpr grayscale_matrix = std::array{0.21, 0.72, 0.072, 0.0, 0.0, 0.21, 0.72, 0.072, 0.0, 0.0,
@@ -308,7 +308,7 @@ void Drawing::_clearCache() {
 Colors::Color Drawing::averageColor(const Geom::IntRect& area) const {
     const auto scaled = (Geom::Rect(area) * Geom::Scale(_canvas_scale)).roundOutwards();
     auto surface = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, scaled.width(), scaled.height());
-    auto dc = Inkscape::DrawingContext(surface->cobj(), scaled.min());
+    auto dc = Linea::DrawingContext(surface->cobj(), scaled.min());
     render(dc, scaled);
     return ink_cairo_surface_average_color(surface->cobj());
 }
@@ -331,7 +331,7 @@ Colors::Color Drawing::averageColor(const Geom::PathVector& path, bool evenodd) 
 
     // Build a mask of pixels to ignore
     auto mask = Cairo::ImageSurface::create(Cairo::Surface::Format::A8, width, height);
-    auto dc_mask = Inkscape::DrawingContext(mask->cobj(), offset);
+    auto dc_mask = Linea::DrawingContext(mask->cobj(), offset);
     dc_mask.scale(affine);
 
     dc_mask.setFillRule(evenodd ? CAIRO_FILL_RULE_EVEN_ODD : CAIRO_FILL_RULE_WINDING);
@@ -343,7 +343,7 @@ Colors::Color Drawing::averageColor(const Geom::PathVector& path, bool evenodd) 
 
     // Render the output, no need to clip as the mask will say what values to use
     auto image = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, width, height);
-    auto dc = Inkscape::DrawingContext(image->cobj(), offset);
+    auto dc = Linea::DrawingContext(image->cobj(), offset);
     dc.scale(affine);
     render(dc, area->roundOutwards());
 
@@ -365,4 +365,4 @@ void Drawing::setOpacityOverride(std::optional<double> opacity) {
     _root->setOpacityOverride(opacity);
 }
 
-} // namespace Inkscape
+} // namespace Linea

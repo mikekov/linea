@@ -5,12 +5,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_THREADING_H
-#define INKSCAPE_DISPLAY_THREADING_H
+#ifndef LINEA_DISPLAY_THREADING_H
+#define LINEA_DISPLAY_THREADING_H
 
 #include <memory>
 
-namespace Inkscape {
+namespace Linea {
 
 class dispatch_pool;
 
@@ -19,6 +19,6 @@ void set_num_dispatch_threads(int num_dispatch_threads);
 
 std::shared_ptr<dispatch_pool> get_global_dispatch_pool();
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_THREADING_H
+#endif // LINEA_DISPLAY_THREADING_H

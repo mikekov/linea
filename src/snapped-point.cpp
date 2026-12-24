@@ -17,7 +17,7 @@
 #include "preferences.h"
 
 // overloaded constructor
-Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const SnapSourceType& source, long source_num,
+Linea::SnappedPoint::SnappedPoint(const Geom::Point& p, const SnapSourceType& source, long source_num,
                                      const SnapTargetType& target, const Geom::Coord& d, const Geom::Coord& t,
                                      const bool& a, const bool& constrained_snap, const bool& fully_constrained,
                                      Geom::OptRect target_bbox)
@@ -44,7 +44,7 @@ Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const SnapSourceType&
     , _target_bbox(std::move(target_bbox))
     , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const Geom::Point& ap, const SnapSourceType& source,
+Linea::SnappedPoint::SnappedPoint(const Geom::Point& p, const Geom::Point& ap, const SnapSourceType& source,
                                      long source_num, const SnapTargetType& target, const Geom::Coord& d,
                                      const Geom::Coord& t, const bool& a, const bool& constrained_snap,
                                      const bool& fully_constrained, Geom::OptRect target_bbox)
@@ -72,7 +72,7 @@ Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const Geom::Point& ap
     , _target_bbox(std::move(target_bbox))
     , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const Geom::Point& ap, const Geom::Point& ap2,
+Linea::SnappedPoint::SnappedPoint(const Geom::Point& p, const Geom::Point& ap, const Geom::Point& ap2,
                                      const SnapSourceType& source, long source_num, const SnapTargetType& target,
                                      const Geom::Coord& d, const Geom::Coord& t, const bool& a,
                                      const bool& constrained_snap, const bool& fully_constrained,
@@ -100,7 +100,7 @@ Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const Geom::Point& ap
     , _target_bbox(std::move(target_bbox))
     , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const std::vector<Geom::Rect>& bboxes,
+Linea::SnappedPoint::SnappedPoint(const Geom::Point& p, const std::vector<Geom::Rect>& bboxes,
                                      const Geom::Rect& source_bbox, Geom::Coord equal_dist,
                                      const SnapSourceType& source, long source_num, const SnapTargetType& target,
                                      const Geom::Coord& d, const Geom::Coord& t, const bool& a,
@@ -128,7 +128,7 @@ Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const std::vector<Geo
     //_target_bbox(std::move(target_bbox)),
     _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const std::vector<Geom::Rect>& bboxes,
+Linea::SnappedPoint::SnappedPoint(const Geom::Point& p, const std::vector<Geom::Rect>& bboxes,
                                      const std::vector<Geom::Rect>& bboxes2, const Geom::Rect& source_bbox,
                                      Geom::Coord equal_dist, Geom::Coord equal_dist2, const SnapSourceType& source,
                                      long source_num, const SnapTargetType& target, const Geom::Coord& d,
@@ -159,7 +159,7 @@ Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const std::vector<Geo
     //_target_bbox(std::move(target_bbox)),
     _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(const Inkscape::SnapCandidatePoint& p, const SnapTargetType& target,
+Linea::SnappedPoint::SnappedPoint(const Linea::SnapCandidatePoint& p, const SnapTargetType& target,
                                      const Geom::Coord& d, const Geom::Coord& t, const bool& a,
                                      const bool& constrained_snap, const bool& fully_constrained)
     : _point(p.getPoint())
@@ -180,7 +180,7 @@ Inkscape::SnappedPoint::SnappedPoint(const Inkscape::SnapCandidatePoint& p, cons
     , _target_bbox(p.getTargetBBox())
     , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const SnapSourceType& source, long source_num,
+Linea::SnappedPoint::SnappedPoint(const Geom::Point& p, const SnapSourceType& source, long source_num,
                                      const SnapTargetType& target, const Geom::Coord& d, const Geom::Coord& t,
                                      const bool& a, const bool& at_intersection, const bool& constrained_snap,
                                      const bool& fully_constrained, const Geom::Coord& d2, const Geom::Coord& t2,
@@ -206,7 +206,7 @@ Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p, const SnapSourceType&
     _target_bbox(Geom::OptRect())
     , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint()
+Linea::SnappedPoint::SnappedPoint()
     : _point(Geom::Point(0, 0))
     , _equal_distance(Geom::infinity())
     , _tangent(Geom::Point(0, 0))
@@ -225,7 +225,7 @@ Inkscape::SnappedPoint::SnappedPoint()
     , _target_bbox(Geom::OptRect())
     , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p)
+Linea::SnappedPoint::SnappedPoint(const Geom::Point& p)
     : _point(p)
     , _equal_distance(Geom::infinity())
     , _tangent(Geom::Point(0, 0))
@@ -244,9 +244,9 @@ Inkscape::SnappedPoint::SnappedPoint(const Geom::Point& p)
     , _target_bbox(Geom::OptRect())
     , _pointer_distance(Geom::infinity()) {}
 
-Inkscape::SnappedPoint::~SnappedPoint() = default;
+Linea::SnappedPoint::~SnappedPoint() = default;
 
-void Inkscape::SnappedPoint::getPointIfSnapped(Geom::Point& p) const {
+void Linea::SnappedPoint::getPointIfSnapped(Geom::Point& p) const {
     // When we have snapped
     if (getSnapped()) {
         // then return the snapped point by overwriting p
@@ -261,14 +261,14 @@ void Inkscape::SnappedPoint::getPointIfSnapped(Geom::Point& p) const {
 //
 // Incase there is an alignment snap along with a distribution snap possible, this
 // function returns a new SnappedPoint that is are mix of the both
-bool getClosestSP(const std::list<Inkscape::SnappedPoint>& list, Inkscape::SnappedPoint& result) {
+bool getClosestSP(const std::list<Linea::SnappedPoint>& list, Linea::SnappedPoint& result) {
     bool success = false;
     bool aligned_success = false;
 
-    Inkscape::SnappedPoint aligned;
+    Linea::SnappedPoint aligned;
 
-    for (std::list<Inkscape::SnappedPoint>::const_iterator i = list.begin(); i != list.end(); ++i) {
-        bool alignment = (*i).getTarget() & Inkscape::SNAPTARGET_ALIGNMENT_CATEGORY;
+    for (std::list<Linea::SnappedPoint>::const_iterator i = list.begin(); i != list.end(); ++i) {
+        bool alignment = (*i).getTarget() & Linea::SNAPTARGET_ALIGNMENT_CATEGORY;
         if (i == list.begin()) {
             result = *i;
             success = !alignment;
@@ -296,17 +296,17 @@ bool getClosestSP(const std::list<Inkscape::SnappedPoint>& list, Inkscape::Snapp
 
     // the following code merges an alignment snap and a distribution snap
     if (success && aligned_success) {
-        bool align_intersection = aligned.getTarget() == Inkscape::SNAPTARGET_ALIGNMENT_INTERSECTION;
+        bool align_intersection = aligned.getTarget() == Linea::SNAPTARGET_ALIGNMENT_INTERSECTION;
         auto type = result.getTarget();
 
-        if (type & Inkscape::SNAPTARGET_DISTRIBUTION_CATEGORY) {
+        if (type & Linea::SNAPTARGET_DISTRIBUTION_CATEGORY) {
             switch (type) {
-                case Inkscape::SNAPTARGET_DISTRIBUTION_X:
-                case Inkscape::SNAPTARGET_DISTRIBUTION_RIGHT:
-                case Inkscape::SNAPTARGET_DISTRIBUTION_LEFT:
+                case Linea::SNAPTARGET_DISTRIBUTION_X:
+                case Linea::SNAPTARGET_DISTRIBUTION_RIGHT:
+                case Linea::SNAPTARGET_DISTRIBUTION_LEFT:
                     if (aligned.getPoint().y() == aligned.getAlignmentTarget()->y()) {
                         result.setPoint({result.getPoint().x(), aligned.getPoint().y()});
-                        result.setAlignmentTargetType(Inkscape::SNAPTARGET_ALIGNMENT_BBOX_CORNER);
+                        result.setAlignmentTargetType(Linea::SNAPTARGET_ALIGNMENT_BBOX_CORNER);
                         result.setAlignmentTarget(aligned.getAlignmentTarget());
 
                         if (align_intersection &&
@@ -318,9 +318,9 @@ bool getClosestSP(const std::list<Inkscape::SnappedPoint>& list, Inkscape::Snapp
                     }
                     break;
 
-                case Inkscape::SNAPTARGET_DISTRIBUTION_Y:
-                case Inkscape::SNAPTARGET_DISTRIBUTION_UP:
-                case Inkscape::SNAPTARGET_DISTRIBUTION_DOWN:
+                case Linea::SNAPTARGET_DISTRIBUTION_Y:
+                case Linea::SNAPTARGET_DISTRIBUTION_UP:
+                case Linea::SNAPTARGET_DISTRIBUTION_DOWN:
                     if (!align_intersection) {
                         if (aligned.getPoint().x() == aligned.getAlignmentTarget()->x()) {
                             result.setPoint({aligned.getPoint().x(), result.getPoint().y()});
@@ -329,7 +329,7 @@ bool getClosestSP(const std::list<Inkscape::SnappedPoint>& list, Inkscape::Snapp
                         }
                     } else if (aligned.getPoint().x() == aligned.getAlignmentTarget2()->x()) {
                         result.setPoint({aligned.getPoint().x(), result.getPoint().y()});
-                        result.setAlignmentTargetType(Inkscape::SNAPTARGET_ALIGNMENT_BBOX_CORNER);
+                        result.setAlignmentTargetType(Linea::SNAPTARGET_ALIGNMENT_BBOX_CORNER);
                         result.setAlignmentTarget(aligned.getAlignmentTarget2());
 
                         if (abs(result.getPoint().y() - aligned.getAlignmentTarget()->y()) < 1e-4) {
@@ -340,7 +340,7 @@ bool getClosestSP(const std::list<Inkscape::SnappedPoint>& list, Inkscape::Snapp
                     }
                     break;
 
-                case Inkscape::SNAPTARGET_DISTRIBUTION_XY:
+                case Linea::SNAPTARGET_DISTRIBUTION_XY:
                     if (Geom::L2(result.getPoint() - aligned.getPoint()) < 1e-4) {
                         result.setPoint(aligned.getPoint());
                         result.setAlignmentTargetType(aligned.getAlignmentTargetType());
@@ -361,7 +361,7 @@ bool getClosestSP(const std::list<Inkscape::SnappedPoint>& list, Inkscape::Snapp
     return success ? success : aligned_success;
 }
 
-bool Inkscape::SnappedPoint::isOtherSnapBetter(const Inkscape::SnappedPoint& other_one, bool weighted) const {
+bool Linea::SnappedPoint::isOtherSnapBetter(const Linea::SnappedPoint& other_one, bool weighted) const {
     if (getSnapped() && !other_one.getSnapped()) {
         return false;
     }
@@ -381,7 +381,7 @@ bool Inkscape::SnappedPoint::isOtherSnapBetter(const Inkscape::SnappedPoint& oth
         const Geom::Coord dist_pointer_this = getPointerDistance();
         // Weight factor: controls which node should be preferred for snapping, which is either
         // the node with the closest snap (w = 0), or the node closest to the mousepointer (w = 1)
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         double w = prefs->getDoubleLimited("/options/snapweight/value", 0.5, 0, 1);
         if (prefs->getBool("/options/snapclosestonly/value", false)) {
             w = 1;
@@ -459,16 +459,16 @@ bool Inkscape::SnappedPoint::isOtherSnapBetter(const Inkscape::SnappedPoint& oth
 
 // Returns true if the snapped point is on a path (or on a line); returns false for e.g. bounding box edges, page
 // border, and text baseline
-bool Inkscape::SnappedPoint::getOnPath() const {
-    std::vector<Inkscape::SnapTargetType> snaptargets_on_path{Inkscape::SNAPTARGET_LINE_MIDPOINT,
-                                                              Inkscape::SNAPTARGET_PATH,
-                                                              Inkscape::SNAPTARGET_PATH_PERPENDICULAR,
-                                                              Inkscape::SNAPTARGET_PATH_TANGENTIAL,
-                                                              Inkscape::SNAPTARGET_PATH_INTERSECTION,
-                                                              Inkscape::SNAPTARGET_PATH_GUIDE_INTERSECTION,
-                                                              Inkscape::SNAPTARGET_PATH_CLIP,
-                                                              Inkscape::SNAPTARGET_PATH_MASK,
-                                                              Inkscape::SNAPTARGET_ELLIPSE_QUADRANT_POINT};
+bool Linea::SnappedPoint::getOnPath() const {
+    std::vector<Linea::SnapTargetType> snaptargets_on_path{Linea::SNAPTARGET_LINE_MIDPOINT,
+                                                              Linea::SNAPTARGET_PATH,
+                                                              Linea::SNAPTARGET_PATH_PERPENDICULAR,
+                                                              Linea::SNAPTARGET_PATH_TANGENTIAL,
+                                                              Linea::SNAPTARGET_PATH_INTERSECTION,
+                                                              Linea::SNAPTARGET_PATH_GUIDE_INTERSECTION,
+                                                              Linea::SNAPTARGET_PATH_CLIP,
+                                                              Linea::SNAPTARGET_PATH_MASK,
+                                                              Linea::SNAPTARGET_ELLIPSE_QUADRANT_POINT};
 
     return std::find(snaptargets_on_path.begin(), snaptargets_on_path.end(), _target) != snaptargets_on_path.end();
 }

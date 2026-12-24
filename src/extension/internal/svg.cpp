@@ -35,7 +35,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 #include "clear-n_.h"
 
@@ -44,7 +44,7 @@ namespace Inkscape::Extension::Internal {
     \brief    What would an SVG editor be without loading/saving SVG
               files.  This function sets that up.
 
-    For each module there is a call to Inkscape::Extension::build_from_mem
+    For each module there is a call to Linea::Extension::build_from_mem
     with a rather large XML file passed in.  This is a constant string
     that describes the module.  At the end of this call a module is
     returned that is basically filled out.  The one thing that it doesn't
@@ -54,7 +54,7 @@ namespace Inkscape::Extension::Internal {
 void Svg::init() {
     // clang-format off
     /* SVG in */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("SVG Input") "</name>\n"
             "<id>" SP_MODULE_KEY_INPUT_SVG "</id>\n"
@@ -68,7 +68,7 @@ void Svg::init() {
         "</inkscape-extension>", std::make_unique<Svg>());
 
     /* SVG out Inkscape */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("SVG Output Inkscape") "</name>\n"
             "<id>" SP_MODULE_KEY_OUTPUT_SVG_INKSCAPE "</id>\n"
@@ -91,7 +91,7 @@ void Svg::init() {
         "</inkscape-extension>", std::make_unique<Svg>());
 
     /* SVG out */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("SVG Output") "</name>\n"
             "<id>" SP_MODULE_KEY_OUTPUT_SVG "</id>\n"
@@ -130,7 +130,7 @@ void Svg::init() {
 
     Most of the import code was copied from gdkpixpuf-input.cpp.
 */
-std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) {
+std::unique_ptr<SPDocument> Svg::open(Linea::Extension::Input* mod, const char* uri, bool is_importing) {
     g_assert(mod);
 
     // This is only used at the end... but it should go here once uri stuff is fixed.
@@ -150,7 +150,7 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input* mod, const cha
     // std::cout << "         : parse:  " << file->get_parse_name() << std::endl;
     // std::cout << "         : base:   " << file->get_basename() << std::endl;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     // Get import preferences.
     bool ask_svg = prefs->getBool("/dialogs/import/ask_svg");
@@ -199,17 +199,17 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input* mod, const cha
         }
 
         // Create image node
-        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-        Inkscape::XML::Node* image_node = xml_doc->createElement("svg:image");
+        Linea::XML::Document* xml_doc = doc->getReprDoc();
+        Linea::XML::Node* image_node = xml_doc->createElement("svg:image");
 
         // Set default value as we honor "preserveAspectRatio".
         image_node->setAttribute("preserveAspectRatio", "none");
 
         double svgdpi = mod->get_param_float("svgdpi");
-        image_node->setAttribute("inkscape:svg-dpi", Inkscape::ustring::format_classic(svgdpi));
+        image_node->setAttribute("inkscape:svg-dpi", Linea::ustring::format_classic(svgdpi));
 
-        image_node->setAttribute("width", Inkscape::ustring::format_classic(width));
-        image_node->setAttribute("height", Inkscape::ustring::format_classic(height));
+        image_node->setAttribute("width", Linea::ustring::format_classic(width));
+        image_node->setAttribute("height", Linea::ustring::format_classic(height));
 
         // This is actually "image-rendering"
         Glib::ustring scale = prefs->getString("/dialogs/import/scale");
@@ -222,7 +222,7 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input* mod, const cha
 
         // Do we embed or link?
         if (import_mode_svg == "embed") {
-            std::unique_ptr<Inkscape::Pixbuf> pb(Inkscape::Pixbuf::create_from_file(uri, svgdpi));
+            std::unique_ptr<Linea::Pixbuf> pb(Linea::Pixbuf::create_from_file(uri, svgdpi));
             if (pb) {
                 sp_embed_svg(image_node, uri);
             }
@@ -241,13 +241,13 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input* mod, const cha
         }
 
         // Add the image to a layer.
-        Inkscape::XML::Node* layer_node = xml_doc->createElement("svg:g");
+        Linea::XML::Node* layer_node = xml_doc->createElement("svg:g");
         layer_node->setAttribute("inkscape:groupmode", "layer");
         layer_node->setAttribute("inkscape:label", "Image");
         doc->getRoot()->appendChildRepr(layer_node);
         layer_node->appendChild(image_node);
-        Inkscape::GC::release(image_node);
-        Inkscape::GC::release(layer_node);
+        Linea::GC::release(image_node);
+        Linea::GC::release(layer_node);
         fit_canvas_to_drawing(doc.get());
 
         // Set viewBox if it doesn't exist. What is display unit doing here?
@@ -304,14 +304,14 @@ std::unique_ptr<SPDocument> Svg::open(Inkscape::Extension::Input* mod, const cha
     \param     doc   Document to save.
     \param     uri   The filename to save the file to.
 */
-void Svg::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+void Svg::save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
     g_return_if_fail(doc != nullptr);
     g_return_if_fail(filename != nullptr);
 
     if (!sp_repr_save_rebased_file(doc->getReprDoc(), filename, SP_SVG_NS_URI, doc->getDocumentBase(),
                                    m_detachbase ? nullptr : filename)) {
-        throw Inkscape::Extension::Output::save_failed();
+        throw Linea::Extension::Output::save_failed();
     }
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

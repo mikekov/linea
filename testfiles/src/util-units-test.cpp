@@ -15,9 +15,9 @@
 
 namespace {
 
-using Inkscape::Util::Unit;
-using Inkscape::Util::UnitMetric;
-using Inkscape::Util::UnitTable;
+using Linea::Util::Unit;
+using Linea::Util::UnitMetric;
+using Linea::Util::UnitTable;
 
 auto const xmlpath = INKSCAPE_TESTS_DIR "/data/units-test.xml";
 

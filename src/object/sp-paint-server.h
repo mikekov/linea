@@ -24,13 +24,13 @@
 #include "object/sp-paint-server-data.h"
 #include "sp-object.h"
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
 class DrawingPattern;
 class DrawingPaintServer;
-} // namespace Inkscape
+} // namespace Linea
 
-using namespace Inkscape;
+using namespace Linea;
 
 class SPPaintServer : public SPObject {
 public:
@@ -54,7 +54,7 @@ public:
     virtual SPGradientUnits getUnits() const { return SP_GRADIENT_UNITS_OBJECTBOUNDINGBOX; }
     virtual Geom::Affine getGradientTransform() const { return Geom::identity(); }
 
-    virtual Inkscape::DrawingPattern* show(Inkscape::Drawing& drawing, unsigned key, const Geom::OptRect& bbox);
+    virtual Linea::DrawingPattern* show(Linea::Drawing& drawing, unsigned key, const Geom::OptRect& bbox);
     virtual void hide(unsigned key);
     virtual void setBBox(unsigned key, const Geom::OptRect& bbox);
 

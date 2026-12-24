@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_BSPLINE_H
-#define INKSCAPE_LPE_BSPLINE_H
+#ifndef LINEA_LPE_BSPLINE_H
+#define LINEA_LPE_BSPLINE_H
 
 /*
- * Inkscape::LPEBSpline
+ * Linea::LPEBSpline
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
@@ -12,7 +12,7 @@
 
 #include "live_effects/effect.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEBSpline : public Effect {
@@ -49,5 +49,5 @@ private:
 void sp_bspline_do_effect(Geom::PathVector& curve, double helper_size, Geom::PathVector& hp, bool uniform);
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 #endif

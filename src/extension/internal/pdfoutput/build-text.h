@@ -16,7 +16,7 @@
 #include "build-document.h"
 #include "libnrtype/Layout-TNG.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 class TextContext {
 public:
@@ -45,6 +45,6 @@ private:
     CapyPDF_Text_Mode last_text_mode = CAPY_TEXT_FILL;
 };
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder
 
 #endif /* !EXTENSION_INTERNAL_PDFOUTPUT_BUILD_TEXT_H */

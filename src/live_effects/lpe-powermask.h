@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_POWERMASK_H
-#define INKSCAPE_LPE_POWERMASK_H
+#ifndef LINEA_LPE_POWERMASK_H
+#define LINEA_LPE_POWERMASK_H
 
 /*
- * Inkscape::LPEPowerMask
+ * Linea::LPEPowerMask
  *
  * Authors:
  *   Vaibhav Malik <vaibhavmalik2018@gmail.com>
@@ -14,7 +14,7 @@
 #include "live_effects/parameter/bool.h"
 #include "live_effects/parameter/colorpicker.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEPowerMask : public Effect {
@@ -42,10 +42,10 @@ private:
     Geom::Path mask_box_path;
 };
 
-void sp_remove_powermask(Inkscape::Selection* sel);
-void sp_inverse_powermask(Inkscape::Selection* sel);
+void sp_remove_powermask(Linea::Selection* sel);
+void sp_inverse_powermask(Linea::Selection* sel);
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

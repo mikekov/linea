@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::EventTracker - semi-automatically track event lifetimes
+ * Linea::Debug::EventTracker - semi-automatically track event lifetimes
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -10,12 +10,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_DEBUG_EVENT_TRACKER_H
-#define SEEN_INKSCAPE_DEBUG_EVENT_TRACKER_H
+#ifndef SEEN_LINEA_DEBUG_EVENT_TRACKER_H
+#define SEEN_LINEA_DEBUG_EVENT_TRACKER_H
 
 #include "debug/logger.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Debug {
 
@@ -91,6 +91,6 @@ public:
 
 } // namespace Debug
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

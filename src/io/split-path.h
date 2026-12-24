@@ -5,7 +5,7 @@
 #include <string_view>
 #include <vector>
 
-namespace Inkscape::IO {
+namespace Linea::IO {
 
 #ifdef _WIN32
 
@@ -51,4 +51,4 @@ struct PathParts {
 
 PathParts split_path(std::string_view path);
 
-} // namespace Inkscape::IO
+} // namespace Linea::IO

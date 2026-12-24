@@ -135,7 +135,7 @@ TEST(SPObjectTagsTest, compare_dynamic_cast)
 {
     test<
         SPObject,
-        Inkscape::ColorProfile,
+        Linea::ColorProfile,
         LivePathEffectObject,
         Persp3D,
         SPDefs,

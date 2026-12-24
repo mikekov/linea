@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_ENUMS_H
-#define SEEN_INKSCAPE_ENUMS_H
+#ifndef SEEN_LINEA_ENUMS_H
+#define SEEN_LINEA_ENUMS_H
 
 /*
  * Main program enumerated types

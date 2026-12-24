@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_INTERPOLATEPOINTS_H
-#define INKSCAPE_LPE_INTERPOLATEPOINTS_H
+#ifndef LINEA_LPE_INTERPOLATEPOINTS_H
+#define LINEA_LPE_INTERPOLATEPOINTS_H
 
 /** \file
  * LPE interpolate_points implementation, see lpe-interpolate_points.cpp.
@@ -18,7 +18,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/enum.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEInterpolatePoints : public Effect {
@@ -36,6 +36,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_LPE_INTERPOLATEPOINTS_H
+#endif // LINEA_LPE_INTERPOLATEPOINTS_H

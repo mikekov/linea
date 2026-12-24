@@ -18,7 +18,7 @@ class SPItem;
 
 inline constexpr double goldenratio = 1.61803398874989484820;
 
-namespace Inkscape {
+namespace Linea {
 
 class MessageContext;
 class MessageStack;
@@ -28,6 +28,6 @@ bool have_viable_layer(SPDesktop* desktop, MessageStack* message);
 Geom::Rect snap_rectangular_box(const SPDesktop* desktop, SPItem* item, const Geom::Point& pt,
                                 const Geom::Point& center, int state);
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // !SEEN_CONTEXT_FNS_H

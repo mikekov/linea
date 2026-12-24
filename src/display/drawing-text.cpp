@@ -25,7 +25,7 @@
 #include "preferences.h"
 #include "style.h"
 
-namespace Inkscape {
+namespace Linea {
 
 DrawingGlyphs::DrawingGlyphs(Drawing& drawing)
     : DrawingItem(drawing)
@@ -42,7 +42,7 @@ struct SvgGlyphHash {
 std::shared_ptr<Pixbuf> DrawingGlyphs::_get_svg_glyph(const std::shared_ptr<FontInstance>& font,
                                                       unsigned int glyph_id) const {
     // Inline so it can have more than 32 entries, we want to cache 1024 glyphs instead
-    static Util::cached_map<std::pair<unsigned int, unsigned int>, Inkscape::Pixbuf, SvgGlyphHash> _svg_glyph_cache(
+    static Util::cached_map<std::pair<unsigned int, unsigned int>, Linea::Pixbuf, SvgGlyphHash> _svg_glyph_cache(
         1024);
 
     std::pair<unsigned int, unsigned int> key(font->get_hash(), glyph_id);
@@ -51,7 +51,7 @@ std::shared_ptr<Pixbuf> DrawingGlyphs::_get_svg_glyph(const std::shared_ptr<Font
         return res;
     }
 
-    Inkscape::Pixbuf* pixbuf = nullptr;
+    Linea::Pixbuf* pixbuf = nullptr;
     auto svg = font->SvgDocument(glyph_id);
     if (!svg.empty()) {
         pixbuf = Pixbuf::create_from_buffer(svg.raw());
@@ -456,7 +456,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
     bool outline = flags & RENDER_OUTLINE;
 
     if (outline) {
-        Inkscape::DrawingContext::Save save(dc);
+        Linea::DrawingContext::Save save(dc);
         dc.setSource(rc.outline_color);
         dc.setTolerance(0.5); // low quality, but good enough for outline mode
 
@@ -464,7 +464,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
             auto g = cast<DrawingGlyphs>(&i);
             if (!g) throw InvalidItemException();
 
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             // skip glyphs with singular transforms
             if (g->_ctm.isSingular()) continue;
             dc.transform(g->_ctm);
@@ -492,7 +492,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
     CairoPatternUniqPtr has_td_stroke;
 
     {
-        Inkscape::DrawingContext::Save save(dc);
+        Linea::DrawingContext::Save save(dc);
         dc.transform(_ctm);
 
         has_fill = _nrstyle.prepareFill(dc, rc, *visible, _item_bbox, _fill_pattern);
@@ -555,13 +555,13 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
         // Draw text decorations that go UNDER the text (underline, over-line)
         if (decorate) {
             {
-                Inkscape::DrawingContext::Save save(dc);
+                Linea::DrawingContext::Save save(dc);
                 dc.transform(aff); // must be leftmost affine in span
                 decorateItem(dc, phase_length, true);
             }
 
             {
-                Inkscape::DrawingContext::Save save(dc);
+                Linea::DrawingContext::Save save(dc);
                 dc.transform(_ctm); // Needed so that fill pattern rotates with text
 
                 if (has_td_fill && fill_first) {
@@ -583,7 +583,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
             dc.newPath(); // Clear text-decoration path
         }
 
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         bool debug_color_fonts = prefs->getBool("/options/rendering/debug_color_fonts");
         bool debug_glyph_boxes = prefs->getBool("/options/rendering/debug_glyph_boxes");
 
@@ -600,7 +600,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
             auto g = cast<DrawingGlyphs>(&i);
             if (!g) throw InvalidItemException();
 
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             if (g->_ctm.isSingular()) {
                 std::cerr << "DrawingText::_renderItem: glyph matrix is singular!" << std::endl;
                 continue;
@@ -611,7 +611,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
                 // Draw various boxes for debugging
                 auto path_copy = cairo_copy_path(dc.raw()); // Cairo save/restore doesn't apply to path!
                 {
-                    Inkscape::DrawingContext::Save save(dc);
+                    Linea::DrawingContext::Save save(dc);
                     dc.newPath();
                     dc.rectangle(g->bbox_exact);
                     dc.setLineWidth(0.02);
@@ -619,7 +619,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
                     dc.stroke();
                 }
                 {
-                    Inkscape::DrawingContext::Save save(dc);
+                    Linea::DrawingContext::Save save(dc);
                     dc.newPath();
                     dc.rectangle(g->bbox_pick);
                     dc.setLineWidth(0.02);
@@ -627,7 +627,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
                     dc.stroke();
                 }
                 {
-                    Inkscape::DrawingContext::Save save(dc);
+                    Linea::DrawingContext::Save save(dc);
                     dc.newPath();
                     dc.rectangle(g->bbox_draw);
                     dc.setLineWidth(0.02);
@@ -652,7 +652,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
 
             if (g->has_svg && g->pixbuf) {
                 // Cairo does not support SVG color fonts.
-                Inkscape::DrawingContext::Save save(dc);
+                Linea::DrawingContext::Save save(dc);
 
                 // pixbuf is in font design units, scale to embox.
                 double scale = g->design_units;
@@ -664,7 +664,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
 #ifdef WITH_HARFBUZZ_CAIRO
             } else if ((g->has_png || g->has_layers || g->has_paint) && use_cairo_fonts) {
                 // Other color fonts. Rendered by Cairo.
-                Inkscape::DrawingContext::Save save(dc);
+                Linea::DrawingContext::Save save(dc);
 
                 cairo_glyph_t glyph = {0, 0, 0}; // {index, x, y}
                 glyph.index = g->_glyph;
@@ -694,7 +694,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
 
         // Draw the glyphs (non-color glyphs, draw as one path).
         {
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             dc.transform(_ctm);
             if (has_fill && fill_first) {
                 _nrstyle.applyFill(dc, has_fill);
@@ -702,7 +702,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
             }
         }
         {
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             if (!style_vector_effect_stroke) {
                 dc.transform(strokeCtm());
             }
@@ -724,7 +724,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
             }
         }
         {
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             dc.transform(_ctm);
             if (has_fill && !fill_first) {
                 _nrstyle.applyFill(dc, has_fill);
@@ -736,13 +736,13 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
         // Draw text decorations that go OVER the text (line through, blink)
         if (decorate) {
             {
-                Inkscape::DrawingContext::Save save(dc);
+                Linea::DrawingContext::Save save(dc);
                 dc.transform(aff); // must be leftmost affine in span
                 decorateItem(dc, phase_length, false);
             }
 
             {
-                Inkscape::DrawingContext::Save save(dc);
+                Linea::DrawingContext::Save save(dc);
                 dc.transform(_ctm); // Needed so that fill pattern rotates with text
 
                 if (has_td_fill && fill_first) {
@@ -768,7 +768,7 @@ unsigned DrawingText::_renderItem(DrawingContext& dc, RenderContext& rc, const G
 }
 
 void DrawingText::_clipItem(DrawingContext& dc, RenderContext& rc, const Geom::IntRect& /*area*/) const {
-    Inkscape::DrawingContext::Save save(dc);
+    Linea::DrawingContext::Save save(dc);
 
     if (style_clip_rule == SP_WIND_RULE_EVENODD) {
         dc.setFillRule(CAIRO_FILL_RULE_EVEN_ODD);
@@ -782,7 +782,7 @@ void DrawingText::_clipItem(DrawingContext& dc, RenderContext& rc, const Geom::I
             throw InvalidItemException();
         }
 
-        Inkscape::DrawingContext::Save save(dc);
+        Linea::DrawingContext::Save save(dc);
         dc.transform(g->_ctm);
         if (g->pathvec) {
             dc.path(*g->pathvec);
@@ -796,4 +796,4 @@ DrawingItem* DrawingText::_pickItem(const Geom::Point& p, double delta, const Ge
     return DrawingGroup::_pickItem(p, delta, area_world, flags) ? this : nullptr;
 }
 
-} // end namespace Inkscape
+} // end namespace Linea

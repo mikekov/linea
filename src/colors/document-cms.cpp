@@ -20,7 +20,7 @@
 #include "object/sp-defs.h"
 #include "object/sp-root.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 class ColorProfileLink {
 public:
@@ -66,7 +66,7 @@ ColorProfileLink::~ColorProfileLink() {
 bool ColorProfileLink::generateSpace() {
     if (space) throw ColorError("Unexpected generation of CMS profile space");
 
-    std::shared_ptr<Inkscape::Colors::CMS::Profile> profile;
+    std::shared_ptr<Linea::Colors::CMS::Profile> profile;
 
     auto data = cp->getProfileData();
     auto local_id = cp->getLocalProfileId();
@@ -188,7 +188,7 @@ void DocumentCMS::refreshResources() {
  * Add the icc profile via a URI as a color space with the attending settings.
  */
 std::shared_ptr<Space::CMS> DocumentCMS::addProfileURI(std::string uri, std::string name, RenderingIntent intent) {
-    return addProfile(Inkscape::Colors::CMS::Profile::create_from_uri(std::move(uri)), std::move(name), intent);
+    return addProfile(Linea::Colors::CMS::Profile::create_from_uri(std::move(uri)), std::move(name), intent);
 }
 
 /**
@@ -264,7 +264,7 @@ std::pair<std::string, bool> DocumentCMS::checkProfileName(const Colors::CMS::Pr
  */
 std::optional<std::string> DocumentCMS::attachProfileToDoc(const std::string& lookup, ColorProfileStorage storage,
                                                            RenderingIntent intent) {
-    auto& cms = Inkscape::Colors::CMS::System::get();
+    auto& cms = Linea::Colors::CMS::System::get();
     if (auto profile = cms.getProfile(lookup)) {
         return attachProfileToDoc(*profile, storage, intent);
     }
@@ -285,7 +285,7 @@ std::string DocumentCMS::attachProfileToDoc(const Colors::CMS::Profile& profile,
                                             RenderingIntent intent) {
     auto [new_name, exists] = checkProfileName(profile, intent);
     if (!exists) {
-        Inkscape::ColorProfile::createFromProfile(_document, profile, std::move(new_name), storage, intent);
+        Linea::ColorProfile::createFromProfile(_document, profile, std::move(new_name), storage, intent);
     }
     return new_name;
 }
@@ -373,4 +373,4 @@ std::vector<ColorProfile*> DocumentCMS::getObjects() const {
     return ret;
 }
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout - text layout engine misc
+ * Linea::Text::Layout - text layout engine misc
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -11,7 +11,7 @@
  */
 #include "Layout-TNG.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 const gunichar Layout::UNICODE_SOFT_HYPHEN = 0x00AD;
@@ -42,4 +42,4 @@ bool Layout::_directions_are_orthogonal(Direction d1, Direction d2) {
 }
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea

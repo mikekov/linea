@@ -13,8 +13,8 @@ class SPLPEItem;
 namespace Linea {
 
 struct LPEMetadata {
-    Inkscape::LivePathEffect::EffectType type{};
-    Inkscape::LivePathEffect::LPECategory category{};
+    Linea::LivePathEffect::EffectType type{};
+    Linea::LivePathEffect::LPECategory category{};
     Glib::ustring label, icon_name, tooltip;
     bool sensitive{};
 };

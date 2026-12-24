@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Test Inkscape::Extensions::Internal::PdfOutput
+ * Test Linea::Extensions::Internal::PdfOutput
  */
 /*
  * Authors:

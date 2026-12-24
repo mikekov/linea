@@ -11,8 +11,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_CLIPBOARD_H
-#define INKSCAPE_UI_CLIPBOARD_H
+#ifndef LINEA_UI_CLIPBOARD_H
+#define LINEA_UI_CLIPBOARD_H
 
 #include <vector>
 #include <glibmm/ustring.h>
@@ -25,7 +25,7 @@ class Point;
 class SPDesktop;
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 class ObjectSet;
 namespace XML {
@@ -50,9 +50,9 @@ namespace UI {
 class ClipboardManager {
 public:
     virtual void copy(ObjectSet* set) = 0;
-    virtual void copyPathParameter(Inkscape::LivePathEffect::PathParam*) = 0;
+    virtual void copyPathParameter(Linea::LivePathEffect::PathParam*) = 0;
     virtual bool copyString(Glib::ustring str) = 0;
-    virtual void copySymbol(Inkscape::XML::Node* symbol, const gchar* style, SPDocument* source, const char* symbol_set,
+    virtual void copySymbol(Linea::XML::Node* symbol, const gchar* style, SPDocument* source, const char* symbol_set,
                             const Geom::Rect& bbox, bool set_clipboard) = 0;
     virtual void insertSymbol(SPDesktop* desktop, const Geom::Point& shift_dt, bool read_clipboard) = 0;
     virtual bool paste(SPDesktop* desktop, bool in_place = false, bool on_page = false) = 0;
@@ -74,6 +74,6 @@ protected:
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_CLIPBOARD_H
+#endif // LINEA_UI_CLIPBOARD_H

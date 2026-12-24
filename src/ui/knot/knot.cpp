@@ -26,8 +26,8 @@
 #include "ui/widget/canvas.h" // autoscroll
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::EventType;
+using Linea::DocumentUndo;
+using Linea::EventType;
 
 static constexpr auto KNOT_EVENT_MASK = EventType::BUTTON_PRESS | EventType::BUTTON_RELEASE | EventType::MOTION |
                                         EventType::KEY_PRESS | EventType::KEY_RELEASE;
@@ -41,7 +41,7 @@ void SPKnot::unref(SPKnot* knot) {
     }
 }
 
-SPKnot::SPKnot(SPDesktop* desktop, const char* tip, Inkscape::CanvasItemCtrlType type, const Glib::ustring& name)
+SPKnot::SPKnot(SPDesktop* desktop, const char* tip, Linea::CanvasItemCtrlType type, const Glib::ustring& name)
     : desktop(desktop) {
     if (tip) {
         _tip = tip;
@@ -52,7 +52,7 @@ SPKnot::SPKnot(SPDesktop* desktop, const char* tip, Inkscape::CanvasItemCtrlType
     image[SP_KNOT_STATE_DRAGGING] = nullptr;
     image[SP_KNOT_STATE_SELECTED] = nullptr;
 
-    ctrl = make_canvasitem<Inkscape::CanvasItemCtrl>(desktop->getCanvasControls(), type); // Shape, mode set
+    ctrl = make_canvasitem<Linea::CanvasItemCtrl>(desktop->getCanvasControls(), type); // Shape, mode set
     ctrl->set_name("CanvasItemCtrl:Knot:" + name);
 
     _event_connection = ctrl->connect_event(sigc::mem_fun(*this, &SPKnot::eventHandler));
@@ -91,7 +91,7 @@ void SPKnot::selectKnot(bool select) {
     setFlag(SP_KNOT_SELECTED, select);
 }
 
-bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
+bool SPKnot::eventHandler(const Linea::CanvasEvent& event) {
     // Run client universal event handler, if present.
     if (event_signal.emit(this, event)) {
         return true;
@@ -101,14 +101,14 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
 
     SPKnot::ref(this);
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     tolerance = prefs->getIntLimited("/options/dragtolerance/value", 0, 0, 100);
 
     bool consumed = false;
 
     inspect_event(
         event,
-        [&](const Inkscape::ButtonPressEvent& event) {
+        [&](const Linea::ButtonPressEvent& event) {
             if (event.button != 1) {
                 return;
             }
@@ -126,7 +126,7 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
             }
         },
 
-        [&](const Inkscape::ButtonReleaseEvent& event) {
+        [&](const Linea::ButtonReleaseEvent& event) {
             if (event.button == 1 && desktop && desktop->getTool() && !desktop->getTool()->is_space_panning()) {
                 // If we have any pending snap event, then invoke it now
                 desktop->getTool()->process_delayed_snap_event();
@@ -154,10 +154,10 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
                     consumed = true;
                 }
             }
-            Inkscape::UI::Tools::sp_update_helperpath(desktop);
+            Linea::UI::Tools::sp_update_helperpath(desktop);
         },
 
-        [&](const Inkscape::MotionEvent& event) {
+        [&](const Linea::MotionEvent& event) {
             if (!(event.modifiers & INK_BUTTON1_MASK) && flags & SP_KNOT_DRAGGING) {
                 pressure = 0;
 
@@ -181,7 +181,7 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
                     grabbed = false;
                     moved = false;
                     consumed = true;
-                    Inkscape::UI::Tools::sp_update_helperpath(desktop);
+                    Linea::UI::Tools::sp_update_helperpath(desktop);
                 }
             } else if (grabbed && desktop && desktop->getTool() && !desktop->getTool()->is_space_panning()) {
                 consumed = true;
@@ -207,18 +207,18 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
                 }
 
                 desktop->getTool()->snap_delay_handler(nullptr, this, event,
-                                                       Inkscape::UI::Tools::DelayedSnapEvent::KNOT_HANDLER);
+                                                       Linea::UI::Tools::DelayedSnapEvent::KNOT_HANDLER);
                 handler_request_position(event);
                 moved = true;
             }
         },
 
-        [&](const Inkscape::EnterEvent& event) {
+        [&](const Linea::EnterEvent& event) {
             setFlag(SP_KNOT_MOUSEOVER, true);
             setFlag(SP_KNOT_GRABBED, false);
 
             if (!_tip.empty() && desktop && desktop->getTool()) {
-                desktop->getTool()->defaultMessageContext()->set(Inkscape::NORMAL_MESSAGE, _tip.c_str());
+                desktop->getTool()->defaultMessageContext()->set(Linea::NORMAL_MESSAGE, _tip.c_str());
             }
             desktop->getTool()->use_cursor(_cursors[SP_KNOT_STATE_MOUSEOVER]);
 
@@ -227,7 +227,7 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
             consumed = true;
         },
 
-        [&](const Inkscape::LeaveEvent& event) {
+        [&](const Linea::LeaveEvent& event) {
             setFlag(SP_KNOT_MOUSEOVER, false);
             setFlag(SP_KNOT_GRABBED, false);
 
@@ -241,9 +241,9 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
             consumed = true;
         },
 
-        [&](const Inkscape::KeyPressEvent& event) {
+        [&](const Linea::KeyPressEvent& event) {
             // keybindings for knot
-            switch (Inkscape::UI::Tools::get_latin_keyval(event)) {
+            switch (Linea::UI::Tools::get_latin_keyval(event)) {
                 case INK_KEY_Escape:
                     setFlag(SP_KNOT_GRABBED, false);
 
@@ -257,7 +257,7 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
                         ungrabbed_signal.emit(this, event.modifiers);
 
                         DocumentUndo::undo(desktop->getDocument());
-                        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Node or handle drag canceled."));
+                        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Node or handle drag canceled."));
                         transform_escaped = true;
                         consumed = true;
                     }
@@ -274,7 +274,7 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
             }
         },
 
-        [&](const Inkscape::CanvasEvent& event) {});
+        [&](const Linea::CanvasEvent& event) {});
 
     SPKnot::unref(this);
 
@@ -285,7 +285,7 @@ bool SPKnot::eventHandler(const Inkscape::CanvasEvent& event) {
     }
 }
 
-void SPKnot::handler_request_position(const Inkscape::MotionEvent& event) {
+void SPKnot::handler_request_position(const Linea::MotionEvent& event) {
     const auto motion_w = event.pos;
     const auto motion_dt = desktop->w2d(motion_w);
     auto p = motion_dt - grabbed_rel_pos;
@@ -295,7 +295,7 @@ void SPKnot::handler_request_position(const Inkscape::MotionEvent& event) {
     desktop->set_coordinate_status(pos); // display the coordinate of knot, not cursor - they may be different!
 
     if (event.modifiers & INK_BUTTON1_MASK) {
-        Inkscape::UI::Tools::gobble_motion_events(INK_BUTTON1_MASK);
+        Linea::UI::Tools::gobble_motion_events(INK_BUTTON1_MASK);
     }
 }
 
@@ -384,7 +384,7 @@ void SPKnot::_setCtrlState() {
     }
 }
 
-void SPKnot::setSize(Inkscape::HandleSize size) {
+void SPKnot::setSize(Linea::HandleSize size) {
     _size = size;
     size_set = true;
 }

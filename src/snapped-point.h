@@ -21,7 +21,7 @@
 
 #include "snap-candidate.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /// Class describing the result of an attempt to snap.
 class SnappedPoint {
@@ -197,8 +197,8 @@ protected:
     Geom::Coord _pointer_distance;
 };
 
-} // end of namespace Inkscape
+} // end of namespace Linea
 
-bool getClosestSP(const std::list<Inkscape::SnappedPoint>& list, Inkscape::SnappedPoint& result);
+bool getClosestSP(const std::list<Linea::SnappedPoint>& list, Linea::SnappedPoint& result);
 
 #endif /* !SEEN_SNAPPEDPOINT_H */

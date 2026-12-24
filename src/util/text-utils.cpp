@@ -51,8 +51,8 @@ std::vector<SPItem*> get_text_spans(SPItem* text) {
     std::vector<SPItem*> styles_list;
 
     // Get iterators for the entire text object
-    ::Inkscape::Text::Layout::iterator begin_it = layout->begin();
-    ::Inkscape::Text::Layout::iterator end_it = layout->end();
+    ::Linea::Text::Layout::iterator begin_it = layout->begin();
+    ::Linea::Text::Layout::iterator end_it = layout->end();
 
     for (auto it = begin_it; it < end_it; it.nextStartOfSpan()) {
         SPObject* pos_obj = nullptr;
@@ -469,7 +469,7 @@ void fill_css_from_font_description(SPCSSAttr* css, const Glib::ustring& family,
     auto vars = desc.get_variations();
     if (!vars.empty()) {
         std::string css_vars;
-        for (auto [tag, value] : Inkscape::parse_variations(vars.c_str())) {
+        for (auto [tag, value] : Linea::parse_variations(vars.c_str())) {
             // Per CSS Fonts Level 4, favor higher level properties over 'font-variation-settings'
             if (tag == "wght") {
                 sp_repr_css_set_property(css, "font-weight", value.c_str());
@@ -515,7 +515,7 @@ void fill_css_from_fontspec(SPCSSAttr* css, const Glib::ustring& fontspec) {
     // Canonicalize: per CSS Fonts Level 4, 'wght'/'ital' axes map to
     // 'font-weight'/'font-style' rather than 'font-variation-settings', and
     // Pango does not sort the remaining axes.
-    spec = Inkscape::canonize_fontspec(spec);
+    spec = Linea::canonize_fontspec(spec);
 
     // Extract the family portion from the fontspec, mirroring
     // FontLister::ui_from_fontspec's family extraction (Pango bug workaround
@@ -545,7 +545,7 @@ void fill_css_from_fontspec(SPCSSAttr* css, const Glib::ustring& fontspec) {
     fill_css_from_font_description(css, Family, desc, spec);
 }
 
-bool apply_text_dx(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_dx) {
+bool apply_text_dx(Linea::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_dx) {
     if (!tool || !tool->textItem()) return false;
 
     unsigned char_index = -1;
@@ -558,7 +558,7 @@ bool apply_text_dx(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, doub
     return true;
 }
 
-bool apply_text_dy(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_dy) {
+bool apply_text_dy(Linea::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_dy) {
     if (!tool || !tool->textItem()) return false;
 
     unsigned char_index = -1;
@@ -571,7 +571,7 @@ bool apply_text_dy(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, doub
     return true;
 }
 
-std::optional<double> query_text_dx(Inkscape::UI::Tools::TextTool* tool) {
+std::optional<double> query_text_dx(Linea::UI::Tools::TextTool* tool) {
     if (!tool || !tool->textItem()) return std::nullopt;
 
     unsigned char_index = -1;
@@ -582,7 +582,7 @@ std::optional<double> query_text_dx(Inkscape::UI::Tools::TextTool* tool) {
     return attributes->getDx(char_index);
 }
 
-std::optional<double> query_text_dy(Inkscape::UI::Tools::TextTool* tool) {
+std::optional<double> query_text_dy(Linea::UI::Tools::TextTool* tool) {
     if (!tool || !tool->textItem()) return std::nullopt;
 
     unsigned char_index = -1;
@@ -593,7 +593,7 @@ std::optional<double> query_text_dy(Inkscape::UI::Tools::TextTool* tool) {
     return attributes->getDy(char_index);
 }
 
-bool apply_text_char_rotation(Inkscape::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_degrees) {
+bool apply_text_char_rotation(Linea::UI::Tools::TextTool* tool, SPDesktop* desktop, double new_degrees) {
     if (!tool || !tool->textItem()) return false;
 
     unsigned char_index = -1;
@@ -607,7 +607,7 @@ bool apply_text_char_rotation(Inkscape::UI::Tools::TextTool* tool, SPDesktop* de
     return true;
 }
 
-std::optional<double> query_text_char_rotation(Inkscape::UI::Tools::TextTool* tool) {
+std::optional<double> query_text_char_rotation(Linea::UI::Tools::TextTool* tool) {
     if (!tool || !tool->textItem()) return std::nullopt;
 
     unsigned char_index = -1;
@@ -623,7 +623,7 @@ std::optional<double> query_text_char_rotation(Inkscape::UI::Tools::TextTool* to
     return rotation;
 }
 
-void apply_text_css(SPItem* text_item, Inkscape::UI::Tools::TextTool* tool, SPCSSAttr* css) {
+void apply_text_css(SPItem* text_item, Linea::UI::Tools::TextTool* tool, SPCSSAttr* css) {
     if (!text_item || !css) return;
 
     // If text tool has a subselection, apply to that range directly
@@ -649,7 +649,7 @@ void apply_text_css(SPItem* text_item, Inkscape::UI::Tools::TextTool* tool, SPCS
 
 // --- Unit helpers for font-size / line-height ---
 
-bool is_relative_unit(const Inkscape::Util::Unit* unit) {
+bool is_relative_unit(const Linea::Util::Unit* unit) {
     return unit->abbr == "" || unit->abbr == "lines" || unit->abbr == "em" || unit->abbr == "ex" || unit->abbr == "%";
 }
 
@@ -658,7 +658,7 @@ bool is_relative_unit(int css_unit) {
            css_unit == SP_CSS_UNIT_PERCENT;
 }
 
-int unit_to_css_unit(const Inkscape::Util::Unit* unit) {
+int unit_to_css_unit(const Linea::Util::Unit* unit) {
     if (unit->abbr == "" || unit->abbr == "lines") return SP_CSS_UNIT_NONE;
     SPILength temp;
     CSSOStringStream s;
@@ -667,7 +667,7 @@ int unit_to_css_unit(const Inkscape::Util::Unit* unit) {
     return temp.unit;
 }
 
-double convert_lineheight_between_units(double value, int old_unit, const Inkscape::Util::Unit* new_unit, double avg_font_size) {
+double convert_lineheight_between_units(double value, int old_unit, const Linea::Util::Unit* new_unit, double avg_font_size) {
     const auto& abbr = new_unit->abbr;
 
     const bool new_is_lines = (abbr == "" || abbr == "lines" || abbr == "em");
@@ -690,7 +690,7 @@ double convert_lineheight_between_units(double value, int old_unit, const Inksca
         // absolute → relative
         int ou = old_unit;
         if (ou == SP_CSS_UNIT_NONE) ou = SP_CSS_UNIT_EM;
-        value = Inkscape::Util::Quantity::convert(value, sp_style_get_css_unit_string(ou), "px");
+        value = Linea::Util::Quantity::convert(value, sp_style_get_css_unit_string(ou), "px");
         if (avg_font_size > 0) value /= avg_font_size;
         if (abbr == "%")
             value *= 100;
@@ -703,22 +703,22 @@ double convert_lineheight_between_units(double value, int old_unit, const Inksca
         else if (old_unit == SP_CSS_UNIT_EX)
             value /= 2.0;
         value *= avg_font_size;
-        value = Inkscape::Util::Quantity::convert(value, "px", new_unit);
+        value = Linea::Util::Quantity::convert(value, "px", new_unit);
     } else {
         // absolute → absolute
-        value = Inkscape::Util::Quantity::convert(value, sp_style_get_css_unit_string(old_unit), new_unit);
+        value = Linea::Util::Quantity::convert(value, sp_style_get_css_unit_string(old_unit), new_unit);
     }
     return value;
 }
 
-std::string format_line_height_css(double value, const Inkscape::Util::Unit* unit) {
+std::string format_line_height_css(double value, const Linea::Util::Unit* unit) {
     CSSOStringStream osfs;
     if (unit->abbr == "" || unit->abbr == "lines") {
         osfs << value;
     } else if (is_relative_unit(unit)) {
         osfs << value << unit->abbr;
     } else {
-        osfs << Inkscape::Util::Quantity::convert(value, unit, "px") << "px";
+        osfs << Linea::Util::Quantity::convert(value, unit, "px") << "px";
     }
     return osfs.str();
 }
@@ -727,7 +727,7 @@ std::vector<SPItem*> get_all_text_spans(SPItem* text) {
     return get_text_spans(text);
 }
 
-std::vector<SPItem*> get_all_text_spans(Inkscape::Selection* selection) {
+std::vector<SPItem*> get_all_text_spans(Linea::Selection* selection) {
     if (!selection) return {};
     std::vector<SPItem*> items;
 

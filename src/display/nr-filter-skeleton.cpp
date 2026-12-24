@@ -28,7 +28,7 @@
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterSkeleton::FilterSkeleton() {}
@@ -50,4 +50,4 @@ void FilterSkeleton::render_cairo(FilterSlot& slot) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

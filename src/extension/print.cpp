@@ -12,9 +12,9 @@
 
 #include "implementation/implementation.h"
 
-/* Inkscape::Extension::Print */
+/* Linea::Extension::Print */
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 Print::Print(XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
@@ -79,4 +79,4 @@ bool Print::fontEmbedded() {
 }
 
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

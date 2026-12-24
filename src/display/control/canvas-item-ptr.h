@@ -9,7 +9,7 @@
 #include <memory>
 #include <type_traits>
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItem;
 }
 
@@ -17,7 +17,7 @@ class CanvasItem;
 struct CanvasItemUnlinkDeleter {
     template <typename T>
     void operator () (T* t) {
-        static_assert(std::is_base_of_v<Inkscape::CanvasItem, T>);
+        static_assert(std::is_base_of_v<Linea::CanvasItem, T>);
         t->unlink();
     }
 };

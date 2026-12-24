@@ -12,7 +12,7 @@
 
 #include "object/sp-namedview.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace {
 
@@ -72,4 +72,4 @@ const CanvasThemeColors& canvasThemeColors(CanvasTheme theme) {
     return theme == CanvasTheme::Dark ? dark : light;
 }
 
-} // namespace Inkscape
+} // namespace Linea

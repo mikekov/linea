@@ -32,7 +32,7 @@
 #include "util/static-doc.h"
 
 StockPaintDocuments::StockPaintDocuments() {
-    using namespace Inkscape::IO::Resource;
+    using namespace Linea::IO::Resource;
     auto files = get_filenames(SYSTEM, PAINT, {".svg"});
     auto share = get_filenames(SHARED, PAINT, {".svg"});
     auto user = get_filenames(USER, PAINT, {".svg"});
@@ -63,8 +63,8 @@ std::vector<SPDocument*> StockPaintDocuments::get_paint_documents(const std::fun
 }
 
 static std::unique_ptr<SPDocument> load_paint_doc(const char* basename,
-                                                  Inkscape::IO::Resource::Type type = Inkscape::IO::Resource::PAINT) {
-    using namespace Inkscape::IO::Resource;
+                                                  Linea::IO::Resource::Type type = Linea::IO::Resource::PAINT) {
+    using namespace Linea::IO::Resource;
 
     for (const Domain domain : {SYSTEM, CREATE}) {
         const auto filename = get_path_string(domain, type, basename);
@@ -98,7 +98,7 @@ static SPObject* copy_marker_to_doc(SPDocument* library_doc, const char* name, S
     auto repr = obj->getRepr()->duplicate(xml_doc);
     defs->getRepr()->appendChild(repr);
     auto copied = current_doc->getObjectByRepr(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     return copied;
 }
@@ -111,13 +111,13 @@ static SPObject* sp_marker_load_from_svg(const char* name, SPDocument* current_d
     // Note: each cache_static_doc call site caches independently, so the
     // libraries must be loaded through separate call sites, not a loop.
     const auto doc =
-        Inkscape::Util::cache_static_doc([] { return load_paint_doc("markers.svg", Inkscape::IO::Resource::MARKERS); });
+        Linea::Util::cache_static_doc([] { return load_paint_doc("markers.svg", Linea::IO::Resource::MARKERS); });
     if (auto copied = copy_marker_to_doc(doc, name, current_doc)) {
         return copied;
     }
 
     const auto caps =
-        Inkscape::Util::cache_static_doc([] { return load_paint_doc("caps.svg", Inkscape::IO::Resource::MARKERS); });
+        Linea::Util::cache_static_doc([] { return load_paint_doc("caps.svg", Linea::IO::Resource::MARKERS); });
     return copy_marker_to_doc(caps, name, current_doc);
 }
 
@@ -144,7 +144,7 @@ static SPObject* sp_gradient_load_from_svg(const char* name, SPDocument* current
     }
 
     // Try to load from document.
-    const auto doc = Inkscape::Util::cache_static_doc([] { return load_paint_doc("gradients.svg"); });
+    const auto doc = Linea::Util::cache_static_doc([] { return load_paint_doc("gradients.svg"); });
     if (!doc) {
         return nullptr;
     }
@@ -160,7 +160,7 @@ static SPObject* sp_gradient_load_from_svg(const char* name, SPDocument* current
     auto repr = obj->getRepr()->duplicate(xml_doc);
     defs->getRepr()->appendChild(repr);
     auto copied = current_doc->getObjectByRepr(repr);
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     return copied;
 }

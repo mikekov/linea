@@ -521,7 +521,7 @@ void Path::FastBBox(double& l, double& t, double& r, double& b) {
 }
 
 std::string Path::svg_dump_path() const {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
 
     for (int i = 0; i < descr_cmd.size(); i++) {
         const auto p = i == 0 ? Geom::Point() : PrevPoint(i - 1);

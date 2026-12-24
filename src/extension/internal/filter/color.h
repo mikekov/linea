@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_COLOR_H__
-#define SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_COLOR_H__
+#ifndef SEEN_LINEA_EXTENSION_INTERNAL_FILTER_COLOR_H__
+#define SEEN_LINEA_EXTENSION_INTERNAL_FILTER_COLOR_H__
 /* Change the 'COLOR' above to be your file name */
 
 /*
@@ -38,7 +38,7 @@
 #include "extension/system.h"
 #include "filter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Filter {
@@ -60,9 +60,9 @@ namespace Filter {
       Vi Vi St 0  Li
       0  0  0  1  0
 */
-class Brilliance : public Inkscape::Extension::Internal::Filter::Filter {
+class Brilliance : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Brilliance()
@@ -74,7 +74,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Brilliance") "</name>\n"
               "<id>org.inkscape.effect.filter.Brilliance</id>\n"
@@ -96,7 +96,7 @@ public:
     };
 };
 
-const gchar* Brilliance::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Brilliance::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream brightness;
@@ -146,9 +146,9 @@ const gchar* Brilliance::get_filter_text(Inkscape::Extension::Extension* ext) {
       0  0  1  0  0
       R  G  B  A  0
 */
-class ChannelPaint : public Inkscape::Extension::Internal::Filter::Filter {
+class ChannelPaint : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     ChannelPaint()
@@ -160,7 +160,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Channel Painting") "</name>\n"
               "<id>org.inkscape.effect.filter.ChannelPaint</id>\n"
@@ -191,7 +191,7 @@ public:
     };
 };
 
-const gchar* ChannelPaint::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* ChannelPaint::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream saturation;
@@ -245,9 +245,9 @@ const gchar* ChannelPaint::get_filter_text(Inkscape::Extension::Extension* ext) 
     Filter's parameters:
     * Blindness type (enum, default Achromatomaly) -> colormatrix
 */
-class ColorBlindness : public Inkscape::Extension::Internal::Filter::Filter {
+class ColorBlindness : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     ColorBlindness()
@@ -259,7 +259,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Color Blindness") "</name>\n"
               "<id>org.inkscape.effect.filter.ColorBlindness</id>\n"
@@ -300,7 +300,7 @@ public:
     };
 };
 
-const gchar* ColorBlindness::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* ColorBlindness::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream type;
@@ -326,9 +326,9 @@ const gchar* ColorBlindness::get_filter_text(Inkscape::Extension::Extension* ext
     * Saturation (0.->1., default 0.6) -> color2 (values)
 */
 
-class ColorShift : public Inkscape::Extension::Internal::Filter::Filter {
+class ColorShift : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     ColorShift()
@@ -340,7 +340,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Color Shift") "</name>\n"
               "<id>org.inkscape.effect.filter.ColorShift</id>\n"
@@ -360,7 +360,7 @@ public:
     };
 };
 
-const gchar* ColorShift::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* ColorShift::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream shift;
@@ -394,9 +394,9 @@ const gchar* ColorShift::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Blend mode 2 (enum, default Screen) -> blend2 (mode)
 */
 
-class Colorize : public Inkscape::Extension::Internal::Filter::Filter {
+class Colorize : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Colorize()
@@ -408,7 +408,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
                 "<name>" N_("Colorize") "</name>\n"
                 "<id>org.inkscape.effect.filter.Colorize</id>\n"
@@ -450,7 +450,7 @@ public:
     };
 };
 
-const gchar* Colorize::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Colorize::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream hlight;
@@ -497,9 +497,9 @@ const gchar* Colorize::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Type (enum, default identity) -> component function
 
 */
-class ComponentTransfer : public Inkscape::Extension::Internal::Filter::Filter {
+class ComponentTransfer : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     ComponentTransfer()
@@ -511,7 +511,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Component Transfer") "</name>\n"
               "<id>org.inkscape.effect.filter.ComponentTransfer</id>\n"
@@ -536,7 +536,7 @@ public:
     };
 };
 
-const gchar* ComponentTransfer::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* ComponentTransfer::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream CTfunction;
@@ -588,9 +588,9 @@ const gchar* ComponentTransfer::get_filter_text(Inkscape::Extension::Extension* 
     * Color 2 (guint, default -65281) -> flood2 (flood-opacity, flood-color)
 */
 
-class Duochrome : public Inkscape::Extension::Internal::Filter::Filter {
+class Duochrome : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Duochrome()
@@ -602,7 +602,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Duochrome") "</name>\n"
               "<id>org.inkscape.effect.filter.Duochrome</id>\n"
@@ -637,7 +637,7 @@ public:
     };
 };
 
-const gchar* Duochrome::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Duochrome::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     bool swapa = false;
@@ -702,9 +702,9 @@ const gchar* Duochrome::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Channel to alpha (boolean, default false) -> colormatrix (values)
 
 */
-class ExtractChannel : public Inkscape::Extension::Internal::Filter::Filter {
+class ExtractChannel : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     ExtractChannel()
@@ -716,7 +716,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Extract Channel") "</name>\n"
               "<id>org.inkscape.effect.filter.ExtractChannel</id>\n"
@@ -748,7 +748,7 @@ public:
     };
 };
 
-const gchar* ExtractChannel::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* ExtractChannel::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blend;
@@ -814,9 +814,9 @@ const gchar* ExtractChannel::get_filter_text(Inkscape::Extension::Extension* ext
     0  0  Lv 0 0    0  0  Lv 1-lv 0
     0  0  0  1 0    0  0  0  1    0
 */
-class FadeToBW : public Inkscape::Extension::Internal::Filter::Filter {
+class FadeToBW : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     FadeToBW()
@@ -828,7 +828,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Fade to Black or White") "</name>\n"
               "<id>org.inkscape.effect.filter.FadeToBW</id>\n"
@@ -851,7 +851,7 @@ public:
     };
 };
 
-const gchar* FadeToBW::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* FadeToBW::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream level;
@@ -899,9 +899,9 @@ const gchar* FadeToBW::get_filter_text(Inkscape::Extension::Extension* ext) {
     R G B St 0    0 0 0 0    0
     0 0 0 1  0    R G B 1-St 0
 */
-class Greyscale : public Inkscape::Extension::Internal::Filter::Filter {
+class Greyscale : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Greyscale()
@@ -913,7 +913,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Greyscale") "</name>\n"
               "<id>org.inkscape.effect.filter.Greyscale</id>\n"
@@ -936,7 +936,7 @@ public:
     };
 };
 
-const gchar* Greyscale::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Greyscale::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream red;
@@ -995,9 +995,9 @@ const gchar* Greyscale::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Light transparency (0.->1., default 0.) -> color2 (values: a33=a33-x)
 */
 
-class Invert : public Inkscape::Extension::Internal::Filter::Filter {
+class Invert : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Invert()
@@ -1009,7 +1009,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Invert") "</name>\n"
               "<id>org.inkscape.effect.filter.Invert</id>\n"
@@ -1037,7 +1037,7 @@ public:
     };
 };
 
-const gchar* Invert::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Invert::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream line1;
@@ -1135,9 +1135,9 @@ const gchar* Invert::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Shadow (0.->20., default 1.) -> component (exponent)
     * Offset (-1.->1., default 0.) -> component (offset)
 */
-class Lighting : public Inkscape::Extension::Internal::Filter::Filter {
+class Lighting : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Lighting()
@@ -1149,7 +1149,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Lighting") "</name>\n"
               "<id>org.inkscape.effect.filter.Lighting</id>\n"
@@ -1170,7 +1170,7 @@ public:
     };
 };
 
-const gchar* Lighting::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Lighting::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream amplitude;
@@ -1212,9 +1212,9 @@ const gchar* Lighting::get_filter_text(Inkscape::Extension::Extension* ext) {
       0     0     Co/10 1+(Co-1)*Li/2000  -(Co-1)/20
       0     0     0     1                 0
 */
-class LightnessContrast : public Inkscape::Extension::Internal::Filter::Filter {
+class LightnessContrast : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     LightnessContrast()
@@ -1226,7 +1226,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Lightness-Contrast") "</name>\n"
               "<id>org.inkscape.effect.filter.LightnessContrast</id>\n"
@@ -1246,7 +1246,7 @@ public:
     };
 };
 
-const gchar* LightnessContrast::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* LightnessContrast::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream lightness;
@@ -1297,9 +1297,9 @@ const gchar* LightnessContrast::get_filter_text(Inkscape::Extension::Extension* 
       * Background color (guint, default 255)-> flood (flood-color, flood-opacity)
 
 */
-class NudgeRGB : public Inkscape::Extension::Internal::Filter::Filter {
+class NudgeRGB : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     NudgeRGB()
@@ -1311,7 +1311,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Nudge RGB") "</name>\n"
               "<id>org.inkscape.effect.filter.NudgeRGB</id>\n"
@@ -1345,7 +1345,7 @@ public:
     };
 };
 
-const gchar* NudgeRGB::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* NudgeRGB::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream rx;
@@ -1406,9 +1406,9 @@ const gchar* NudgeRGB::get_filter_text(Inkscape::Extension::Extension* ext) {
     Color
       * Background color (guint, default -1)-> flood (flood-color, flood-opacity)
 */
-class NudgeCMY : public Inkscape::Extension::Internal::Filter::Filter {
+class NudgeCMY : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     NudgeCMY()
@@ -1420,7 +1420,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Nudge CMY") "</name>\n"
               "<id>org.inkscape.effect.filter.NudgeCMY</id>\n"
@@ -1454,7 +1454,7 @@ public:
     };
 };
 
-const gchar* NudgeCMY::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* NudgeCMY::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream cx;
@@ -1509,9 +1509,9 @@ const gchar* NudgeCMY::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Blend mode 2 (enum, default Normal) -> blend2 (mode)
 */
 
-class Quadritone : public Inkscape::Extension::Internal::Filter::Filter {
+class Quadritone : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Quadritone()
@@ -1523,7 +1523,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Quadritone Fantasy") "</name>\n"
               "<id>org.inkscape.effect.filter.Quadritone</id>\n"
@@ -1556,7 +1556,7 @@ public:
     };
 };
 
-const gchar* Quadritone::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Quadritone::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream dist;
@@ -1596,9 +1596,9 @@ const gchar* Quadritone::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Color (guint, default 16777215) -> flood1 (flood-opacity, flood-color)
     * Blend mode (enum, default Hue) -> blend1 (mode)
 */
-class SimpleBlend : public Inkscape::Extension::Internal::Filter::Filter {
+class SimpleBlend : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     SimpleBlend()
@@ -1610,7 +1610,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Simple blend") "</name>\n"
               "<id>org.inkscape.effect.filter.SimpleBlend</id>\n"
@@ -1646,7 +1646,7 @@ public:
     };
 };
 
-const gchar* SimpleBlend::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* SimpleBlend::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream blend;
@@ -1679,9 +1679,9 @@ const gchar* SimpleBlend::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Hue rotation (0->360, default 0) -> colormatrix1 (values)
 */
 
-class Solarize : public Inkscape::Extension::Internal::Filter::Filter {
+class Solarize : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Solarize()
@@ -1693,7 +1693,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Solarize") "</name>\n"
               "<id>org.inkscape.effect.filter.Solarize</id>\n"
@@ -1716,7 +1716,7 @@ public:
     };
 };
 
-const gchar* Solarize::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Solarize::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream rotate;
@@ -1772,9 +1772,9 @@ const gchar* Solarize::get_filter_text(Inkscape::Extension::Extension* ext) {
     * Global light (0.->10., default 1) -> composite2 (k3) [k2 must be fixed to 1].
 */
 
-class Tritone : public Inkscape::Extension::Internal::Filter::Filter {
+class Tritone : public Linea::Extension::Internal::Filter::Filter {
 protected:
-    const gchar* get_filter_text(Inkscape::Extension::Extension* ext) override;
+    const gchar* get_filter_text(Linea::Extension::Extension* ext) override;
 
 public:
     Tritone()
@@ -1786,7 +1786,7 @@ public:
 
     static void init() {
         // clang-format off
-        Inkscape::Extension::build_from_mem(
+        Linea::Extension::build_from_mem(
             "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
               "<name>" N_("Tritone") "</name>\n"
               "<id>org.inkscape.effect.filter.Tritone</id>\n"
@@ -1833,7 +1833,7 @@ public:
     };
 };
 
-const gchar* Tritone::get_filter_text(Inkscape::Extension::Extension* ext) {
+const gchar* Tritone::get_filter_text(Linea::Extension::Extension* ext) {
     if (_filter != nullptr) g_free((void*)_filter);
 
     std::ostringstream dist;
@@ -1922,7 +1922,7 @@ const gchar* Tritone::get_filter_text(Inkscape::Extension::Extension* ext) {
 }; /* namespace Filter */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */
 
 /* Change the 'COLOR' below to be your file name */
-#endif /* SEEN_INKSCAPE_EXTENSION_INTERNAL_FILTER_COLOR_H__ */
+#endif /* SEEN_LINEA_EXTENSION_INTERNAL_FILTER_COLOR_H__ */

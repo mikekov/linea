@@ -10,12 +10,12 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_TRACE_FILTERSET_H
-#define INKSCAPE_TRACE_FILTERSET_H
+#ifndef LINEA_TRACE_FILTERSET_H
+#define LINEA_TRACE_FILTERSET_H
 
 #include "imagemap.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 /**
@@ -33,6 +33,6 @@ GrayMap grayMapCanny(const GrayMap& gmap, double lowThreshold, double highThresh
 GrayMap quantizeBand(const RgbMap& rgbmap, int nrColors);
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_TRACE_FILTERSET_H
+#endif // LINEA_TRACE_FILTERSET_H

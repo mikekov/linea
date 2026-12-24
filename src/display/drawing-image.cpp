@@ -19,7 +19,7 @@
 #include "drawing-context.h"
 #include "drawing.h"
 
-namespace Inkscape {
+namespace Linea {
 
 DrawingImage::DrawingImage(Drawing& drawing)
     : DrawingItem(drawing)
@@ -27,7 +27,7 @@ DrawingImage::DrawingImage(Drawing& drawing)
     , _extend(CAIRO_EXTEND_NONE) // NONE prevents artifacts in surrounding empty space
 {}
 
-void DrawingImage::setPixbuf(std::shared_ptr<const Inkscape::Pixbuf> pixbuf) {
+void DrawingImage::setPixbuf(std::shared_ptr<const Linea::Pixbuf> pixbuf) {
     defer([this, pixbuf = std::move(pixbuf)]() mutable {
         _pixbuf = std::move(pixbuf);
         _markForUpdate(STATE_ALL, false);
@@ -108,7 +108,7 @@ unsigned DrawingImage::_renderItem(DrawingContext& dc, RenderContext& rc, const 
         if (!_pixbuf) return RENDER_OK;
         if (_scale.vector().x() * _scale.vector().y() == 0.0) return RENDER_OK;
 
-        Inkscape::DrawingContext::Save save(dc);
+        Linea::DrawingContext::Save save(dc);
         dc.transform(_ctm);
         dc.newPath();
         dc.rectangle(_clipbox);
@@ -164,7 +164,7 @@ unsigned DrawingImage::_renderItem(DrawingContext& dc, RenderContext& rc, const 
         auto rgba = Colors::Color(_drawing.imageOutlineColor());
 
         {
-            Inkscape::DrawingContext::Save save(dc);
+            Linea::DrawingContext::Save save(dc);
             dc.transform(_ctm);
             dc.newPath();
 
@@ -244,10 +244,10 @@ DrawingItem* DrawingImage::_pickItem(const Geom::Point& p, double delta, const G
         auto pix_ptr = pixels + iy * rowstride + ix * 4;
         // pick if the image is less than 99% transparent
         guint32 alpha = 0;
-        if (_pixbuf->pixelFormat() == Inkscape::Pixbuf::PF_CAIRO) {
+        if (_pixbuf->pixelFormat() == Linea::Pixbuf::PF_CAIRO) {
             guint32 px = *reinterpret_cast<const guint32*>(pix_ptr);
             alpha = (px & 0xff000000) >> 24;
-        } else if (_pixbuf->pixelFormat() == Inkscape::Pixbuf::PF_RGBA8888) {
+        } else if (_pixbuf->pixelFormat() == Linea::Pixbuf::PF_RGBA8888) {
             alpha = pix_ptr[3];
         } else {
             throw std::runtime_error("Unrecognized pixel format");
@@ -257,4 +257,4 @@ DrawingItem* DrawingImage::_pickItem(const Geom::Point& p, double delta, const G
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

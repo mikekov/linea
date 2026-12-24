@@ -5,7 +5,7 @@
 #include <random>
 #include <gtest/gtest.h>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 namespace {
 
 constexpr int N = 30;
@@ -94,4 +94,4 @@ TEST(TreeifyTest, RandomForest)
     }
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

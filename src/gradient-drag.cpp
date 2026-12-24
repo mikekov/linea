@@ -47,20 +47,20 @@
 #include "ui/widget/events/canvas-event.h"
 #include "xml/sp-css-attr.h"
 
-using Inkscape::allPaintTargets;
-using Inkscape::DocumentUndo;
-namespace Modifiers = Inkscape::Modifiers;
+using Linea::allPaintTargets;
+using Linea::DocumentUndo;
+namespace Modifiers = Linea::Modifiers;
 // absolute distance between gradient points for them to become a single dragger when the drag is created:
 #define MERGE_DIST 0.1
 
 // knot shapes corresponding to GrPointType enum (in sp-gradient.h)
-const std::unordered_map<GrPointType, Inkscape::CanvasItemCtrlType> gr_knot_types = {
-    {POINT_LG_BEGIN, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER},  {POINT_LG_END, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE},
-    {POINT_LG_MID, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER},   {POINT_RG_CENTER, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER},
-    {POINT_RG_R1, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE},    {POINT_RG_R2, Inkscape::CANVAS_ITEM_CTRL_TYPE_ROTATE},
-    {POINT_RG_FOCUS, Inkscape::CANVAS_ITEM_CTRL_TYPE_MARKER}, {POINT_RG_MID1, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER},
-    {POINT_RG_MID2, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER},  {POINT_MG_CORNER, Inkscape::CANVAS_ITEM_CTRL_TYPE_SHAPER},
-    {POINT_MG_HANDLE, Inkscape::CANVAS_ITEM_CTRL_TYPE_MESH},  {POINT_MG_TENSOR, Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER}};
+const std::unordered_map<GrPointType, Linea::CanvasItemCtrlType> gr_knot_types = {
+    {POINT_LG_BEGIN, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER},  {POINT_LG_END, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE},
+    {POINT_LG_MID, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER},   {POINT_RG_CENTER, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER},
+    {POINT_RG_R1, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE},    {POINT_RG_R2, Linea::CANVAS_ITEM_CTRL_TYPE_ROTATE},
+    {POINT_RG_FOCUS, Linea::CANVAS_ITEM_CTRL_TYPE_MARKER}, {POINT_RG_MID1, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER},
+    {POINT_RG_MID2, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER},  {POINT_MG_CORNER, Linea::CANVAS_ITEM_CTRL_TYPE_SHAPER},
+    {POINT_MG_HANDLE, Linea::CANVAS_ITEM_CTRL_TYPE_MESH},  {POINT_MG_TENSOR, Linea::CANVAS_ITEM_CTRL_TYPE_SIZER}};
 
 const std::unordered_map<GrPointType, const char*> gr_knot_descr = {
     {POINT_LG_BEGIN, N_("Linear gradient <b>start</b>")},   {POINT_LG_END, N_("Linear gradient <b>end</b>")},
@@ -70,14 +70,14 @@ const std::unordered_map<GrPointType, const char*> gr_knot_descr = {
     {POINT_RG_MID2, N_("Radial gradient <b>mid stop</b>")}, {POINT_MG_CORNER, N_("Mesh gradient <b>corner</b>")},
     {POINT_MG_HANDLE, N_("Mesh gradient <b>handle</b>")},   {POINT_MG_TENSOR, N_("Mesh gradient <b>tensor</b>")}};
 
-static void gr_drag_sel_changed(Inkscape::Selection* /*selection*/, gpointer data) {
+static void gr_drag_sel_changed(Linea::Selection* /*selection*/, gpointer data) {
     GrDrag* drag = (GrDrag*)data;
     drag->updateDraggers();
     drag->updateLines();
     drag->updateLevels();
 }
 
-static void gr_drag_sel_modified(Inkscape::Selection* /*selection*/, guint /*flags*/, gpointer data) {
+static void gr_drag_sel_modified(Linea::Selection* /*selection*/, guint /*flags*/, gpointer data) {
     GrDrag* drag = (GrDrag*)data;
     if (drag->local_change) {
         drag->refreshDraggers(); // Needed to move mesh handles and toggle visibility
@@ -105,7 +105,7 @@ static int gr_drag_style_query(SPStyle* style, int property, gpointer data) {
         return QUERY_STYLE_NOTHING;
     } else {
         int ret = QUERY_STYLE_NOTHING;
-        auto colors = Inkscape::Colors::ColorSet();
+        auto colors = Linea::Colors::ColorSet();
 
         SPStop* selected = nullptr;
         for (auto d : drag->selected) {            // for all selected draggers
@@ -234,7 +234,7 @@ bool GrDrag::styleSet(const SPCSSAttr* css, bool switch_style) {
         accumulated *= sp_svg_read_percentage(css->attribute("stroke-opacity").data(), 1.0);
         accumulated *= sp_svg_read_percentage(css->attribute("fill-opacity").data(), 1.0);
 
-        Inkscape::CSSOStringStream os;
+        Linea::CSSOStringStream os;
         os << accumulated;
         sp_repr_css_set_property(stop, "stop-opacity", os.str().c_str());
 
@@ -273,10 +273,10 @@ bool GrDrag::styleSet(const SPCSSAttr* css, bool switch_style) {
     return local_change; // true if handled
 }
 
-Inkscape::Colors::Color GrDrag::getColor() {
+Linea::Colors::Color GrDrag::getColor() {
     if (selected.empty()) return Color::black();
 
-    Inkscape::Colors::ColorSet colors;
+    Linea::Colors::ColorSet colors;
     for (auto d : selected) {                  // for all selected draggers
         for (auto draggable : d->draggables) { // for all draggables of dragger
             colors.set(draggable->item->getId(),
@@ -300,9 +300,9 @@ SPStop* GrDrag::addStopNearPoint(SPItem* item, Geom::Point mouse_p, double toler
 
     bool addknot = false;
 
-    for (std::vector<Inkscape::PaintTarget>::const_iterator it = allPaintTargets().begin();
+    for (std::vector<Linea::PaintTarget>::const_iterator it = allPaintTargets().begin();
          (it != allPaintTargets().end()) && !addknot; ++it) {
-        Inkscape::PaintTarget fill_or_stroke = *it;
+        Linea::PaintTarget fill_or_stroke = *it;
         gradient = getGradient(item, fill_or_stroke);
         if (is<SPLinearGradient>(gradient)) {
             Geom::Point begin = getGradientCoords(item, POINT_LG_BEGIN, 0, fill_or_stroke);
@@ -686,7 +686,7 @@ GrDrag::~GrDrag() {
         desktop->gr_item = nullptr;
         desktop->gr_point_type = POINT_LG_BEGIN;
         desktop->gr_point_i = 0;
-        desktop->gr_fill_or_stroke = Inkscape::FOR_FILL;
+        desktop->gr_fill_or_stroke = Linea::FOR_FILL;
     }
 
     deselect_all();
@@ -699,7 +699,7 @@ GrDrag::~GrDrag() {
     item_curves.clear();
 }
 
-GrDraggable::GrDraggable(SPItem* item, GrPointType point_type, guint point_i, Inkscape::PaintTarget fill_or_stroke)
+GrDraggable::GrDraggable(SPItem* item, GrPointType point_type, guint point_i, Linea::PaintTarget fill_or_stroke)
     : item(item)
     , point_type(point_type)
     , point_i(point_i)
@@ -715,10 +715,10 @@ SPObject* GrDraggable::getServer() {
     SPObject* server = nullptr;
     if (item) {
         switch (fill_or_stroke) {
-            case Inkscape::FOR_FILL:
+            case Linea::FOR_FILL:
                 server = item->style->getFillPaintServer();
                 break;
-            case Inkscape::FOR_STROKE:
+            case Linea::FOR_STROKE:
                 server = item->style->getStrokePaintServer();
                 break;
         }
@@ -815,7 +815,7 @@ static void gr_knot_moved_handler(SPKnot* knot, const Geom::Point& ppointer, gui
 
     if (!off_center && !angle_snap) {
         m.setup(desktop);
-        Inkscape::SnappedPoint s = m.freeSnap(Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_OTHER_HANDLE));
+        Linea::SnappedPoint s = m.freeSnap(Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_OTHER_HANDLE));
         m.unSetup();
         if (s.getSnapped()) {
             p = s.getPoint();
@@ -823,8 +823,8 @@ static void gr_knot_moved_handler(SPKnot* knot, const Geom::Point& ppointer, gui
         }
     } else if (angle_snap) {
         IntermSnapResults isr;
-        Inkscape::SnapCandidatePoint scp = Inkscape::SnapCandidatePoint(p, Inkscape::SNAPSOURCE_OTHER_HANDLE);
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::SnapCandidatePoint scp = Linea::SnapCandidatePoint(p, Linea::SNAPSOURCE_OTHER_HANDLE);
+        Linea::Preferences* prefs = Linea::Preferences::get();
         unsigned snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
         /* 0 means no snapping. */
 
@@ -874,7 +874,7 @@ static void gr_knot_moved_handler(SPKnot* knot, const Geom::Point& ppointer, gui
 
             // dr_snap contains the origin of the gradient, whereas p will be the new endpoint which we will try to snap
             // now
-            Inkscape::SnappedPoint sp;
+            Linea::SnappedPoint sp;
             if (dr_snap.isFinite()) {
                 m.setup(desktop);
                 if (angle_increment) {
@@ -890,15 +890,15 @@ static void gr_knot_moved_handler(SPKnot* knot, const Geom::Point& ppointer, gui
         }
 
         m.setup(desktop, false); // turn of the snap indicator temporarily
-        Inkscape::SnappedPoint bsp = m.findBestSnap(scp, isr, true);
+        Linea::SnappedPoint bsp = m.findBestSnap(scp, isr, true);
         m.unSetup();
         if (!bsp.getSnapped()) {
             // If we didn't truly snap to an object or to a grid, then we will still have to look for the
             // closest projection onto one of the constraints. findBestSnap() will not do this for us
-            for (std::list<Inkscape::SnappedPoint>::const_iterator i = isr.points.begin(); i != isr.points.end(); ++i) {
+            for (std::list<Linea::SnappedPoint>::const_iterator i = isr.points.begin(); i != isr.points.end(); ++i) {
                 if (i == isr.points.begin() || (Geom::L2((*i).getPoint() - p) < Geom::L2(bsp.getPoint() - p))) {
                     bsp.setPoint((*i).getPoint());
-                    bsp.setTarget(Inkscape::SNAPTARGET_CONSTRAINED_ANGLE);
+                    bsp.setTarget(Linea::SNAPTARGET_CONSTRAINED_ANGLE);
                 }
             }
         }
@@ -1031,11 +1031,11 @@ static void gr_knot_moved_midpoint_handler(SPKnot* /*knot*/, const Geom::Point& 
         Geom::LineSegment ls(low_lim, high_lim);
         p = ls.pointAt(ls.nearestTime(p));
         if (!Modifiers::Modifier::get(Modifiers::Type::MOVE_NO_SNAPPING)->active(state)) {
-            Inkscape::Snapper::SnapConstraint cl(low_lim, high_lim - low_lim);
+            Linea::Snapper::SnapConstraint cl(low_lim, high_lim - low_lim);
             SPDesktop* desktop = dragger->parent->desktop;
             auto& m = desktop->getNamedView()->snap_manager;
             m.setup(desktop);
-            m.constrainedSnapReturnByRef(p, Inkscape::SNAPSOURCE_OTHER_HANDLE, cl);
+            m.constrainedSnapReturnByRef(p, Linea::SNAPSOURCE_OTHER_HANDLE, cl);
             m.unSetup();
         }
     }
@@ -1257,7 +1257,7 @@ bool GrDragger::isA(GrPointType point_type) {
 /**
  * Checks if the dragger has a draggable with this item, point_type + point_i (number), fill_or_stroke.
  */
-bool GrDragger::isA(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke) {
+bool GrDragger::isA(SPItem* item, GrPointType point_type, gint point_i, Linea::PaintTarget fill_or_stroke) {
     for (auto draggable : this->draggables) {
         if ((draggable->point_type == point_type) && (draggable->point_i == point_i) && (draggable->item == item) &&
             (draggable->fill_or_stroke == fill_or_stroke)) {
@@ -1270,7 +1270,7 @@ bool GrDragger::isA(SPItem* item, GrPointType point_type, gint point_i, Inkscape
 /**
  * Checks if the dragger has a draggable with this item, point_type, fill_or_stroke.
  */
-bool GrDragger::isA(SPItem* item, GrPointType point_type, Inkscape::PaintTarget fill_or_stroke) {
+bool GrDragger::isA(SPItem* item, GrPointType point_type, Linea::PaintTarget fill_or_stroke) {
     for (auto draggable : this->draggables) {
         if ((draggable->point_type == point_type) && (draggable->item == item) &&
             (draggable->fill_or_stroke == fill_or_stroke)) {
@@ -1377,7 +1377,7 @@ void GrDragger::moveMeshHandles(Geom::Point pc_old, MeshNodeOperation op) {
         SPItem* item = draggable->item;
         gint point_type = draggable->point_type;
         gint point_i = draggable->point_i;
-        Inkscape::PaintTarget fill_or_stroke = draggable->fill_or_stroke;
+        Linea::PaintTarget fill_or_stroke = draggable->fill_or_stroke;
 
         // Check draggable is of type POINT_MG_CORNER (don't allow selection of POINT_MG_HANDLE)
         if (point_type != POINT_MG_CORNER) continue;
@@ -1389,7 +1389,7 @@ void GrDragger::moveMeshHandles(Geom::Point pc_old, MeshNodeOperation op) {
 
         // pc_old is the old corner position in desktop coordinates, we need it in gradient coordinate.
         gradient = sp_gradient_convert_to_userspace(gradient, item,
-                                                    (fill_or_stroke == Inkscape::FOR_FILL) ? "fill" : "stroke");
+                                                    (fill_or_stroke == Linea::FOR_FILL) ? "fill" : "stroke");
         Geom::Affine i2d(item->i2dt_affine());
         Geom::Point pcg_old = pc_old * i2d.inverse();
         pcg_old *= (gradient->gradientTransform).inverse();
@@ -1438,7 +1438,7 @@ void GrDragger::updateTip() {
                 tip = g_strdup_printf(
                     _("%s %d for: %s%s; drag with <b>%s</b> to snap offset; click with <b>%s</b> to delete stop"),
                     _(gr_knot_descr.at(draggable->point_type)), draggable->point_i, item_desc,
-                    (draggable->fill_or_stroke == Inkscape::FOR_STROKE) ? _(" (stroke)") : "",
+                    (draggable->fill_or_stroke == Linea::FOR_STROKE) ? _(" (stroke)") : "",
                     mod_snap->get_label().c_str(), mod_delete->get_label().c_str());
                 break;
 
@@ -1446,14 +1446,14 @@ void GrDragger::updateTip() {
             case POINT_MG_HANDLE:
             case POINT_MG_TENSOR:
                 tip = g_strdup_printf(_("%s for: %s%s"), _(gr_knot_descr.at(draggable->point_type)), item_desc,
-                                      (draggable->fill_or_stroke == Inkscape::FOR_STROKE) ? _(" (stroke)") : "");
+                                      (draggable->fill_or_stroke == Linea::FOR_STROKE) ? _(" (stroke)") : "");
                 break;
 
             default:
                 tip = g_strdup_printf(_("%s for: %s%s; drag with <b>%s</b> to snap angle (with <b>%s</b> to preserve "
                                         "angle or <b>%s</b> to scale around center)"),
                                       _(gr_knot_descr.at(draggable->point_type)), item_desc,
-                                      (draggable->fill_or_stroke == Inkscape::FOR_STROKE) ? _(" (stroke)") : "",
+                                      (draggable->fill_or_stroke == Linea::FOR_STROKE) ? _(" (stroke)") : "",
                                       mod_snap->get_label().c_str(), mod_increment->get_label().c_str(),
                                       mod_off_center->get_label().c_str());
                 break;
@@ -1497,7 +1497,7 @@ void GrDragger::addDraggable(GrDraggable* draggable) {
  * Moves this dragger to the point of the given draggable, acting upon all other draggables.
  */
 void GrDragger::moveThisToDraggable(SPItem* item, GrPointType point_type, gint point_i,
-                                    Inkscape::PaintTarget fill_or_stroke, bool write_repr) {
+                                    Linea::PaintTarget fill_or_stroke, bool write_repr) {
     if (draggables.empty()) return;
 
     GrDraggable* dr_first = draggables[0];
@@ -1603,7 +1603,7 @@ GrDragger::GrDragger(GrDrag* parent, Geom::Point p, GrDraggable* draggable)
     this->parent = parent;
 
     // create the knot
-    this->knot = new SPKnot(parent->desktop, "", Inkscape::CANVAS_ITEM_CTRL_TYPE_SIZER, "CanvasItemCtrl::GrDragger");
+    this->knot = new SPKnot(parent->desktop, "", Linea::CANVAS_ITEM_CTRL_TYPE_SIZER, "CanvasItemCtrl::GrDragger");
     this->knot->updateCtrl();
 
     // move knot to the given point
@@ -1685,7 +1685,7 @@ GrDragger* GrDrag::getDraggerFor(GrDraggable* d) {
  * Select the dragger which has the given draggable.
  */
 GrDragger* GrDrag::getDraggerFor(SPItem* item, GrPointType point_type, gint point_i,
-                                 Inkscape::PaintTarget fill_or_stroke) {
+                                 Linea::PaintTarget fill_or_stroke) {
     for (auto dragger : this->draggers) {
         for (std::vector<GrDraggable*>::const_iterator j = dragger->draggables.begin(); j != dragger->draggables.end();
              ++j) {
@@ -1701,7 +1701,7 @@ GrDragger* GrDrag::getDraggerFor(SPItem* item, GrPointType point_type, gint poin
 }
 
 void GrDragger::moveOtherToDraggable(SPItem* item, GrPointType point_type, gint point_i,
-                                     Inkscape::PaintTarget fill_or_stroke, bool write_repr) {
+                                     Linea::PaintTarget fill_or_stroke, bool write_repr) {
     GrDragger* d = this->parent->getDraggerFor(item, point_type, point_i, fill_or_stroke);
     if (d && d != this) {
         d->moveThisToDraggable(item, point_type, point_i, fill_or_stroke, write_repr);
@@ -2054,18 +2054,18 @@ void GrDrag::setDeselected(GrDragger* dragger) {
 /**
  * Create a line from p1 to p2 and add it to the curves list. Used for linear and radial gradients.
  */
-void GrDrag::addLine(SPItem* item, Geom::Point p1, Geom::Point p2, Inkscape::PaintTarget fill_or_stroke) {
+void GrDrag::addLine(SPItem* item, Geom::Point p1, Geom::Point p2, Linea::PaintTarget fill_or_stroke) {
     const auto canvas_item_color =
-        fill_or_stroke == Inkscape::FOR_FILL ? Inkscape::CANVAS_ITEM_PRIMARY : Inkscape::CANVAS_ITEM_SECONDARY;
+        fill_or_stroke == Linea::FOR_FILL ? Linea::CANVAS_ITEM_PRIMARY : Linea::CANVAS_ITEM_SECONDARY;
 
-    auto curve = make_canvasitem<Inkscape::CanvasItemCurve>(desktop->getCanvasControls(), p1, p2);
+    auto curve = make_canvasitem<Linea::CanvasItemCurve>(desktop->getCanvasControls(), p1, p2);
     curve->set_name("GradientLine");
     curve->set_stroke(canvas_item_color);
 
     auto item_curve = ItemCurve();
     item_curve.item = item;
     item_curve.curve = std::move(curve);
-    item_curve.is_fill = fill_or_stroke == Inkscape::FOR_FILL;
+    item_curve.is_fill = fill_or_stroke == Linea::FOR_FILL;
     item_curves.emplace_back(std::move(item_curve));
 }
 
@@ -2073,7 +2073,7 @@ void GrDrag::addLine(SPItem* item, Geom::Point p1, Geom::Point p2, Inkscape::Pai
  * Create a curve from p0 to p3 and add it to the curves list. Used for mesh sides.
  */
 void GrDrag::addCurve(SPItem* item, Geom::Point p0, Geom::Point p1, Geom::Point p2, Geom::Point p3, int corner0,
-                      int corner1, int handle0, int handle1, Inkscape::PaintTarget fill_or_stroke)
+                      int corner1, int handle0, int handle1, Linea::PaintTarget fill_or_stroke)
 
 {
     // Highlight curve if one of its draggers has a mouse over it.
@@ -2089,17 +2089,17 @@ void GrDrag::addCurve(SPItem* item, Geom::Point p0, Geom::Point p1, Geom::Point 
         highlight = true;
     }
 
-    const auto canvas_item_color = (fill_or_stroke == Inkscape::FOR_FILL) ^ highlight ? Inkscape::CANVAS_ITEM_PRIMARY
-                                                                                      : Inkscape::CANVAS_ITEM_SECONDARY;
+    const auto canvas_item_color = (fill_or_stroke == Linea::FOR_FILL) ^ highlight ? Linea::CANVAS_ITEM_PRIMARY
+                                                                                      : Linea::CANVAS_ITEM_SECONDARY;
 
-    auto curve = make_canvasitem<Inkscape::CanvasItemCurve>(desktop->getCanvasControls(), p0, p1, p2, p3);
+    auto curve = make_canvasitem<Linea::CanvasItemCurve>(desktop->getCanvasControls(), p0, p1, p2, p3);
     curve->set_name("GradientCurve");
     curve->set_stroke(canvas_item_color);
 
     auto item_curve = ItemCurve();
     item_curve.item = item;
     item_curve.curve = std::move(curve);
-    item_curve.is_fill = fill_or_stroke == Inkscape::FOR_FILL;
+    item_curve.is_fill = fill_or_stroke == Linea::FOR_FILL;
     item_curve.corner0 = corner0;
     item_curve.corner1 = corner1;
     item_curves.emplace_back(std::move(item_curve));
@@ -2131,7 +2131,7 @@ GrDragger* GrDrag::addDragger(GrDraggable* draggable) {
 /**
  * Add draggers for the radial gradient rg on item.
  */
-void GrDrag::addDraggersRadial(SPRadialGradient* rg, SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
+void GrDrag::addDraggersRadial(SPRadialGradient* rg, SPItem* item, Linea::PaintTarget fill_or_stroke) {
     rg->ensureVector();
     addDragger(new GrDraggable(item, POINT_RG_CENTER, 0, fill_or_stroke));
     guint num = rg->vector.stops.size();
@@ -2153,7 +2153,7 @@ void GrDrag::addDraggersRadial(SPRadialGradient* rg, SPItem* item, Inkscape::Pai
 /**
  * Add draggers for the linear gradient lg on item.
  */
-void GrDrag::addDraggersLinear(SPLinearGradient* lg, SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
+void GrDrag::addDraggersLinear(SPLinearGradient* lg, SPItem* item, Linea::PaintTarget fill_or_stroke) {
     lg->ensureVector();
     addDragger(new GrDraggable(item, POINT_LG_BEGIN, 0, fill_or_stroke));
     guint num = lg->vector.stops.size();
@@ -2168,13 +2168,13 @@ void GrDrag::addDraggersLinear(SPLinearGradient* lg, SPItem* item, Inkscape::Pai
 /**
  *Add draggers for the mesh gradient mg on item
  */
-void GrDrag::addDraggersMesh(SPMeshGradient* mg, SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
+void GrDrag::addDraggersMesh(SPMeshGradient* mg, SPItem* item, Linea::PaintTarget fill_or_stroke) {
     mg->ensureArray();
     std::vector<std::vector<SPMeshNode*>> nodes = mg->array.nodes;
 
     // Show/hide mesh on fill/stroke. This doesn't work at the moment... and prevents node color updating.
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool show_handles = (prefs->getBool("/tools/mesh/show_handles", true));
     bool edit_fill = (prefs->getBool("/tools/mesh/edit_fill", true));
     bool edit_stroke = (prefs->getBool("/tools/mesh/edit_stroke", true));
@@ -2189,8 +2189,8 @@ void GrDrag::addDraggersMesh(SPMeshGradient* mg, SPItem* item, Inkscape::PaintTa
     guint ihandle = 0;
     guint itensor = 0;
 
-    if ((fill_or_stroke == Inkscape::FOR_FILL && !edit_fill) ||
-        (fill_or_stroke == Inkscape::FOR_STROKE && !edit_stroke)) {
+    if ((fill_or_stroke == Linea::FOR_FILL && !edit_fill) ||
+        (fill_or_stroke == Linea::FOR_STROKE && !edit_stroke)) {
         return;
     }
 
@@ -2241,11 +2241,11 @@ void GrDrag::addDraggersMesh(SPMeshGradient* mg, SPItem* item, Inkscape::PaintTa
  * Refresh draggers, moving and toggling visibility as necessary.
  * Does not regenerate draggers (as does updateDraggersMesh()).
  */
-void GrDrag::refreshDraggersMesh(SPMeshGradient* mg, SPItem* item, Inkscape::PaintTarget fill_or_stroke) {
+void GrDrag::refreshDraggersMesh(SPMeshGradient* mg, SPItem* item, Linea::PaintTarget fill_or_stroke) {
     mg->ensureArray();
     std::vector<std::vector<SPMeshNode*>> nodes = mg->array.nodes;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool show_handles = (prefs->getBool("/tools/mesh/show_handles", true));
 
     // Make sure we have at least one patch defined.
@@ -2324,7 +2324,7 @@ void GrDrag::grabKnot(GrDragger* dragger, gint x, gint y, guint32 etime) {
  * Artificially grab the knot of the dragger with this draggable; used by the gradient context.
  * This allows setting the final point from the end of the drag when creating a new gradient.
  */
-void GrDrag::grabKnot(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke, gint x,
+void GrDrag::grabKnot(SPItem* item, GrPointType point_type, gint point_i, Linea::PaintTarget fill_or_stroke, gint x,
                       gint y, guint32 etime) {
     GrDragger* dragger = getDraggerFor(item, point_type, point_i, fill_or_stroke);
     if (dragger) {
@@ -2367,11 +2367,11 @@ void GrDrag::updateDraggers() {
                 if (gradient->isSolid() || (gradient->getVector() && gradient->getVector()->isSolid())) {
                     // Suppress "gradientness" of solid paint
                 } else if (is<SPLinearGradient>(server)) {
-                    addDraggersLinear(cast<SPLinearGradient>(server), item, Inkscape::FOR_FILL);
+                    addDraggersLinear(cast<SPLinearGradient>(server), item, Linea::FOR_FILL);
                 } else if (is<SPRadialGradient>(server)) {
-                    addDraggersRadial(cast<SPRadialGradient>(server), item, Inkscape::FOR_FILL);
+                    addDraggersRadial(cast<SPRadialGradient>(server), item, Linea::FOR_FILL);
                 } else if (is<SPMeshGradient>(server)) {
-                    addDraggersMesh(cast<SPMeshGradient>(server), item, Inkscape::FOR_FILL);
+                    addDraggersMesh(cast<SPMeshGradient>(server), item, Linea::FOR_FILL);
                 }
             }
         }
@@ -2382,11 +2382,11 @@ void GrDrag::updateDraggers() {
                 if (gradient->isSolid() || (gradient->getVector() && gradient->getVector()->isSolid())) {
                     // Suppress "gradientness" of solid paint
                 } else if (is<SPLinearGradient>(server)) {
-                    addDraggersLinear(cast<SPLinearGradient>(server), item, Inkscape::FOR_STROKE);
+                    addDraggersLinear(cast<SPLinearGradient>(server), item, Linea::FOR_STROKE);
                 } else if (is<SPRadialGradient>(server)) {
-                    addDraggersRadial(cast<SPRadialGradient>(server), item, Inkscape::FOR_STROKE);
+                    addDraggersRadial(cast<SPRadialGradient>(server), item, Linea::FOR_STROKE);
                 } else if (is<SPMeshGradient>(server)) {
-                    addDraggersMesh(cast<SPMeshGradient>(server), item, Inkscape::FOR_STROKE);
+                    addDraggersMesh(cast<SPMeshGradient>(server), item, Linea::FOR_STROKE);
                 }
             }
         }
@@ -2408,7 +2408,7 @@ void GrDrag::refreshDraggers() {
             SPPaintServer* server = style->getFillPaintServer();
             if (server && is<SPGradient>(server)) {
                 if (is<SPMeshGradient>(server)) {
-                    refreshDraggersMesh(cast<SPMeshGradient>(server), item, Inkscape::FOR_FILL);
+                    refreshDraggersMesh(cast<SPMeshGradient>(server), item, Linea::FOR_FILL);
                 }
             }
         }
@@ -2417,7 +2417,7 @@ void GrDrag::refreshDraggers() {
             SPPaintServer* server = style->getStrokePaintServer();
             if (server && is<SPGradient>(server)) {
                 if (is<SPMeshGradient>(server)) {
-                    refreshDraggersMesh(cast<SPMeshGradient>(server), item, Inkscape::FOR_STROKE);
+                    refreshDraggersMesh(cast<SPMeshGradient>(server), item, Linea::FOR_STROKE);
                 }
             }
         }
@@ -2463,16 +2463,16 @@ void GrDrag::updateLines() {
                 if (gradient->isSolid() || (gradient->getVector() && gradient->getVector()->isSolid())) {
                     // Suppress "gradientness" of solid paint
                 } else if (is<SPLinearGradient>(server)) {
-                    addLine(item, getGradientCoords(item, POINT_LG_BEGIN, 0, Inkscape::FOR_FILL),
-                            getGradientCoords(item, POINT_LG_END, 0, Inkscape::FOR_FILL), Inkscape::FOR_FILL);
+                    addLine(item, getGradientCoords(item, POINT_LG_BEGIN, 0, Linea::FOR_FILL),
+                            getGradientCoords(item, POINT_LG_END, 0, Linea::FOR_FILL), Linea::FOR_FILL);
                 } else if (is<SPRadialGradient>(server)) {
-                    Geom::Point center = getGradientCoords(item, POINT_RG_CENTER, 0, Inkscape::FOR_FILL);
-                    addLine(item, center, getGradientCoords(item, POINT_RG_R1, 0, Inkscape::FOR_FILL),
-                            Inkscape::FOR_FILL);
-                    addLine(item, center, getGradientCoords(item, POINT_RG_R2, 0, Inkscape::FOR_FILL),
-                            Inkscape::FOR_FILL);
+                    Geom::Point center = getGradientCoords(item, POINT_RG_CENTER, 0, Linea::FOR_FILL);
+                    addLine(item, center, getGradientCoords(item, POINT_RG_R1, 0, Linea::FOR_FILL),
+                            Linea::FOR_FILL);
+                    addLine(item, center, getGradientCoords(item, POINT_RG_R2, 0, Linea::FOR_FILL),
+                            Linea::FOR_FILL);
                 } else if (is<SPMeshGradient>(server)) {
-                    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+                    Linea::Preferences* prefs = Linea::Preferences::get();
                     bool edit_fill = (prefs->getBool("/tools/mesh/edit_fill", true));
 
                     auto mg = cast<SPMeshGradient>(server);
@@ -2507,7 +2507,7 @@ void GrDrag::updateLines() {
                                     h[p] *= Geom::Affine(mg->gradientTransform) * (Geom::Affine)item->i2dt_affine();
                                 }
                                 addCurve(item, h[0], h[1], h[2], h[3], corner0, corner1, handle0, handle1,
-                                         Inkscape::FOR_FILL);
+                                         Linea::FOR_FILL);
 
                                 // Right line
                                 if (j == columns - 1) {
@@ -2516,7 +2516,7 @@ void GrDrag::updateLines() {
                                         h[p] *= Geom::Affine(mg->gradientTransform) * (Geom::Affine)item->i2dt_affine();
                                     }
                                     addCurve(item, h[0], h[1], h[2], h[3], corner1, corner2, handle2, handle3,
-                                             Inkscape::FOR_FILL);
+                                             Linea::FOR_FILL);
                                 }
 
                                 // Bottom line
@@ -2526,7 +2526,7 @@ void GrDrag::updateLines() {
                                         h[p] *= Geom::Affine(mg->gradientTransform) * (Geom::Affine)item->i2dt_affine();
                                     }
                                     addCurve(item, h[0], h[1], h[2], h[3], corner2, corner3, handle4, handle5,
-                                             Inkscape::FOR_FILL);
+                                             Linea::FOR_FILL);
                                 }
 
                                 // Left line
@@ -2535,7 +2535,7 @@ void GrDrag::updateLines() {
                                     h[p] *= Geom::Affine(mg->gradientTransform) * (Geom::Affine)item->i2dt_affine();
                                 }
                                 addCurve(item, h[0], h[1], h[2], h[3], corner3, corner0, handle6, handle7,
-                                         Inkscape::FOR_FILL);
+                                         Linea::FOR_FILL);
                             }
                         }
                     }
@@ -2549,16 +2549,16 @@ void GrDrag::updateLines() {
                 if (gradient->isSolid() || (gradient->getVector() && gradient->getVector()->isSolid())) {
                     // Suppress "gradientness" of solid paint
                 } else if (is<SPLinearGradient>(server)) {
-                    addLine(item, getGradientCoords(item, POINT_LG_BEGIN, 0, Inkscape::FOR_STROKE),
-                            getGradientCoords(item, POINT_LG_END, 0, Inkscape::FOR_STROKE), Inkscape::FOR_STROKE);
+                    addLine(item, getGradientCoords(item, POINT_LG_BEGIN, 0, Linea::FOR_STROKE),
+                            getGradientCoords(item, POINT_LG_END, 0, Linea::FOR_STROKE), Linea::FOR_STROKE);
                 } else if (is<SPRadialGradient>(server)) {
-                    Geom::Point center = getGradientCoords(item, POINT_RG_CENTER, 0, Inkscape::FOR_STROKE);
-                    addLine(item, center, getGradientCoords(item, POINT_RG_R1, 0, Inkscape::FOR_STROKE),
-                            Inkscape::FOR_STROKE);
-                    addLine(item, center, getGradientCoords(item, POINT_RG_R2, 0, Inkscape::FOR_STROKE),
-                            Inkscape::FOR_STROKE);
+                    Geom::Point center = getGradientCoords(item, POINT_RG_CENTER, 0, Linea::FOR_STROKE);
+                    addLine(item, center, getGradientCoords(item, POINT_RG_R1, 0, Linea::FOR_STROKE),
+                            Linea::FOR_STROKE);
+                    addLine(item, center, getGradientCoords(item, POINT_RG_R2, 0, Linea::FOR_STROKE),
+                            Linea::FOR_STROKE);
                 } else if (is<SPMeshGradient>(server)) {
-                    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+                    Linea::Preferences* prefs = Linea::Preferences::get();
                     bool edit_stroke = (prefs->getBool("/tools/mesh/edit_stroke", true));
 
                     if (edit_stroke) {
@@ -2594,7 +2594,7 @@ void GrDrag::updateLines() {
                                     h[p] *= Geom::Affine(mg->gradientTransform) * (Geom::Affine)item->i2dt_affine();
                                 }
                                 addCurve(item, h[0], h[1], h[2], h[3], corner0, corner1, handle0, handle1,
-                                         Inkscape::FOR_STROKE);
+                                         Linea::FOR_STROKE);
 
                                 // Right line
                                 if (j == columns - 1) {
@@ -2603,7 +2603,7 @@ void GrDrag::updateLines() {
                                         h[p] *= Geom::Affine(mg->gradientTransform) * (Geom::Affine)item->i2dt_affine();
                                     }
                                     addCurve(item, h[0], h[1], h[2], h[3], corner1, corner2, handle2, handle3,
-                                             Inkscape::FOR_STROKE);
+                                             Linea::FOR_STROKE);
                                 }
 
                                 // Bottom line
@@ -2613,7 +2613,7 @@ void GrDrag::updateLines() {
                                         h[p] *= Geom::Affine(mg->gradientTransform) * (Geom::Affine)item->i2dt_affine();
                                     }
                                     addCurve(item, h[0], h[1], h[2], h[3], corner2, corner3, handle4, handle5,
-                                             Inkscape::FOR_STROKE);
+                                             Linea::FOR_STROKE);
                                 }
 
                                 // Left line
@@ -2622,7 +2622,7 @@ void GrDrag::updateLines() {
                                     h[p] *= Geom::Affine(mg->gradientTransform) * (Geom::Affine)item->i2dt_affine();
                                 }
                                 addCurve(item, h[0], h[1], h[2], h[3], corner3, corner0, handle6, handle7,
-                                         Inkscape::FOR_STROKE);
+                                         Linea::FOR_STROKE);
                             }
                         }
                     }
@@ -2676,7 +2676,7 @@ void GrDrag::selected_move(double x, double y, bool write_repr, bool scale_radia
 
     auto delta = Geom::Point(x, y);
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     const bool rotated = prefs->getBool("/options/moverotated/value", true);
     if (rotated) {
         delta *= desktop->current_rotation().inverse();
@@ -2766,12 +2766,12 @@ void GrDrag::selected_move_screen(double x, double y) {
  * @param event Event with type INK_KEY_PRESS
  * @return True if the event was handled, false otherwise
  */
-bool GrDrag::key_press_handler(const Inkscape::KeyPressEvent& event) {
+bool GrDrag::key_press_handler(const Linea::KeyPressEvent& event) {
     if (mod_ctrl(event)) {
         return false;
     }
 
-    auto keyval = Inkscape::UI::Tools::get_latin_keyval(event);
+    auto keyval = Linea::UI::Tools::get_latin_keyval(event);
     double x_dir = 0;
     double y_dir = 0;
 
@@ -2806,7 +2806,7 @@ bool GrDrag::key_press_handler(const Inkscape::KeyPressEvent& event) {
 
     y_dir *= -desktop->yaxisdir();
 
-    gint mul = 1 + Inkscape::UI::Tools::gobble_key_events(keyval, 0); // with any mask
+    gint mul = 1 + Linea::UI::Tools::gobble_key_events(keyval, 0); // with any mask
 
     if (mod_shift(event)) {
         mul *= 10;
@@ -2815,7 +2815,7 @@ bool GrDrag::key_press_handler(const Inkscape::KeyPressEvent& event) {
     if (mod_alt(event)) {
         selected_move_screen(mul * x_dir, mul * y_dir);
     } else {
-        auto* prefs = Inkscape::Preferences::get();
+        auto* prefs = Linea::Preferences::get();
         auto nudge = prefs->getDoubleLimited("/options/nudgedistance/value", 2, 0, 1000, "px"); // in px
 
         mul *= nudge;
@@ -2931,7 +2931,7 @@ void GrDrag::deleteSelected(bool just_one) {
     }
     for (auto stop : midstoplist) {
         document = stop->document;
-        Inkscape::XML::Node* parent = stop->getRepr()->parent();
+        Linea::XML::Node* parent = stop->getRepr()->parent();
         parent->removeChild(stop->getRepr());
     }
 
@@ -2961,7 +2961,7 @@ void GrDrag::deleteSelected(bool just_one) {
                     lg->x1.computed = newbegin[Geom::X];
                     lg->y1.computed = newbegin[Geom::Y];
 
-                    Inkscape::XML::Node* repr = stopinfo->gradient->getRepr();
+                    Linea::XML::Node* repr = stopinfo->gradient->getRepr();
                     repr->setAttributeSvgDouble("x1", lg->x1.computed);
                     repr->setAttributeSvgDouble("y1", lg->y1.computed);
                     stop->offset = 0;
@@ -2988,7 +2988,7 @@ void GrDrag::deleteSelected(bool just_one) {
                     lg->x2.computed = newend[Geom::X];
                     lg->y2.computed = newend[Geom::Y];
 
-                    Inkscape::XML::Node* repr = stopinfo->gradient->getRepr();
+                    Linea::XML::Node* repr = stopinfo->gradient->getRepr();
                     repr->setAttributeSvgDouble("x2", lg->x2.computed);
                     repr->setAttributeSvgDouble("y2", lg->y2.computed);
                     laststop->offset = 1;
@@ -3022,7 +3022,7 @@ void GrDrag::deleteSelected(bool just_one) {
                     double newradius = offset * oldradius;
                     rg->r.computed = newradius;
 
-                    Inkscape::XML::Node* repr = rg->getRepr();
+                    Linea::XML::Node* repr = rg->getRepr();
                     repr->setAttributeSvgDouble("r", rg->r.computed);
                     laststop->offset = 1;
                     laststop->getRepr()->setAttributeCssDouble("offset", 1);
@@ -3043,20 +3043,20 @@ void GrDrag::deleteSelected(bool just_one) {
             SPCSSAttr* css = sp_repr_css_attr_new();
 
             // stopinfo->spstop is the selected stop
-            Inkscape::XML::Node* unselectedrepr = stopinfo->vector->getRepr()->firstChild();
+            Linea::XML::Node* unselectedrepr = stopinfo->vector->getRepr()->firstChild();
             if (unselectedrepr == stopinfo->spstop->getRepr()) {
                 unselectedrepr = unselectedrepr->next();
             }
 
             if (unselectedrepr == nullptr) {
-                if (stopinfo->draggable->fill_or_stroke == Inkscape::FOR_FILL) {
+                if (stopinfo->draggable->fill_or_stroke == Linea::FOR_FILL) {
                     sp_repr_css_unset_property(css, "fill");
                 } else {
                     sp_repr_css_unset_property(css, "stroke");
                 }
             } else {
                 SPCSSAttr* stopcss = sp_repr_css_attr(unselectedrepr, "style");
-                if (stopinfo->draggable->fill_or_stroke == Inkscape::FOR_FILL) {
+                if (stopinfo->draggable->fill_or_stroke == Linea::FOR_FILL) {
                     sp_repr_css_set_property(css, "fill",
                                              sp_repr_css_property(stopcss, "stop-color", "inkscape:unset"));
                     sp_repr_css_set_property(css, "fill-opacity", sp_repr_css_property(stopcss, "stop-opacity", "1"));

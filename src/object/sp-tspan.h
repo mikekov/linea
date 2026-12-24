@@ -7,8 +7,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_SP_TSPAN_H
-#define INKSCAPE_SP_TSPAN_H
+#ifndef LINEA_SP_TSPAN_H
+#define LINEA_SP_TSPAN_H
 
 /*
  * tspan and textpath, based on the flowtext routines
@@ -28,16 +28,16 @@ public:
     unsigned int role : 2;
     TextTagAttributes attributes;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 
     Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const override;
     const char* typeName() const override;
     const char* displayName() const override;
 };
 
-#endif /* !INKSCAPE_SP_TSPAN_H */
+#endif /* !LINEA_SP_TSPAN_H */

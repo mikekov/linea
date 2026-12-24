@@ -35,7 +35,7 @@
 namespace Linea::UI {
 
 using std::round;
-using namespace Inkscape::IO;
+using namespace Linea::IO;
 
 std::string getStopTemplatePath(const char* filename) {
     // "stop handle" template files path
@@ -444,7 +444,7 @@ void GradientWithStops::paintEvent(QPaintEvent* /*event*/) {
 
     // Draw rounded rectangle and clip using QPainterPath
     QRectF gradRect(grad.x, grad.y, grad.width, GRADIENT_IMAGE_HEIGHT);
-    QPainterPath clipPath = Inkscape::Util::rounded_rectangle_path(gradRect, radius);
+    QPainterPath clipPath = Linea::Util::rounded_rectangle_path(gradRect, radius);
     painter.setClipPath(clipPath);
 
     // Draw gradient
@@ -537,7 +537,7 @@ void GradientWithStops::drawGradient(QPainter& painter, SPGradient* gradient, co
     ::draw_gradient(cr, gradient, 0, width, tileSize);
 
     // Convert to QImage and draw
-    QImage image = Inkscape::UI::cairo_surface_to_qimage(surface->cobj());
+    QImage image = Linea::UI::cairo_surface_to_qimage(surface->cobj());
     if (!image.isNull()) {
         painter.drawImage(static_cast<int>(rect.x()), static_cast<int>(rect.y()), image);
     }

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_FREEHAND_BASE_H
-#define INKSCAPE_UI_TOOLS_FREEHAND_BASE_H
+#ifndef LINEA_UI_TOOLS_FREEHAND_BASE_H
+#define LINEA_UI_TOOLS_FREEHAND_BASE_H
 
 /*
  * Generic drawing context
@@ -23,12 +23,12 @@
 
 struct SPDrawAnchor;
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemBpath;
 class Selection;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 enum ShapeType { NONE, TRIANGLE_IN, TRIANGLE_OUT, ELLIPSE, CLIPBOARD, BEND_CLIPBOARD, LAST_APPLIED };
 
@@ -132,6 +132,6 @@ void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item);
  */
 void spdc_create_single_dot(ToolBase* tool, const Geom::Point& pt, const char* path, unsigned event_state);
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_FREEHAND_BASE_H
+#endif // LINEA_UI_TOOLS_FREEHAND_BASE_H

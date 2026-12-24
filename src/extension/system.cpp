@@ -41,7 +41,7 @@
 #include "ui/interface.h"
 #include "xml/rebase-hrefs.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 /**
  * \return   A new document created from the filename passed in
@@ -86,7 +86,7 @@ std::unique_ptr<SPDocument> open(Extension* key, const char* filename, bool is_i
 
     bool show = true;
     if (std::strlen(imod->get_id()) > 21) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         bool ask = prefs->getBool("/dialogs/import/ask") || open_prefs;
         bool ask_svg = prefs->getBool("/dialogs/import/ask_svg") || open_prefs;
         Glib::ustring id = Glib::ustring(imod->get_id(), 22);
@@ -165,7 +165,7 @@ std::unique_ptr<SPDocument> open(Extension* key, const char* filename, bool is_i
  * Lastly, the save function is called in the module itself.
  */
 void save(Extension* key, SPDocument* doc, const gchar* filename, bool check_overwrite, bool official,
-          Inkscape::Extension::FileSaveMethod save_method) {
+          Linea::Extension::FileSaveMethod save_method) {
     assert(key);
 
     Output* omod = dynamic_cast<Output*>(key);
@@ -189,11 +189,11 @@ void save(Extension* key, SPDocument* doc, const gchar* filename, bool check_ove
 
     // test if the file exists and is writable
     // the test only checks the file attributes and might pass where ACL does not allow writes
-    if (Inkscape::IO::file_test(filename, G_FILE_TEST_EXISTS) && !Inkscape::IO::file_is_writable(filename)) {
+    if (Linea::IO::file_test(filename, G_FILE_TEST_EXISTS) && !Linea::IO::file_is_writable(filename)) {
         throw Output::file_read_only();
     }
 
-    Inkscape::XML::Node* repr = doc->getReprRoot();
+    Linea::XML::Node* repr = doc->getReprRoot();
 
     // remember attributes in case this is an unofficial save and/or overwrite fails
     gchar* saved_filename = g_strdup(doc->getDocumentFilename());
@@ -267,7 +267,7 @@ Print* get_print(const gchar* key) {
  * \return   true if extension successfully parsed, false otherwise
  *           A true return value does not guarantee an extension was actually registered,
  *           but indicates no errors occurred while parsing the extension.
- * \brief    Creates a module from a Inkscape::XML::Document describing the module
+ * \brief    Creates a module from a Linea::XML::Document describing the module
  * \param    doc  The XML description of the module
  *
  * This function basically has two segments.  The first is that it goes through the Repr tree
@@ -280,14 +280,14 @@ Print* get_print(const gchar* key) {
  * get the load and unload functions.  If there is no implementation then these are not set.  This
  * case could apply to modules that are built in (like the SVG load/save functions).
  */
-bool build_from_reprdoc(Inkscape::XML::Document* doc, std::unique_ptr<Implementation::Implementation> in_imp,
+bool build_from_reprdoc(Linea::XML::Document* doc, std::unique_ptr<Implementation::Implementation> in_imp,
                         std::string* baseDir, std::string* file_name) {
     ModuleImpType module_implementation_type = MODULE_UNKNOWN_IMP;
     ModuleFuncType module_functional_type = MODULE_UNKNOWN_FUNC;
 
     g_return_val_if_fail(doc != nullptr, false);
 
-    Inkscape::XML::Node* repr = doc->root();
+    Linea::XML::Node* repr = doc->root();
 
     if (strcmp(repr->name(), INKSCAPE_EXTENSION_NS "inkscape-extension")) {
         g_warning("Extension definition started with <%s> instead of <" INKSCAPE_EXTENSION_NS
@@ -297,7 +297,7 @@ bool build_from_reprdoc(Inkscape::XML::Document* doc, std::unique_ptr<Implementa
         return false;
     }
 
-    Inkscape::XML::Node* child_repr = repr->firstChild();
+    Linea::XML::Node* child_repr = repr->firstChild();
     while (child_repr != nullptr) {
         const char* element_name = child_repr->name();
         /* printf("Child: %s\n", child_repr->name()); */
@@ -321,9 +321,9 @@ bool build_from_reprdoc(Inkscape::XML::Document* doc, std::unique_ptr<Implementa
             module_implementation_type = MODULE_PLUGIN;
         }
 
-        // Inkscape::XML::Node *old_repr = child_repr;
+        // Linea::XML::Node *old_repr = child_repr;
         child_repr = child_repr->next();
-        // Inkscape::GC::release(old_repr);
+        // Linea::GC::release(old_repr);
     }
 
     using ImplementationHolder = Util::HybridPointer<Implementation::Implementation>;
@@ -341,7 +341,7 @@ bool build_from_reprdoc(Inkscape::XML::Document* doc, std::unique_ptr<Implementa
                 break;
             }
             case MODULE_PLUGIN: {
-                auto loader = Inkscape::Extension::Loader();
+                auto loader = Linea::Extension::Loader();
                 if (baseDir) {
                     loader.set_base_directory(*baseDir);
                 }
@@ -413,17 +413,17 @@ void build_from_file(const gchar* filename) {
     std::string dir = Glib::path_get_dirname(filename);
     auto file_name = Glib::path_get_basename(filename);
 
-    Inkscape::XML::Document* doc = sp_repr_read_file(filename, INKSCAPE_EXTENSION_URI);
+    Linea::XML::Document* doc = sp_repr_read_file(filename, INKSCAPE_EXTENSION_URI);
     if (!doc) {
-        g_critical("Inkscape::Extension::build_from_file() - XML description loaded from '%s' not valid.", filename);
+        g_critical("Linea::Extension::build_from_file() - XML description loaded from '%s' not valid.", filename);
         return;
     }
 
     if (!build_from_reprdoc(doc, {}, &dir, &file_name)) {
-        g_warning("Inkscape::Extension::build_from_file() - Could not parse extension from '%s'.", filename);
+        g_warning("Linea::Extension::build_from_file() - Could not parse extension from '%s'.", filename);
     }
 
-    Inkscape::GC::release(doc);
+    Linea::GC::release(doc);
 }
 
 /**
@@ -435,25 +435,25 @@ void build_from_file(const gchar* filename) {
  * finds the length of the buffer using strlen.
  */
 void build_from_mem(const gchar* buffer, std::unique_ptr<Implementation::Implementation> in_imp) {
-    Inkscape::XML::Document* doc = sp_repr_read_mem(buffer, strlen(buffer), INKSCAPE_EXTENSION_URI);
+    Linea::XML::Document* doc = sp_repr_read_mem(buffer, strlen(buffer), INKSCAPE_EXTENSION_URI);
     if (!doc) {
-        g_critical("Inkscape::Extension::build_from_mem() - XML description loaded from memory buffer not valid.");
+        g_critical("Linea::Extension::build_from_mem() - XML description loaded from memory buffer not valid.");
         return;
     }
 
     if (!build_from_reprdoc(doc, std::move(in_imp), nullptr, nullptr)) {
-        g_critical("Inkscape::Extension::build_from_mem() - Could not parse extension from memory buffer.");
+        g_critical("Linea::Extension::build_from_mem() - Could not parse extension from memory buffer.");
     }
 
-    Inkscape::GC::release(doc);
+    Linea::GC::release(doc);
 }
 
 /*
  * TODO: Is it guaranteed that the returned extension is valid? If so, we can remove the check for
  * filename_extension in sp_file_save_dialog().
  */
-Glib::ustring get_file_save_extension(Inkscape::Extension::FileSaveMethod method) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+Glib::ustring get_file_save_extension(Linea::Extension::FileSaveMethod method) {
+    Linea::Preferences* prefs = Linea::Preferences::get();
     Glib::ustring extension;
     switch (method) {
         case FILE_SAVE_METHOD_SAVE_AS:
@@ -479,7 +479,7 @@ Glib::ustring get_file_save_extension(Inkscape::Extension::FileSaveMethod method
 }
 
 Glib::ustring get_file_save_path(SPDocument* doc, FileSaveMethod method) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     Glib::ustring path;
     bool use_current_dir = true;
     switch (method) {
@@ -530,7 +530,7 @@ Glib::ustring get_file_save_path(SPDocument* doc, FileSaveMethod method) {
 }
 
 void store_file_extension_in_prefs(Glib::ustring extension, FileSaveMethod method) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     switch (method) {
         case FILE_SAVE_METHOD_SAVE_AS:
         case FILE_SAVE_METHOD_TEMPORARY:
@@ -549,7 +549,7 @@ void store_file_extension_in_prefs(Glib::ustring extension, FileSaveMethod metho
 }
 
 void store_save_path_in_prefs(Glib::ustring path, FileSaveMethod method) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     switch (method) {
         case FILE_SAVE_METHOD_SAVE_AS:
         case FILE_SAVE_METHOD_TEMPORARY:
@@ -565,4 +565,4 @@ void store_save_path_in_prefs(Glib::ustring path, FileSaveMethod method) {
     }
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

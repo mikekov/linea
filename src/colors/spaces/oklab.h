@@ -16,7 +16,7 @@
 #include "linear-rgb.h"
 #include "rgb.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /** Two-dimensional array to store a constant 3x3 matrix. */
 using Matrix = const double[3][3];
@@ -141,6 +141,6 @@ public:
     }
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_OKLAB_H

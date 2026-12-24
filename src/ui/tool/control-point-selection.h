@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_CONTROL_POINT_SELECTION_H
-#define INKSCAPE_UI_TOOL_CONTROL_POINT_SELECTION_H
+#ifndef LINEA_UI_TOOL_CONTROL_POINT_SELECTION_H
+#define LINEA_UI_TOOL_CONTROL_POINT_SELECTION_H
 
 #include <unordered_set>
 
@@ -22,7 +22,7 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemGroup;
 struct KeyPressEvent;
 struct ButtonReleaseEvent;
@@ -35,7 +35,7 @@ class ControlPointSelection
     : public Manipulator
     , public sigc::trackable {
 public:
-    ControlPointSelection(SPDesktop* d, Inkscape::CanvasItemGroup* th_group);
+    ControlPointSelection(SPDesktop* d, Linea::CanvasItemGroup* th_group);
     ~ControlPointSelection() override;
     using set_type = std::unordered_set<SelectableControlPoint*>;
     using Set = set_type; // convenience alias
@@ -85,7 +85,7 @@ public:
     void invertSelection();
     void spatialGrow(SelectableControlPoint* origin, int dir);
 
-    bool event(Inkscape::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
+    bool event(Linea::UI::Tools::ToolBase* tool, const CanvasEvent& event) override;
     void beginDrag(SelectableControlPoint* point);
 
     void transform(const Geom::Affine& m);
@@ -111,8 +111,8 @@ public:
     sigc::signal<void(std::vector<SelectableControlPoint*>, bool)> signal_selection_changed;
     sigc::signal<void(CommitEvent)> signal_commit;
 
-    void getOriginalPoints(std::vector<Inkscape::SnapCandidatePoint>& pts);
-    void getUnselectedPoints(std::vector<Inkscape::SnapCandidatePoint>& pts);
+    void getOriginalPoints(std::vector<Linea::SnapCandidatePoint>& pts);
+    void getUnselectedPoints(std::vector<Linea::SnapCandidatePoint>& pts);
     void setOriginalPoints();
     // the purpose of this list is to keep track of first and last selected
     std::list<SelectableControlPoint*> _points_list;
@@ -157,6 +157,6 @@ private:
 };
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOL_CONTROL_POINT_SELECTION_H
+#endif // LINEA_UI_TOOL_CONTROL_POINT_SELECTION_H

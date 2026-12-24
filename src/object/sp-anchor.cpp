@@ -25,7 +25,7 @@
 #include "xml/href-attribute-helper.h" // for setHrefAttribute
 #include "xml/quote.h"                 // for xml_quote_strdup
 
-void SPAnchor::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPAnchor::build(SPDocument* document, Linea::XML::Node* repr) {
     SPGroup::build(document, repr);
 
     this->readAttr(SPAttr::XLINK_TYPE);
@@ -103,19 +103,19 @@ void SPAnchor::updatePageAnchor() {
             this->page = this->document->createChildDoc(this->href);
         }
     } else if (this->href) {
-        local_link = std::make_unique<Inkscape::URIReference>(this);
+        local_link = std::make_unique<Linea::URIReference>(this);
         local_link->try_attach(this->href);
     }
 }
 
 #define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key).data());
 
-Inkscape::XML::Node* SPAnchor::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPAnchor::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:a");
     }
 
-    Inkscape::setHrefAttribute(*repr, this->href);
+    Linea::setHrefAttribute(*repr, this->href);
     if (this->type) repr->setAttribute("xlink:type", this->type);
     if (this->title) repr->setAttribute("xlink:title", this->title);
 

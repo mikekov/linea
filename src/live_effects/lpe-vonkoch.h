@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_VONKOCH_H
-#define INKSCAPE_LPE_VONKOCH_H
+#ifndef LINEA_LPE_VONKOCH_H
+#define LINEA_LPE_VONKOCH_H
 
 /*
- * Inkscape::LPEVonKoch
+ * Linea::LPEVonKoch
  *
  * Copyright (C) JF Barraud 2007 <jf.barraud@gmail.com>
  *
@@ -16,26 +16,26 @@
 #include "live_effects/parameter/path.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class VonKochPathParam : public PathParam {
 public:
     VonKochPathParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                     Inkscape::UI::Widget::Registry* wr, Effect* effect, const gchar* default_value = "M0,0 L1,1")
+                     Linea::UI::Widget::Registry* wr, Effect* effect, const gchar* default_value = "M0,0 L1,1")
         : PathParam(label, tip, key, wr, effect, default_value) {}
     ~VonKochPathParam() override = default;
-    void param_setup_nodepath(Inkscape::NodePath::Path* np) override;
+    void param_setup_nodepath(Linea::NodePath::Path* np) override;
 };
 
 // FIXME: a path is used here instead of 2 points to work around path/point param incompatibility bug.
 class VonKochRefPathParam : public PathParam {
 public:
     VonKochRefPathParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                        Inkscape::UI::Widget::Registry* wr, Effect* effect, const gchar* default_value = "M0,0 L1,1")
+                        Linea::UI::Widget::Registry* wr, Effect* effect, const gchar* default_value = "M0,0 L1,1")
         : PathParam(label, tip, key, wr, effect, default_value) {}
     ~VonKochRefPathParam() override = default;
-    void param_setup_nodepath(Inkscape::NodePath::Path* np) override;
+    void param_setup_nodepath(Linea::NodePath::Path* np) override;
     bool param_readSVGValue(const gchar* strvalue) override;
 };
 
@@ -73,6 +73,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

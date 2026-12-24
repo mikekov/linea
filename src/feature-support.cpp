@@ -17,7 +17,7 @@
 
 namespace Linea {
 
-bool shapeBuilderSupported(Inkscape::Selection* sel) {
+bool shapeBuilderSupported(Linea::Selection* sel) {
     // The builder mosaics the whole selection into pathvectors (recursively,
     // groups included), so it needs at least two inputs to combine.
     return sel && sel->size() >= 2;
@@ -32,7 +32,7 @@ bool pathOperationsSupported(const Props::SelectionState& state) {
     return c.paths + c.rectangles + c.ellipses + c.stars + c.polygon_paths + c.lines + c.textual >= 2;
 }
 
-bool singlePathOperationsSupported(Inkscape::Selection* sel) {
+bool singlePathOperationsSupported(Linea::Selection* sel) {
     // Mirror _pathBoolOp's operand extraction: the item must yield a curve
     // and contain at least one subpath for the ops to act on. Images are
     // excluded explicitly: curve_for_item returns their frame outline, but
@@ -56,7 +56,7 @@ bool pathOperationsSupported(Props::Binder* binder) {
     return state && pathOperationsSupported(*state);
 }
 
-bool groupIsolationActive(Inkscape::LayerManager& layer_manager) {
+bool groupIsolationActive(Linea::LayerManager& layer_manager) {
     // Single source of truth for "the user is editing inside a group":
     // currentLayer is a plain (non-layer) group. Drives both the
     // translucency effect and the toolbar's exit-isolation button.

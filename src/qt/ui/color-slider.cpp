@@ -65,7 +65,7 @@ double ColorSlider::valueAtX(double x) const {
 // Construction
 // ---------------------------------------------------------------------------
 
-ColorSlider::ColorSlider(std::shared_ptr<ColorHolder> colors, Inkscape::Colors::Space::Component component,
+ColorSlider::ColorSlider(std::shared_ptr<ColorHolder> colors, Linea::Colors::Space::Component component,
                          QWidget* parent)
     : QWidget(parent)
     , _colors(std::move(colors))
@@ -299,10 +299,10 @@ void ColorSlider::paintEvent(QPaintEvent* /*event*/) {
     }
 
     double lim = gradW > 1 ? gradW - 1.0 : 1.0;
-    auto spaceRgb = Inkscape::Colors::Manager::get().find(Inkscape::Colors::Space::Type::RGB);
+    auto spaceRgb = Linea::Colors::Manager::get().find(Linea::Colors::Space::Type::RGB);
     for (int x = 0; x < gradW; ++x) {
         paintColor.set(_component.index, x / lim * _component.range);
-        auto c = Inkscape::Colors::to_gamut_css(paintColor, spaceRgb);
+        auto c = Linea::Colors::to_gamut_css(paintColor, spaceRgb);
         // to_gamut_css returns ABGR; convert to ARGB for Qt
         uint32_t abgr = c.toABGR();
         uint8_t a = (abgr >> 24) & 0xFF;

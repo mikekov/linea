@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 #include "pixel-alignment.h"
 
-double Inkscape::pixel_align_line(double x, int line_width, int scaling_factor) {
+double Linea::pixel_align_line(double x, int line_width, int scaling_factor) {
     // not using round to avoid directionality based on position relative to 0
 
     double half = 0.5 * line_width;
@@ -12,14 +12,14 @@ double Inkscape::pixel_align_line(double x, int line_width, int scaling_factor) 
     // Such line should be consistently placed on the same side of preferred position.
     return (std::floor(left + 0.5 + (line_width % 2 ? +(1 / 64.0) : 0)) + half) / scaling_factor;
 }
-Geom::Point Inkscape::pixel_align_line(Geom::Point p, int physical_thickness, int scaling_factor) {
+Geom::Point Linea::pixel_align_line(Geom::Point p, int physical_thickness, int scaling_factor) {
     return Geom::Point(pixel_align_line(p.x(), physical_thickness, scaling_factor),
                        pixel_align_line(p.y(), physical_thickness, scaling_factor));
 }
 
-Geom::Interval Inkscape::pixel_align(Geom::Interval interval, Inkscape::RectLineAlignment alignment,
+Geom::Interval Linea::pixel_align(Geom::Interval interval, Linea::RectLineAlignment alignment,
                                      int physical_thickness, int scaling_factor) {
-    if (alignment == Inkscape::RectLineAlignment::None || scaling_factor <= 0) {
+    if (alignment == Linea::RectLineAlignment::None || scaling_factor <= 0) {
         return interval;
     }
     interval *= scaling_factor;
@@ -50,7 +50,7 @@ Geom::Interval Inkscape::pixel_align(Geom::Interval interval, Inkscape::RectLine
     return interval;
 }
 
-Geom::Rect Inkscape::pixel_align(Geom::Rect rect, RectLineAlignment alignment, int physical_thickness,
+Geom::Rect Linea::pixel_align(Geom::Rect rect, RectLineAlignment alignment, int physical_thickness,
                                  int scaling_factor) {
     if (alignment == RectLineAlignment::None || scaling_factor <= 0) {
         return rect;

@@ -16,7 +16,7 @@
 
 #include "message-stack.h"
 
-namespace Inkscape {
+namespace Linea {
 
 MessageContext::MessageContext(MessageStack& stack)
     : _stack{&stack} {}
@@ -76,4 +76,4 @@ void MessageContext::clear() {
     }
 }
 
-} // namespace Inkscape
+} // namespace Linea

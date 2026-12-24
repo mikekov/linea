@@ -12,7 +12,7 @@
 
 #include <exception>
 
-namespace Inkscape {
+namespace Linea {
 
 class BadURIException : public std::exception {};
 
@@ -26,6 +26,6 @@ public:
     const char* what() const noexcept override { return "Malformed URI"; }
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !SEEN_BAD_URI_EXCEPTION_H */

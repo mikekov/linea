@@ -39,7 +39,7 @@ public:
     NullableString(std::nullptr_t) noexcept {}
     NullableString(const char* const data) noexcept
         : _data(data) {}
-    NullableString(const Inkscape::Util::const_char_ptr& ptr) noexcept
+    NullableString(const Linea::Util::const_char_ptr& ptr) noexcept
         : _data(ptr.data()) {}
 
     /** True if a string is present (possibly empty). */
@@ -141,13 +141,9 @@ private:
     const char* _data = nullptr;
 };
 
-} // namespace Linea::Util
-
-namespace Inkscape::Util {
-
 inline const_char_ptr::const_char_ptr(const Linea::Util::NullableString& str) noexcept
     : const_char_ptr(str.data()) {}
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
 #endif // SEEN_LINEA_UTIL_NULLABLE_STRING_H

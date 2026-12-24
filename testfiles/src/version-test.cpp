@@ -8,14 +8,14 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  *
- * @file @brief Unit tests for Inkscape::Version
+ * @file @brief Unit tests for Linea::Version
  */
 
 #include "version.h"
 
 #include <gtest/gtest.h>
 
-namespace Inkscape {
+namespace Linea {
 
 TEST(VersionTest, DefaultConstruct)
 {
@@ -67,7 +67,7 @@ TEST(VersionTest, Comparisons)
     EXPECT_GT(Version(7, 2), Version(6, 999));
     EXPECT_GT(Version(4, 8), Version(4, 7));
 }
-} // namespace Inkscape
+} // namespace Linea
 
 /*
   Local Variables:

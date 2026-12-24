@@ -18,7 +18,7 @@
 #include "svg/svg.h"
 #include "ui/icon-names.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 LPESimplify::LPESimplify(LivePathEffectObject* lpeobject)
     : Effect(lpeobject)
@@ -265,4 +265,4 @@ void LPESimplify::addCanvasIndicators(const SPLPEItem* /*lpeitem*/, std::vector<
     hp_vec.push_back(hp);
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

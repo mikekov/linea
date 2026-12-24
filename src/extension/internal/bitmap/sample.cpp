@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -24,7 +24,7 @@ void Sample::applyEffect(Magick::Image* image) {
     image->sample(geometry);
 }
 
-void Sample::refreshParameters(Inkscape::Extension::Effect* module) {
+void Sample::refreshParameters(Linea::Extension::Effect* module) {
     _width = module->get_param_int("width");
     _height = module->get_param_int("height");
 }
@@ -33,7 +33,7 @@ void Sample::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Sample::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Resample") "</name>\n"
             "<id>org.inkscape.effect.bitmap.sample</id>\n"
@@ -53,4 +53,4 @@ void Sample::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

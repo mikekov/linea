@@ -15,15 +15,15 @@
 
 #include "extension/implementation/implementation.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-class PdfOutput : public Inkscape::Extension::Implementation::Implementation {
+class PdfOutput : public Linea::Extension::Implementation::Implementation {
 public:
-    bool check(Inkscape::Extension::Extension* module) override;
-    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const char* filename) override;
+    bool check(Linea::Extension::Extension* module) override;
+    void save(Linea::Extension::Output* mod, SPDocument* doc, const char* filename) override;
     static void init();
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* !EXTENSION_INTERNAL_PDFOUTPUT_H */

@@ -16,7 +16,7 @@
 
 #include "profile.h"
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 // Color space is used in lcms2 to scale input and output values, we don't want this.
 static constexpr cmsUInt32Number mask_colorspace = ~COLORSPACE_SH(0b11111);
@@ -88,4 +88,4 @@ int Transform::lcms_bpc(RenderingIntent intent) {
     return intent == RenderingIntent::RELATIVE_COLORIMETRIC ? cmsFLAGS_BLACKPOINTCOMPENSATION : 0;
 }
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS

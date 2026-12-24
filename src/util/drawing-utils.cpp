@@ -2,7 +2,7 @@
 
 #include "drawing-utils.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 QPainterPath rounded_rectangle_path(const QRectF& rect, double radius) {
     QPainterPath path;
@@ -149,4 +149,4 @@ std::optional<Gdk::RGBA> lookup_border_color(Glib::RefPtr<Gtk::StyleContext>& st
 }
 #endif
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

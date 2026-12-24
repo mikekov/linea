@@ -237,12 +237,12 @@ void UnitTracker::fixupSpinBoxes(const Unit* oldUnit, const Unit* newUnit) {
         double oldVal = spin->value();
         double val = oldVal;
 
-        if (oldUnit->type != Inkscape::Util::UNIT_TYPE_DIMENSIONLESS &&
-            newUnit->type == Inkscape::Util::UNIT_TYPE_DIMENSIONLESS) {
+        if (oldUnit->type != Linea::Util::UNIT_TYPE_DIMENSIONLESS &&
+            newUnit->type == Linea::Util::UNIT_TYPE_DIMENSIONLESS) {
             val = newUnit->factor * 100;
             _priorValues[spin] = Quantity::convert(oldVal, oldUnit, "px");
-        } else if (oldUnit->type == Inkscape::Util::UNIT_TYPE_DIMENSIONLESS &&
-                   newUnit->type != Inkscape::Util::UNIT_TYPE_DIMENSIONLESS) {
+        } else if (oldUnit->type == Linea::Util::UNIT_TYPE_DIMENSIONLESS &&
+                   newUnit->type != Linea::Util::UNIT_TYPE_DIMENSIONLESS) {
             auto it = _priorValues.find(spin);
             if (it != _priorValues.end()) {
                 val = Quantity::convert(it->second, "px", newUnit);

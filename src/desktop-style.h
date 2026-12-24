@@ -28,7 +28,7 @@ class SPDesktop;
 class SPObject;
 class SPItem;
 class SPStyle;
-namespace Inkscape {
+namespace Linea {
 class ObjectSet;
 namespace XML {
 class Node;
@@ -37,12 +37,12 @@ namespace Colors {
 class Color;
 class ColorSet;
 } // namespace Colors
-} // namespace Inkscape
+} // namespace Linea
 namespace Glib {
 class ustring;
 }
 
-using Inkscape::Colors::Color;
+using Linea::Colors::Color;
 
 enum {                              // what kind of a style the query is returning
     QUERY_STYLE_NOTHING,            // nothing was queried - e.g. no selection
@@ -78,7 +78,7 @@ enum { // which property was queried (add when you need more)
 
 void sp_desktop_apply_css_recursive(SPObject* o, SPCSSAttr* css, bool skip_lines);
 void sp_desktop_set_color(SPDesktop* desktop, const Color& color, bool is_relative, bool fill);
-void sp_desktop_set_style(Inkscape::ObjectSet* set, SPDesktop* desktop, SPCSSAttr* css, bool change = true,
+void sp_desktop_set_style(Linea::ObjectSet* set, SPDesktop* desktop, SPCSSAttr* css, bool change = true,
                           bool write_current = true, bool switch_style = false);
 void sp_desktop_set_style(SPDesktop* desktop, SPCSSAttr* css, bool change = true, bool write_current = true,
                           bool switch_style = false);

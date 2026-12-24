@@ -32,7 +32,7 @@
 #include "style.h"
 #include "svg/svg.h"
 
-using namespace Inkscape;
+using namespace Linea;
 using namespace std::literals;
 
 class SPItemTest : public ::testing::Test

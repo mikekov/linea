@@ -30,7 +30,7 @@ class SPDocument;
 class SPItem;
 class SPObject;
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 class Unit;
 }
@@ -58,9 +58,9 @@ void fixSelection(SPDesktop* desktop);
 
 } // namespace SelectionHelper
 
-} // namespace Inkscape
+} // namespace Linea
 
-void sp_edit_clear_all(Inkscape::Selection* selection);
+void sp_edit_clear_all(Linea::Selection* selection);
 
 void sp_edit_select_all(SPDesktop* desktop);
 void sp_edit_select_all_in_all_layers(SPDesktop* desktop);
@@ -119,19 +119,19 @@ enum SPCycleType {
 extern SPCycleType SP_CYCLING;
 
 //
-void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Inkscape::Util::Unit* unit,
+void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Linea::Util::Unit* unit,
                                  const std::string& action_prefix, bool transform_stroke, bool preserve_transform,
                                  bool use_visual_box);
 void sp_set_selected_items_geometry(SPDesktop* desktop, double x, double y, double width, double height);
 
 //
-Geom::Rect sp_selection_get_xywh(SPDesktop* desktop, const Inkscape::Util::Unit* unit, bool use_visual_box);
+Geom::Rect sp_selection_get_xywh(SPDesktop* desktop, const Linea::Util::Unit* unit, bool use_visual_box);
 
 // Convert a pre-computed bounding box (in px) to display coordinates,
 // applying anchor adjustment, page-origin correction, and unit conversion.
 // bbox is the raw selection bounding box; the selection provides the anchor.
 // Returns empty rect if bbox is nullopt or unit is dimensionless.
-Geom::Rect sp_bbox_to_xywh(const Geom::OptRect& bbox, Inkscape::Selection* selection, SPDesktop* desktop,
-                           const Inkscape::Util::Unit* unit);
+Geom::Rect sp_bbox_to_xywh(const Geom::OptRect& bbox, Linea::Selection* selection, SPDesktop* desktop,
+                           const Linea::Util::Unit* unit);
 
 #endif // SEEN_SELECTION_CHEMISTRY_H

@@ -167,7 +167,7 @@ void LineaWindow::closeEvent(QCloseEvent* event) {
     // Native file dialogs (macOS open/save panels) never register as Qt
     // modal widgets and can't be dismissed programmatically — veto while
     // one is up (the delegate emits into torn-down objects otherwise).
-    if (Inkscape::file_dialog_open()) {
+    if (Linea::file_dialog_open()) {
         event->ignore();
         return;
     }

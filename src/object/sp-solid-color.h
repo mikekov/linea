@@ -25,14 +25,14 @@ public:
     int tag() const override { return tag_of<decltype(*this)>; }
 
     PaintServerType getPaintType() const override { return PaintServerType::SOLID_COLOR; }
-    const Inkscape::Colors::Color getSolidColor() const override;
+    const Linea::Colors::Color getSolidColor() const override;
 
     void update(SPCtx* ctx, guint flags) override;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 };
 
 #endif /* !SEEN_SP_SOLIDCOLOR_H */

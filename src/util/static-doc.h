@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UTIL_STATIC_DOC_H
-#define INKSCAPE_UTIL_STATIC_DOC_H
+#ifndef LINEA_UTIL_STATIC_DOC_H
+#define LINEA_UTIL_STATIC_DOC_H
 
 #include <memory>
 
@@ -8,7 +8,7 @@
 #include "libnrtype/font-factory.h"
 #include "statics.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /**
  * Wrapper for a static SPDocument to ensure it is destroyed early enough.
@@ -36,6 +36,6 @@ SPDocument* cache_static_doc(F&& f) {
     return DocHolder::get(std::forward<F>(f)).doc.get();
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_STATIC_DOC_H
+#endif // LINEA_UTIL_STATIC_DOC_H

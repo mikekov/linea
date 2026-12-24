@@ -84,7 +84,7 @@ Q_SIGNALS:
 
 private:
     void setupUi();
-    Inkscape::UI::Tools::TextTool* getTextTool();
+    Linea::UI::Tools::TextTool* getTextTool();
     std::pair<std::vector<SPItem*>, bool> getSubselection(Selection* selection);
     void updateText(const TypographyState& state, bool subselection_active);
 

@@ -18,13 +18,13 @@
 #include "sp-object.h"
 #include "uri-references.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
-} // namespace Inkscape
+} // namespace Linea
 
-class SPTagUseReference : public Inkscape::URIReference {
+class SPTagUseReference : public Linea::URIReference {
 public:
     SPTagUseReference(SPObject* owner)
         : URIReference(owner) {}
@@ -41,7 +41,7 @@ public:
 
     SPObject* owner;
     gchar* sourceHref;
-    Inkscape::XML::Node* sourceRepr;
+    Linea::XML::Node* sourceRepr;
     SPObject* sourceObject;
 
     sigc::connection _delete_connection;

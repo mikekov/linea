@@ -18,7 +18,7 @@
 #include "io/resource.h"
 #include "pages-skeleton.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Returns a list of page sizes.
@@ -27,7 +27,7 @@ const std::vector<PaperSize>& PaperSize::getPageSizes() {
     // Static makes us only load pages once.
     static std::vector<PaperSize> ret;
     if (!ret.empty()) return ret;
-    auto path = Inkscape::IO::Resource::profile_path("pages.csv");
+    auto path = Linea::IO::Resource::profile_path("pages.csv");
     if (!g_file_test(path.c_str(), G_FILE_TEST_EXISTS)) {
         if (!g_file_set_contents(path.c_str(), pages_skeleton, -1, nullptr)) {
             g_warning("%s", _("Failed to create the page file."));
@@ -47,7 +47,7 @@ const std::vector<PaperSize>& PaperSize::getPageSizes() {
             g_strstrip(line[0]);
             g_strstrip(line[3]);
             Glib::ustring name = line[0];
-            ret.emplace_back(name, width, height, Inkscape::Util::UnitTable::get().getUnit(line[3]));
+            ret.emplace_back(name, width, height, Linea::Util::UnitTable::get().getUnit(line[3]));
         }
         g_strfreev(lines);
         g_free(content);
@@ -59,10 +59,10 @@ PaperSize::PaperSize()
     : name("")
     , width(0.0)
     , height(0.0) {
-    unit = Inkscape::Util::UnitTable::get().getUnit("px");
+    unit = Linea::Util::UnitTable::get().getUnit("px");
 }
 
-PaperSize::PaperSize(std::string name, double width, double height, const Inkscape::Util::Unit* unit)
+PaperSize::PaperSize(std::string name, double width, double height, const Linea::Util::Unit* unit)
     : name(std::move(name))
     , width(width)
     , height(height)
@@ -76,7 +76,7 @@ std::string PaperSize::toDimsString(double x, double y, const Util::Unit* unit) 
     return formatNumber(x) + " × " + formatNumber(y) + " " + unit->abbr;
 }
 
-std::string PaperSize::toDescription(std::string name, double x, double y, const Inkscape::Util::Unit* unit) {
+std::string PaperSize::toDescription(std::string name, double x, double y, const Linea::Util::Unit* unit) {
     if (!name.empty()) {
         name = _(name.c_str());
     }
@@ -106,12 +106,12 @@ void PaperSize::assign(const PaperSize& other) {
 /**
  * Returns a matching paper size, if possible.
  */
-const PaperSize* PaperSize::findPaperSize(double width, double height, const Inkscape::Util::Unit* unit) {
+const PaperSize* PaperSize::findPaperSize(double width, double height, const Linea::Util::Unit* unit) {
     auto [smaller, larger] = std::minmax(width, height);
     auto size = Geom::Point(smaller, larger);
-    auto px = Inkscape::Util::UnitTable::get().getUnit("px");
+    auto px = Linea::Util::UnitTable::get().getUnit("px");
 
-    for (auto&& page_size : Inkscape::PaperSize::getPageSizes()) {
+    for (auto&& page_size : Linea::PaperSize::getPageSizes()) {
         auto cmp = Geom::Point(unit->convert(size[0], page_size.unit), unit->convert(size[1], page_size.unit));
         // We want a half a pixel tollerance to catch floating point errors
         auto tollerance = px->convert(0.5, page_size.unit);
@@ -122,4 +122,4 @@ const PaperSize* PaperSize::findPaperSize(double width, double height, const Ink
     return nullptr;
 }
 
-} // namespace Inkscape
+} // namespace Linea

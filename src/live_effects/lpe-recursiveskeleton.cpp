@@ -18,7 +18,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPERecursiveSkeleton::LPERecursiveSkeleton(LivePathEffectObject* lpeobject)
@@ -103,4 +103,4 @@ LPERecursiveSkeleton::doEffect_pwd2(const Geom::Piecewise<Geom::D2<Geom::SBasis>
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

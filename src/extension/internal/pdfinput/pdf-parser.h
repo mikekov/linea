@@ -37,12 +37,12 @@
 #undef Operator
 #undef DOUBLE_CLICK
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 class SvgBuilder;
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 // TODO clean up and remove using:
-using Inkscape::Extension::Internal::SvgBuilder;
+using Linea::Extension::Internal::SvgBuilder;
 
 class PDFDoc;
 class Page;

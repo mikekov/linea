@@ -51,7 +51,7 @@ void SPRect::tag_name_changed(const gchar* oldname, const gchar* newname) {
     }
 }
 
-void SPRect::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPRect::build(SPDocument* doc, Linea::XML::Node* repr) {
 #ifdef OBJECT_TRACE
     objectTrace("SPRect::build");
 #endif
@@ -170,7 +170,7 @@ void SPRect::update(SPCtx* ctx, unsigned int flags) {
 #endif
 }
 
-Inkscape::XML::Node* SPRect::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPRect::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
 #ifdef OBJECT_TRACE
     objectTrace("SPRect::write", true, flags);
 #endif
@@ -314,7 +314,7 @@ void SPRect::set_shape() {
     prepareShapeForLPE(std::move(c));
 }
 
-bool SPRect::set_rect_path_attribute(Inkscape::XML::Node* repr) {
+bool SPRect::set_rect_path_attribute(Linea::XML::Node* repr) {
     // Make sure our pathvector is up to date.
     this->set_shape();
 
@@ -566,7 +566,7 @@ void SPRect::applyCompensationPreview(const Geom::Affine& relative, const Transf
     if (previewCompensatedCorners(relative, replacement)) {
         auto curve = std::make_shared<const Geom::PathVector>(std::move(replacement));
         for (auto& v : views) {
-            if (auto shape_view = cast<Inkscape::DrawingShape>(v.drawingitem.get())) {
+            if (auto shape_view = cast<Linea::DrawingShape>(v.drawingitem.get())) {
                 shape_view->setPath(curve);
             }
         }
@@ -622,8 +622,8 @@ gdouble SPRect::getVisibleHeight() const {
                                                          this->i2doc_affine());
 }
 
-void SPRect::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                        const Inkscape::SnapPreferences* snapprefs) const {
+void SPRect::snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                        const Linea::SnapPreferences* snapprefs) const {
     /* This method overrides sp_shape_snappoints, which is the default for any shape. The default method
     returns all eight points along the path of a rounded rectangle, but not the real corners. Snapping
     the startpoint and endpoint of each rounded corner is not very useful and really confusing. Instead
@@ -639,27 +639,27 @@ void SPRect::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
         Geom::Point(this->x.computed + this->width.computed, this->y.computed + this->height.computed) * i2dt;
     Geom::Point p3 = Geom::Point(this->x.computed + this->width.computed, this->y.computed) * i2dt;
 
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_RECT_CORNER)) {
-        p.emplace_back(p0, Inkscape::SNAPSOURCE_RECT_CORNER, Inkscape::SNAPTARGET_RECT_CORNER);
-        p.emplace_back(p1, Inkscape::SNAPSOURCE_RECT_CORNER, Inkscape::SNAPTARGET_RECT_CORNER);
-        p.emplace_back(p2, Inkscape::SNAPSOURCE_RECT_CORNER, Inkscape::SNAPTARGET_RECT_CORNER);
-        p.emplace_back(p3, Inkscape::SNAPSOURCE_RECT_CORNER, Inkscape::SNAPTARGET_RECT_CORNER);
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_RECT_CORNER)) {
+        p.emplace_back(p0, Linea::SNAPSOURCE_RECT_CORNER, Linea::SNAPTARGET_RECT_CORNER);
+        p.emplace_back(p1, Linea::SNAPSOURCE_RECT_CORNER, Linea::SNAPTARGET_RECT_CORNER);
+        p.emplace_back(p2, Linea::SNAPSOURCE_RECT_CORNER, Linea::SNAPTARGET_RECT_CORNER);
+        p.emplace_back(p3, Linea::SNAPSOURCE_RECT_CORNER, Linea::SNAPTARGET_RECT_CORNER);
     }
 
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_LINE_MIDPOINT)) {
-        p.emplace_back((p0 + p1) / 2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
-        p.emplace_back((p1 + p2) / 2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
-        p.emplace_back((p2 + p3) / 2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
-        p.emplace_back((p3 + p0) / 2, Inkscape::SNAPSOURCE_LINE_MIDPOINT, Inkscape::SNAPTARGET_LINE_MIDPOINT);
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_LINE_MIDPOINT)) {
+        p.emplace_back((p0 + p1) / 2, Linea::SNAPSOURCE_LINE_MIDPOINT, Linea::SNAPTARGET_LINE_MIDPOINT);
+        p.emplace_back((p1 + p2) / 2, Linea::SNAPSOURCE_LINE_MIDPOINT, Linea::SNAPTARGET_LINE_MIDPOINT);
+        p.emplace_back((p2 + p3) / 2, Linea::SNAPSOURCE_LINE_MIDPOINT, Linea::SNAPTARGET_LINE_MIDPOINT);
+        p.emplace_back((p3 + p0) / 2, Linea::SNAPSOURCE_LINE_MIDPOINT, Linea::SNAPTARGET_LINE_MIDPOINT);
     }
 
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_OBJECT_MIDPOINT)) {
-        p.emplace_back((p0 + p2) / 2, Inkscape::SNAPSOURCE_OBJECT_MIDPOINT, Inkscape::SNAPTARGET_OBJECT_MIDPOINT);
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_OBJECT_MIDPOINT)) {
+        p.emplace_back((p0 + p2) / 2, Linea::SNAPSOURCE_OBJECT_MIDPOINT, Linea::SNAPTARGET_OBJECT_MIDPOINT);
     }
 }
 
 void SPRect::convert_to_guides() const {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     if (!prefs->getBool("/tools/shapes/rect/convertguides", true)) {
         // Use bounding box instead of edges

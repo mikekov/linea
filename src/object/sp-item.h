@@ -45,13 +45,13 @@ class SPHatch;
 class SPPattern;
 struct SPPrintContext;
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
 class DrawingItem;
 class URIReference;
 class SnapCandidatePoint;
 class SnapPreferences;
-} // namespace Inkscape
+} // namespace Linea
 
 // TODO make a completely new function that transforms either the fill or
 // stroke of any SPItem  without adding an extra parameter to adjust_pattern.
@@ -60,8 +60,8 @@ enum PaintServerTransform { TRANSFORM_BOTH, TRANSFORM_FILL, TRANSFORM_STROKE };
 struct SPItemView {
     unsigned flags;
     unsigned key;
-    DrawingItemPtr<Inkscape::DrawingItem> drawingitem;
-    SPItemView(unsigned flags, unsigned key, DrawingItemPtr<Inkscape::DrawingItem> drawingitem);
+    DrawingItemPtr<Linea::DrawingItem> drawingitem;
+    SPItemView(unsigned flags, unsigned key, DrawingItemPtr<Linea::DrawingItem> drawingitem);
 };
 
 enum SPItemKey {
@@ -346,16 +346,16 @@ public:
      *
      * @return The value of di->key() after assignment.
      */
-    static unsigned ensure_key(Inkscape::DrawingItem* di);
+    static unsigned ensure_key(Linea::DrawingItem* di);
 
-    Inkscape::DrawingItem* invoke_show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags);
+    Linea::DrawingItem* invoke_show(Linea::Drawing& drawing, unsigned int key, unsigned int flags);
 
     // Removed item from display tree.
     void invoke_hide(unsigned int key);
     void invoke_hide_except(unsigned key, const std::vector<const SPItem*>& to_keep);
 
-    void getSnappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                       const Inkscape::SnapPreferences* snapprefs = nullptr) const;
+    void getSnappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                       const Linea::SnapPreferences* snapprefs = nullptr) const;
     SPPattern* adjust_pattern(/* Geom::Affine const &premul, */ const Geom::Affine& postmul, bool set = false,
                               PaintServerTransform = TRANSFORM_BOTH);
     SPHatch* adjust_hatch(/* Geom::Affine const &premul, */ const Geom::Affine& postmul, bool set = false,
@@ -407,7 +407,7 @@ public:
      * Return the arenaitem corresponding to the given item in the display
      * with the given key
      */
-    Inkscape::DrawingItem* get_arenaitem(unsigned key) const;
+    Linea::DrawingItem* get_arenaitem(unsigned key) const;
 
     /**
      * Returns the accumulated transformation of the item and all its ancestors, including root's viewport.
@@ -448,12 +448,12 @@ public:
     void scale_rel(const Geom::Scale& scale);
     void skew_rel(double skewX, double skewY);
     void move_rel(const Geom::Translate& tr, bool compensate = true);
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 
     virtual Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const;
@@ -461,10 +461,10 @@ public:
     const char* typeName() const override;
     const char* displayName() const override;
     virtual char* description() const;
-    virtual Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags);
+    virtual Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags);
     virtual void hide(unsigned int key);
-    virtual void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                            const Inkscape::SnapPreferences* snapprefs) const;
+    virtual void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                            const Linea::SnapPreferences* snapprefs) const;
     ItemTransformPlan planTransform(const Geom::Affine& transform);
     ItemTransformPlan planTransform(const Geom::Affine& transform, const TransformOptions& options);
     void previewTransform(const Geom::Affine& transform, const TransformOptions& options);
@@ -473,12 +473,12 @@ public:
     /// Per-view update for item types with non-curve preview state (e.g. image
     /// placement). `absorbed` maps the item's coordinates into the evaluated
     /// coordinate frame stored in `plan`.
-    virtual void previewTransformView(Inkscape::DrawingItem& view, const ItemTransformPlan& plan,
+    virtual void previewTransformView(Linea::DrawingItem& view, const ItemTransformPlan& plan,
                                       const Geom::Affine& absorbed) const {
         (void)view; (void)plan; (void)absorbed;
     }
     /// Restore per-view state changed by previewTransformView().
-    virtual void clearTransformPreviewView(Inkscape::DrawingItem& view) const { (void)view; }
+    virtual void clearTransformPreviewView(Linea::DrawingItem& view) const { (void)view; }
 
     /// Apply the compensation an ancestor's transform performs on this item
     /// (e.g. stroke freezing, corner radii) to its drawing views only.

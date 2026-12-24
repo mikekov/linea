@@ -39,8 +39,8 @@
 #include "ui/icon-names.h"
 #include "xml/repr.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::ObjectSet;
+using Linea::DocumentUndo;
+using Linea::ObjectSet;
 
 static void sp_degroup_list_recursive(std::vector<SPItem*>& out, SPItem* item) {
     if (auto group = cast<SPGroup>(item)) {
@@ -69,14 +69,14 @@ void ObjectSet::combine(bool skip_undo, bool silent) {
 
     if (items_copy.empty()) {
         if (desktop() && !silent) {
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to combine."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to combine."));
         }
         return;
     }
 
     if (desktop()) {
         if (!silent) {
-            desktop()->messageStack()->flash(Inkscape::IMMEDIATE_MESSAGE, _("Combining paths..."));
+            desktop()->messageStack()->flash(Linea::IMMEDIATE_MESSAGE, _("Combining paths..."));
         }
         // set "busy" cursor
         desktop()->setWaitingCursor();
@@ -90,7 +90,7 @@ void ObjectSet::combine(bool skip_undo, bool silent) {
             to_paths.emplace_back(item);
         }
     }
-    std::vector<Inkscape::XML::Node*> converted;
+    std::vector<Linea::XML::Node*> converted;
     bool did = sp_item_list_to_curves(to_paths, items_copy, converted);
     for (auto node : converted) {
         items_copy.emplace_back(static_cast<SPItem*>(doc->getObjectByRepr(node)));
@@ -108,7 +108,7 @@ void ObjectSet::combine(bool skip_undo, bool silent) {
 
     Geom::PathVector curve;
     SPItem* first = nullptr;
-    Inkscape::XML::Node* parent = nullptr;
+    Linea::XML::Node* parent = nullptr;
 
     if (did) {
         clear();
@@ -149,10 +149,10 @@ void ObjectSet::combine(bool skip_undo, bool silent) {
     }
 
     if (did) {
-        Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+        Linea::XML::Document* xml_doc = doc->getReprDoc();
+        Linea::XML::Node* repr = xml_doc->createElement("svg:path");
 
-        Inkscape::copy_object_properties(repr, first->getRepr());
+        Linea::copy_object_properties(repr, first->getRepr());
 
         // delete the topmost.
         first->deleteObject(false);
@@ -181,10 +181,10 @@ void ObjectSet::combine(bool skip_undo, bool silent) {
         }
         set(repr);
 
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
 
     } else if (desktop() && !silent) {
-        desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("<b>No path(s)</b> to combine in the selection."));
+        desktop()->messageStack()->flash(Linea::ERROR_MESSAGE, _("<b>No path(s)</b> to combine in the selection."));
     }
 
     if (desktop()) {
@@ -195,12 +195,12 @@ void ObjectSet::combine(bool skip_undo, bool silent) {
 void ObjectSet::breakApart(bool skip_undo, bool overlapping, bool silent) {
     if (isEmpty()) {
         if (desktop() && !silent)
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>path(s)</b> to break apart."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>path(s)</b> to break apart."));
         return;
     }
     if (desktop()) {
         if (!silent) {
-            desktop()->messageStack()->flash(Inkscape::IMMEDIATE_MESSAGE, _("Breaking apart paths..."));
+            desktop()->messageStack()->flash(Linea::IMMEDIATE_MESSAGE, _("Breaking apart paths..."));
         }
         // set "busy" cursor
         desktop()->setWaitingCursor();
@@ -221,7 +221,7 @@ void ObjectSet::breakApart(bool skip_undo, bool overlapping, bool silent) {
 
         did = true;
 
-        Inkscape::XML::Node* parent = item->getRepr()->parent();
+        Linea::XML::Node* parent = item->getRepr()->parent();
         gint pos = item->getRepr()->position();
         const char* id = item->getRepr()->attribute("id").data();
         const auto fill_rule = item->style->fill_rule.computed;
@@ -235,12 +235,12 @@ void ObjectSet::breakApart(bool skip_undo, bool overlapping, bool silent) {
         SPDocument* document = item->document;
         item->deleteObject(false);
 
-        auto list = Inkscape::split_non_intersecting_paths(std::move(pathv),
+        auto list = Linea::split_non_intersecting_paths(std::move(pathv),
                                                            overlapping ? fill_justDont : to_livarot(fill_rule));
 
-        std::vector<Inkscape::XML::Node*> reprs;
+        std::vector<Linea::XML::Node*> reprs;
         for (const auto& curve : list) {
-            Inkscape::XML::Node* repr = parent->document()->createElement("svg:path");
+            Linea::XML::Node* repr = parent->document()->createElement("svg:path");
             repr->setAttribute("style", style);
 
             repr->setAttribute("inkscape:path-effect", path_effect);
@@ -264,7 +264,7 @@ void ObjectSet::breakApart(bool skip_undo, bool overlapping, bool silent) {
 
             reprs.push_back(repr);
 
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
         }
         setReprList(reprs);
 
@@ -281,7 +281,7 @@ void ObjectSet::breakApart(bool skip_undo, bool overlapping, bool silent) {
             DocumentUndo::done(document(), RC_("Undo", "Break apart"), INKSCAPE_ICON("path-break-apart"));
         }
     } else if (desktop() && !silent) {
-        desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+        desktop()->messageStack()->flash(Linea::ERROR_MESSAGE,
                                          _("<b>No path(s)</b> to break apart in the selection."));
     }
 }
@@ -289,14 +289,14 @@ void ObjectSet::breakApart(bool skip_undo, bool overlapping, bool silent) {
 void ObjectSet::toCurves(bool skip_undo, bool clonesjustunlink) {
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to convert to path."));
         return;
     }
 
     bool did = false;
     if (desktop()) {
-        desktop()->messageStack()->flash(Inkscape::IMMEDIATE_MESSAGE, _("Converting objects to paths..."));
+        desktop()->messageStack()->flash(Linea::IMMEDIATE_MESSAGE, _("Converting objects to paths..."));
         // set "busy" cursor
         desktop()->setWaitingCursor();
     }
@@ -304,7 +304,7 @@ void ObjectSet::toCurves(bool skip_undo, bool clonesjustunlink) {
         unlinkRecursive(true, false, true);
     }
     auto selected = items_vector();
-    std::vector<Inkscape::XML::Node*> to_select;
+    std::vector<Linea::XML::Node*> to_select;
     auto items = selected;
 
     did = sp_item_list_to_curves(items, selected, to_select);
@@ -323,7 +323,7 @@ void ObjectSet::toCurves(bool skip_undo, bool clonesjustunlink) {
         DocumentUndo::done(document(), RC_("Undo", "Object to path"), INKSCAPE_ICON("object-to-path"));
     } else {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+            desktop()->messageStack()->flash(Linea::ERROR_MESSAGE,
                                              _("<b>No objects</b> to convert to path in the selection."));
         return;
     }
@@ -336,7 +336,7 @@ void ObjectSet::toLPEItems() {
     }
     unlinkRecursive(true);
     auto selected = items_vector();
-    std::vector<Inkscape::XML::Node*> to_select;
+    std::vector<Linea::XML::Node*> to_select;
     clear();
     auto items = selected;
 
@@ -357,7 +357,7 @@ static void collect_object_items(SPObject* object, std::vector<SPItem*>& items) 
 }
 
 bool sp_item_list_to_curves(const std::vector<SPItem*>& items, std::vector<SPItem*>& selected,
-                            std::vector<Inkscape::XML::Node*>& to_select, bool skip_all_lpeitems) {
+                            std::vector<Linea::XML::Node*>& to_select, bool skip_all_lpeitems) {
     bool did = false;
     for (auto item : items) {
         g_assert(item != nullptr);
@@ -372,7 +372,7 @@ bool sp_item_list_to_curves(const std::vector<SPItem*>& items, std::vector<SPIte
 
         if (auto box = cast<SPBox3D>(item)) {
             // convert 3D box to ordinary group of paths; replace the old element in 'selected' with the new group
-            Inkscape::XML::Node* repr = box->convert_to_group()->getRepr();
+            Linea::XML::Node* repr = box->convert_to_group()->getRepr();
 
             if (repr) {
                 to_select.insert(to_select.begin(), repr);
@@ -423,7 +423,7 @@ bool sp_item_list_to_curves(const std::vector<SPItem*>& items, std::vector<SPIte
             std::vector<SPItem*> item_list;
             // This convoluted system allows SPItem's in defs to be collected too
             collect_object_items(group, item_list);
-            std::vector<Inkscape::XML::Node*> item_to_select;
+            std::vector<Linea::XML::Node*> item_to_select;
             std::vector<SPItem*> item_selected;
 
             if (sp_item_list_to_curves(item_list, item_selected, item_to_select)) did = true;
@@ -431,7 +431,7 @@ bool sp_item_list_to_curves(const std::vector<SPItem*>& items, std::vector<SPIte
             continue;
         }
 
-        Inkscape::XML::Node* repr = sp_selected_item_to_curved_repr(item, 0);
+        Linea::XML::Node* repr = sp_selected_item_to_curved_repr(item, 0);
         if (!repr) continue;
 
         did = true;
@@ -440,7 +440,7 @@ bool sp_item_list_to_curves(const std::vector<SPItem*>& items, std::vector<SPIte
         // remember the position of the item
         gint pos = item->getRepr()->position();
         // remember parent
-        Inkscape::XML::Node* parent = item->getRepr()->parent();
+        Linea::XML::Node* parent = item->getRepr()->parent();
         // remember class
         const char* class_attr = item->getRepr()->attribute("class").data();
 
@@ -457,7 +457,7 @@ bool sp_item_list_to_curves(const std::vector<SPItem*>& items, std::vector<SPIte
         /* Buglet: We don't re-add the (new version of the) object to the selection of any other
          * desktops where it was previously selected. */
         to_select.insert(to_select.begin(), repr);
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
     }
 
     return did;
@@ -478,7 +478,7 @@ void list_text_items_recursive(SPItem* root, std::vector<SPItem*>& items) {
 /**
  * Convert all text in the document to path, in-place.
  */
-void Inkscape::convert_text_to_curves(SPDocument* doc) {
+void Linea::convert_text_to_curves(SPDocument* doc) {
     std::vector<SPItem*> items;
     doc->ensureUpToDate();
 
@@ -488,13 +488,13 @@ void Inkscape::convert_text_to_curves(SPDocument* doc) {
     }
 
     std::vector<SPItem*> selected;               // Not used
-    std::vector<Inkscape::XML::Node*> to_select; // Not used
+    std::vector<Linea::XML::Node*> to_select; // Not used
 
     sp_item_list_to_curves(items, selected, to_select);
 }
 
-Inkscape::XML::Node* sp_text_to_curve_repr(SPItem* item) {
-    Inkscape::XML::Document* xml_doc = item->getRepr()->document();
+Linea::XML::Node* sp_text_to_curve_repr(SPItem* item) {
+    Linea::XML::Document* xml_doc = item->getRepr()->document();
     auto target_doc = item->document;
 
     // Special treatment for text: convert each glyph to separate path, then group the paths
@@ -506,16 +506,16 @@ Inkscape::XML::Node* sp_text_to_curve_repr(SPItem* item) {
     SPObject* prev_parent = nullptr;
     std::vector<std::pair<Geom::PathVector, SPStyle*>> curves;
 
-    Inkscape::XML::Node* result = xml_doc->createElement("svg:g");
+    Linea::XML::Node* result = xml_doc->createElement("svg:g");
     // temporary add the group to doc, some of the transformation logic expects object to be within document tree
     item->parent->addChild(result);
     SPItem* tmpParent = cast<SPItem>(target_doc->getObjectByRepr(result));
     tmpParent->set_i2d_affine(item->i2dt_affine());
 
     bool need_group = false;
-    Inkscape::Text::Layout::iterator iter = layout->begin();
+    Linea::Text::Layout::iterator iter = layout->begin();
     while (iter != layout->end()) {
-        Inkscape::Text::Layout::iterator iter_next = iter;
+        Linea::Text::Layout::iterator iter_next = iter;
         iter_next.nextGlyph(); // iter_next is one glyph ahead from iter
         if (iter == iter_next) break;
 
@@ -572,7 +572,7 @@ Inkscape::XML::Node* sp_text_to_curve_repr(SPItem* item) {
     result->parent()->removeChild(result);
 
     if (curves.empty() && !need_group) {
-        Inkscape::GC::release(result);
+        Linea::GC::release(result);
         return nullptr;
     }
 
@@ -584,19 +584,19 @@ Inkscape::XML::Node* sp_text_to_curve_repr(SPItem* item) {
         new_path->setAttributeOrRemoveIfEmpty("style", glyph_style);
         new_path->setAttribute("d", sp_svg_write_path(pathv));
         if (curves.size() == 1 && !need_group) {
-            Inkscape::GC::release(result);
+            Linea::GC::release(result);
             result = new_path;
             result_style->merge(style);
         } else {
             result->appendChild(new_path);
-            Inkscape::GC::release(new_path);
+            Linea::GC::release(new_path);
         }
     }
 
     result_style->merge(item->style);
     Glib::ustring css = result_style->writeIfDiff(item->parent ? item->parent->style : nullptr);
 
-    Inkscape::copy_object_properties(result, item->getRepr());
+    Linea::copy_object_properties(result, item->getRepr());
     result->setAttributeOrRemoveIfEmpty("style", css);
     result->setAttributeOrRemoveIfEmpty("transform", item->getRepr()->attribute("transform").data());
 
@@ -606,10 +606,10 @@ Inkscape::XML::Node* sp_text_to_curve_repr(SPItem* item) {
     return result;
 }
 
-Inkscape::XML::Node* sp_selected_item_to_curved_repr(SPItem* item, guint32 /*text_grouping_policy*/) {
+Linea::XML::Node* sp_selected_item_to_curved_repr(SPItem* item, guint32 /*text_grouping_policy*/) {
     if (!item) return nullptr;
 
-    Inkscape::XML::Document* xml_doc = item->getRepr()->document();
+    Linea::XML::Document* xml_doc = item->getRepr()->document();
 
     if (is<SPText>(item) || is<SPFlowtext>(item)) {
         return sp_text_to_curve_repr(item);
@@ -629,9 +629,9 @@ Inkscape::XML::Node* sp_selected_item_to_curved_repr(SPItem* item, guint32 /*tex
         return nullptr;
     }
 
-    Inkscape::XML::Node* repr = xml_doc->createElement("svg:path");
+    Linea::XML::Node* repr = xml_doc->createElement("svg:path");
 
-    Inkscape::copy_object_properties(repr, item->getRepr());
+    Linea::copy_object_properties(repr, item->getRepr());
 
     /* Transformation */
     repr->setAttribute("transform", item->getRepr()->attribute("transform").data());
@@ -649,14 +649,14 @@ Inkscape::XML::Node* sp_selected_item_to_curved_repr(SPItem* item, guint32 /*tex
 void ObjectSet::pathReverse() {
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>path(s)</b> to reverse."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>path(s)</b> to reverse."));
         return;
     }
 
     // set "busy" cursor
     if (desktop()) {
         desktop()->setWaitingCursor();
-        desktop()->messageStack()->flash(Inkscape::IMMEDIATE_MESSAGE, _("Reversing paths..."));
+        desktop()->messageStack()->flash(Linea::IMMEDIATE_MESSAGE, _("Reversing paths..."));
     }
 
     bool did = false;
@@ -691,7 +691,7 @@ void ObjectSet::pathReverse() {
         DocumentUndo::done(document(), RC_("Undo", "Reverse path"), INKSCAPE_ICON("path-reverse"));
     } else {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+            desktop()->messageStack()->flash(Linea::ERROR_MESSAGE,
                                              _("<b>No paths</b> to reverse in the selection."));
     }
 }
@@ -704,8 +704,8 @@ void ObjectSet::pathReverse() {
  * @param src XML node to copy attributes from
  */
 static void ink_copy_generic_attributes( //
-    Inkscape::XML::Node* dest,           //
-    const Inkscape::XML::Node* src) {
+    Linea::XML::Node* dest,           //
+    const Linea::XML::Node* src) {
     static const char* const keys[] = {
         // core
         "id",
@@ -754,8 +754,8 @@ static void ink_copy_generic_attributes( //
  * @param src XML node to copy children from
  */
 static void ink_copy_generic_children( //
-    Inkscape::XML::Node* dest,         //
-    const Inkscape::XML::Node* src) {
+    Linea::XML::Node* dest,         //
+    const Linea::XML::Node* src) {
     static const std::set<std::string> names{
         // descriptive elements
         "svg:title",
@@ -764,7 +764,7 @@ static void ink_copy_generic_children( //
 
     for (const auto* child = src->firstChild(); child != nullptr; child = child->next()) {
         // check if this child should be copied
-        if (!(child->type() == Inkscape::XML::NodeType::COMMENT_NODE || //
+        if (!(child->type() == Linea::XML::NodeType::COMMENT_NODE || //
               (child->name() && names.count(child->name())))) {
             continue;
         }
@@ -791,9 +791,9 @@ static void ink_copy_generic_children( //
  * @param dest XML node to copy to
  * @param src XML node to copy from
  */
-void Inkscape::copy_object_properties( //
-    Inkscape::XML::Node* dest,         //
-    const Inkscape::XML::Node* src) {
+void Linea::copy_object_properties( //
+    Linea::XML::Node* dest,         //
+    const Linea::XML::Node* src) {
     ink_copy_generic_attributes(dest, src);
     ink_copy_generic_children(dest, src);
 }

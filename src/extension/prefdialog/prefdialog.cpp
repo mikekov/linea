@@ -31,7 +31,7 @@
 #include "parameter.h"
 #include "xml/repr.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 /** \brief  Creates a new preference dialog for extension preferences
     \param  name      Name of the Extension whose dialog this is (should already be translated)
@@ -288,4 +288,4 @@ int PrefDialog::run() {
 const char* PrefDialog::live_param_xml = R"(<param name="__live_effect__" type="bool" gui-text=")" N_(
     "Live preview") R"(" gui-description=")" N_("Is the effect previewed live on canvas?") R"(">true</param>)";
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

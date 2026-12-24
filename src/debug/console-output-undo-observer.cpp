@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::ConsoleOutputUndoObserver - observer for tracing calls to
+ * Linea::ConsoleOutputUndoObserver - observer for tracing calls to
  * SPDocumentUndo::undo, SPDocumentUndo::redo, SPDocumentUndo::maybe_done
  *
  * Authors:
@@ -18,7 +18,7 @@
 
 #include "undo-stack-observer.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class ConsoleOutputUndoObserver : public UndoStackObserver {
 public:
@@ -59,4 +59,4 @@ void ConsoleOutputUndoObserver::notifyClearRedoEvent() {
 std::unique_ptr<UndoStackObserver> create_console_output_observer() {
     return std::make_unique<ConsoleOutputUndoObserver>();
 }
-} // namespace Inkscape
+} // namespace Linea

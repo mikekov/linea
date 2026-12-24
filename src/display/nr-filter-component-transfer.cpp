@@ -19,7 +19,7 @@
 #include "display/cairo-utils.h"
 #include "display/nr-filter-slot.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterComponentTransfer::FilterComponentTransfer() = default;
@@ -214,4 +214,4 @@ double FilterComponentTransfer::complexity(const Geom::Affine&) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

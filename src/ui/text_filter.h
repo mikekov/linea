@@ -8,7 +8,7 @@
 #include <gtkmm/boolfilter.h>
 #include <gtkmm/filter.h>
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 class TextMatchingFilter {
 public:
@@ -38,6 +38,6 @@ private:
     Glib::ustring _search_text;
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
 #endif

@@ -33,7 +33,7 @@
 #include "util/optstr.h"
 #include "xml/sp-css-attr.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<Clonelpemethod> ClonelpemethodData[] = {
@@ -111,7 +111,7 @@ void LPECloneOriginal::syncOriginal() {
         refresh_widgets = true;
         SPDesktop* desktop = SP_ACTIVE_DESKTOP;
         sp_lpe_item_update_patheffect(sp_lpe_item, false, true);
-        if (desktop && dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
+        if (desktop && dynamic_cast<Linea::UI::Tools::NodeTool*>(desktop->getTool())) {
             // Why is this switching tools twice? Probably to reinitialize Node Tool.
             set_active_tool(desktop, "Select");
             set_active_tool(desktop, "Node");
@@ -173,11 +173,11 @@ void LPECloneOriginal::cloneAttributes(SPObject* origin, SPObject* dest, const g
                         for (i = lpelist.begin(); i != lpelist.end(); ++i) {
                             LivePathEffectObject* lpeobj = (*i)->lpeobject;
                             if (lpeobj) {
-                                Inkscape::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
-                                if (auto bspline = dynamic_cast<Inkscape::LivePathEffect::LPEBSpline*>(lpe)) {
+                                Linea::LivePathEffect::Effect* lpe = lpeobj->get_lpe();
+                                if (auto bspline = dynamic_cast<Linea::LivePathEffect::LPEBSpline*>(lpe)) {
                                     Geom::PathVector hp;
                                     LivePathEffect::sp_bspline_do_effect(*c, 0, hp, bspline->uniform);
-                                } else if (dynamic_cast<Inkscape::LivePathEffect::LPESpiro*>(lpe)) {
+                                } else if (dynamic_cast<Linea::LivePathEffect::LPESpiro*>(lpe)) {
                                     LivePathEffect::sp_spiro_do_effect(*c);
                                 }
                             }
@@ -388,4 +388,4 @@ void LPECloneOriginal::doEffect(Geom::PathVector& curve) {
 }
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

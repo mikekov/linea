@@ -13,7 +13,7 @@
 #include <glibmm/regex.h>
 #include <pango/pango-font.h>
 
-namespace Inkscape {
+namespace Linea {
 
 // Pass fontspec to and back from Pango to get a the fontspec in canonical form.
 Glib::ustring canonize_fontspec(const Glib::ustring& fontspec) {
@@ -91,4 +91,4 @@ std::map<std::string, std::string> parse_variations(const char* variations) {
     return variations_map;
 }
 
-} // namespace Inkscape
+} // namespace Linea

@@ -33,10 +33,10 @@ class GridOptionsForm;
 QT_END_NAMESPACE
 
 class SPGrid;
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
-namespace Inkscape {
+namespace Linea {
 enum class PerspectiveGridParameter;
 }
 
@@ -76,13 +76,13 @@ private:
     void updateSubordinateWidgets(bool enabled);
     void updateSpinUnits();
     void setSpinValue(NumberEdit* spin, double value_px);
-    Inkscape::XML::Node* repr();
+    Linea::XML::Node* repr();
 
     void connectSpin(NumberEdit* spin, const char* prop, bool unitless = false);
 
     struct PerspectiveControl {
         NumberEdit* widget;
-        Inkscape::PerspectiveGridParameter parameter;
+        Linea::PerspectiveGridParameter parameter;
         bool linear;
     };
     std::vector<PerspectiveControl> _perspectiveControls;

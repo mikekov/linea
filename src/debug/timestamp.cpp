@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::SimpleEvent - trivial implementation of Debug::Event
+ * Linea::Debug::SimpleEvent - trivial implementation of Debug::Event
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -19,7 +19,7 @@
 
 #include "debug/simple-event.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Debug {
 
@@ -33,4 +33,4 @@ std::shared_ptr<std::string> timestamp() {
 
 } // namespace Debug
 
-} // namespace Inkscape
+} // namespace Linea

@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void Spread::applyEffect(Magick::Image* image) {
     image->spread(_amount);
 }
 
-void Spread::refreshParameters(Inkscape::Extension::Effect* module) {
+void Spread::refreshParameters(Linea::Extension::Effect* module) {
     _amount = module->get_param_int("amount");
 }
 
@@ -31,7 +31,7 @@ void Spread::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Spread::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Dither") "</name>\n"
             "<id>org.inkscape.effect.bitmap.spread</id>\n"
@@ -50,4 +50,4 @@ void Spread::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

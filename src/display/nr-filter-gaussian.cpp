@@ -59,7 +59,7 @@ typedef double IIRValue;
 
 // Type used for FIR filter coefficients (can be 16.16 unsigned fixed point, should have 8 or more bits in the
 // fractional part, the integer part should be capable of storing approximately 20*255)
-typedef Inkscape::Util::FixedPoint<unsigned int, 16> FIRValue;
+typedef Linea::Util::FixedPoint<unsigned int, 16> FIRValue;
 
 template <typename T>
 static inline T sqr(const T& v) {
@@ -118,7 +118,7 @@ static inline Tt clip_round_cast_varmax(const Ts v, const Tt maxval_rounded) {
     return round_cast<Tt>(v);
 }
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterGaussian::FilterGaussian() {
@@ -770,4 +770,4 @@ void blur_surface(cairo_surface_t* surface, double deviation_x, double deviation
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

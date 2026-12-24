@@ -34,104 +34,104 @@
 
 namespace ActionsEdit {
 
-void object_to_pattern(Inkscape::Selection* selection) {
+void object_to_pattern(Linea::Selection* selection) {
     //  Objects to Pattern
     selection->tile();
 }
 
-void pattern_to_object(Inkscape::Selection* selection) {
+void pattern_to_object(Linea::Selection* selection) {
     //  Pattern to Objects
     selection->untile();
 }
 
-void object_to_marker(Inkscape::Selection* selection) {
+void object_to_marker(Linea::Selection* selection) {
     //  Objects to Marker
     selection->toMarker();
 }
 
-void object_to_guides(Inkscape::Selection* selection) {
+void object_to_guides(Linea::Selection* selection) {
     //  Objects to Guides
     selection->toGuides();
 }
 
-void cut(Inkscape::Selection* selection) {
+void cut(Linea::Selection* selection) {
     // Cut
     selection->cut();
 }
 
-void copy(Inkscape::Selection* selection) {
+void copy(Linea::Selection* selection) {
     //  Copy
     selection->copy();
 }
 
-void paste_style(Inkscape::Selection* selection) {
+void paste_style(Linea::Selection* selection) {
     //  Paste Style
     selection->pasteStyle();
 }
 
-void paste_size(Inkscape::Selection* selection) {
+void paste_size(Linea::Selection* selection) {
     //  Paste Size
     selection->pasteSize(true, true);
 }
 
-void paste_width(Inkscape::Selection* selection) {
+void paste_width(Linea::Selection* selection) {
     //  Paste Width
     selection->pasteSize(true, false);
 }
 
-void paste_height(Inkscape::Selection* selection) {
+void paste_height(Linea::Selection* selection) {
     //  Paste Height
     selection->pasteSize(false, true);
 }
 
-void paste_size_separately(Inkscape::Selection* selection) {
+void paste_size_separately(Linea::Selection* selection) {
     //  Paste Size Separately
     selection->pasteSizeSeparately(true, true);
 }
 
-void paste_width_separately(Inkscape::Selection* selection) {
+void paste_width_separately(Linea::Selection* selection) {
     //  Paste Width Separately
     selection->pasteSizeSeparately(true, false);
 }
 
-void paste_height_separately(Inkscape::Selection* selection) {
+void paste_height_separately(Linea::Selection* selection) {
     //  Paste Height Separately
     selection->pasteSizeSeparately(false, true);
 }
 
-void duplicate(Inkscape::Selection* selection) {
+void duplicate(Linea::Selection* selection) {
     //  Duplicate
     selection->duplicate();
 }
 
-void duplicate_transform(Inkscape::Selection* selection) {
+void duplicate_transform(Linea::Selection* selection) {
     selection->duplicate(true);
     selection->reapplyAffine();
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Duplicate and Transform"),
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Duplicate and Transform"),
                                  INKSCAPE_ICON("edit-duplicate"));
 }
 
-void clone(Inkscape::Selection* selection) {
+void clone(Linea::Selection* selection) {
     //  Create Clone
     selection->clone();
 }
 
-void clone_unlink(Inkscape::Selection* selection) {
+void clone_unlink(Linea::Selection* selection) {
     //  Unlink Clone
     selection->unlink();
 }
 
-void clone_unlink_recursively(Inkscape::Selection* selection) {
+void clone_unlink_recursively(Linea::Selection* selection) {
     //  Unlink Clones recursively
     selection->unlinkRecursive(false, true);
 }
 
-void clone_link(Inkscape::Selection* selection) {
+void clone_link(Linea::Selection* selection) {
     //  Relink to Copied
     selection->relink();
 }
 
-void clone_relink_pick(Inkscape::Selection* selection) {
+void clone_relink_pick(Linea::Selection* selection) {
     //  Relink to Picked Object: pick the new clone source on canvas
     Linea::UI::start_object_pick(selection->desktop(), [selection](SPObject* obj) {
         if (auto target = cast<SPItem>(obj)) {
@@ -140,29 +140,29 @@ void clone_relink_pick(Inkscape::Selection* selection) {
     });
 }
 
-void select_original(Inkscape::Selection* selection) {
+void select_original(Linea::Selection* selection) {
     //  Select original
     selection->cloneOriginal(true);
 }
 
-void select_source(Inkscape::Selection* selection) {
+void select_source(Linea::Selection* selection) {
     //  Select source
     selection->cloneOriginal(false);
 }
 
-void clone_link_lpe(Inkscape::Selection* selection) {
+void clone_link_lpe(Linea::Selection* selection) {
     //  Clone original path (LPE)
     selection->cloneOriginalPathLPE();
 }
 
-void edit_delete(Inkscape::Selection* selection) {
+void edit_delete(Linea::Selection* selection) {
     // For text and node too special handling.
     if (auto desktop = selection->desktop()) {
-        if (const auto text_tool = dynamic_cast<Inkscape::UI::Tools::TextTool*>(desktop->getTool())) {
+        if (const auto text_tool = dynamic_cast<Linea::UI::Tools::TextTool*>(desktop->getTool())) {
             text_tool->deleteSelected();
             return;
         }
-        if (const auto node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop->getTool())) {
+        if (const auto node_tool = dynamic_cast<Linea::UI::Tools::NodeTool*>(desktop->getTool())) {
             // This means we delete items is no nodes are selected.
             if (node_tool->_selected_nodes) {
                 node_tool->deleteSelected();
@@ -175,31 +175,31 @@ void edit_delete(Inkscape::Selection* selection) {
     selection->deleteItems();
 }
 
-void edit_delete_selection(Inkscape::Selection* selection) {
+void edit_delete_selection(Linea::Selection* selection) {
     selection->deleteItems();
 }
 
-void paste_path_effect(Inkscape::Selection* selection) {
+void paste_path_effect(Linea::Selection* selection) {
     //  Paste Path Effect
     selection->pastePathEffect();
 }
 
-void remove_path_effect(Inkscape::Selection* selection) {
+void remove_path_effect(Linea::Selection* selection) {
     //  Remove Path Effect
     selection->removeLPE();
 }
 
-void swap_fill_and_stroke(Inkscape::Selection* selection) {
+void swap_fill_and_stroke(Linea::Selection* selection) {
     // Swap fill and Stroke
     selection->swapFillStroke();
 }
 
-void fit_canvas_to_selection(Inkscape::Selection* selection) {
+void fit_canvas_to_selection(Linea::Selection* selection) {
     // Fit Page to Selection
     selection->fitCanvas(true);
 }
 
-void chameleon_fill(Inkscape::Selection* selection) {
+void chameleon_fill(Linea::Selection* selection) {
     if (selection) selection->chameleonFill();
 }
 
@@ -210,7 +210,7 @@ const Glib::ustring SECTION_PATH = NC_("Action Section", "Path");
 const Glib::ustring SECTION_PAGE = NC_("Action Section", "Page");
 
 // std::vector<std::vector<Glib::ustring>> raw_data_edit = {
-static auto edit_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
+static auto edit_action_defs = std::to_array<ActionSpec<Linea::Selection*>>({
     // clang-format off
     {"object-to-pattern",        N_("Objects to Pattern"),        SECTION_OBJECT, N_("Convert selection to a rectangle with tiled pattern fill"), nullptr, object_to_pattern},
     {"pattern-to-object",        N_("Pattern to Objects"),        SECTION_OBJECT, N_("Extract objects from a tiled pattern fill"), nullptr, pattern_to_object},

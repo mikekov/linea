@@ -10,13 +10,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_SKELETON_H
-#define INKSCAPE_LPE_SKELETON_H
+#ifndef LINEA_LPE_SKELETON_H
+#define LINEA_LPE_SKELETON_H
 
 #include "live_effects/effect.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 // each knotholder handle for your LPE requires a separate class derived from LPEKnotHolderEntity;
@@ -55,6 +55,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

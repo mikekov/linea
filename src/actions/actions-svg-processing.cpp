@@ -37,9 +37,9 @@
  * Removes all sodipodi and inkscape elements and attributes from an xml tree.
  * used to make plain svg output.
  */
-void prune_inkscape_from_node(Inkscape::XML::Node* repr) {
+void prune_inkscape_from_node(Linea::XML::Node* repr) {
     if (repr) {
-        if (repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+        if (repr->type() == Linea::XML::NodeType::ELEMENT_NODE) {
             std::vector<const gchar*> attrsRemoved;
             for (const auto& it : repr->attributeList()) {
                 const gchar* attrName = g_quark_to_string(it.key);
@@ -53,7 +53,7 @@ void prune_inkscape_from_node(Inkscape::XML::Node* repr) {
             }
         }
 
-        std::vector<Inkscape::XML::Node*> nodesRemoved;
+        std::vector<Linea::XML::Node*> nodesRemoved;
         for (auto child = repr->firstChild(); child; child = child->next()) {
             if ((strncmp("inkscape:", child->name(), 9) == 0) || strncmp("sodipodi:", child->name(), 9) == 0) {
                 nodesRemoved.push_back(child);
@@ -71,9 +71,9 @@ void prune_inkscape_from_node(Inkscape::XML::Node* repr) {
  * Similar to the above prune, but used on all documents to remove problematic elements
  * for example Adobe's i:pgf tag; only removes known garbage tags.
  */
-static void prune_proprietary_from_node(Inkscape::XML::Node* repr) {
+static void prune_proprietary_from_node(Linea::XML::Node* repr) {
     if (repr) {
-        std::vector<Inkscape::XML::Node*> nodesRemoved;
+        std::vector<Linea::XML::Node*> nodesRemoved;
         for (auto child = repr->firstChild(); child; child = child->next()) {
             if ((strncmp("i:pgf", child->name(), 5) == 0)) {
                 nodesRemoved.push_back(child);
@@ -100,7 +100,7 @@ static void prune_proprietary_from_node(Inkscape::XML::Node* repr) {
  *  \param     property  Which property to check, either 'marker' or 'marker-start'.
  *
  */
-static void remove_marker_auto_start_reverse(Inkscape::XML::Node* repr, Inkscape::XML::Node* defs,
+static void remove_marker_auto_start_reverse(Linea::XML::Node* repr, Linea::XML::Node* defs,
                                              const Glib::ustring& property) {
     for (auto child = repr->firstChild(); child; child = child->next()) {
         remove_marker_auto_start_reverse(child, defs, property);
@@ -118,13 +118,13 @@ static void remove_marker_auto_start_reverse(Inkscape::XML::Node* repr, Inkscape
 
     if (matchInfo.matches()) {
         auto marker_name = matchInfo.fetch(1).raw();
-        Inkscape::XML::Node* marker = sp_repr_lookup_child(defs, "id", marker_name.c_str());
+        Linea::XML::Node* marker = sp_repr_lookup_child(defs, "id", marker_name.c_str());
         if (marker) {
             // Does marker use "auto-start-reverse"?
             if (strncmp(marker->attribute("orient").c_str(), "auto-start-reverse", 17) == 0) {
                 // See if a reversed marker already exists.
                 auto marker_name_reversed = marker_name + "_reversed";
-                Inkscape::XML::Node* marker_reversed = sp_repr_lookup_child(defs, "id", marker_name_reversed.c_str());
+                Linea::XML::Node* marker_reversed = sp_repr_lookup_child(defs, "id", marker_name_reversed.c_str());
 
                 if (!marker_reversed) {
                     // No reversed marker, need to create!
@@ -160,7 +160,7 @@ static void remove_marker_auto_start_reverse(Inkscape::XML::Node* repr, Inkscape
                     transform += ")";
 
                     // We can't set a transform on a marker... must create group first.
-                    Inkscape::XML::Node* group = repr->document()->createElement("svg:g");
+                    Linea::XML::Node* group = repr->document()->createElement("svg:g");
                     group->setAttribute("transform", transform);
                     marker_reversed->addChild(group, nullptr);
 
@@ -196,14 +196,14 @@ static void remove_marker_auto_start_reverse(Inkscape::XML::Node* repr, Inkscape
 }
 
 // Called by remove_marker_context_paint() for each property value ("marker", "marker-start", ...).
-void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node* defs, Glib::ustring property) {
+void remove_marker_context_paint(Linea::XML::Node* repr, Linea::XML::Node* defs, Glib::ustring property) {
     // Value of 'marker', 'marker-start', ... property.
     std::string value("url(#");
     value += repr->attribute("id").c_str();
     value += ")";
 
     // Generate a list of elements that reference this marker.
-    std::vector<Inkscape::XML::Node*> to_fix_fill_stroke = sp_repr_lookup_property_many(repr->root(), property, value);
+    std::vector<Linea::XML::Node*> to_fix_fill_stroke = sp_repr_lookup_property_many(repr->root(), property, value);
 
     for (auto it : to_fix_fill_stroke) {
         // Figure out value of fill... could be inherited.
@@ -231,7 +231,7 @@ void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node*
 
         // See if a fixed marker already exists.
         // Could be more robust, assumes markers are direct children of <defs>.
-        Inkscape::XML::Node* marker_fixed = sp_repr_lookup_child(defs, "id", marker_fixed_id.c_str());
+        Linea::XML::Node* marker_fixed = sp_repr_lookup_child(defs, "id", marker_fixed_id.c_str());
 
         if (!marker_fixed) {
             // Need to create new marker.
@@ -275,7 +275,7 @@ void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node*
     }
 }
 
-void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node* defs) {
+void remove_marker_context_paint(Linea::XML::Node* repr, Linea::XML::Node* defs) {
     for (auto child = repr->firstChild(); child; child = child->next()) {
         remove_marker_context_paint(child, defs);
     }
@@ -318,7 +318,7 @@ void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node*
  * Notes:
  *   Text must have been layed out. Access via old document.
  */
-void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inkscape::XML::Node* defs) {
+void insert_text_fallback(Linea::XML::Node* repr, const SPDocument* doc, Linea::XML::Node* defs) {
     if (repr) {
         if (strncmp("svg:text", repr->name(), 8) == 0) {
             auto id = repr->attribute("id").data();
@@ -356,7 +356,7 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
             bool trim = text->has_inline_size() && !(text->style->text_anchor.computed == SP_CSS_TEXT_ANCHOR_START);
 
             // Make a list of children to delete at end:
-            std::vector<Inkscape::XML::Node*> old_children;
+            std::vector<Linea::XML::Node*> old_children;
             for (auto child = repr->firstChild(); child; child = child->next()) {
                 old_children.push_back(child);
             }
@@ -371,7 +371,7 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
             // Loop over all lines in layout.
             for (auto it = text->layout.begin(); it != text->layout.end();) {
                 // Create a <tspan> with 'x' and 'y' for each line.
-                Inkscape::XML::Node* line_tspan = repr->document()->createElement("svg:tspan");
+                Linea::XML::Node* line_tspan = repr->document()->createElement("svg:tspan");
 
                 // This could be useful if one wants to edit in an old version of Inkscape but we
                 // need to check if it breaks anything:
@@ -415,11 +415,11 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
 
                 // Inside line <tspan>, create <tspan>s for each change of style or shift. (No shifts in SVG 2 flowed
                 // text.) For simple lines, this creates an unneeded <tspan> but so be it.
-                Inkscape::Text::Layout::iterator it_line_end = it;
+                Linea::Text::Layout::iterator it_line_end = it;
                 it_line_end.nextStartOfLine();
 
                 // Find last span in line so we can put trailing whitespace in its own tspan for SVG 1.1 fallback.
-                Inkscape::Text::Layout::iterator it_last_span = it;
+                Linea::Text::Layout::iterator it_last_span = it;
                 it_last_span.nextStartOfLine();
                 it_last_span.prevStartOfSpan();
 
@@ -427,12 +427,12 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
 
                 // Loop over chunks in line
                 while (it != it_line_end) {
-                    Inkscape::XML::Node* span_tspan = repr->document()->createElement("svg:tspan");
+                    Linea::XML::Node* span_tspan = repr->document()->createElement("svg:tspan");
 
                     // use kerning to simulate justification and whatnot
-                    Inkscape::Text::Layout::iterator it_span_end = it;
+                    Linea::Text::Layout::iterator it_span_end = it;
                     it_span_end.nextStartOfSpan();
-                    Inkscape::Text::Layout::OptionalTextTagAttrs attrs;
+                    Linea::Text::Layout::OptionalTextTagAttrs attrs;
                     text->layout.simulateLayoutUsingKerning(it, it_span_end, &attrs);
 
                     // 'dx' and 'dy' attributes are used to simulated justified text.
@@ -453,11 +453,11 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
 
                     // If this tspan has no attributes, discard it and add content directly to parent element.
                     if (span_tspan->attributeList().empty()) {
-                        Inkscape::GC::release(span_tspan);
+                        Linea::GC::release(span_tspan);
                         span_tspan = line_tspan;
                     } else {
                         line_tspan->appendChild(span_tspan);
-                        Inkscape::GC::release(span_tspan);
+                        Linea::GC::release(span_tspan);
                     }
 
                     // Add text node
@@ -491,9 +491,9 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
                                 new_string.erase(s + 1);
                             }
 
-                            Inkscape::XML::Node* new_text = repr->document()->createTextNode(new_string.c_str());
+                            Linea::XML::Node* new_text = repr->document()->createTextNode(new_string.c_str());
                             span_tspan->appendChild(new_text);
-                            Inkscape::GC::release(new_text);
+                            Linea::GC::release(new_text);
                             // std::cout << "  new_string: |" << new_string << "|" << std::endl;
                         }
                     }
@@ -502,13 +502,13 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
 
                 // Add line tspan to document
                 repr->appendChild(line_tspan);
-                Inkscape::GC::release(line_tspan);
+                Linea::GC::release(line_tspan);
 
                 // For center and end justified text, we need to remove any spaces and put them
                 // into a separate tspan (alignment is done by "text chunk" and spaces at ends of
                 // line will mess this up).
                 if (trim && trailing_whitespace.length() != 0) {
-                    Inkscape::XML::Node* space_tspan = repr->document()->createElement("svg:tspan");
+                    Linea::XML::Node* space_tspan = repr->document()->createElement("svg:tspan");
                     // Set either 'x' or 'y' to force a new text chunk. To do: this really should
                     // be positioned at the end of the line (overhanging).
                     if (text->is_horizontal()) {
@@ -516,11 +516,11 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
                     } else {
                         space_tspan->setAttributeSvgDouble("x", line_x);
                     }
-                    Inkscape::XML::Node* space = repr->document()->createTextNode(trailing_whitespace.c_str());
+                    Linea::XML::Node* space = repr->document()->createTextNode(trailing_whitespace.c_str());
                     space_tspan->appendChild(space);
-                    Inkscape::GC::release(space);
+                    Linea::GC::release(space);
                     line_tspan->appendChild(space_tspan);
-                    Inkscape::GC::release(space_tspan);
+                    Linea::GC::release(space_tspan);
                 }
             }
 
@@ -538,9 +538,9 @@ void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inks
     }
 }
 
-void insert_mesh_polyfill(Inkscape::XML::Node* repr) {
+void insert_mesh_polyfill(Linea::XML::Node* repr) {
     if (repr) {
-        Inkscape::XML::Node* defs = sp_repr_lookup_name(repr, "svg:defs");
+        Linea::XML::Node* defs = sp_repr_lookup_name(repr, "svg:defs");
 
         if (defs == nullptr) {
             // We always put meshes in <defs>, no defs -> no mesh.
@@ -555,7 +555,7 @@ void insert_mesh_polyfill(Inkscape::XML::Node* repr) {
             }
         }
 
-        Inkscape::XML::Node* script = sp_repr_lookup_child(repr, "id", "mesh_polyfill");
+        Linea::XML::Node* script = sp_repr_lookup_child(repr, "id", "mesh_polyfill");
 
         if (has_mesh && script == nullptr) {
             script = repr->document()->createElement("svg:script");
@@ -568,14 +568,14 @@ void insert_mesh_polyfill(Inkscape::XML::Node* repr) {
 #include "extension/internal/polyfill/mesh_compressed.include"
                 ;
 
-            Inkscape::XML::Node* script_text = repr->document()->createTextNode(js.c_str());
+            Linea::XML::Node* script_text = repr->document()->createTextNode(js.c_str());
             script->appendChild(script_text);
         }
     }
 }
-void insert_hatch_polyfill(Inkscape::XML::Node* repr) {
+void insert_hatch_polyfill(Linea::XML::Node* repr) {
     if (repr) {
-        Inkscape::XML::Node* defs = sp_repr_lookup_name(repr, "svg:defs");
+        Linea::XML::Node* defs = sp_repr_lookup_name(repr, "svg:defs");
 
         if (defs == nullptr) {
             // We always put meshes in <defs>, no defs -> no mesh.
@@ -590,7 +590,7 @@ void insert_hatch_polyfill(Inkscape::XML::Node* repr) {
             }
         }
 
-        Inkscape::XML::Node* script = sp_repr_lookup_child(repr, "id", "hatch_polyfill");
+        Linea::XML::Node* script = sp_repr_lookup_child(repr, "id", "hatch_polyfill");
 
         if (has_hatch && script == nullptr) {
             script = repr->document()->createElement("svg:script");
@@ -603,7 +603,7 @@ void insert_hatch_polyfill(Inkscape::XML::Node* repr) {
 #include "extension/internal/polyfill/hatch_compressed.include"
                 ;
 
-            Inkscape::XML::Node* script_text = repr->document()->createTextNode(js.c_str());
+            Linea::XML::Node* script_text = repr->document()->createTextNode(js.c_str());
             script->appendChild(script_text);
         }
     }
@@ -649,7 +649,7 @@ void insert_path_data(SPItem* item) {
 /**
  * Makes paths more predictable for better processing
  */
-void normalize_all_paths(Inkscape::XML::Node* node) {
+void normalize_all_paths(Linea::XML::Node* node) {
     if (auto attr = node->attribute("d").data()) {
         node->setAttribute("d", sp_svg_write_path(sp_svg_read_pathv(attr), true));
     }
@@ -709,14 +709,14 @@ void insert_hatch_polyfill_script(SPDocument* doc) {
 }
 
 void all_clones_to_objects(SPDocument* doc) {
-    auto selection = Inkscape::ObjectSet(doc);
+    auto selection = Linea::ObjectSet(doc);
     selection.set(doc->getRoot());
     selection.unlinkRecursive(true, false, true);
 }
 
 void all_objects_to_paths(SPDocument* doc) {
     std::vector<SPItem*> selected;
-    std::vector<Inkscape::XML::Node*> to_select;
+    std::vector<Linea::XML::Node*> to_select;
     sp_item_list_to_curves({doc->getRoot()}, selected, to_select, false);
 }
 

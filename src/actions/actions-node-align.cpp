@@ -37,7 +37,7 @@
 
 namespace {
 
-using Inkscape::UI::AlignTargetNode;
+using Linea::UI::AlignTargetNode;
 
 void node_align(SPDesktop* desktop, Geom::Dim2 direction, Glib::ustring target_str) {
     if (!desktop) {
@@ -45,14 +45,14 @@ void node_align(SPDesktop* desktop, Geom::Dim2 direction, Glib::ustring target_s
     }
 
     const auto tool = desktop->getTool();
-    auto node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(tool);
+    auto node_tool = dynamic_cast<Linea::UI::Tools::NodeTool*>(tool);
     if (!node_tool) {
         show_output("node_align: tool is not Node tool!");
         return;
     }
 
     if (target_str == "pref") {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         target_str = prefs->getString("/dialogs/align/nodes-align-to", "first");
     }
 
@@ -73,7 +73,7 @@ void node_distribute(SPDesktop* desktop, Geom::Dim2 direction) {
     }
 
     const auto tool = desktop->getTool();
-    auto node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(tool);
+    auto node_tool = dynamic_cast<Linea::UI::Tools::NodeTool*>(tool);
     if (!node_tool) {
         show_output("node_distribute: tool is not Node tool!");
         return;

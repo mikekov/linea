@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_PENCIL_TOOl_H
-#define INKSCAPE_UI_TOOLS_PENCIL_TOOl_H
+#ifndef LINEA_UI_TOOLS_PENCIL_TOOl_H
+#define LINEA_UI_TOOLS_PENCIL_TOOl_H
 
 /** \file
  * PencilTool: a context for pencil tool events
@@ -16,18 +16,18 @@
 class SPShape;
 
 #define SP_IS_PENCIL_CONTEXT(obj) \
-    (dynamic_cast<const Inkscape::UI::Tools::PencilTool*>((const Inkscape::UI::Tools::ToolBase*)obj) != NULL)
+    (dynamic_cast<const Linea::UI::Tools::PencilTool*>((const Linea::UI::Tools::ToolBase*)obj) != NULL)
 
-namespace Inkscape {
+namespace Linea {
 struct ButtonPressEvent;
 struct MotionEvent;
 struct ButtonReleaseEvent;
 struct KeyPressEvent;
 struct KeyReleaseEvent;
 struct ExtendedInput;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 enum PencilState {
     SP_PENCIL_CONTEXT_IDLE,
@@ -85,6 +85,6 @@ private:
     Modifiers::Modifier* mod_select_add_to;
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_PENCIL_TOOl_H
+#endif // LINEA_UI_TOOLS_PENCIL_TOOl_H

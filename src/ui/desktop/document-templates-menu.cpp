@@ -17,11 +17,11 @@ constexpr const char* kTemplateActionPrefix = "document-new-from-template-";
 } // namespace
 
 int defaultTemplateIndex() {
-    return Inkscape::Preferences::get()->getIntLimited(kDefaultTemplatePref, 1, 1, 9);
+    return Linea::Preferences::get()->getIntLimited(kDefaultTemplatePref, 1, 1, 9);
 }
 
 void setDefaultTemplateIndex(int index) {
-    Inkscape::Preferences::get()->setInt(kDefaultTemplatePref, index);
+    Linea::Preferences::get()->setInt(kDefaultTemplatePref, index);
 }
 
 const char* templateFilenameForIndex(int index) {

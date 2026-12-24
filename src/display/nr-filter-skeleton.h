@@ -29,7 +29,7 @@
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 class FilterSkeleton : public FilterPrimitive {
@@ -41,6 +41,6 @@ public:
 };
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_NR_FILTER_SKELETON_H

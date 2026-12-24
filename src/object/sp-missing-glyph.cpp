@@ -32,7 +32,7 @@ SPMissingGlyph::SPMissingGlyph()
 
 SPMissingGlyph::~SPMissingGlyph() = default;
 
-void SPMissingGlyph::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPMissingGlyph::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPObject::build(doc, repr);
 
     this->readAttr(SPAttr::D);
@@ -97,7 +97,7 @@ void SPMissingGlyph::set(SPAttr key, const gchar* value) {
 
 #define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key).data());
 
-Inkscape::XML::Node* SPMissingGlyph::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPMissingGlyph::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:glyph");
     }

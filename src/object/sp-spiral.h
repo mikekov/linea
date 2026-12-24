@@ -60,14 +60,14 @@ public:
 
     bool isInvalid() const;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
 
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;

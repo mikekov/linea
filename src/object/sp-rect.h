@@ -59,14 +59,14 @@ public:
     bool previewCompensatedCorners(const Geom::Affine& xform, Geom::PathVector& replacement) const;
     void applyCompensationPreview(const Geom::Affine& relative, const TransformOptions& options) override;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
 
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
-    bool set_rect_path_attribute(Inkscape::XML::Node* repr);
+    bool set_rect_path_attribute(Linea::XML::Node* repr);
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     const char* typeName() const override;
     const char* displayName() const override;
@@ -77,8 +77,8 @@ public:
     bool evaluatePreviewCurve(const ItemTransformPlan& plan, const TransformOptions& options,
                               Geom::PathVector& replacement) const override;
 
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
     void convert_to_guides() const override;
     GenericRectType type;
     SVGLength x;

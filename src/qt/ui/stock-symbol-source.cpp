@@ -110,7 +110,7 @@ StockSymbolsSource::StockSymbolsSource(SymbolsWidget* widget, QObject* parent)
         return;
     }
 
-    for (const auto& filename : Inkscape::IO::Resource::get_filenames(Inkscape::IO::Resource::SYMBOLS, {".svg"})) {
+    for (const auto& filename : Linea::IO::Resource::get_filenames(Linea::IO::Resource::SYMBOLS, {".svg"})) {
         auto set = std::make_unique<Set>();
         set->filename = filename;
         set->title = read_title(filename);

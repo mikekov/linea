@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_FILLET_CHAMFER_H
-#define INKSCAPE_LPE_FILLET_CHAMFER_H
+#ifndef LINEA_LPE_FILLET_CHAMFER_H
+#define LINEA_LPE_FILLET_CHAMFER_H
 
 #include "helper/geom-nodesatellite.h"
 #include "helper/geom-pathvector_nodesatellites.h"
@@ -21,7 +21,7 @@
 #include "live_effects/parameter/nodesatellitesarray.h"
 #include "live_effects/parameter/unit.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum Filletmethod { FM_AUTO, FM_ARC, FM_BEZIER, FM_END };
@@ -69,6 +69,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

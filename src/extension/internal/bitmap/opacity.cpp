@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -24,7 +24,7 @@ void Opacity::applyEffect(Magick::Image* image) {
     image->opacity(opacity);
 }
 
-void Opacity::refreshParameters(Inkscape::Extension::Effect* module) {
+void Opacity::refreshParameters(Linea::Extension::Effect* module) {
     _opacity = module->get_param_float("opacity");
 }
 
@@ -32,7 +32,7 @@ void Opacity::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Opacity::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Opacity") "</name>\n"
             "<id>org.inkscape.effect.bitmap.opacity</id>\n"
@@ -51,4 +51,4 @@ void Opacity::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

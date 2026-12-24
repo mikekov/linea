@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_CLONE_ORIGINAL_H
-#define INKSCAPE_LPE_CLONE_ORIGINAL_H
+#ifndef LINEA_LPE_CLONE_ORIGINAL_H
+#define LINEA_LPE_CLONE_ORIGINAL_H
 
 /*
- * Inkscape::LPECloneOriginal
+ * Linea::LPECloneOriginal
  *
  * Copyright (C) Johan Engelen 2012 <j.b.c.engelen@alumnus.utwente.nl>
  *
@@ -15,7 +15,7 @@
 #include "live_effects/parameter/originalsatellite.h"
 #include "live_effects/parameter/text.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 enum Clonelpemethod { CLM_NONE, CLM_D, CLM_ORIGINALD, CLM_BSPLINESPIRO, CLM_END };
@@ -52,6 +52,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

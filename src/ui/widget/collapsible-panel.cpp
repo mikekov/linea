@@ -28,7 +28,7 @@ CollapsiblePanel::CollapsiblePanel(QWidget* parent)
     _ui->headerWidget->setProperty("class", "panel-header");
     _ui->contentWidget->setProperty("class", "panel-content");
 
-    Inkscape::UI::style_overlay_panel(this, _ui->containerWidget);
+    Linea::UI::style_overlay_panel(this, _ui->containerWidget);
 
     setResizeStep(QSize(10, 10));
 

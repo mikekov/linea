@@ -9,12 +9,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_NODE_TOOL_H
-#define INKSCAPE_UI_TOOLS_NODE_TOOL_H
+#ifndef LINEA_UI_TOOLS_NODE_TOOL_H
+#define LINEA_UI_TOOLS_NODE_TOOL_H
 
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Display {
 class TemporaryItem;
 }
@@ -32,18 +32,18 @@ class Selection;
 class Rubberband;
 class CanvasItemGroup;
 struct ButtonReleaseEvent;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class NodeTool : public ToolBase {
 public:
     NodeTool(SPDesktop* desktop);
     ~NodeTool() override;
 
-    Inkscape::UI::ControlPointSelection* _selected_nodes = nullptr;
-    Inkscape::UI::MultiPathManipulator* _multipath = nullptr;
-    std::vector<Inkscape::Display::TemporaryItem*> _helperpath_tmpitem;
+    Linea::UI::ControlPointSelection* _selected_nodes = nullptr;
+    Linea::UI::MultiPathManipulator* _multipath = nullptr;
+    std::vector<Linea::Display::TemporaryItem*> _helperpath_tmpitem;
     std::map<SPItem*, std::unique_ptr<ShapeEditor>> _shape_editors;
 
     bool edit_clipping_paths = false;
@@ -56,17 +56,17 @@ public:
     void deleteSelected();
 
 private:
-    Inkscape::Rubberband* get_rubberband() const;
+    Linea::Rubberband* get_rubberband() const;
 
     sigc::connection _selection_changed_connection;
     sigc::connection _mouseover_changed_connection;
 
     SPItem* flashed_item = nullptr;
 
-    Inkscape::Display::TemporaryItem* flash_tempitem = nullptr;
-    Inkscape::UI::Selector* _selector = nullptr;
-    Inkscape::UI::PathSharedData* _path_data = nullptr;
-    Inkscape::CanvasItemGroup* _transform_handle_group = nullptr;
+    Linea::Display::TemporaryItem* flash_tempitem = nullptr;
+    Linea::UI::Selector* _selector = nullptr;
+    Linea::UI::PathSharedData* _path_data = nullptr;
+    Linea::CanvasItemGroup* _transform_handle_group = nullptr;
     SPItem* _last_over = nullptr;
 
     bool cursor_drag = false;
@@ -85,11 +85,11 @@ private:
     Modifiers::Modifier* mod_select_force_drag;
     Modifiers::Modifier* mod_select_touch_path;
 
-    void selection_changed(Inkscape::Selection* sel);
+    void selection_changed(Linea::Selection* sel);
 
     void select_area(const Geom::Path& path, const ButtonReleaseEvent& event);
     void select_point(const ButtonReleaseEvent& event);
-    void mouseover_changed(Inkscape::UI::ControlPoint* p);
+    void mouseover_changed(Linea::UI::ControlPoint* p);
     void update_tip(const CanvasEvent& event);
     void update_tip();
     void handleControlUiStyleChange();
@@ -99,11 +99,11 @@ private:
 
 void sp_update_helperpath(SPDesktop* desktop);
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
 // Todo: Remove
-inline bool INK_IS_NODE_TOOL(const Inkscape::UI::Tools::ToolBase* obj) {
-    return dynamic_cast<const Inkscape::UI::Tools::NodeTool*>(obj);
+inline bool INK_IS_NODE_TOOL(const Linea::UI::Tools::ToolBase* obj) {
+    return dynamic_cast<const Linea::UI::Tools::NodeTool*>(obj);
 }
 
-#endif // INKSCAPE_UI_TOOLS_NODE_TOOL_H
+#endif // LINEA_UI_TOOLS_NODE_TOOL_H

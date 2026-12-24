@@ -19,7 +19,7 @@
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterComposite::FilterComposite()
@@ -28,7 +28,7 @@ FilterComposite::FilterComposite()
     , k2(0)
     , k3(0)
     , k4(0)
-    , _input2(Inkscape::Filters::NR_FILTER_SLOT_NOT_SET) {}
+    , _input2(Linea::Filters::NR_FILTER_SLOT_NOT_SET) {}
 
 FilterComposite::~FilterComposite() = default;
 
@@ -151,4 +151,4 @@ double FilterComposite::complexity(const Geom::Affine&) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

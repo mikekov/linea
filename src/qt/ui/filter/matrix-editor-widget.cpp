@@ -89,7 +89,7 @@ void MatrixEditorWidget::rebuild() {
 void MatrixEditorWidget::writeValues() {
     if (_loading || !_primitive || !_primitive->getRepr() || _edits.isEmpty()) return;
 
-    Inkscape::CSSOStringStream stream;
+    Linea::CSSOStringStream stream;
     for (int index = 0; index < _edits.size(); ++index) {
         if (index) stream << ' ';
         stream << _edits.at(index)->value();

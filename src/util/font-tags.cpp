@@ -3,7 +3,7 @@
 
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 
 FontTags::FontTags() {}
 
@@ -108,4 +108,4 @@ sigc::signal<void(const FontTag*, bool)>& FontTags::get_signal_tag_changed() {
     return _signal_tag_changed;
 }
 
-} // namespace Inkscape
+} // namespace Linea

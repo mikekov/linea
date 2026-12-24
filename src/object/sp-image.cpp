@@ -64,14 +64,14 @@
 // TODO: also check if it is correct to be using two different epsilon values
 
 static void sp_image_set_curve(SPImage* image);
-static void sp_image_update_arenaitem(SPImage* img, Inkscape::DrawingImage* ai);
+static void sp_image_update_arenaitem(SPImage* img, Linea::DrawingImage* ai);
 static void sp_image_update_canvas_image(SPImage* image);
 
 #ifdef DEBUG_LCMS
 extern guint update_in_progress;
 #define DEBUG_MESSAGE_SCISLAC(key, ...)                                                                        \
     {                                                                                                          \
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();                                           \
+        Linea::Preferences* prefs = Linea::Preferences::get();                                           \
         bool dump = prefs->getBool("/options/scislac/" #key);                                                  \
         bool dumpD = prefs->getBool("/options/scislac/" #key "D");                                             \
         bool dumpD2 = prefs->getBool("/options/scislac/" #key "D2");                                           \
@@ -110,7 +110,7 @@ SPImage::SPImage()
 
 SPImage::~SPImage() = default;
 
-void SPImage::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPImage::build(SPDocument* document, Linea::XML::Node* repr) {
     SPItem::build(document, repr);
 
     this->readAttr(SPAttr::XLINK_HREF);
@@ -234,13 +234,13 @@ void SPImage::update(SPCtx* ctx, unsigned int flags) {
     if (flags & SP_IMAGE_HREF_MODIFIED_FLAG) {
         pixbuf.reset();
         if (href) {
-            Inkscape::Pixbuf* pb = nullptr;
+            Linea::Pixbuf* pb = nullptr;
             double svgdpi = 96;
             if (getRepr()->attribute("inkscape:svg-dpi")) {
                 svgdpi = g_ascii_strtod(getRepr()->attribute("inkscape:svg-dpi").c_str(), nullptr);
             }
             dpi = svgdpi;
-            pb = readImage(Inkscape::getHrefAttribute(*getRepr()).second, getRepr()->attribute("sodipodi:absref").data(),
+            pb = readImage(Linea::getHrefAttribute(*getRepr()).second, getRepr()->attribute("sodipodi:absref").data(),
                            document->getDocumentBase(), svgdpi);
             if (!pb) {
                 missing = true;
@@ -255,13 +255,13 @@ void SPImage::update(SPCtx* ctx, unsigned int flags) {
             if (pb) {
                 if (color_profile) {
                     if (auto cp = document->getDocumentCMS().getSpace(color_profile)) {
-                        pb->ensurePixelFormat(Inkscape::Pixbuf::PF_RGBA8888);
+                        pb->ensurePixelFormat(Linea::Pixbuf::PF_RGBA8888);
                         // XXX TODO cp->transformToRGB(pb);
                     }
                 }
-                pb->ensurePixelFormat(Inkscape::Pixbuf::PF_CAIRO); // Expected by rendering code, so convert now before
+                pb->ensurePixelFormat(Linea::Pixbuf::PF_CAIRO); // Expected by rendering code, so convert now before
                                                                    // making immutable.
-                pixbuf = std::shared_ptr<Inkscape::Pixbuf>(pb);
+                pixbuf = std::shared_ptr<Linea::Pixbuf>(pb);
             }
         }
     }
@@ -354,18 +354,18 @@ void SPImage::modified(unsigned int flags) {
 
     if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
         for (auto& v : views) {
-            auto img = cast<Inkscape::DrawingImage>(v.drawingitem.get());
+            auto img = cast<Linea::DrawingImage>(v.drawingitem.get());
             img->setStyle(style);
         }
     }
 }
 
-Inkscape::XML::Node* SPImage::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPImage::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:image");
     }
 
-    Inkscape::setHrefAttribute(*repr, this->href);
+    Linea::setHrefAttribute(*repr, this->href);
 
     /* fixme: Reset attribute if needed (Lauris) */
     if (this->x._set) {
@@ -410,7 +410,7 @@ Geom::OptRect SPImage::bbox(const Geom::Affine& transform, SPItem::BBoxType /*ty
 void SPImage::print(SPPrintContext* ctx) {
     if (pixbuf && width.computed > 0.0 && height.computed > 0.0) {
         auto pb = *pixbuf;
-        pb.ensurePixelFormat(Inkscape::Pixbuf::PF_RGBA8888);
+        pb.ensurePixelFormat(Linea::Pixbuf::PF_RGBA8888);
 
         guchar* px = pb.pixels();
         int w = pb.width();
@@ -439,8 +439,8 @@ const char* SPImage::displayName() const {
 /**
  * Return this image's href as a URI object.
  */
-Inkscape::URI SPImage::getURI() const {
-    return Inkscape::URI::from_href_and_basedir(href, document->getDocumentBase());
+Linea::URI SPImage::getURI() const {
+    return Linea::URI::from_href_and_basedir(href, document->getDocumentBase());
 }
 
 gchar* SPImage::description() const {
@@ -457,12 +457,12 @@ gchar* SPImage::description() const {
                          : g_strdup_printf(_("%d &#215; %d: %s"), pixbuf->width(), pixbuf->height(), href_desc));
 
     if (!pixbuf && document) {
-        Inkscape::Pixbuf* pb = nullptr;
+        Linea::Pixbuf* pb = nullptr;
         double svgdpi = 96;
         if (this->getRepr()->attribute("inkscape:svg-dpi")) {
             svgdpi = g_ascii_strtod(this->getRepr()->attribute("inkscape:svg-dpi").c_str(), nullptr);
         }
-        pb = readImage(Inkscape::getHrefAttribute(*this->getRepr()).second,
+        pb = readImage(Linea::getHrefAttribute(*this->getRepr()).second,
                        this->getRepr()->attribute("sodipodi:absref").data(), this->document->getDocumentBase(), svgdpi);
 
         if (pb) {
@@ -477,16 +477,16 @@ gchar* SPImage::description() const {
     return ret;
 }
 
-Inkscape::DrawingItem* SPImage::show(Inkscape::Drawing& drawing, unsigned int /*key*/, unsigned int /*flags*/) {
-    Inkscape::DrawingImage* ai = new Inkscape::DrawingImage(drawing);
+Linea::DrawingItem* SPImage::show(Linea::Drawing& drawing, unsigned int /*key*/, unsigned int /*flags*/) {
+    Linea::DrawingImage* ai = new Linea::DrawingImage(drawing);
 
     sp_image_update_arenaitem(this, ai);
 
     return ai;
 }
 
-Inkscape::Pixbuf* SPImage::readImage(const gchar* href, const gchar* absref, const gchar* base, double svgdpi) {
-    Inkscape::Pixbuf* inkpb = nullptr;
+Linea::Pixbuf* SPImage::readImage(const gchar* href, const gchar* absref, const gchar* base, double svgdpi) {
+    Linea::Pixbuf* inkpb = nullptr;
 
     const char* filename = href;
 
@@ -494,14 +494,14 @@ Inkscape::Pixbuf* SPImage::readImage(const gchar* href, const gchar* absref, con
         if (g_ascii_strncasecmp(filename, "data:", 5) == 0) {
             /* data URI - embedded image */
             filename += 5;
-            inkpb = Inkscape::Pixbuf::create_from_data_uri(filename, svgdpi);
+            inkpb = Linea::Pixbuf::create_from_data_uri(filename, svgdpi);
         } else {
-            auto url = Inkscape::URI::from_href_and_basedir(href, base);
+            auto url = Linea::URI::from_href_and_basedir(href, base);
 
             if (url.hasScheme("file")) {
                 try {
                     auto native = url.toNativeFilename();
-                    inkpb = Inkscape::Pixbuf::create_from_file(native.c_str(), svgdpi);
+                    inkpb = Linea::Pixbuf::create_from_file(native.c_str(), svgdpi);
                 } catch (const Glib::ConvertError& e) {
                     g_warning("readImage: %s", e.what());
                     inkpb = nullptr;
@@ -509,7 +509,7 @@ Inkscape::Pixbuf* SPImage::readImage(const gchar* href, const gchar* absref, con
             } else {
                 try {
                     auto contents = url.getContents();
-                    inkpb = Inkscape::Pixbuf::create_from_buffer(contents, svgdpi);
+                    inkpb = Linea::Pixbuf::create_from_buffer(contents, svgdpi);
                 } catch (const Gio::Error& e) {
                     g_warning("URI::getContents failed for '%.100s'", href);
                 }
@@ -533,7 +533,7 @@ Inkscape::Pixbuf* SPImage::readImage(const gchar* href, const gchar* absref, con
             g_warning("xlink:href did not resolve to a valid image file, now trying sodipodi:absref=\"%s\"", absref);
         }
 
-        inkpb = Inkscape::Pixbuf::create_from_file(filename, svgdpi);
+        inkpb = Linea::Pixbuf::create_from_file(filename, svgdpi);
         if (inkpb != nullptr) {
             return inkpb;
         }
@@ -559,7 +559,7 @@ static std::string broken_image_svg = R"A(
 /**
  * Load a standard broken image svg, used if we fail to load pixbufs from the href.
  */
-Inkscape::Pixbuf* SPImage::getBrokenImage(double width, double height) {
+Linea::Pixbuf* SPImage::getBrokenImage(double width, double height) {
     // Limit the size of the broken image raster. smaller than the size in cairo-utils.
     double dpi = Linea::UI::get_effective_default_dpi();
     width = std::max(std::min(width, dpi * 20), 1.0);
@@ -573,7 +573,7 @@ Inkscape::Pixbuf* SPImage::getBrokenImage(double width, double height) {
     // Aspect attempts to make the image better for different ratios of images we might be dropped into
     copy.replace(copy.find("{aspect}"), std::string("{aspect}").size(), width > height ? "xMinYMid" : "xMidYMin");
 
-    auto inkpb = Inkscape::Pixbuf::create_from_buffer(copy, 0, "brokenimage.svg");
+    auto inkpb = Linea::Pixbuf::create_from_buffer(copy, 0, "brokenimage.svg");
 
     /* It's included here so if it still does not does load, our libraries are broken! */
     g_assert(inkpb != nullptr);
@@ -582,7 +582,7 @@ Inkscape::Pixbuf* SPImage::getBrokenImage(double width, double height) {
 }
 
 /* We assert that realpixbuf is either NULL or identical size to pixbuf */
-static void sp_image_update_arenaitem(SPImage* image, Inkscape::DrawingImage* ai) {
+static void sp_image_update_arenaitem(SPImage* image, Linea::DrawingImage* ai) {
     ai->setStyle(image->style);
     ai->setPixbuf(image->pixbuf);
     ai->setOrigin(Geom::Point(image->ox, image->oy));
@@ -592,12 +592,12 @@ static void sp_image_update_arenaitem(SPImage* image, Inkscape::DrawingImage* ai
 
 static void sp_image_update_canvas_image(SPImage* image) {
     for (auto& v : image->views) {
-        sp_image_update_arenaitem(image, cast<Inkscape::DrawingImage>(v.drawingitem.get()));
+        sp_image_update_arenaitem(image, cast<Linea::DrawingImage>(v.drawingitem.get()));
     }
 }
 
-void SPImage::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                         const Inkscape::SnapPreferences* snapprefs) const {
+void SPImage::snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                         const Linea::SnapPreferences* snapprefs) const {
     /* An image doesn't have any nodes to snap, but still we want to be able snap one image
     to another. Therefore we will create some snappoints at the corner, similar to a rect. If
     the image is rotated, then the snappoints will rotate with it. Again, just like a rect.
@@ -608,7 +608,7 @@ void SPImage::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
         // far far away from the visible part from the clipped image
         // TODO Do return snappoints, but only when within visual bounding box
     } else {
-        if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_IMG_CORNER)) {
+        if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_IMG_CORNER)) {
             // The image has not been clipped: return its corners, which might be rotated for example
             const double x0 = this->x.computed;
             const double y0 = this->y.computed;
@@ -617,10 +617,10 @@ void SPImage::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
 
             const Geom::Affine i2d(this->i2dt_affine());
 
-            p.emplace_back(Geom::Point(x0, y0) * i2d, Inkscape::SNAPSOURCE_IMG_CORNER, Inkscape::SNAPTARGET_IMG_CORNER);
-            p.emplace_back(Geom::Point(x0, y1) * i2d, Inkscape::SNAPSOURCE_IMG_CORNER, Inkscape::SNAPTARGET_IMG_CORNER);
-            p.emplace_back(Geom::Point(x1, y1) * i2d, Inkscape::SNAPSOURCE_IMG_CORNER, Inkscape::SNAPTARGET_IMG_CORNER);
-            p.emplace_back(Geom::Point(x1, y0) * i2d, Inkscape::SNAPSOURCE_IMG_CORNER, Inkscape::SNAPTARGET_IMG_CORNER);
+            p.emplace_back(Geom::Point(x0, y0) * i2d, Linea::SNAPSOURCE_IMG_CORNER, Linea::SNAPTARGET_IMG_CORNER);
+            p.emplace_back(Geom::Point(x0, y1) * i2d, Linea::SNAPSOURCE_IMG_CORNER, Linea::SNAPTARGET_IMG_CORNER);
+            p.emplace_back(Geom::Point(x1, y1) * i2d, Linea::SNAPSOURCE_IMG_CORNER, Linea::SNAPTARGET_IMG_CORNER);
+            p.emplace_back(Geom::Point(x1, y0) * i2d, Linea::SNAPSOURCE_IMG_CORNER, Linea::SNAPTARGET_IMG_CORNER);
         }
     }
 }
@@ -655,9 +655,9 @@ Geom::Affine SPImage::applyTransformPlan(const ItemTransformPlan& plan) {
     return ret;
 }
 
-void SPImage::previewTransformView(Inkscape::DrawingItem& view, const ItemTransformPlan& plan,
+void SPImage::previewTransformView(Linea::DrawingItem& view, const ItemTransformPlan& plan,
                                    const Geom::Affine&) const {
-    auto ai = cast<Inkscape::DrawingImage>(&view);
+    auto ai = cast<Linea::DrawingImage>(&view);
     if (!ai) return;
 
     if (plan.embeds() && !plan.residual.isSingular()) {
@@ -681,8 +681,8 @@ void SPImage::previewTransformView(Inkscape::DrawingItem& view, const ItemTransf
     }
 }
 
-void SPImage::clearTransformPreviewView(Inkscape::DrawingItem& view) const {
-    if (auto ai = cast<Inkscape::DrawingImage>(&view)) {
+void SPImage::clearTransformPreviewView(Linea::DrawingItem& view) const {
+    if (auto ai = cast<Linea::DrawingImage>(&view)) {
         sp_image_update_arenaitem(const_cast<SPImage*>(this), ai);
     }
 }
@@ -707,7 +707,7 @@ const Geom::PathVector* SPImage::get_curve() const {
     return curve ? &*curve : nullptr;
 }
 
-void sp_embed_image(Inkscape::XML::Node* image_node, Inkscape::Pixbuf* pb) {
+void sp_embed_image(Linea::XML::Node* image_node, Linea::Pixbuf* pb) {
     bool free_data = false;
 
     // check whether the pixbuf has MIME data
@@ -751,13 +751,13 @@ void sp_embed_image(Inkscape::XML::Node* image_node, Inkscape::Pixbuf* pb) {
     // TODO: this is very wasteful memory-wise.
     // It would be better to only keep the binary data around,
     // and base64 encode on the fly when saving the XML.
-    Inkscape::setHrefAttribute(*image_node, buffer);
+    Linea::setHrefAttribute(*image_node, buffer);
 
     g_free(buffer);
     if (free_data) g_free(data);
 }
 
-void sp_embed_svg(Inkscape::XML::Node* image_node, const std::string& fn) {
+void sp_embed_svg(Linea::XML::Node* image_node, const std::string& fn) {
     if (!g_file_test(fn.c_str(), G_FILE_TEST_EXISTS)) {
         return;
     }
@@ -801,7 +801,7 @@ void sp_embed_svg(Inkscape::XML::Node* image_node, const std::string& fn) {
         // TODO: this is very wasteful memory-wise.
         // It would be better to only keep the binary data around,
         // and base64 encode on the fly when saving the XML.
-        Inkscape::setHrefAttribute(*image_node, buffer);
+        Linea::setHrefAttribute(*image_node, buffer);
 
         g_free(buffer);
         g_free(data);

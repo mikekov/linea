@@ -25,7 +25,7 @@ class SPDocument;
 class SPHatch;
 class SPPattern;
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 class Unit;
 }
 
@@ -70,7 +70,7 @@ public:
     };
     struct SwatchOp {
         SPGradient* vector;
-        Inkscape::UI::EditOperation op;
+        Linea::UI::EditOperation op;
         SPGradient* replacement;
         std::optional<Colors::Color> color;
         Glib::ustring label;
@@ -79,7 +79,7 @@ public:
     struct StrokeWidthOp {
         double width;
         bool hairline;
-        const Inkscape::Util::Unit* unit;
+        const Linea::Util::Unit* unit;
     };
     struct DashOp {
         std::vector<double> dash;
@@ -112,12 +112,12 @@ boost::intrusive_ptr<SPCSSAttr> new_css_attr();
 void set_item_style(SPItem* item, SPCSSAttr* css);
 
 // Set stroke width on item (handles hairline flag and unit conversion).
-void set_stroke_width(SPItem* item, double width, bool hairline, const ::Inkscape::Util::Unit* unit);
+void set_stroke_width(SPItem* item, double width, bool hairline, const ::Linea::Util::Unit* unit);
 
 // Apply a swatch editing operation (new / change / delete / rename) to item.
 // Returns the swatch gradient assigned to the item after the operation.
 SPGradient* swatch_operation(SPItem* item, SPGradient* vector, SPDesktop* desktop, bool fill,
-                             Inkscape::UI::EditOperation op, SPGradient* replacement,
+                             Linea::UI::EditOperation op, SPGradient* replacement,
                              std::optional<Colors::Color> color, Glib::ustring label, unsigned int tag);
 
 // Apply a single paint edit operation to one item.

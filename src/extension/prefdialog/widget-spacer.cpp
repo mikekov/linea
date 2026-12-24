@@ -18,9 +18,9 @@
 #include "extension/extension.h"
 #include "xml/node.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-WidgetSpacer::WidgetSpacer(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+WidgetSpacer::WidgetSpacer(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxWidget(xml, ext) {
     // get size
     const char* size = xml->attribute("size").data();
@@ -52,4 +52,4 @@ QWidget* WidgetSpacer::get_widget(sigc::signal<void()>* changeSignal) {
     return spacer;
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

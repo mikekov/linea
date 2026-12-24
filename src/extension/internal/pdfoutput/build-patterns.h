@@ -15,13 +15,13 @@
 
 #include "build-drawing.h"
 
-namespace Inkscape::Extension::Internal::PdfBuilder {
+namespace Linea::Extension::Internal::PdfBuilder {
 
 class PatternContext : public DrawContext {
 public:
     PatternContext(Document& doc, const Geom::Rect& bbox);
 };
 
-} // namespace Inkscape::Extension::Internal::PdfBuilder
+} // namespace Linea::Extension::Internal::PdfBuilder
 
 #endif /* !EXTENSION_INTERNAL_PDFOUTPUT_BUILD_PATTERNS_H */

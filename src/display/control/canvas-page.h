@@ -19,7 +19,7 @@
 #include "canvas-item-ptr.h"
 #include "colors/color.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI::Widget {
 class Canvas;
 }
@@ -78,6 +78,6 @@ private:
     std::string _label_style = "default";
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_PAGE_H

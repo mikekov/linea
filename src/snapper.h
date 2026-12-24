@@ -23,16 +23,16 @@
 #include "snapped-point.h"
 
 struct IntermSnapResults {
-    std::list<Inkscape::SnappedPoint> points;
-    std::list<Inkscape::SnappedLine> grid_lines;
-    std::list<Inkscape::SnappedLine> guide_lines;
-    std::list<Inkscape::SnappedCurve> curves;
+    std::list<Linea::SnappedPoint> points;
+    std::list<Linea::SnappedLine> grid_lines;
+    std::list<Linea::SnappedLine> guide_lines;
+    std::list<Linea::SnappedCurve> curves;
 };
 
 class SnapManager;
 class SPObject;
 
-namespace Inkscape {
+namespace Linea {
 /// Parent for classes that can snap points to something
 class Snapper {
 public:
@@ -56,7 +56,7 @@ public:
     bool getEnabled() const { return _snap_enabled; }
     bool getSnapVisibleOnly() const { return _snap_visible_only; }
 
-    virtual void freeSnap(IntermSnapResults& /*isr*/, const Inkscape::SnapCandidatePoint& /*p*/,
+    virtual void freeSnap(IntermSnapResults& /*isr*/, const Linea::SnapCandidatePoint& /*p*/,
                           const Geom::OptRect& /*bbox_to_snap*/, const std::vector<const SPObject*>* /*it*/,
                           std::vector<SnapCandidatePoint>* /*unselected_nodes*/) const {};
 
@@ -157,7 +157,7 @@ public:
         SnapConstraintType _type;
     };
 
-    virtual void constrainedSnap(IntermSnapResults& /*isr*/, const Inkscape::SnapCandidatePoint& /*p*/,
+    virtual void constrainedSnap(IntermSnapResults& /*isr*/, const Linea::SnapCandidatePoint& /*p*/,
                                  const Geom::OptRect& /*bbox_to_snap*/, const SnapConstraint& /*c*/,
                                  const std::vector<const SPObject*>* /*it*/,
                                  std::vector<SnapCandidatePoint>* /*unselected_nodes*/) const {};
@@ -170,6 +170,6 @@ protected:
     bool _snap_visible_only;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !SEEN_SNAPPER_H */

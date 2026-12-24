@@ -26,8 +26,8 @@ struct PathOutlineTest : Test
 {
     PathOutlineTest()
     {
-        if (!Inkscape::Application::exists()) {
-            Inkscape::Application::create(false);
+        if (!Linea::Application::exists()) {
+            Linea::Application::create(false);
         }
     }
 };

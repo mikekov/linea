@@ -10,9 +10,9 @@ class SPDocument;
 class InkscapeApplication;
 class LineaApplication;
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
-} // namespace Inkscape
+} // namespace Linea
 
 enum class ActionScope { Application, Window, Document, Selection };
 

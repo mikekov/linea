@@ -15,7 +15,7 @@
 #include "xml/node-iterators.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 Subtree::Subtree(Node& root)
@@ -51,4 +51,4 @@ void Subtree::removeObserver(NodeObserver& observer) {
 }
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Inkscape::Util::trim - trim whitespace and other characters
+ * Linea::Util::trim - trim whitespace and other characters
  *
  * Authors:
  *   Rafael Siejakowski <rs@rs-math.net>
@@ -17,7 +17,7 @@
 #include <glibmm/regex.h>
 #include <glibmm/ustring.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 /**
@@ -43,6 +43,6 @@ inline void trim(Glib::ustring& input, const Glib::ustring& also_remove = "") {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_TRIM_H

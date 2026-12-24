@@ -32,7 +32,7 @@
 #include <cmath>
 #include <cstring>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 EvaluatorQuantity::EvaluatorQuantity(double value, int dimension)
@@ -65,7 +65,7 @@ ExpressionEvaluator::ExpressionEvaluator(const char* string, const Unit* unit)
  * order of two means in^2).
  *
  * @return Result of evaluation.
- * @throws Inkscape::Util::EvaluatorException There was a parse error.
+ * @throws Linea::Util::EvaluatorException There was a parse error.
  **/
 EvaluatorQuantity ExpressionEvaluator::evaluate() {
     if (!g_utf8_validate(string, -1, nullptr)) {
@@ -354,4 +354,4 @@ void ExpressionEvaluator::throwError(const char* msg) {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea

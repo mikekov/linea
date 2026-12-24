@@ -18,7 +18,7 @@
 #include "ui/shortcut-manager.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 ActionAccel::ActionAccel(std::string action_name)
     : _action{std::move(action_name)} {
@@ -61,4 +61,4 @@ std::vector<std::string> ActionAccel::getShortcutText() const {
     return labels;
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

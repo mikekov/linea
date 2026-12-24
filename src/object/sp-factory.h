@@ -16,11 +16,11 @@
 
 class SPObject;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Node;
 }
-} // namespace Inkscape
+} // namespace Linea
 
 struct SPFactory {
     static SPObject* createObject(const std::string& id);
@@ -28,7 +28,7 @@ struct SPFactory {
 };
 
 struct NodeTraits {
-    static std::string get_type_string(const Inkscape::XML::Node& node);
+    static std::string get_type_string(const Linea::XML::Node& node);
 };
 
 #endif

@@ -60,7 +60,7 @@ void test_tostring()
 
 TEST(CSSOStringStreamTest, tostring)
 {
-    using S = Inkscape::CSSOStringStream;
+    using S = Linea::CSSOStringStream;
 
     test_tostring<S>();
 
@@ -92,7 +92,7 @@ TEST(CSSOStringStreamTest, tostring)
 
 TEST(SVGOStringStreamTest, tostring)
 {
-    using S = Inkscape::SVGOStringStream;
+    using S = Linea::SVGOStringStream;
 
     test_tostring<S>();
 
@@ -135,12 +135,12 @@ void test_concat()
 
 TEST(CSSOStringStreamTest, concat)
 { //
-    test_concat<Inkscape::CSSOStringStream>();
+    test_concat<Linea::CSSOStringStream>();
 }
 
 TEST(SVGOStringStreamTest, concat)
 { //
-    test_concat<Inkscape::SVGOStringStream>();
+    test_concat<Linea::SVGOStringStream>();
 }
 
 /*

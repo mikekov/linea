@@ -10,11 +10,11 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_SP_SPCSSATTR_H
-#define SEEN_INKSCAPE_XML_SP_SPCSSATTR_H
+#ifndef SEEN_LINEA_XML_SP_SPCSSATTR_H
+#define SEEN_LINEA_XML_SP_SPCSSATTR_H
 
 #include "xml/node.h"
 
-class SPCSSAttr : virtual public Inkscape::XML::Node {};
+class SPCSSAttr : virtual public Linea::XML::Node {};
 
 #endif

@@ -86,7 +86,7 @@ static_assert(
  * A set of useful color modifying functions which do not fit as generic
  * methods on the color class itself but which are used in various places.
  */
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 class Color;
 
@@ -133,6 +133,6 @@ inline ChannelValues unpremultiplied(std::span<const double> vec) {
     return out;
 }
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
 #endif // SEEN_COLORS_UTILS_H

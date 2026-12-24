@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_TOGGLEBUTTON_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_TOGGLEBUTTON_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_TOGGLEBUTTON_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_TOGGLEBUTTON_H
 
 /*
  * Copyright (C) Jabiertxo Arraiza Cenoz 2014
@@ -16,7 +16,7 @@
 
 class QPushButton;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
@@ -27,7 +27,7 @@ namespace LivePathEffect {
 class ToggleButtonParam : public Parameter {
 public:
     ToggleButtonParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                      Inkscape::UI::Widget::Registry* wr, Effect* effect, bool default_value = false,
+                      Linea::UI::Widget::Registry* wr, Effect* effect, bool default_value = false,
                       Glib::ustring inactive_label = "", const char* icon_active = nullptr,
                       const char* icon_inactive = nullptr);
     ~ToggleButtonParam() override;
@@ -69,6 +69,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

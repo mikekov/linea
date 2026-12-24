@@ -43,14 +43,14 @@ class SPObject;
 class SPRadialGradient;
 class SPStop;
 
-namespace Inkscape {
+namespace Linea {
 namespace Colors {
 class Color;
 }
 class Selection;
 class CanvasItemCurve;
 struct KeyPressEvent;
-} // namespace Inkscape
+} // namespace Linea
 
 /**
 This class represents a single draggable point of a gradient. It remembers the item
@@ -58,13 +58,13 @@ which has the gradient, whether it's fill or stroke, the point type (from the
 GrPointType enum), and the point number (needed if more than 2 stops are present).
 */
 struct GrDraggable {
-    GrDraggable(SPItem* item, GrPointType point_type, guint point_i, Inkscape::PaintTarget fill_or_stroke);
+    GrDraggable(SPItem* item, GrPointType point_type, guint point_i, Linea::PaintTarget fill_or_stroke);
     virtual ~GrDraggable();
 
     SPItem* item;
     GrPointType point_type;
     gint point_i; // the stop number of this point ( = 0 POINT_LG_BEGIN and POINT_RG_CENTER)
-    Inkscape::PaintTarget fill_or_stroke;
+    Linea::PaintTarget fill_or_stroke;
 
     SPObject* getServer();
 
@@ -108,9 +108,9 @@ struct GrDragger {
     bool isSelected();
 
     /* Given one GrDraggable, these all update other draggables belonging to same GrDragger */
-    void moveThisToDraggable(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke,
+    void moveThisToDraggable(SPItem* item, GrPointType point_type, gint point_i, Linea::PaintTarget fill_or_stroke,
                              bool write_repr);
-    void moveOtherToDraggable(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke,
+    void moveOtherToDraggable(SPItem* item, GrPointType point_type, gint point_i, Linea::PaintTarget fill_or_stroke,
                               bool write_repr);
     void updateMidstopDependencies(GrDraggable* draggable, bool write_repr);
     void updateDependencies(bool write_repr);
@@ -127,8 +127,8 @@ struct GrDragger {
     bool mayMerge(GrDraggable* da2);
 
     bool isA(GrPointType point_type);
-    bool isA(SPItem* item, GrPointType point_type, Inkscape::PaintTarget fill_or_stroke);
-    bool isA(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke);
+    bool isA(SPItem* item, GrPointType point_type, Linea::PaintTarget fill_or_stroke);
+    bool isA(SPItem* item, GrPointType point_type, gint point_i, Linea::PaintTarget fill_or_stroke);
 
     void fireDraggables(bool write_repr, bool scale_radial = false, bool merging_focus = false);
 
@@ -184,15 +184,15 @@ public: // FIXME: make more of this private!
 
     void deleteSelected(bool just_one = false);
 
-    Inkscape::Colors::Color getColor();
+    Linea::Colors::Color getColor();
 
     bool keep_selection;
 
     GrDragger* getDraggerFor(GrDraggable* d);
-    GrDragger* getDraggerFor(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke);
+    GrDragger* getDraggerFor(SPItem* item, GrPointType point_type, gint point_i, Linea::PaintTarget fill_or_stroke);
 
     void grabKnot(GrDragger* dragger, gint x, gint y, guint32 etime);
-    void grabKnot(SPItem* item, GrPointType point_type, gint point_i, Inkscape::PaintTarget fill_or_stroke, gint x,
+    void grabKnot(SPItem* item, GrPointType point_type, gint point_i, Linea::PaintTarget fill_or_stroke, gint x,
                   gint y, guint32 etime);
 
     bool local_change;
@@ -207,7 +207,7 @@ public: // FIXME: make more of this private!
 
     struct ItemCurve {
         SPItem* item;
-        CanvasItemPtr<Inkscape::CanvasItemCurve> curve;
+        CanvasItemPtr<Linea::CanvasItemCurve> curve;
         bool is_fill = true; // Fill or stroke, used by meshes.
         int corner0 = -1;    // For meshes
         int corner1 = -1;    // For meshes
@@ -225,7 +225,7 @@ public: // FIXME: make more of this private!
     void selected_move(double x, double y, bool write_repr = true, bool scale_radial = false);
     void selected_move_screen(double x, double y);
 
-    bool key_press_handler(const Inkscape::KeyPressEvent& event);
+    bool key_press_handler(const Linea::KeyPressEvent& event);
 
     GrDragger* select_next();
     GrDragger* select_prev();
@@ -235,22 +235,22 @@ public: // FIXME: make more of this private!
 private:
     void deselect_all();
 
-    void addLine(SPItem* item, Geom::Point p1, Geom::Point p2, Inkscape::PaintTarget fill_or_stroke);
+    void addLine(SPItem* item, Geom::Point p1, Geom::Point p2, Linea::PaintTarget fill_or_stroke);
     void addCurve(SPItem* item, Geom::Point p0, Geom::Point p1, Geom::Point p2, Geom::Point p3, int corner0,
-                  int corner1, int handle0, int handle1, Inkscape::PaintTarget fill_or_stroke);
+                  int corner1, int handle0, int handle1, Linea::PaintTarget fill_or_stroke);
 
     GrDragger* addDragger(GrDraggable* draggable);
 
-    void addDraggersRadial(SPRadialGradient* rg, SPItem* item, Inkscape::PaintTarget fill_or_stroke);
-    void addDraggersLinear(SPLinearGradient* lg, SPItem* item, Inkscape::PaintTarget fill_or_stroke);
-    void addDraggersMesh(SPMeshGradient* mg, SPItem* item, Inkscape::PaintTarget fill_or_stroke);
-    void refreshDraggersMesh(SPMeshGradient* mg, SPItem* item, Inkscape::PaintTarget fill_or_stroke);
+    void addDraggersRadial(SPRadialGradient* rg, SPItem* item, Linea::PaintTarget fill_or_stroke);
+    void addDraggersLinear(SPLinearGradient* lg, SPItem* item, Linea::PaintTarget fill_or_stroke);
+    void addDraggersMesh(SPMeshGradient* mg, SPItem* item, Linea::PaintTarget fill_or_stroke);
+    void refreshDraggersMesh(SPMeshGradient* mg, SPItem* item, Linea::PaintTarget fill_or_stroke);
 
     bool styleSet(const SPCSSAttr* css, bool switch_style);
 
     Glib::ustring makeStopSafeColor(const gchar* str, bool& isNull);
 
-    Inkscape::Selection* selection;
+    Linea::Selection* selection;
     sigc::connection sel_changed_connection;
     sigc::connection sel_modified_connection;
 

@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_ENUM_H
-#define INKSCAPE_LIVEPATHEFFECT_ENUM_H
+#ifndef LINEA_LIVEPATHEFFECT_ENUM_H
+#define LINEA_LIVEPATHEFFECT_ENUM_H
 
 /*
- * Inkscape::LivePathEffect::EffectType
+ * Linea::LivePathEffect::EffectType
  *
  * Copyright (C) Johan Engelen 2008 <j.b.c.engelen@utwente.nl>
  *
@@ -14,7 +14,7 @@
 
 #include "util/enums.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 // Please fill in the same order than in effect.cpp:98
@@ -279,6 +279,6 @@ extern const EnumEffectData<EffectType> LPETypeData[];             /// defined i
 extern const EnumEffectDataConverter<EffectType> LPETypeConverter; /// defined in effect.cpp
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

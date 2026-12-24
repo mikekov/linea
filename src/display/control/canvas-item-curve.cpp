@@ -22,7 +22,7 @@
 #include "helper/geom.h"
 #include "ui/widget/canvas.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create an null control curve.
@@ -140,7 +140,7 @@ void CanvasItemCurve::_update(bool) {
 /**
  * Render curve to screen via Cairo.
  */
-void CanvasItemCurve::_render(Inkscape::CanvasItemBuffer& buf) const {
+void CanvasItemCurve::_render(Linea::CanvasItemBuffer& buf) const {
     assert(_curve); // Not called if _curve is null, since _bounds would be null.
 
     // Todo: Transform, rather than copy.
@@ -181,4 +181,4 @@ void CanvasItemCurve::_render(Inkscape::CanvasItemBuffer& buf) const {
     buf.cr->restore();
 }
 
-} // namespace Inkscape
+} // namespace Linea

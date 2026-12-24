@@ -16,7 +16,7 @@
 #include "colors/spaces/base.h"
 #include "colors/spaces/components.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 /**
  * Construct a new ColorSet object to contain a group of colors which will
@@ -383,4 +383,4 @@ unsigned ColorSet::size() const {
     return _colors.size();
 }
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors

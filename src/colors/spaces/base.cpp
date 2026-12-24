@@ -19,7 +19,7 @@
 #include "components.h"
 #include "gamut.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Construct a Color Space with all required data for display and use.
@@ -140,4 +140,4 @@ const Components& AnySpace::getComponents(bool alpha) const {
     return Space::Components::get(getComponentType(), alpha);
 }
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space

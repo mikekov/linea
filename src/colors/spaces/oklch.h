@@ -16,7 +16,7 @@
 #include "ok-color.h"
 #include "oklab.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 class OkLch : public RGBBase<OkLch> {
 public:
@@ -97,6 +97,6 @@ const uint8_t* render_hue_scale(double s, double l, std::array<uint8_t, 4 * 1024
 const uint8_t* render_saturation_scale(double h, double l, std::array<uint8_t, 4 * 1024>* map);
 const uint8_t* render_lightness_scale(double h, double s, std::array<uint8_t, 4 * 1024>* map);
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_OKLCH_H

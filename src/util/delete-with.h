@@ -2,12 +2,12 @@
 /** @file
  * Ad-hoc smart pointer useful when interfacing with C code.
  */
-#ifndef INKSCAPE_UTIL_DELETE_WITH_H
-#define INKSCAPE_UTIL_DELETE_WITH_H
+#ifndef LINEA_UTIL_DELETE_WITH_H
+#define LINEA_UTIL_DELETE_WITH_H
 
 #include <memory>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 /// Turn a function into a function object that can be used as a deleter for a smart pointer.
 template <auto f>
@@ -26,6 +26,6 @@ auto delete_with(T* p) {
     return std::unique_ptr<T, Deleter<f>>(p);
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util
 
-#endif // INKSCAPE_UTIL_DELETE_WITH_H
+#endif // LINEA_UTIL_DELETE_WITH_H

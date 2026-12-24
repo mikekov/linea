@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_POINT_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_POINT_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_POINT_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_POINT_H
 
 #include <cstdint>
 #include <optional>
@@ -21,7 +21,7 @@
 class KnotHolder;
 class KnotHolderEntity;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 class PointParamKnotHolderEntity;
 
@@ -30,7 +30,7 @@ class PointParam final
     , public Parameter {
 public:
     PointParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-               Inkscape::UI::Widget::Registry* wr, Effect* effect,
+               Linea::UI::Widget::Registry* wr, Effect* effect,
                std::optional<Glib::ustring> handle_tip = {}, ///< tip for automatically associated on-canvas handle
                Geom::Point default_value = Geom::Point(0, 0), bool live_update = true);
     ~PointParam() override;
@@ -58,7 +58,7 @@ public:
 
     void param_transform_multiply(const Geom::Affine& /*postmul*/, bool set) final;
 
-    void set_oncanvas_looks(Inkscape::CanvasItemCtrlShape shape, std::uint32_t color);
+    void set_oncanvas_looks(Linea::CanvasItemCtrlShape shape, std::uint32_t color);
 
     bool providesKnotHolderEntities() const final { return true; }
     void addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) final;
@@ -72,11 +72,11 @@ private:
     Geom::Point defvalue;
     bool liveupdate;
     KnotHolderEntity* _knot_entity = nullptr;
-    Inkscape::CanvasItemCtrlShape knot_shape = Inkscape::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
+    Linea::CanvasItemCtrlShape knot_shape = Linea::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
     std::uint32_t knot_color = 0xffffff00;
     std::optional<Glib::ustring> handle_tip;
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_POINT_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_POINT_H

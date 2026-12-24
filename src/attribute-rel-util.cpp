@@ -31,13 +31,13 @@
 #include "preferences.h"
 #include "xml/attribute-record.h"
 
-using Inkscape::XML::Node;
+using Linea::XML::Node;
 
 /**
  * Get preferences
  */
 unsigned int sp_attribute_clean_get_prefs() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     unsigned int flags = 0;
     if (prefs->getBool("/options/svgoutput/incorrect_attributes_warn")) flags += SP_ATTRCLEAN_ATTR_WARN;
     if (prefs->getBool("/options/svgoutput/incorrect_attributes_remove") &&
@@ -75,7 +75,7 @@ void sp_attribute_clean_tree(Node* repr) {
 void sp_attribute_clean_recursive(Node* repr, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
 
-    if (repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE) {
+    if (repr->type() == Linea::XML::NodeType::ELEMENT_NODE) {
         Glib::ustring element = repr->name();
 
         // Only clean elements in svg namespace
@@ -100,7 +100,7 @@ void sp_attribute_clean_recursive(Node* repr, unsigned int flags) {
  */
 void sp_attribute_clean_element(Node* repr, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
-    g_return_if_fail(repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE);
+    g_return_if_fail(repr->type() == Linea::XML::NodeType::ELEMENT_NODE);
 
     Glib::ustring element = repr->name();
     Glib::ustring id = repr->attribute("id").c_str();
@@ -132,7 +132,7 @@ void sp_attribute_clean_element(Node* repr, unsigned int flags) {
  */
 void sp_attribute_clean_style(Node* repr, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
-    g_return_if_fail(repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE);
+    g_return_if_fail(repr->type() == Linea::XML::NodeType::ELEMENT_NODE);
 
     // Find element's style
     SPCSSAttr* css = sp_repr_css_attr(repr, "style");
@@ -152,7 +152,7 @@ void sp_attribute_clean_style(Node* repr, unsigned int flags) {
  */
 Glib::ustring sp_attribute_clean_style(Node* repr, const gchar* string, unsigned int flags) {
     g_return_val_if_fail(repr != nullptr, "");
-    g_return_val_if_fail(repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE, "");
+    g_return_val_if_fail(repr->type() == Linea::XML::NodeType::ELEMENT_NODE, "");
 
     SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_attr_add_from_string(css, string);

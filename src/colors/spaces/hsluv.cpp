@@ -16,7 +16,7 @@
 
 #include <cmath>
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 /**
  * Calculate the bounds of the Luv colors in RGB gamut.
@@ -81,4 +81,4 @@ double max_chroma_for_lh(double l, double h) {
     return min_len;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

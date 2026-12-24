@@ -34,7 +34,7 @@ inline bool withinRange(T value, T low, T high) {
     return (value > low && value < high);
 }
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 namespace TpS {
@@ -170,7 +170,7 @@ std::vector<PlanNode> LPETaperStroke::getPlan() {
 // be converting to a fill to make the new join.
 
 void LPETaperStroke::transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool transform_stroke = prefs ? prefs->getBool("/options/transform/stroke", true) : true;
     if (transform_stroke && !sp_lpe_item->unoptimized()) {
         line_width.param_transform_multiply(postmul, false);
@@ -186,7 +186,7 @@ void LPETaperStroke::doOnApply(const SPLPEItem* lpeitem) {
         return;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
 
     double width = (lpeitem && lpeitem->style) ? lpeitem->style->stroke_width.computed : 1.;
 
@@ -619,13 +619,13 @@ void LPETaperStroke::doBeforeEffect(const SPLPEItem* lpeitem) {
 void LPETaperStroke::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     for (size_t i = 0; i < attach_start._vector.size(); i++) {
         KnotHolderEntity* e = new TpS::KnotHolderEntityAttachBegin(this, i);
-        e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TaperStrokeBegin",
+        e->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TaperStrokeBegin",
                   _("<b>Start point of the taper</b>: drag to alter the taper, <b>Shift+click</b> changes the taper "
                     "direction"));
         knotholder->add(e);
 
         KnotHolderEntity* f = new TpS::KnotHolderEntityAttachEnd(this, i);
-        f->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TaperStrokeEnd",
+        f->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:TaperStrokeEnd",
                   _("<b>End point of the taper</b>: drag to alter the taper, <b>Shift+click</b> changes the taper "
                     "direction"));
         knotholder->add(f);
@@ -744,4 +744,4 @@ Geom::Point KnotHolderEntityAttachEnd::knot_get() const {
 
 } // namespace TpS
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

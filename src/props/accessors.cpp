@@ -40,7 +40,7 @@
 namespace Linea::Props {
 
 std::string to_css(double v) {
-    return Inkscape::Util::format_number(v, 6);
+    return Linea::Util::format_number(v, 6);
 }
 
 std::string to_css(int v) {
@@ -200,7 +200,7 @@ std::optional<bool> read_rect_round_corners(SPItem* item) {
     auto rect = cast<SPRect>(item);
     if (!rect) return std::nullopt;
 
-    bool lpe = rect->getFirstPathEffectOfType(Inkscape::LivePathEffect::FILLET_CHAMFER) != nullptr;
+    bool lpe = rect->getFirstPathEffectOfType(Linea::LivePathEffect::FILLET_CHAMFER) != nullptr;
     return rect->rx.value > 0 || rect->ry.value > 0 || lpe;
 }
 
@@ -225,7 +225,7 @@ std::optional<double> read_image_dpi(SPItem* item) {
 void apply_image_dpi(const EditTarget& target, const double& dpi) {
     auto image = cast<SPImage>(target.item());
     if (!image) return;
-    image->setAttribute("inkscape:svg-dpi", Inkscape::ustring::format_classic(dpi));
+    image->setAttribute("inkscape:svg-dpi", Linea::ustring::format_classic(dpi));
 }
 
 std::optional<int> read_image_preserve_aspect(SPItem* item) {
@@ -248,27 +248,27 @@ void apply_image_preserve_aspect(const EditTarget& target, const int& preserve) 
 std::optional<bool> read_image_embedded(SPItem* item) {
     auto image = cast<SPImage>(item);
     if (!image || !image->getRepr()) return std::nullopt;
-    auto href = Inkscape::getHrefAttribute(*image->getRepr()).second;
+    auto href = Linea::getHrefAttribute(*image->getRepr()).second;
     return is_data_uri(href);
 }
 
 std::optional<bool> read_image_linked(SPItem* item) {
     auto image = cast<SPImage>(item);
     if (!image || !image->getRepr()) return std::nullopt;
-    auto href = Inkscape::getHrefAttribute(*image->getRepr()).second;
+    auto href = Linea::getHrefAttribute(*image->getRepr()).second;
     return href && *href && !is_data_uri(href);
 }
 
 std::optional<bool> read_image_svg(SPItem* item) {
     auto image = cast<SPImage>(item);
     if (!image || !image->getRepr()) return std::nullopt;
-    return is_svg_href(Inkscape::getHrefAttribute(*image->getRepr()).second);
+    return is_svg_href(Linea::getHrefAttribute(*image->getRepr()).second);
 }
 
 std::optional<ImageDimensions> read_image_dimensions(SPItem* item) {
     auto image = cast<SPImage>(item);
     if (!image || !image->pixbuf) return std::nullopt;
-    const Inkscape::Pixbuf* pixbuf = image->pixbuf.get();
+    const Linea::Pixbuf* pixbuf = image->pixbuf.get();
     return ImageDimensions{pixbuf->width(), pixbuf->height()};
 }
 
@@ -288,7 +288,7 @@ std::optional<std::string> read_image_url(SPItem* item) {
     auto image = cast<SPImage>(item);
     if (!image || !image->getRepr()) return std::nullopt;
 
-    auto href = Inkscape::getHrefAttribute(*image->getRepr()).second;
+    auto href = Linea::getHrefAttribute(*image->getRepr()).second;
     if (href && !is_data_uri(href)) return std::string(href);
     return std::string();
 }
@@ -296,13 +296,13 @@ std::optional<std::string> read_image_url(SPItem* item) {
 void apply_image_url(const EditTarget& target, const std::string& url) {
     auto image = cast<SPImage>(target.item());
     if (!image || !image->getRepr() || url.empty()) return;
-    Inkscape::setHrefAttribute(*image->getRepr(), url.c_str());
+    Linea::setHrefAttribute(*image->getRepr(), url.c_str());
 }
 
 std::optional<std::size_t> read_image_data_size(SPItem* item) {
     auto image = cast<SPImage>(item);
     if (!image || !image->getRepr()) return std::nullopt;
-    auto href = Inkscape::getHrefAttribute(*image->getRepr()).second;
+    auto href = Linea::getHrefAttribute(*image->getRepr()).second;
     if (!href || !is_data_uri(href)) return std::nullopt;
     return std::strlen(href);
 }
@@ -533,9 +533,9 @@ std::optional<double> read_page_width(SPObject* object) {
 
     auto doc = object->document;
     auto unit = doc->getDisplayUnit();
-    auto px = Inkscape::Util::UnitTable::get().getUnit("px");
+    auto px = Linea::Util::UnitTable::get().getUnit("px");
     if (auto page = cast<SPPage>(object)) {
-        return Inkscape::Util::Quantity::convert(page->getDocumentRect().width(), px, unit);
+        return Linea::Util::Quantity::convert(page->getDocumentRect().width(), px, unit);
     }
     if (is<SPRoot>(object)) {
         return doc->getWidth().value(unit);
@@ -548,9 +548,9 @@ std::optional<double> read_page_height(SPObject* object) {
 
     auto doc = object->document;
     auto unit = doc->getDisplayUnit();
-    auto px = Inkscape::Util::UnitTable::get().getUnit("px");
+    auto px = Linea::Util::UnitTable::get().getUnit("px");
     if (auto page = cast<SPPage>(object)) {
-        return Inkscape::Util::Quantity::convert(page->getDocumentRect().height(), px, unit);
+        return Linea::Util::Quantity::convert(page->getDocumentRect().height(), px, unit);
     }
     if (is<SPRoot>(object)) {
         return doc->getHeight().value(unit);
@@ -564,10 +564,10 @@ void apply_page_width(const EditTarget& target, const double& width) {
 
     auto doc = object->document;
     auto unit = doc->getDisplayUnit();
-    auto px = Inkscape::Util::UnitTable::get().getUnit("px");
+    auto px = Linea::Util::UnitTable::get().getUnit("px");
 
     if (auto page = cast<SPPage>(object)) {
-        doc->getPageManager().resizePage(page, Inkscape::Util::Quantity::convert(width, unit, px),
+        doc->getPageManager().resizePage(page, Linea::Util::Quantity::convert(width, unit, px),
                                          page->getDocumentRect().height());
         return;
     }
@@ -582,11 +582,11 @@ void apply_page_height(const EditTarget& target, const double& height) {
 
     auto doc = object->document;
     auto unit = doc->getDisplayUnit();
-    auto px = Inkscape::Util::UnitTable::get().getUnit("px");
+    auto px = Linea::Util::UnitTable::get().getUnit("px");
 
     if (auto page = cast<SPPage>(object)) {
         doc->getPageManager().resizePage(page, page->getDocumentRect().width(),
-                                         Inkscape::Util::Quantity::convert(height, unit, px));
+                                         Linea::Util::Quantity::convert(height, unit, px));
         return;
     }
     if (is<SPRoot>(object)) {
@@ -662,7 +662,7 @@ void apply_page_margin_side(const EditTarget& target, BoxSide side, double value
 
     auto page = page_for_margin_write(object);
     if (!page) return;
-    page->setMarginSide(side, Inkscape::Util::format_number(value, 4), false);
+    page->setMarginSide(side, Linea::Util::format_number(value, 4), false);
 }
 
 } // namespace
@@ -705,7 +705,7 @@ void apply_page_bleed(const EditTarget& target, const double& value) {
 
     auto page = page_for_margin_write(object);
     if (!page) return;
-    page->setBleed(Inkscape::Util::format_number(value, 4));
+    page->setBleed(Linea::Util::format_number(value, 4));
 }
 
 std::optional<std::string> read_title(SPObject* item) {
@@ -793,11 +793,11 @@ Pango::FontDescription description_from_style(SPStyle* style) {
 // variant, variation settings, fontspec) resolved from a concrete font face.
 // `variations` is a Pango-style axis string with the fontspec "@" prefix
 // (e.g. "@wght=700,wdth=100"), or empty for default axes.
-void set_font_css(const EditTarget& target, const Inkscape::FontInfo& font, const Glib::ustring& variations = {}) {
+void set_font_css(const EditTarget& target, const Linea::FontInfo& font, const Glib::ustring& variations = {}) {
     auto css = make_css();
-    auto desc = Inkscape::get_font_description(font.ff, font.face);
+    auto desc = Linea::get_font_description(font.ff, font.face);
     if (!variations.empty()) desc.set_variations(variations);
-    auto fontspec = Inkscape::get_inkscape_fontspec(font.ff, font.face, variations);
+    auto fontspec = Linea::get_inkscape_fontspec(font.ff, font.face, variations);
     Linea::fill_css_from_font_description(css.get(), font.ff->get_name(), desc, fontspec);
     target.applyCss(css.get());
 }
@@ -831,7 +831,7 @@ std::optional<UnitValue> read_font_size(SPItem* item) {
 void apply_font_size(const EditTarget& target, const UnitValue& fs) {
     if (!text_style(target.item())) return;
     auto css = make_css();
-    Inkscape::CSSOStringStream os;
+    Linea::CSSOStringStream os;
     os << fs.value << sp_style_get_css_unit_string(fs.unit);
     sp_repr_css_set_property(css.get(), "font-size", os.str().c_str());
     target.applyCss(css.get());
@@ -865,7 +865,7 @@ void apply_line_height(const EditTarget& target, const UnitValue& lh) {
         // value + suffix; absolute units are converted to px for SVG
         // (matching the text toolbar's behavior).
         double value = lh.value;
-        Inkscape::CSSOStringStream os;
+        Linea::CSSOStringStream os;
         if (lh.unit == SP_CSS_UNIT_PERCENT) {
             value *= 100.0;
             os << value << "%";
@@ -875,7 +875,7 @@ void apply_line_height(const EditTarget& target, const UnitValue& lh) {
             os << value << sp_style_get_css_unit_string(lh.unit);
         } else {
             // Absolute unit — convert to px for SVG storage
-            os << Inkscape::Util::Quantity::convert(value, sp_style_get_css_unit_string(lh.unit), "px") << "px";
+            os << Linea::Util::Quantity::convert(value, sp_style_get_css_unit_string(lh.unit), "px") << "px";
         }
         sp_repr_css_set_property(css.get(), "line-height", os.str().c_str());
     }
@@ -929,9 +929,9 @@ void apply_font_family(const EditTarget& target, const Glib::ustring& family) {
     // Resolve the family against the font database and preserve this item's
     // current weight/style/stretch by picking the closest face in the new
     // family, so family and style can be changed independently.
-    auto fonts = Inkscape::FontDiscovery::get().fonts();
-    if (auto fam = fonts ? Inkscape::find_font_family(*fonts, family) : nullptr) {
-        if (auto font = Inkscape::find_closest_face(*fam, description_from_style(style))) {
+    auto fonts = Linea::FontDiscovery::get().fonts();
+    if (auto fam = fonts ? Linea::find_font_family(*fonts, family) : nullptr) {
+        if (auto font = Linea::find_closest_face(*fam, description_from_style(style))) {
             set_font_css(target, *font);
             return;
         }
@@ -958,9 +958,9 @@ void apply_font_style(const EditTarget& target, const Glib::ustring& style_name)
     // write the full CSS blob. Each item in a mixed-family selection resolves
     // the face against its own family.
     auto family = style_font_family(style);
-    auto fonts = Inkscape::FontDiscovery::get().fonts();
-    if (auto fam = fonts ? Inkscape::find_font_family(*fonts, family) : nullptr) {
-        if (auto font = Inkscape::find_font_face(*fam, style_name)) {
+    auto fonts = Linea::FontDiscovery::get().fonts();
+    if (auto fam = fonts ? Linea::find_font_family(*fonts, family) : nullptr) {
+        if (auto font = Linea::find_font_face(*fam, style_name)) {
             set_font_css(target, *font, font->variations);
             return;
         }
@@ -1003,9 +1003,9 @@ void apply_font_variation(const EditTarget& target, const SPIFontVariationSettin
     // the family/style appliers). toString() yields the Pango axis string;
     // the fontspec convention prefixes it with '@'.
     auto vars = variations.axes.empty() ? Glib::ustring() : "@" + variations.toString();
-    auto fonts = Inkscape::FontDiscovery::get().fonts();
-    if (auto fam = fonts ? Inkscape::find_font_family(*fonts, style_font_family(style)) : nullptr) {
-        if (auto font = Inkscape::find_closest_face(*fam, description_from_style(style))) {
+    auto fonts = Linea::FontDiscovery::get().fonts();
+    if (auto fam = fonts ? Linea::find_font_family(*fonts, style_font_family(style)) : nullptr) {
+        if (auto font = Linea::find_closest_face(*fam, description_from_style(style))) {
             set_font_css(target, *font, vars);
             return;
         }

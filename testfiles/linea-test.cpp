@@ -24,7 +24,7 @@ int main(int argc, char** argv) {
     qputenv("QT_QPA_PLATFORM", "offscreen");
     QApplication app(argc, argv);
 
-    Inkscape::Util::Statics statics;
+    Linea::Util::Statics statics;
 
     // Opt into handling GSL errors locally, rather than crashing.
     gsl_set_error_handler_off();
@@ -34,7 +34,7 @@ int main(int argc, char** argv) {
 
     Gio::init();
 
-    Inkscape::GC::init();
+    Linea::GC::init();
 
     ::testing::InitGoogleTest(&argc, argv);
     auto ret = RUN_ALL_TESTS();

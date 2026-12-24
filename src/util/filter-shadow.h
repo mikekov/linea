@@ -36,7 +36,7 @@ namespace Linea::FilterShadow {
 struct DropShadowParams {
     double blur = 0.0;                          // blur radius, in user units
     std::pair<double, double> offset{0.0, 0.0}; // x/y offset, in user units
-    Inkscape::Colors::Color color = Inkscape::Colors::Color::black();
+    Linea::Colors::Color color = Linea::Colors::Color::black();
     std::string type = "outer"; // outer | inner | outercut | innercut | shadow
     bool customColor = true;    // false = use the object's own color as the flood source
 };

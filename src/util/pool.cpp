@@ -6,7 +6,7 @@
 #include <cstdint>
 #include <utility>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 
 // Round up x to the next multiple of m.
 static std::byte* round_up(std::byte* x, std::size_t m) {
@@ -67,4 +67,4 @@ void Pool::resetblock() noexcept {
     end = cur + cursize;
 }
 
-} // namespace Inkscape::Util
+} // namespace Linea::Util

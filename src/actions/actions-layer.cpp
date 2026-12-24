@@ -49,7 +49,7 @@ void xlayer_new(SPDesktop* dt) {
     (void)dt;
 
     // New Layer
-    // QT TODO: Inkscape::UI::Dialog::LayerPropertiesDialog::showCreate(dt, dt->layerManager().currentLayer());
+    // QT TODO: Linea::UI::Dialog::LayerPropertiesDialog::showCreate(dt, dt->layerManager().currentLayer());
     // warning
     g_warning("layer_new not implemented");
 }
@@ -58,38 +58,38 @@ void add_new_layer(SPDesktop* desktop, LayerRelativePosition pos) {
     if (!desktop) return;
     auto document = desktop->getDocument();
     auto current_layer = desktop->layerManager().currentLayer();
-    auto new_layer = Inkscape::create_layer(document->getRoot(), current_layer, pos);
+    auto new_layer = Linea::create_layer(document->getRoot(), current_layer, pos);
     desktop->layerManager().renameLayer(new_layer, current_layer->label(), true);
     desktop->getSelection()->clear();
     desktop->layerManager().setCurrentLayer(new_layer);
-    Inkscape::DocumentUndo::done(document, RC_("Undo", "Add layer"), INKSCAPE_ICON("layer-new"));
-    desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("New layer created."));
+    Linea::DocumentUndo::done(document, RC_("Undo", "Add layer"), INKSCAPE_ICON("layer-new"));
+    desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("New layer created."));
 }
 
 void layer_new_above(SPDesktop* desktop, LayerRelativePosition pos) {
-    add_new_layer(desktop, Inkscape::LPOS_ABOVE);
+    add_new_layer(desktop, Linea::LPOS_ABOVE);
 }
 
 void layer_new(SPDesktop* desktop) {
-    layer_new_above(desktop, Inkscape::LPOS_ABOVE);
+    layer_new_above(desktop, Linea::LPOS_ABOVE);
 }
 
 void layer_new_below(SPDesktop* desktop, LayerRelativePosition pos) {
-    add_new_layer(desktop, Inkscape::LPOS_BELOW);
+    add_new_layer(desktop, Linea::LPOS_BELOW);
 }
 
 void layer_new_child(SPDesktop* desktop, LayerRelativePosition pos) {
-    add_new_layer(desktop, Inkscape::LPOS_CHILD);
+    add_new_layer(desktop, Linea::LPOS_CHILD);
 }
 
 void layer_new_above_action(SPDesktop* desktop) {
-    layer_new_above(desktop, Inkscape::LPOS_ABOVE);
+    layer_new_above(desktop, Linea::LPOS_ABOVE);
 }
 void layer_new_below_action(SPDesktop* desktop) {
-    layer_new_below(desktop, Inkscape::LPOS_BELOW);
+    layer_new_below(desktop, Linea::LPOS_BELOW);
 }
 void layer_new_child_action(SPDesktop* desktop) {
-    layer_new_child(desktop, Inkscape::LPOS_CHILD);
+    layer_new_child(desktop, Linea::LPOS_CHILD);
 }
 
 void layer_duplicate(SPDesktop* desktop) {
@@ -97,12 +97,12 @@ void layer_duplicate(SPDesktop* desktop) {
 
     if (!desktop->layerManager().isRoot()) {
         desktop->getSelection()->duplicate(true, true); // This requires the selection to be a layer!
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Duplicate layer"),
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Duplicate layer"),
                                      INKSCAPE_ICON("layer-duplicate"));
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Duplicated layer."));
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Duplicated layer."));
 
     } else {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
     }
 }
 
@@ -116,17 +116,17 @@ void layer_delete(SPDesktop* desktop) {
         SPObject* old_parent = old_layer->parent;
         SPObject* old_parent_parent = (old_parent != nullptr) ? old_parent->parent : nullptr;
 
-        SPObject* survivor = Inkscape::previous_layer(root, old_layer);
+        SPObject* survivor = Linea::previous_layer(root, old_layer);
         if (survivor != nullptr && survivor->parent == old_layer) {
             while (survivor != nullptr && survivor->parent != old_parent && survivor->parent != old_parent_parent) {
-                survivor = Inkscape::previous_layer(root, survivor);
+                survivor = Linea::previous_layer(root, survivor);
             }
         }
 
         if (survivor == nullptr || (survivor->parent != old_parent && survivor->parent != old_layer)) {
-            survivor = Inkscape::next_layer(root, old_layer);
+            survivor = Linea::next_layer(root, old_layer);
             while (survivor != nullptr && survivor != old_parent && survivor->parent != old_parent) {
-                survivor = Inkscape::next_layer(root, survivor);
+                survivor = Linea::next_layer(root, survivor);
             }
         }
 
@@ -141,12 +141,12 @@ void layer_delete(SPDesktop* desktop) {
             desktop->layerManager().setCurrentLayer(survivor);
         }
 
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Delete layer"),
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Delete layer"),
                                      INKSCAPE_ICON("layer-delete"));
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Deleted layer."));
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Deleted layer."));
 
     } else {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
     }
 }
 
@@ -155,27 +155,27 @@ void layer_rename(SPDesktop* desktop) {
     (void)desktop;
 
     // Rename Layer
-    // QT TODO: Inkscape::UI::Dialog::LayerPropertiesDialog::showRename(dt, dt->layerManager().currentLayer());
+    // QT TODO: Linea::UI::Dialog::LayerPropertiesDialog::showRename(dt, dt->layerManager().currentLayer());
     g_warning("layer_rename not implemented");
 }
 
 void layer_hide_all(SPDesktop* desktop) {
     if (!desktop) return;
     desktop->layerManager().toggleHideAllLayers(true);
-    Inkscape::DocumentUndo::maybeDone(desktop->getDocument(), "layer:hideall", RC_("Undo", "Hide all layers"), "");
+    Linea::DocumentUndo::maybeDone(desktop->getDocument(), "layer:hideall", RC_("Undo", "Hide all layers"), "");
 }
 
 void layer_unhide_all(SPDesktop* desktop) {
     if (!desktop) return;
     desktop->layerManager().toggleHideAllLayers(false);
-    Inkscape::DocumentUndo::maybeDone(desktop->getDocument(), "layer:showall", RC_("Undo", "Show all layers"), "");
+    Linea::DocumentUndo::maybeDone(desktop->getDocument(), "layer:showall", RC_("Undo", "Show all layers"), "");
 }
 
 void layer_hide_toggle(SPDesktop* desktop) {
     auto layer = desktop->layerManager().currentLayer();
 
     if (!layer || desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
     } else {
         layer->setHidden(!layer->isHidden());
     }
@@ -185,30 +185,30 @@ void layer_hide_toggle_others(SPDesktop* desktop) {
     auto layer = desktop->layerManager().currentLayer();
 
     if (!layer || desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
     } else {
         desktop->layerManager().toggleLayerSolo(layer); // Weird name!
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Hide other layers"), "");
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Hide other layers"), "");
     }
 }
 
 void layer_lock_all(SPDesktop* desktop) {
     if (!desktop) return;
     desktop->layerManager().toggleLockAllLayers(true);
-    Inkscape::DocumentUndo::maybeDone(desktop->getDocument(), "layer:lockall", RC_("Undo", "Lock all layers"), "");
+    Linea::DocumentUndo::maybeDone(desktop->getDocument(), "layer:lockall", RC_("Undo", "Lock all layers"), "");
 }
 
 void layer_unlock_all(SPDesktop* desktop) {
     if (!desktop) return;
     desktop->layerManager().toggleLockAllLayers(false);
-    Inkscape::DocumentUndo::maybeDone(desktop->getDocument(), "layer:unlockall", RC_("Undo", "Unlock all layers"), "");
+    Linea::DocumentUndo::maybeDone(desktop->getDocument(), "layer:unlockall", RC_("Undo", "Unlock all layers"), "");
 }
 
 void layer_lock_toggle(SPDesktop* desktop) {
     auto layer = desktop->layerManager().currentLayer();
 
     if (!layer || desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
     } else {
         layer->setLocked(!layer->isLocked());
     }
@@ -219,10 +219,10 @@ void layer_lock_toggle_others(SPDesktop* desktop) {
     auto layer = desktop->layerManager().currentLayer();
 
     if (!layer || desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
     } else {
         desktop->layerManager().toggleLockOtherLayers(layer);
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Lock other layers"), "");
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Lock other layers"), "");
     }
 }
 
@@ -230,14 +230,14 @@ void layer_previous(SPDesktop* desktop) {
     if (!desktop) return;
 
     SPObject* next =
-        Inkscape::next_layer(desktop->layerManager().currentRoot(), desktop->layerManager().currentLayer());
+        Linea::next_layer(desktop->layerManager().currentRoot(), desktop->layerManager().currentLayer());
     if (next) {
         desktop->layerManager().setCurrentLayer(next);
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Switch to next layer"),
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Switch to next layer"),
                                      INKSCAPE_ICON("layer-previous"));
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Switched to next layer."));
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Switched to next layer."));
     } else {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Cannot go past last layer."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Cannot go past last layer."));
     }
 }
 
@@ -245,14 +245,14 @@ void layer_next(SPDesktop* desktop) {
     if (!desktop) return;
 
     SPObject* prev =
-        Inkscape::previous_layer(desktop->layerManager().currentRoot(), desktop->layerManager().currentLayer());
+        Linea::previous_layer(desktop->layerManager().currentRoot(), desktop->layerManager().currentLayer());
     if (prev) {
         desktop->layerManager().setCurrentLayer(prev);
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Switch to previous layer"),
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Switch to previous layer"),
                                      INKSCAPE_ICON("layer-next"));
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, _("Switched to previous layer."));
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, _("Switched to previous layer."));
     } else {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Cannot go before first layer."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Cannot go before first layer."));
     }
 }
 
@@ -275,7 +275,7 @@ void selection_move_to_layer(SPDesktop* desktop) {
     (void)desktop;
 
     // Selection move to layer
-    // QT TODO: Inkscape::UI::Dialog::LayerPropertiesDialog::showMove(dt, dt->layerManager().currentLayer());
+    // QT TODO: Linea::UI::Dialog::LayerPropertiesDialog::showMove(dt, dt->layerManager().currentLayer());
     g_warning("selection_move_to_layer not implemented");
 }
 
@@ -283,7 +283,7 @@ void layer_top(SPDesktop* desktop) {
     if (!desktop) return;
 
     if (desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
         return;
     }
 
@@ -294,12 +294,12 @@ void layer_top(SPDesktop* desktop) {
 
     if (layer->getNext() != old_pos) {
         const char* message = g_strdup_printf(_("Raised layer <b>%s</b>."), layer->defaultLabel());
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to top"), INKSCAPE_ICON("layer-top"));
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, message);
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to top"), INKSCAPE_ICON("layer-top"));
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);
         g_free((void*)message);
 
     } else {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Cannot move layer any further."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Cannot move layer any further."));
     }
 }
 
@@ -307,7 +307,7 @@ void layer_raise(SPDesktop* desktop) {
     if (!desktop) return;
 
     if (desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
         return;
     }
 
@@ -320,12 +320,12 @@ void layer_raise(SPDesktop* desktop) {
 
     if (layer->getNext() != old_pos) {
         const char* message = g_strdup_printf(_("Raised layer <b>%s</b>."), layer->defaultLabel());
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Raise layer"), INKSCAPE_ICON("layer-raise"));
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, message);
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Raise layer"), INKSCAPE_ICON("layer-raise"));
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);
         g_free((void*)message);
 
     } else {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Cannot move layer any further."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Cannot move layer any further."));
     }
 }
 
@@ -333,7 +333,7 @@ void layer_lower(SPDesktop* desktop) {
     if (!desktop) return;
 
     if (desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
         return;
     }
 
@@ -344,12 +344,12 @@ void layer_lower(SPDesktop* desktop) {
 
     if (layer->getNext() != old_pos) {
         const char* message = g_strdup_printf(_("Lowered layer <b>%s</b>."), layer->defaultLabel());
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Lower layer"), INKSCAPE_ICON("layer-lower"));
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, message);
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Lower layer"), INKSCAPE_ICON("layer-lower"));
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);
         g_free((void*)message);
 
     } else {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Cannot move layer any further."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Cannot move layer any further."));
     }
 }
 
@@ -357,7 +357,7 @@ void layer_bottom(SPDesktop* desktop) {
     if (!desktop) return;
 
     if (desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
         return;
     }
 
@@ -368,13 +368,13 @@ void layer_bottom(SPDesktop* desktop) {
 
     if (layer->getNext() != old_pos) {
         const char* message = g_strdup_printf(_("Lowered layer <b>%s</b>."), layer->defaultLabel());
-        Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to bottom"),
+        Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to bottom"),
                                      INKSCAPE_ICON("layer-bottom"));
-        desktop->messageStack()->flash(Inkscape::NORMAL_MESSAGE, message);
+        desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);
         g_free((void*)message);
 
     } else {
-        desktop->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Cannot move layer any further."));
+        desktop->messageStack()->flash(Linea::WARNING_MESSAGE, _("Cannot move layer any further."));
     }
 }
 
@@ -383,14 +383,14 @@ void layer_to_group(SPDesktop* desktop) {
     auto layer = desktop->layerManager().currentLayer();
 
     if (!layer || desktop->layerManager().isRoot()) {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("No current layer."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("No current layer."));
         return;
     }
 
     layer->setLayerMode(SPGroup::GROUP);
     layer->updateRepr(SP_OBJECT_WRITE_NO_CHILDREN | SP_OBJECT_WRITE_EXT);
     desktop->getSelection()->set(layer);
-    Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to group"),
+    Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to group"),
                                  INKSCAPE_ICON("dialog-objects"));
 }
 
@@ -410,13 +410,13 @@ void layer_from_group(SPDesktop* desktop) {
             group->setLayerMode(SPGroup::LAYER);
             group->updateRepr(SP_OBJECT_WRITE_NO_CHILDREN | SP_OBJECT_WRITE_EXT);
             selection->set(group);
-            Inkscape::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Group to layer"),
+            Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Group to layer"),
                                          INKSCAPE_ICON("dialog-objects"));
         } else {
-            desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Group already layer."));
+            desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("Group already layer."));
         }
     } else {
-        desktop->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("Selection is not a group."));
+        desktop->messageStack()->flash(Linea::ERROR_MESSAGE, _("Selection is not a group."));
     }
 }
 

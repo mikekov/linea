@@ -17,7 +17,7 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 /**
@@ -29,7 +29,7 @@ namespace XML {
  *
  * @param spns True if doc should contain sodipodi:absref attributes.
  */
-void rebase_hrefs(Inkscape::XML::Node* rootxml, const gchar* const old_base, const gchar* const new_base,
+void rebase_hrefs(Linea::XML::Node* rootxml, const gchar* const old_base, const gchar* const new_base,
                   const bool spns);
 /**
  * Change relative hrefs in doc to be relative to \a new_base instead of doc.base.
@@ -56,7 +56,7 @@ AttributeVector rebase_href_attrs(const char* old_abs_base, const char* new_abs_
 // const *absref = 0 );
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !REBASE_HREFS_H_SEEN */
 

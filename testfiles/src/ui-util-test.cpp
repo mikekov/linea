@@ -17,7 +17,7 @@
 
 #include "ui/widget/canvas/util.h"
 
-using namespace Inkscape::UI::Widget;
+using namespace Linea::UI::Widget;
 
 ::testing::AssertionResult Array3IsNear(std::array<float, 3> const &A, std::vector<double> const &B, double epsilon)
 {

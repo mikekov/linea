@@ -17,10 +17,10 @@
 #include "preferences.h"
 #include "xml/node.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
-ParamBool::ParamBool(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
+ParamBool::ParamBool(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // get value
     if (xml->firstChild()) {
@@ -28,7 +28,7 @@ ParamBool::ParamBool(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* e
         if (value) string_to_value(value);
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _value = prefs->getBool(pref_name(), _value);
 }
 
@@ -39,7 +39,7 @@ bool ParamBool::get() const {
 bool ParamBool::set(bool in) {
     _value = in;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setBool(pref_name(), _value);
 
     return _value;
@@ -118,4 +118,4 @@ QWidget* ParamBool::get_widget(sigc::signal<void()>* changeSignal) {
 }
 
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */

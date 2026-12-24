@@ -31,7 +31,7 @@
 #include "spaces/xyz.h"
 #include "utils.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 Parsers::Parsers() {
     addParser(new HexParser());
@@ -373,4 +373,4 @@ bool Parser::append_css_value(std::istringstream& ss, ChannelVector& output, boo
     return false;
 }
 
-}; // namespace Inkscape::Colors
+}; // namespace Linea::Colors

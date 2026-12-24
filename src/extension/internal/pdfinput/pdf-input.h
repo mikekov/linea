@@ -84,7 +84,7 @@ class PDFDoc;
 // class Entry;
 // } // namespace Gtk
 
-namespace Inkscape {
+namespace Linea {
 
 #if 0
 namespace UI::Widget {
@@ -168,9 +168,9 @@ private:
 
 namespace Extension::Internal {
 
-class PdfInput : public Inkscape::Extension::Implementation::Implementation {
+class PdfInput : public Linea::Extension::Implementation::Implementation {
 public:
-    std::unique_ptr<SPDocument> open(Inkscape::Extension::Input* mod, const char* uri, bool is_importing) override;
+    std::unique_ptr<SPDocument> open(Linea::Extension::Input* mod, const char* uri, bool is_importing) override;
     static void init();
 
     bool custom_gui() const override { return true; }
@@ -182,6 +182,6 @@ private:
 
 } // namespace Extension::Internal
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_EXTENSION_INTERNAL_PDFINPUT_H

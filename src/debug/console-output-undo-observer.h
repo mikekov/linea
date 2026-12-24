@@ -9,12 +9,12 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_CONSOLE_OUTPUT_UNDO_OBSERVER_H
-#define SEEN_INKSCAPE_CONSOLE_OUTPUT_UNDO_OBSERVER_H
+#ifndef SEEN_LINEA_CONSOLE_OUTPUT_UNDO_OBSERVER_H
+#define SEEN_LINEA_CONSOLE_OUTPUT_UNDO_OBSERVER_H
 
 #include <memory>
 
-namespace Inkscape {
+namespace Linea {
 class UndoStackObserver;
 
 /**
@@ -22,6 +22,6 @@ class UndoStackObserver;
  * SPDocumentUndo::undo, SPDocumentUndo::redo, SPDocumentUndo::maybe_done.
  */
 std::unique_ptr<UndoStackObserver> create_console_output_observer();
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_CONSOLE_OUTPUT_UNDO_OBSERVER_H
+#endif // SEEN_LINEA_CONSOLE_OUTPUT_UNDO_OBSERVER_H

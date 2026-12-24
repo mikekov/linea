@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_COLOR_BUTTON_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_COLOR_BUTTON_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_COLOR_BUTTON_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_COLOR_BUTTON_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Authors:
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
@@ -12,14 +12,14 @@
 
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class ColorPickerParam : public Parameter {
 public:
     ColorPickerParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                     Inkscape::UI::Widget::Registry* wr, Effect* effect, std::optional<Colors::Color> = {});
+                     Linea::UI::Widget::Registry* wr, Effect* effect, std::optional<Colors::Color> = {});
     ~ColorPickerParam() override = default;
 
     QWidget* param_newWidget() override;
@@ -44,6 +44,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

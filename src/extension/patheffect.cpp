@@ -20,21 +20,21 @@
 #include "xml/node.h"       // for Node
 #include "xml/repr.h"       // for sp_repr_lookup_child
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
-PathEffect::PathEffect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
+PathEffect::PathEffect(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
     : Extension(in_repr, std::move(implementation), base_directory) {}
 
 PathEffect::~PathEffect() = default;
 
-void PathEffect::processPath(SPDocument* /*doc*/, Inkscape::XML::Node* /*path*/, Inkscape::XML::Node* /*def*/) {}
+void PathEffect::processPath(SPDocument* /*doc*/, Linea::XML::Node* /*path*/, Linea::XML::Node* /*def*/) {}
 
-void PathEffect::processPathEffects(SPDocument* doc, Inkscape::XML::Node* path) {
+void PathEffect::processPathEffects(SPDocument* doc, Linea::XML::Node* path) {
     const gchar* patheffectlist = path->attribute("inkscape:path-effects").data();
     if (patheffectlist == nullptr) return;
 
     gchar** patheffects = g_strsplit(patheffectlist, ";", 128);
-    Inkscape::XML::Node* defs = doc->getDefs()->getRepr();
+    Linea::XML::Node* defs = doc->getDefs()->getRepr();
 
     for (int i = 0; (i < 128) && (patheffects[i] != nullptr); i++) {
         gchar* patheffect = patheffects[i];
@@ -42,7 +42,7 @@ void PathEffect::processPathEffects(SPDocument* doc, Inkscape::XML::Node* path) 
         // This is weird, they should all be references... but anyway
         if (patheffect[0] != '#') continue;
 
-        Inkscape::XML::Node* prefs = sp_repr_lookup_child(defs, "id", &(patheffect[1]));
+        Linea::XML::Node* prefs = sp_repr_lookup_child(defs, "id", &(patheffect[1]));
         if (prefs == nullptr) {
             continue;
         }
@@ -52,8 +52,8 @@ void PathEffect::processPathEffects(SPDocument* doc, Inkscape::XML::Node* path) 
             continue;
         }
 
-        Inkscape::Extension::PathEffect* peffect;
-        peffect = dynamic_cast<Inkscape::Extension::PathEffect*>(Inkscape::Extension::db.get(ext_id));
+        Linea::Extension::PathEffect* peffect;
+        peffect = dynamic_cast<Linea::Extension::PathEffect*>(Linea::Extension::db.get(ext_id));
         if (peffect != nullptr) {
             peffect->processPath(doc, path, prefs);
         }
@@ -63,4 +63,4 @@ void PathEffect::processPathEffects(SPDocument* doc, Inkscape::XML::Node* path) 
     return;
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

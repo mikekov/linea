@@ -7,8 +7,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_LIVAROT_SWEEP_TREE_H
-#define INKSCAPE_LIVAROT_SWEEP_TREE_H
+#ifndef LINEA_LIVAROT_SWEEP_TREE_H
+#define LINEA_LIVAROT_SWEEP_TREE_H
 
 #include <2geom/point.h>
 
@@ -302,4 +302,4 @@ public:
     void Relocate(SweepTree* to);
 };
 
-#endif /* !INKSCAPE_LIVAROT_SWEEP_TREE_H */
+#endif /* !LINEA_LIVAROT_SWEEP_TREE_H */

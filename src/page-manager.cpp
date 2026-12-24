@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::PageManager - Multi-Page management.
+ * Linea::PageManager - Multi-Page management.
  *
  * Copyright 2021 Martin Owens <doctormo@geek-2.com>
  *
@@ -31,10 +31,10 @@
 #include "util/parse-int-range.h"
 #include "util/units.h"
 
-namespace Inkscape {
+namespace Linea {
 
 bool PageManager::move_objects() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     return prefs->getBool("/tools/pages/move_objects", true);
 }
 
@@ -98,7 +98,7 @@ void PageManager::addPage(SPPage* page) {
 /**
  * Remove a page from this manager
  */
-void PageManager::removePage(Inkscape::XML::Node* child) {
+void PageManager::removePage(Linea::XML::Node* child) {
     for (unsigned i = 0; i < _pages.size(); i++) {
         SPPage* page = _pages[i];
         if (page->getRepr() == child) {
@@ -211,7 +211,7 @@ SPPage* PageManager::newPage(Geom::Rect rect, bool first_page) {
 
     if (auto defs = _document->getDefs()) {
         if (auto page = cast<SPPage>(defs->appendChildRepr(repr))) {
-            Inkscape::GC::release(repr);
+            Linea::GC::release(repr);
             return page;
         }
     }
@@ -647,8 +647,8 @@ void PageManager::resizePage(SPPage* page, double width, double height) {
 void PageManager::resizeDocument(double width, double height, const Util::Unit* unit) {
     if (!unit) return;
 
-    auto new_w = Inkscape::Util::Quantity(width, unit);
-    auto new_h = Inkscape::Util::Quantity(height, unit);
+    auto new_w = Linea::Util::Quantity(width, unit);
+    auto new_h = Linea::Util::Quantity(height, unit);
     auto rect = Geom::Rect(Geom::Point(0, 0), Geom::Point(new_w.value("px"), new_h.value("px")));
     const auto old_height_q = _document->getHeight();
     _document->fitToRect(rect, false);
@@ -855,7 +855,7 @@ Colors::Color PageManager::getBorderColor() const {
 /**
  * Update the canvas item with the default display attributes.
  */
-bool PageManager::setDefaultAttributes(Inkscape::CanvasPage* item) {
+bool PageManager::setDefaultAttributes(Linea::CanvasPage* item) {
     auto bdcolor = getBorderColor();
 
     if (!border_show) {
@@ -893,13 +893,13 @@ std::string PageManager::getSizeLabel(SPPage* page) {
  * @param height - The Y axis size in pixels
  */
 std::string PageManager::getSizeLabel(double width, double height) {
-    using namespace Inkscape::Util;
+    using namespace Linea::Util;
 
-    if (auto preset = Inkscape::Extension::Template::get_any_preset(width, height)) {
+    if (auto preset = Linea::Extension::Template::get_any_preset(width, height)) {
         return _(preset->get_name().c_str());
     }
 
-    static auto px = Inkscape::Util::UnitTable::get().getUnit("px");
+    static auto px = Linea::Util::UnitTable::get().getUnit("px");
     auto unit = _document->getDisplayUnit();
     return format_number(Quantity::convert(width, px, unit), 2) + " × " +
            format_number(Quantity::convert(height, px, unit), 2) + " " + unit->abbr;
@@ -919,4 +919,4 @@ void PageManager::movePages(Geom::Affine tr) {
     }
 }
 
-}; // namespace Inkscape
+}; // namespace Linea

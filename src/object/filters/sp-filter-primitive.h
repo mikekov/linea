@@ -27,14 +27,14 @@
 #include "object/sp-dimensions.h"
 #include "object/sp-object.h"
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
 class DrawingItem;
 namespace Filters {
 class Filter;
 class FilterPrimitive;
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea
 
 class SlotResolver;
 
@@ -49,10 +49,10 @@ public:
     int get_in() const { return in_slot; }
     int get_out() const { return out_slot; }
 
-    virtual void show(Inkscape::DrawingItem* item) {}
-    virtual void hide(Inkscape::DrawingItem* item) {}
+    virtual void show(Linea::DrawingItem* item) {}
+    virtual void hide(Linea::DrawingItem* item) {}
 
-    virtual std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const = 0;
+    virtual std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const = 0;
 
     /* Calculate the filter's effect on the region */
     virtual Geom::Rect calculate_region(const Geom::Rect& region) const;
@@ -67,19 +67,19 @@ public:
     virtual void resolve_slots(SlotResolver&);
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) override;
 
     // Common initialization for filter primitives.
-    void build_renderer_common(Inkscape::Filters::FilterPrimitive* primitive) const;
+    void build_renderer_common(Linea::Filters::FilterPrimitive* primitive) const;
 
 private:
     std::optional<std::string> in_name, out_name;
-    int in_slot = Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
-    int out_slot = Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
+    int in_slot = Linea::Filters::NR_FILTER_SLOT_NOT_SET;
+    int out_slot = Linea::Filters::NR_FILTER_SLOT_NOT_SET;
 };
 
 #endif // SEEN_SP_FILTER_PRIMITIVE_H

@@ -32,7 +32,7 @@ constexpr bool DRAW_BOUNDS = true;
 constexpr int MIN_INDEX = 3;
 constexpr int MAX_INDEX = 15;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Create a null control node.
@@ -576,4 +576,4 @@ void CanvasItemCtrl::build_cache(double device_scale_dbl) const {
                             .size_parity = preferred_parity});
 }
 
-} // namespace Inkscape
+} // namespace Linea

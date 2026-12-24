@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Test Inkscape::Extensions::Internal::PdfOutput
+ * Test Linea::Extensions::Internal::PdfOutput
  */
 /*
  * Authors:
@@ -19,7 +19,7 @@
 
 #include <gtest/gtest.h>
 
-using Inkscape::Extension::Internal::StyleMemory;
+using Linea::Extension::Internal::StyleMemory;
 
 TEST(StyleMemeoryTest, MapFiltersStyle)
 {

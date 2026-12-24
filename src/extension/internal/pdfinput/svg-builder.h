@@ -18,7 +18,7 @@
 #include "poppler-transition-api.h"
 
 class SPDocument;
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 struct Document;
 class Node;
@@ -32,7 +32,7 @@ namespace Space {
 class AnySpace;
 }
 } // namespace Colors
-} // namespace Inkscape
+} // namespace Linea
 
 #define Operator Operator_Gfx
 // #include <gdkmm/enums.h>
@@ -73,7 +73,7 @@ class ClipHistoryEntry;
 #include <vector>
 #include <glib.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -111,7 +111,7 @@ struct SvgGlyph {
 class SvgBuilder {
 public:
     SvgBuilder(SPDocument* document, gchar* docname, XRef* xref);
-    SvgBuilder(SvgBuilder* parent, Inkscape::XML::Node* root);
+    SvgBuilder(SvgBuilder* parent, Linea::XML::Node* root);
     virtual ~SvgBuilder();
 
     // Property setting
@@ -140,7 +140,7 @@ public:
     void addSoftMaskedImage(GfxState* state, Stream* str, int width, int height, GfxImageColorMap* color_map,
                             bool interpolate, Stream* mask_str, int mask_width, int mask_height,
                             GfxImageColorMap* mask_color_map, bool mask_interpolate);
-    void applyOptionalMask(Inkscape::XML::Node* mask, Inkscape::XML::Node* target);
+    void applyOptionalMask(Linea::XML::Node* mask, Linea::XML::Node* target);
 
     // Groups, Transparency group and soft mask handling
     void startGroup(GfxState* state, double* bbox, GfxColorSpace* blending_color_space, bool isolated, bool knockout,
@@ -193,53 +193,53 @@ private:
     // Pattern creation
     gchar* _createPattern(GfxPattern* pattern, GfxState* state, bool is_stroke = false);
     gchar* _createGradient(GfxState* state, GfxShading* shading, const Geom::Affine pat_matrix);
-    void _addStopToGradient(Inkscape::XML::Node* gradient, double offset, GfxColor& color, GfxColorSpace* space,
+    void _addStopToGradient(Linea::XML::Node* gradient, double offset, GfxColor& color, GfxColorSpace* space,
                             Colors::RenderingIntent intent, double opacity);
-    bool _addGradientStops(Inkscape::XML::Node* gradient, GfxState* state, GfxShading* shading,
+    bool _addGradientStops(Linea::XML::Node* gradient, GfxState* state, GfxShading* shading,
                            _POPPLER_CONST Function* func);
     gchar* _createTilingPattern(GfxTilingPattern* tiling_pattern, GfxState* state, bool is_stroke = false);
     // Image/mask creation
-    Inkscape::XML::Node* _createImage(Stream* str, int width, int height, GfxImageColorMap* color_map, bool interpolate,
+    Linea::XML::Node* _createImage(Stream* str, int width, int height, GfxImageColorMap* color_map, bool interpolate,
                                       int* mask_colors, bool alpha_only = false, bool invert_alpha = false);
-    Inkscape::XML::Node* _createMask(double width, double height);
-    Inkscape::XML::Node* _createClip(const std::string& d, bool even_odd);
+    Linea::XML::Node* _createMask(double width, double height);
+    Linea::XML::Node* _createClip(const std::string& d, bool even_odd);
 
     // Style setting
     SPCSSAttr* _setStyle(GfxState* state, bool fill, bool stroke, bool even_odd = false);
     void _setStrokeStyle(SPCSSAttr* css, GfxState* state);
     void _setFillStyle(SPCSSAttr* css, GfxState* state, bool even_odd);
-    void _setTextStyle(Inkscape::XML::Node* node, GfxState* state, SPCSSAttr* font_style, Geom::Affine text_affine);
-    void _setBlendMode(Inkscape::XML::Node* node, GfxState* state);
-    void _setTransform(Inkscape::XML::Node* node, GfxState* state, Geom::Affine extra = Geom::identity());
+    void _setTextStyle(Linea::XML::Node* node, GfxState* state, SPCSSAttr* font_style, Geom::Affine text_affine);
+    void _setBlendMode(Linea::XML::Node* node, GfxState* state);
+    void _setTransform(Linea::XML::Node* node, GfxState* state, Geom::Affine extra = Geom::identity());
 
     // Write buffered text into doc
-    Inkscape::XML::Node* _flushTextText(GfxState* state, double text_scale, const Geom::Affine& text_transform);
-    Inkscape::XML::Node* _flushTextPath(GfxState* state, double text_scale, const Geom::Affine& text_transform);
+    Linea::XML::Node* _flushTextText(GfxState* state, double text_scale, const Geom::Affine& text_transform);
+    Linea::XML::Node* _flushTextPath(GfxState* state, double text_scale, const Geom::Affine& text_transform);
     void _flushText(GfxState* state);
     std::string _aria_label;
     bool _aria_space = false;
 
     // Handling of node stack
-    Inkscape::XML::Node* _pushGroup();
-    Inkscape::XML::Node* _popGroup();
-    Inkscape::XML::Node* _pushContainer(const char* name);
-    Inkscape::XML::Node* _pushContainer(Inkscape::XML::Node* node);
-    Inkscape::XML::Node* _popContainer();
-    std::vector<Inkscape::XML::Node*> _node_stack;
+    Linea::XML::Node* _pushGroup();
+    Linea::XML::Node* _popGroup();
+    Linea::XML::Node* _pushContainer(const char* name);
+    Linea::XML::Node* _pushContainer(Linea::XML::Node* node);
+    Linea::XML::Node* _popContainer();
+    std::vector<Linea::XML::Node*> _node_stack;
     std::vector<GfxState*> _mask_groups;
     int _clip_groups = 0;
 
-    Inkscape::XML::Node* _getClip(const Inkscape::XML::Node* node);
-    Geom::PathVector _checkClip(const Inkscape::XML::Node* node, const Geom::Affine& node_tr) const;
-    Inkscape::XML::Node* _addToContainer(const char* name);
-    Inkscape::XML::Node* _renderText(std::shared_ptr<CairoFont> cairo_font, double font_size,
+    Linea::XML::Node* _getClip(const Linea::XML::Node* node);
+    Geom::PathVector _checkClip(const Linea::XML::Node* node, const Geom::Affine& node_tr) const;
+    Linea::XML::Node* _addToContainer(const char* name);
+    Linea::XML::Node* _renderText(std::shared_ptr<CairoFont> cairo_font, double font_size,
                                      const Geom::Affine& transform, cairo_glyph_t* cairo_glyphs, unsigned int count);
 
-    void _setClipPath(Inkscape::XML::Node* node);
-    void _addToContainer(Inkscape::XML::Node* node, bool release = true);
+    void _setClipPath(Linea::XML::Node* node);
+    void _addToContainer(Linea::XML::Node* node, bool release = true);
 
-    Inkscape::XML::Node* _getGradientNode(Inkscape::XML::Node* node, bool is_fill);
-    static bool _attrEqual(Inkscape::XML::Node* a, Inkscape::XML::Node* b, const char* attr);
+    Linea::XML::Node* _getGradientNode(Linea::XML::Node* node, bool is_fill);
+    static bool _attrEqual(Linea::XML::Node* a, Linea::XML::Node* b, const char* attr);
 
     // Colors
     std::string convertGfxColor(const GfxColor& color, GfxColorSpace* space, Colors::RenderingIntent intent);
@@ -273,9 +273,9 @@ private:
     SPDocument* _doc;
     gchar* _docname; // Basename of the URI from which this document is created
     XRef* _xref;     // Cross-reference table from the PDF doc we're converting from
-    Inkscape::XML::Document* _xml_doc;
-    Inkscape::XML::Node* _root;      // Root node from the point of view of this SvgBuilder
-    Inkscape::XML::Node* _container; // Current container (group/pattern/mask)
+    Linea::XML::Document* _xml_doc;
+    Linea::XML::Node* _root;      // Root node from the point of view of this SvgBuilder
+    Linea::XML::Node* _container; // Current container (group/pattern/mask)
     double _width;                   // Document size in px
     double _height;                  // Document size in px
 
@@ -284,9 +284,9 @@ private:
     // Group handling to allow OCGs as top-level layer, with transparency
     GroupBy _group_by = GroupBy::BY_XOBJECT;
     double _group_alpha = 1.0;
-    std::vector<Inkscape::XML::Node*> _alpha_objs;
+    std::vector<Linea::XML::Node*> _alpha_objs;
 
-    Inkscape::XML::Node* _page = nullptr; // XML Page definition
+    Linea::XML::Node* _page = nullptr; // XML Page definition
     int _page_num = 0;                    // Are we on a page
     double _page_left = 0;                // Move to the left for more pages
     double _page_top = 0;                 // Move to the top (maybe)
@@ -298,15 +298,15 @@ private:
     std::shared_ptr<Colors::CMS::Profile> _icc_profile;
 
     ClipHistoryEntry* _clip_history; // clip path stack
-    Inkscape::XML::Node* _clip_text = nullptr;
-    Inkscape::XML::Node* _clip_text_group = nullptr;
+    Linea::XML::Node* _clip_text = nullptr;
+    Linea::XML::Node* _clip_text_group = nullptr;
 
     // Keep track of the previously created clip path
-    Inkscape::XML::Node* _prev_clip = nullptr;
+    Linea::XML::Node* _prev_clip = nullptr;
 };
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_EXTENSION_INTERNAL_PDFINPUT_SVGBUILDER_H

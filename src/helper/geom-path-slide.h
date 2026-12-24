@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_HELPER_GEOM_PATH_SLIDE_H
-#define INKSCAPE_HELPER_GEOM_PATH_SLIDE_H
+#ifndef LINEA_HELPER_GEOM_PATH_SLIDE_H
+#define LINEA_HELPER_GEOM_PATH_SLIDE_H
 
 /**
  * @file
@@ -38,4 +38,4 @@ PathSlideHandles slide_node_along_path(const Geom::Path& path, const Geom::PathT
                                        const std::optional<Geom::Point>& prev_pos,
                                        const std::optional<Geom::Point>& next_pos);
 
-#endif // INKSCAPE_HELPER_GEOM_PATH_SLIDE_H
+#endif // LINEA_HELPER_GEOM_PATH_SLIDE_H

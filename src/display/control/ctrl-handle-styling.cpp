@@ -24,9 +24,9 @@
 #include "display/control/canvas-item-enums.h"
 #include "io/resource.h"
 #include "util/delete-with.h"
-using Inkscape::Util::delete_with;
+using Linea::Util::delete_with;
 
-namespace Inkscape::Handles {
+namespace Linea::Handles {
 namespace {
 
 /**
@@ -575,4 +575,4 @@ Css parse_css(const std::string& css_file_name) {
     return result;
 }
 
-} // namespace Inkscape::Handles
+} // namespace Linea::Handles

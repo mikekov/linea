@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LPEPatternAlongPath
+ * Linea::LPEPatternAlongPath
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_PATTERN_ALONG_PATH_H
-#define INKSCAPE_LPE_PATTERN_ALONG_PATH_H
+#ifndef LINEA_LPE_PATTERN_ALONG_PATH_H
+#define LINEA_LPE_PATTERN_ALONG_PATH_H
 
 #include "live_effects/effect.h"
 #include "live_effects/parameter/bool.h"
@@ -16,7 +16,7 @@
 #include "live_effects/parameter/path.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace UI::Toolbar {
 class PencilToolbar;
@@ -51,7 +51,7 @@ public:
 
     PathParam pattern;
     friend class WPAP::KnotHolderEntityWidthPatternAlongPath;
-    friend class Inkscape::UI::Toolbar::PencilToolbar;
+    friend class Linea::UI::Toolbar::PencilToolbar;
 
 protected:
     double original_height;
@@ -76,6 +76,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
-#endif // INKSCAPE_LPE_PATTERN_ALONG_PATH_H
+#endif // LINEA_LPE_PATTERN_ALONG_PATH_H

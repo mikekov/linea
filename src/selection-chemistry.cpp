@@ -109,12 +109,12 @@ SPCycleType SP_CYCLING = SP_CYCLE_FOCUS;
 
 using Geom::X;
 using Geom::Y;
-using Inkscape::DocumentUndo;
-using Inkscape::UI::Tools::GradientTool;
-using Inkscape::UI::Tools::NodeTool;
-using Inkscape::UI::Tools::TextTool;
-using namespace Inkscape;
-using Inkscape::Util::Quantity;
+using Linea::DocumentUndo;
+using Linea::UI::Tools::GradientTool;
+using Linea::UI::Tools::NodeTool;
+using Linea::UI::Tools::TextTool;
+using namespace Linea;
+using Linea::Util::Quantity;
 
 /* The clipboard handling is in ui/clipboard.cpp now. There are some legacy functions left here,
 because the layer manipulation code uses them. It should be rewritten specifically
@@ -122,18 +122,18 @@ for that purpose. */
 
 // helper for printing error messages, regardless of whether we have a GUI or not
 // If desktop == NULL, errors will be shown on stderr
-static void selection_display_message(SPDesktop* desktop, Inkscape::MessageType msgType, const Glib::ustring& msg) {
+static void selection_display_message(SPDesktop* desktop, Linea::MessageType msgType, const Glib::ustring& msg) {
     if (desktop) {
         desktop->messageStack()->flash(msgType, msg);
     } else {
-        if (msgType == Inkscape::IMMEDIATE_MESSAGE || msgType == Inkscape::WARNING_MESSAGE ||
-            msgType == Inkscape::ERROR_MESSAGE) {
+        if (msgType == Linea::IMMEDIATE_MESSAGE || msgType == Linea::WARNING_MESSAGE ||
+            msgType == Linea::ERROR_MESSAGE) {
             g_printerr("%s\n", msg.c_str());
         }
     }
 }
 
-namespace Inkscape {
+namespace Linea {
 
 void SelectionHelper::selectAll(SPDesktop* dt) {
     NodeTool* nt = dynamic_cast<NodeTool*>(dt->getTool());
@@ -223,7 +223,7 @@ void SelectionHelper::fixSelection(SPDesktop* dt) {
         return;
     }
 
-    Inkscape::Selection* selection = dt->getSelection();
+    Linea::Selection* selection = dt->getSelection();
 
     std::vector<SPItem*> items;
 
@@ -238,15 +238,15 @@ void SelectionHelper::fixSelection(SPDesktop* dt) {
     selection->setList(items);
 }
 
-} // namespace Inkscape
+} // namespace Linea
 
 /**
  * Copies repr and its inherited css style elements, along with the accumulated transform 'full_t',
  * then prepends the copy to 'clip'.
  */
-static void sp_selection_copy_one(Inkscape::XML::Node* repr, Geom::Affine full_t,
-                                  std::vector<Inkscape::XML::Node*>& clip, Inkscape::XML::Document* xml_doc) {
-    Inkscape::XML::Node* copy = repr->duplicate(xml_doc);
+static void sp_selection_copy_one(Linea::XML::Node* repr, Geom::Affine full_t,
+                                  std::vector<Linea::XML::Node*>& clip, Linea::XML::Document* xml_doc) {
+    Linea::XML::Node* copy = repr->duplicate(xml_doc);
 
     // copy complete inherited style
     SPCSSAttr* css = sp_repr_css_attr_inherited(repr, "style");
@@ -261,8 +261,8 @@ static void sp_selection_copy_one(Inkscape::XML::Node* repr, Geom::Affine full_t
     clip.insert(clip.begin(), copy);
 }
 
-static void sp_selection_copy_impl(const std::vector<SPItem*>& items, std::vector<Inkscape::XML::Node*>& clip,
-                                   Inkscape::XML::Document* xml_doc) {
+static void sp_selection_copy_impl(const std::vector<SPItem*>& items, std::vector<Linea::XML::Node*>& clip,
+                                   Linea::XML::Document* xml_doc) {
     // Sort items:
     std::vector<SPItem*> sorted_items(items);
     sort(sorted_items.begin(), sorted_items.end(), sp_object_compare_position_bool);
@@ -279,21 +279,21 @@ static void sp_selection_copy_impl(const std::vector<SPItem*>& items, std::vecto
 }
 
 // TODO check if parent parameter should be changed to SPItem, of if the code should handle non-items.
-static std::vector<Inkscape::XML::Node*> sp_selection_paste_impl(SPDocument* doc, SPObject* parent,
-                                                                 std::vector<Inkscape::XML::Node*>& clip,
-                                                                 Inkscape::XML::Node* after = nullptr) {
+static std::vector<Linea::XML::Node*> sp_selection_paste_impl(SPDocument* doc, SPObject* parent,
+                                                                 std::vector<Linea::XML::Node*>& clip,
+                                                                 Linea::XML::Node* after = nullptr) {
     assert(!after || after->parent() == parent->getRepr());
     assert(!parent->cloned);
 
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     auto parentItem = cast<SPItem>(parent);
     g_assert(parentItem);
 
-    std::vector<Inkscape::XML::Node*> copied;
+    std::vector<Linea::XML::Node*> copied;
     // add objects to document
     for (auto repr : clip) {
-        Inkscape::XML::Node* copy = repr->duplicate(xml_doc);
+        Linea::XML::Node* copy = repr->duplicate(xml_doc);
 
         // premultiply the item transform by the accumulated parent transform in the paste layer
         const auto local = parentItem->i2doc_affine();
@@ -315,7 +315,7 @@ static std::vector<Inkscape::XML::Node*> sp_selection_paste_impl(SPDocument* doc
         after = copy;
 
         copied.push_back(copy);
-        Inkscape::GC::release(copy);
+        Linea::GC::release(copy);
     }
     return copied;
 }
@@ -333,7 +333,7 @@ static void sp_selection_delete_impl(const std::vector<SPItem*>& items, bool pro
 
 void ObjectSet::deleteItems(bool skip_undo) {
     if (isEmpty() && !skip_undo) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("<b>Nothing</b> was deleted."));
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("<b>Nothing</b> was deleted."));
         return;
     }
 
@@ -385,15 +385,15 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
 
     if (!doc) return;
 
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // check if something is selected
     if (isEmpty() && !duplicateLayer) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to duplicate."));
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to duplicate."));
         return;
     }
 
-    std::vector<Inkscape::XML::Node*> reprs;
+    std::vector<Linea::XML::Node*> reprs;
     if (duplicateLayer) {
         reprs = {desktop()->layerManager().currentLayer()->getRepr()};
     } else {
@@ -431,7 +431,7 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
 
     std::vector<const gchar*> old_ids;
     std::vector<const gchar*> new_ids;
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool relink_clones = prefs->getBool("/options/relinkclonesonduplicate/value");
     const bool fork_livepatheffects = prefs->getBool("/options/forklpeonduplicate/value", true);
 
@@ -447,10 +447,10 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
     // Re-sort after adding text reference dependencies so duplication preserves stacking order.
     sort(reprs.begin(), reprs.end(), sp_repr_compare_position_bool);
 
-    std::vector<Inkscape::XML::Node*> copies;
+    std::vector<Linea::XML::Node*> copies;
     for (auto old_repr : reprs) {
-        Inkscape::XML::Node* parent = old_repr->parent();
-        Inkscape::XML::Node* copy = old_repr->duplicate(xml_doc);
+        Linea::XML::Node* parent = old_repr->parent();
+        Linea::XML::Node* copy = old_repr->duplicate(xml_doc);
 
         if (!duplicateLayer || sp_repr_is_def(old_repr)) {
             parent->appendChild(copy);
@@ -473,14 +473,14 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
         }
 
         copies.push_back(copy);
-        Inkscape::GC::release(copy);
+        Linea::GC::release(copy);
     }
 
     // Relink copied text nodes to copied reference shapes
     text_relink_refs(text_refs, reprs.begin(), reprs.end(), copies.begin());
 
     // copies contains def nodes, we don't want that in our selection
-    std::vector<Inkscape::XML::Node*> newsel;
+    std::vector<Linea::XML::Node*> newsel;
     if (!duplicateLayer) {
         // compute newsel, by removing def nodes from copies
         for (auto node : copies) {
@@ -594,7 +594,7 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
     }
 }
 
-void sp_edit_clear_all(Inkscape::Selection* selection) {
+void sp_edit_clear_all(Linea::Selection* selection) {
     if (!selection) return;
 
     auto desktop = selection->desktop();
@@ -649,12 +649,12 @@ std::vector<SPItem*> get_all_items(SPObject* from, SPDesktop* desktop, bool only
 static void sp_edit_select_all_full(SPDesktop* dt, bool force_all_layers, bool invert) {
     if (!dt) return;
 
-    Inkscape::Selection* selection = dt->getSelection();
+    Linea::Selection* selection = dt->getSelection();
 
     auto layer = dt->layerManager().currentLayer();
     g_return_if_fail(layer);
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     PrefsSelectionContext inlayer =
         (PrefsSelectionContext)prefs->getInt("/options/kbselection/inlayer", PREFS_SELECTION_LAYER);
     bool onlyvisible = prefs->getBool("/options/kbselection/onlyvisible", true);
@@ -720,36 +720,36 @@ void sp_edit_invert_in_all_layers(SPDesktop* desktop) {
     sp_edit_select_all_full(desktop, true, true);
 }
 
-Inkscape::XML::Node* ObjectSet::group(bool is_anchor) {
+Linea::XML::Node* ObjectSet::group(bool is_anchor) {
     SPDocument* doc = document();
     if (!doc) return nullptr;
     if (isEmpty()) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Select <b>some objects</b> to group."));
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Select <b>some objects</b> to group."));
         return nullptr;
     }
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-    Inkscape::XML::Node* group = xml_doc->createElement(is_anchor ? "svg:a" : "svg:g");
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Node* group = xml_doc->createElement(is_anchor ? "svg:a" : "svg:g");
 
     auto p = xmlNodes_vector();
     std::sort(p.begin(), p.end(), sp_repr_compare_position_bool);
     clear();
 
     // Remember the position and parent of the topmost object.
-    Inkscape::XML::Node* topmost = p.back();
-    Inkscape::XML::Node* topmost_parent = topmost->parent();
+    Linea::XML::Node* topmost = p.back();
+    Linea::XML::Node* topmost_parent = topmost->parent();
 
     // Add as close to the top as we can get it
     topmost_parent->addChild(group, topmost);
 
     for (auto current : p) {
         if (current->parent() == topmost_parent) {
-            Inkscape::XML::Node* spnew = current->duplicate(xml_doc);
+            Linea::XML::Node* spnew = current->duplicate(xml_doc);
             sp_repr_unparent(current);
             group->appendChild(spnew);
-            Inkscape::GC::release(spnew);
+            Linea::GC::release(spnew);
 
         } else { // move it to topmost_parent first
-            std::vector<Inkscape::XML::Node*> temp_clip;
+            std::vector<Linea::XML::Node*> temp_clip;
 
             // At this point, current may already have no item, due to its being a clone whose original is already moved
             // away So we copy it artificially calculating the transform from its repr->attr("transform") and the parent
@@ -771,19 +771,19 @@ Inkscape::XML::Node* ObjectSet::group(bool is_anchor) {
             sp_repr_unparent(current);
 
             // paste into topmost_parent (temporarily)
-            std::vector<Inkscape::XML::Node*> copied =
+            std::vector<Linea::XML::Node*> copied =
                 sp_selection_paste_impl(doc, doc->getObjectByRepr(topmost_parent), temp_clip);
             if (!temp_clip.empty()) temp_clip.clear();
             if (!copied.empty()) { // if success,
                 // take pasted object (now in topmost_parent)
-                Inkscape::XML::Node* in_topmost = copied.back();
+                Linea::XML::Node* in_topmost = copied.back();
                 // make a copy
-                Inkscape::XML::Node* spnew = in_topmost->duplicate(xml_doc);
+                Linea::XML::Node* spnew = in_topmost->duplicate(xml_doc);
                 // remove pasted
                 sp_repr_unparent(in_topmost);
                 // put its copy into group
                 group->appendChild(spnew);
-                Inkscape::GC::release(spnew);
+                Linea::GC::release(spnew);
                 copied.clear();
             }
         }
@@ -796,7 +796,7 @@ Inkscape::XML::Node* ObjectSet::group(bool is_anchor) {
 
 void ObjectSet::popFromGroup() {
     if (isEmpty()) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE,
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE,
                                   _("<b>No objects selected</b> to pop out of group."));
         return;
     }
@@ -806,7 +806,7 @@ void ObjectSet::popFromGroup() {
     for (auto obj : items()) {
         auto parent_group = cast<SPGroup>(obj->parent);
         if (!parent_group || !parent_group->parent || SP_IS_LAYER(parent_group)) {
-            selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Selection <b>not in a group</b>."));
+            selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Selection <b>not in a group</b>."));
             return;
         }
         grandparents.insert(parent_group->parent);
@@ -815,7 +815,7 @@ void ObjectSet::popFromGroup() {
     assert(!grandparents.empty());
 
     if (grandparents.size() > 1) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE,
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE,
                                   _("Objects in selection must have the same grandparents."));
         return;
     }
@@ -886,13 +886,13 @@ static void ungroup_impl(ObjectSet* set) {
 void ObjectSet::ungroup(bool skip_undo) {
     if (isEmpty()) {
         if (desktop())
-            selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Select a <b>group</b> to ungroup."));
+            selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Select a <b>group</b> to ungroup."));
         return;
     }
 
     if (groups().empty()) {
         if (desktop()) {
-            selection_display_message(desktop(), Inkscape::ERROR_MESSAGE,
+            selection_display_message(desktop(), Linea::ERROR_MESSAGE,
                                       _("<b>No groups</b> to ungroup in the selection."));
         }
         return;
@@ -921,7 +921,7 @@ static SPGroup* sp_item_list_common_parent_group(decltype(ObjectSet{}.items()) i
         return nullptr;
     }
     SPObject* parent = items.front()->parent;
-    // Strictly speaking this CAN happen, if user selects <svg> from Inkscape::XML editor
+    // Strictly speaking this CAN happen, if user selects <svg> from Linea::XML editor
     if (!is<SPGroup>(parent)) {
         return nullptr;
     }
@@ -959,7 +959,7 @@ static SPObject* prev_sibling(SPObject* child) {
 
 void ObjectSet::raise(bool skip_undo) {
     if (isEmpty()) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to raise."));
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to raise."));
         return;
     }
 
@@ -967,13 +967,13 @@ void ObjectSet::raise(bool skip_undo) {
     if (!group) {
         if (desktop())
             selection_display_message(
-                desktop(), Inkscape::ERROR_MESSAGE,
+                desktop(), Linea::ERROR_MESSAGE,
                 _("You cannot raise/lower objects from <b>different groups</b> or <b>layers</b>."));
         return;
     }
 
     auto items_copy = items_vector();
-    Inkscape::XML::Node* grepr = const_cast<Inkscape::XML::Node*>(items_copy.front()->parent->getRepr());
+    Linea::XML::Node* grepr = const_cast<Linea::XML::Node*>(items_copy.front()->parent->getRepr());
 
     /* Construct reverse-ordered list of selected children. */
     auto rev = items_copy;
@@ -1010,13 +1010,13 @@ void ObjectSet::raise(bool skip_undo) {
 
 void ObjectSet::raiseToTop(bool skip_undo) {
     if (isEmpty()) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to raise."));
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to raise."));
         return;
     }
 
     const SPGroup* group = sp_item_list_common_parent_group(items());
     if (!group) {
-        selection_display_message(desktop(), Inkscape::ERROR_MESSAGE,
+        selection_display_message(desktop(), Linea::ERROR_MESSAGE,
                                   _("You cannot raise/lower objects from <b>different groups</b> or <b>layers</b>."));
         return;
     }
@@ -1034,19 +1034,19 @@ void ObjectSet::raiseToTop(bool skip_undo) {
 
 void ObjectSet::lower(bool skip_undo) {
     if (isEmpty()) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to lower."));
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to lower."));
         return;
     }
 
     const SPGroup* group = sp_item_list_common_parent_group(items());
     if (!group) {
-        selection_display_message(desktop(), Inkscape::ERROR_MESSAGE,
+        selection_display_message(desktop(), Linea::ERROR_MESSAGE,
                                   _("You cannot raise/lower objects from <b>different groups</b> or <b>layers</b>."));
         return;
     }
 
     auto items_copy = items_vector();
-    Inkscape::XML::Node* grepr = const_cast<Inkscape::XML::Node*>(items_copy.front()->parent->getRepr());
+    Linea::XML::Node* grepr = const_cast<Linea::XML::Node*>(items_copy.front()->parent->getRepr());
 
     // Determine the common bbox of the selected items.
     Geom::OptRect selected = enclose_items(items_copy);
@@ -1086,14 +1086,14 @@ void ObjectSet::lower(bool skip_undo) {
 void ObjectSet::lowerToBottom(bool skip_undo) {
     if (!document()) return;
     if (isEmpty()) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE,
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE,
                                   _("Select <b>object(s)</b> to lower to bottom."));
         return;
     }
 
     const SPGroup* group = sp_item_list_common_parent_group(items());
     if (!group) {
-        selection_display_message(desktop(), Inkscape::ERROR_MESSAGE,
+        selection_display_message(desktop(), Linea::ERROR_MESSAGE,
                                   _("You cannot raise/lower objects from <b>different groups</b> or <b>layers</b>."));
         return;
     }
@@ -1120,7 +1120,7 @@ void ObjectSet::lowerToBottom(bool skip_undo) {
 
 void ObjectSet::stackUp(bool skip_undo) {
     if (isEmpty()) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to stack up."));
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to stack up."));
         return;
     }
 
@@ -1132,7 +1132,7 @@ void ObjectSet::stackUp(bool skip_undo) {
             if (document() && !skip_undo) {
                 DocumentUndo::cancel(document());
             }
-            selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("We hit top."));
+            selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("We hit top."));
             return;
         }
     }
@@ -1144,7 +1144,7 @@ void ObjectSet::stackUp(bool skip_undo) {
 
 void ObjectSet::stackDown(bool skip_undo) {
     if (isEmpty()) {
-        selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to stack down."));
+        selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to stack down."));
         return;
     }
 
@@ -1156,7 +1156,7 @@ void ObjectSet::stackDown(bool skip_undo) {
             if (document() && !skip_undo) {
                 DocumentUndo::cancel(document());
             }
-            selection_display_message(desktop(), Inkscape::WARNING_MESSAGE, _("We hit bottom."));
+            selection_display_message(desktop(), Linea::WARNING_MESSAGE, _("We hit bottom."));
             return;
         }
     }
@@ -1177,12 +1177,12 @@ void ObjectSet::cut() {
         }
     }
 
-    auto node_tool = dynamic_cast<Inkscape::UI::Tools::NodeTool*>(desktop()->getTool());
+    auto node_tool = dynamic_cast<Linea::UI::Tools::NodeTool*>(desktop()->getTool());
     if (node_tool && node_tool->_selected_nodes) {
         auto prefs = Preferences::get();
         // This takes care of undo internally
-        node_tool->_multipath->deleteNodes((Inkscape::UI::NodeDeleteMode)prefs->getInt(
-            "/tools/node/delete-mode-cut", (int)Inkscape::UI::NodeDeleteMode::gap_lines));
+        node_tool->_multipath->deleteNodes((Linea::UI::NodeDeleteMode)prefs->getInt(
+            "/tools/node/delete-mode-cut", (int)Linea::UI::NodeDeleteMode::gap_lines));
         return;
     }
 
@@ -1237,26 +1237,26 @@ SPCSSAttr* take_style_from_item(SPObject* object) {
 }
 
 void ObjectSet::copy() {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     cm->copy(this);
 }
 
 void sp_selection_paste(SPDesktop* desktop, bool in_place, bool on_page) {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     if (cm->paste(desktop, in_place, on_page)) {
         DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Paste"), INKSCAPE_ICON("edit-paste"));
     }
 }
 
 void ObjectSet::pasteStyle() {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     if (cm->pasteStyle(this)) {
         DocumentUndo::done(document(), RC_("Undo", "Paste style"), INKSCAPE_ICON("edit-paste-style"));
     }
 }
 
 void ObjectSet::pastePathEffect() {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     if (cm->pastePathEffect(this)) {
         DocumentUndo::done(document(), RC_("Undo", "Paste live path effect"), "");
     }
@@ -1274,7 +1274,7 @@ void ObjectSet::removeLPE() {
     // check if something is selected
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to remove live path effects from."));
         return;
     }
@@ -1292,7 +1292,7 @@ void ObjectSet::removeFilter() {
     // check if something is selected
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to remove filters from."));
         return;
     }
@@ -1318,14 +1318,14 @@ void ObjectSet::removeFilter() {
 }
 
 void ObjectSet::pasteSize(bool apply_x, bool apply_y) {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     if (cm->pasteSize(this, false, apply_x, apply_y)) {
         DocumentUndo::done(document(), RC_("Undo", "Paste size"), INKSCAPE_ICON("edit-paste-size"));
     }
 }
 
 void ObjectSet::pasteSizeSeparately(bool apply_x, bool apply_y) {
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     if (cm->pasteSize(this, true, apply_x, apply_y)) {
         DocumentUndo::done(document(), RC_("Undo", "Paste size separately"),
                            INKSCAPE_ICON("edit-paste-size-separately"));
@@ -1355,23 +1355,23 @@ void ObjectSet::toNextLayer(bool skip_undo) {
 
     // check if something is selected
     if (isEmpty()) {
-        dt->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to move to the layer above."));
+        dt->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to move to the layer above."));
         return;
     }
 
     auto items_copy = items_vector();
 
     bool no_more = false; // Set to true, if no more layers above
-    SPObject* next = Inkscape::next_layer(dt->layerManager().currentRoot(), dt->layerManager().currentLayer());
+    SPObject* next = Linea::next_layer(dt->layerManager().currentRoot(), dt->layerManager().currentLayer());
     if (next) {
         clear();
         sp_selection_change_layer_maintain_clones(items_copy, next);
-        std::vector<Inkscape::XML::Node*> temp_clip;
+        std::vector<Linea::XML::Node*> temp_clip;
         sp_selection_copy_impl(items_copy, temp_clip, dt->doc()->getReprDoc());
         sp_selection_delete_impl(items_copy, false, false);
-        next = Inkscape::next_layer(dt->layerManager().currentRoot(),
+        next = Linea::next_layer(dt->layerManager().currentRoot(),
                                     dt->layerManager().currentLayer()); // Fixes bug 1482973: crash while moving layers
-        std::vector<Inkscape::XML::Node*> copied;
+        std::vector<Linea::XML::Node*> copied;
         if (next) {
             copied = sp_selection_paste_impl(dt->getDocument(), next, temp_clip);
         } else {
@@ -1389,7 +1389,7 @@ void ObjectSet::toNextLayer(bool skip_undo) {
     }
 
     if (no_more) {
-        dt->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("No more layers above."));
+        dt->messageStack()->flash(Linea::WARNING_MESSAGE, _("No more layers above."));
     }
 }
 
@@ -1401,25 +1401,25 @@ void ObjectSet::toPrevLayer(bool skip_undo) {
 
     // check if something is selected
     if (isEmpty()) {
-        dt->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to move to the layer below."));
+        dt->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to move to the layer below."));
         return;
     }
 
     auto items_copy = items_vector();
 
     bool no_more = false; // Set to true, if no more layers below
-    SPObject* next = Inkscape::previous_layer(dt->layerManager().currentRoot(), dt->layerManager().currentLayer());
+    SPObject* next = Linea::previous_layer(dt->layerManager().currentRoot(), dt->layerManager().currentLayer());
     if (next) {
         clear();
         sp_selection_change_layer_maintain_clones(items_copy, next);
-        std::vector<Inkscape::XML::Node*> temp_clip;
+        std::vector<Linea::XML::Node*> temp_clip;
         sp_selection_copy_impl(items_copy, temp_clip,
                                dt->doc()->getReprDoc()); // we're in the same doc, so no need to copy defs
         sp_selection_delete_impl(items_copy, false, false);
         next =
-            Inkscape::previous_layer(dt->layerManager().currentRoot(),
+            Linea::previous_layer(dt->layerManager().currentRoot(),
                                      dt->layerManager().currentLayer()); // Fixes bug 1482973: crash while moving layers
-        std::vector<Inkscape::XML::Node*> copied;
+        std::vector<Linea::XML::Node*> copied;
         if (next) {
             copied = sp_selection_paste_impl(dt->getDocument(), next, temp_clip);
         } else {
@@ -1437,7 +1437,7 @@ void ObjectSet::toPrevLayer(bool skip_undo) {
     }
 
     if (no_more) {
-        dt->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("No more layers below."));
+        dt->messageStack()->flash(Linea::WARNING_MESSAGE, _("No more layers below."));
     }
 }
 
@@ -1464,7 +1464,7 @@ void ObjectSet::toLayer(SPObject* moveto) {
 /**
  * Move selection to group `moveto`, after child `after`.
  */
-void ObjectSet::toLayer(SPObject* moveto, Inkscape::XML::Node* after) {
+void ObjectSet::toLayer(SPObject* moveto, Linea::XML::Node* after) {
     assert(moveto);
     assert(!after || after->parent() == moveto->getRepr());
     assert(document());
@@ -1473,7 +1473,7 @@ void ObjectSet::toLayer(SPObject* moveto, Inkscape::XML::Node* after) {
 
     // check if something is selected
     if (isEmpty()) {
-        if (dt) dt->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to move."));
+        if (dt) dt->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to move."));
         return;
     }
 
@@ -1490,11 +1490,11 @@ void ObjectSet::toLayer(SPObject* moveto, Inkscape::XML::Node* after) {
     if (moveto) {
         clear();
         sp_selection_change_layer_maintain_clones(items_copy, moveto);
-        std::vector<Inkscape::XML::Node*> temp_clip;
+        std::vector<Linea::XML::Node*> temp_clip;
         sp_selection_copy_impl(items_copy, temp_clip,
                                document()->getReprDoc()); // we're in the same doc, so no need to copy defs
         sp_selection_delete_impl(items_copy, false, false);
-        std::vector<Inkscape::XML::Node*> copied = sp_selection_paste_impl(document(), moveto, temp_clip, after);
+        std::vector<Linea::XML::Node*> copied = sp_selection_paste_impl(document(), moveto, temp_clip, after);
 
         setReprList(copied);
         if (!temp_clip.empty()) temp_clip.clear();
@@ -1590,7 +1590,7 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, const TransformOptions& 
     std::deque<SPItem*> ordered_items;
     for (auto item : items_copy) {
         auto clonelpe = cast<SPLPEItem>(item);
-        if (clonelpe && clonelpe->hasPathEffectOfType(Inkscape::LivePathEffect::CLONE_ORIGINAL)) {
+        if (clonelpe && clonelpe->hasPathEffectOfType(Linea::LivePathEffect::CLONE_ORIGINAL)) {
             ordered_items.push_front(item);
         } else {
             ordered_items.push_back(item);
@@ -1601,7 +1601,7 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, const TransformOptions& 
             // An SVG element cannot have a transform. We could change 'x' and 'y' in response
             // to a translation... but leave that for another day.
             if (desktop())
-                desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Cannot transform an embedded SVG."));
+                desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Cannot transform an embedded SVG."));
             break;
         }
 
@@ -1611,7 +1611,7 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, const TransformOptions& 
         // If we're moving a connector, we want to detach it
         // from shapes that aren't part of the selection, but
         // leave it attached if they are
-        if (Inkscape::UI::Tools::cc_item_is_connector(item)) {
+        if (Linea::UI::Tools::cc_item_is_connector(item)) {
             auto path = cast<SPPath>(item);
             if (path) {
                 SPItem* attItem[2] = {nullptr, nullptr};
@@ -1627,7 +1627,7 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, const TransformOptions& 
         }
 
         // "clones are unmoved when original is moved" preference
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         int compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
         bool prefs_unmoved = (compensation == SP_CLONE_COMPENSATION_UNMOVED);
         bool prefs_parallel = (compensation == SP_CLONE_COMPENSATION_PARALLEL);
@@ -1853,9 +1853,9 @@ void sp_select_same_fill_stroke_style(SPDesktop* desktop, gboolean fill, gboolea
         return;
     }
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool inlayersame = prefs->getBool("/options/selection/samelikeall", false);
     bool onlyvisible = prefs->getBool("/options/kbselection/onlyvisible", true);
     bool onlysensitive = prefs->getBool("/options/kbselection/onlysensitive", true);
@@ -1915,13 +1915,13 @@ void sp_select_same_object_type(SPDesktop* desktop) {
         return;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool onlyvisible = prefs->getBool("/options/kbselection/onlyvisible", true);
     bool onlysensitive = prefs->getBool("/options/kbselection/onlysensitive", true);
     bool ingroups = TRUE;
     auto matches = get_all_items(desktop->layerManager().currentRoot(), desktop, onlyvisible, onlysensitive, ingroups);
 
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
     auto items = selection->items();
     for (auto sel : items) {
@@ -2323,9 +2323,9 @@ SPItem* next_item_from_list(SPDesktop* desktop, const std::vector<SPItem*>& item
 
 void sp_selection_item_next(SPDesktop* desktop) {
     g_return_if_fail(desktop != nullptr);
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     PrefsSelectionContext inlayer =
         (PrefsSelectionContext)prefs->getInt("/options/kbselection/inlayer", PREFS_SELECTION_LAYER);
     bool onlyvisible = prefs->getBool("/options/kbselection/onlyvisible", true);
@@ -2354,9 +2354,9 @@ void sp_selection_item_prev(SPDesktop* desktop) {
     SPDocument* document = desktop->getDocument();
     g_return_if_fail(document != nullptr);
     g_return_if_fail(desktop != nullptr);
-    Inkscape::Selection* selection = desktop->getSelection();
+    Linea::Selection* selection = desktop->getSelection();
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     PrefsSelectionContext inlayer =
         (PrefsSelectionContext)prefs->getInt("/options/kbselection/inlayer", PREFS_SELECTION_LAYER);
     bool onlyvisible = prefs->getBool("/options/kbselection/onlyvisible", true);
@@ -2384,14 +2384,14 @@ void sp_selection_item_prev(SPDesktop* desktop) {
 void sp_selection_next_patheffect_param(SPDesktop* dt) {
     if (!dt) return;
 
-    Inkscape::Selection* selection = dt->getSelection();
+    Linea::Selection* selection = dt->getSelection();
     if (selection && !selection->isEmpty()) {
         SPItem* item = selection->singleItem();
         if (auto lpeitem = cast<SPLPEItem>(item)) {
             if (lpeitem->hasPathEffect()) {
                 lpeitem->editNextParamOncanvas(dt);
             } else {
-                dt->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("The selection has no applied path effect."));
+                dt->messageStack()->flash(Linea::WARNING_MESSAGE, _("The selection has no applied path effect."));
             }
         }
     }
@@ -2424,12 +2424,12 @@ void ObjectSet::clone(bool skip_undo) {
         return;
     }
 
-    Inkscape::XML::Document* xml_doc = document()->getReprDoc();
+    Linea::XML::Document* xml_doc = document()->getReprDoc();
 
     // check if something is selected
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select an <b>object</b> to clone."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select an <b>object</b> to clone."));
         return;
     }
 
@@ -2443,12 +2443,12 @@ void ObjectSet::clone(bool skip_undo) {
     // sorting items from different parents sorts each parent's subset without possibly mixing them, just what we need
     sort(reprs.begin(), reprs.end(), sp_repr_compare_position_bool);
 
-    std::vector<Inkscape::XML::Node*> newsel;
+    std::vector<Linea::XML::Node*> newsel;
 
     for (auto sel_repr : reprs) {
-        Inkscape::XML::Node* parent = sel_repr->parent();
+        Linea::XML::Node* parent = sel_repr->parent();
 
-        Inkscape::XML::Node* clone = xml_doc->createElement("svg:use");
+        Linea::XML::Node* clone = xml_doc->createElement("svg:use");
         clone->setAttribute("x", "0");
         clone->setAttribute("y", "0");
         gchar* href_str = g_strdup_printf("#%s", sel_repr->attribute("id").data());
@@ -2462,7 +2462,7 @@ void ObjectSet::clone(bool skip_undo) {
         parent->appendChild(clone);
 
         newsel.push_back(clone);
-        Inkscape::GC::release(clone);
+        Linea::GC::release(clone);
     }
     if (!skip_undo) {
         DocumentUndo::done(document(), RC_("Undo", "Clone"), INKSCAPE_ICON("edit-clone"));
@@ -2474,15 +2474,15 @@ void ObjectSet::clone(bool skip_undo) {
 void ObjectSet::relink() {
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>clones</b> to relink."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>clones</b> to relink."));
         return;
     }
 
-    Inkscape::UI::ClipboardManager* cm = Inkscape::UI::ClipboardManager::get();
+    Linea::UI::ClipboardManager* cm = Linea::UI::ClipboardManager::get();
     auto newid = cm->getFirstObjectID();
     if (newid.empty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Copy an <b>object</b> to clipboard to relink clones to."));
         return;
     }
@@ -2493,7 +2493,7 @@ void ObjectSet::relink() {
 void ObjectSet::relinkTo(SPItem* target) {
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>clones</b> to relink."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>clones</b> to relink."));
         return;
     }
 
@@ -2509,14 +2509,14 @@ void ObjectSet::relinkTo(SPItem* target) {
         if (auto use = cast<SPUse>(item)) {
             // Get original referenced item, relink, then get new reference
             SPItem* ref = use->get_original();
-            use->setAttribute(Inkscape::getHrefAttribute(*use->getRepr()).first, newrefAttribute);
+            use->setAttribute(Linea::getHrefAttribute(*use->getRepr()).first, newrefAttribute);
             SPItem* newref = use->get_original();
 
             if (ref && newref) {
                 // Compensate for position of new reference if requested.
                 // Default behavior is to move according to transform, so not
                 // handled explicitly.
-                Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+                Linea::Preferences* prefs = Linea::Preferences::get();
                 int compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
 
                 if (compensation == SP_CLONE_COMPENSATION_UNMOVED || compensation == SP_CLONE_COMPENSATION_PARALLEL) {
@@ -2554,7 +2554,7 @@ void ObjectSet::relinkTo(SPItem* target) {
 
     if (!relinked) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+            desktop()->messageStack()->flash(Linea::ERROR_MESSAGE,
                                              _("<b>No clones to relink</b> in the selection."));
     } else {
         DocumentUndo::done(document(), RC_("Undo", "Relink clone"), INKSCAPE_ICON("edit-clone-unlink"));
@@ -2564,7 +2564,7 @@ void ObjectSet::relinkTo(SPItem* target) {
 bool ObjectSet::unlink(const bool skip_undo, const bool silent) {
     if (isEmpty()) {
         if (desktop() && !silent)
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>clones</b> to unlink."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>clones</b> to unlink."));
         return false;
     }
 
@@ -2641,7 +2641,7 @@ bool ObjectSet::unlink(const bool skip_undo, const bool silent) {
     }
     if (!unlinked) {
         if (desktop() && !silent)
-            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+            desktop()->messageStack()->flash(Linea::ERROR_MESSAGE,
                                              _("<b>No clones to unlink</b> in the selection."));
     }
 
@@ -2654,15 +2654,15 @@ bool ObjectSet::unlink(const bool skip_undo, const bool silent) {
 bool ObjectSet::unlinkRecursive(const bool skip_undo, const bool force, const bool silent) {
     if (isEmpty()) {
         if (desktop() && !silent)
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>clones</b> to unlink."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>clones</b> to unlink."));
         return false;
     }
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool pathoperationsunlink = prefs->getBool("/options/pathoperationsunlink/value", true);
     if (!force && !pathoperationsunlink) {
         if (desktop() && !pathoperationsunlink && !silent) {
             desktop()->messageStack()->flash(
-                Inkscape::WARNING_MESSAGE,
+                Linea::WARNING_MESSAGE,
                 _("Unable to unlink. Check the setting for 'Unlinking Clones' in your preferences."));
         }
         return false;
@@ -2682,7 +2682,7 @@ bool ObjectSet::unlinkRecursive(const bool skip_undo, const bool force, const bo
     }
     if (!unlinked) {
         if (desktop() && !silent)
-            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE,
+            desktop()->messageStack()->flash(Linea::ERROR_MESSAGE,
                                              _("<b>No clones to unlink</b> in the selection."));
     }
     if (!skip_undo) {
@@ -2733,7 +2733,7 @@ void ObjectSet::cloneOriginal(bool at_chain_end) {
 
     if (!item) {
         if (desktop()) {
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, error);
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, error);
         }
         return;
     }
@@ -2760,14 +2760,14 @@ void ObjectSet::cloneOriginal(bool at_chain_end) {
     }
 
     if (original == nullptr) { // it's an object that we don't know what to do with
-        if (desktop()) desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, error);
+        if (desktop()) desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, error);
         return;
     }
 
     if (!original) {
         if (desktop())
             desktop()->messageStack()->flash(
-                Inkscape::ERROR_MESSAGE,
+                Linea::ERROR_MESSAGE,
                 _("<b>Cannot find</b> the object to select (orphaned clone, offset, textpath, flowed text?)"));
         return;
     }
@@ -2776,14 +2776,14 @@ void ObjectSet::cloneOriginal(bool at_chain_end) {
         if (is<SPDefs>(o)) {
             if (desktop())
                 desktop()->messageStack()->flash(
-                    Inkscape::ERROR_MESSAGE,
+                    Linea::ERROR_MESSAGE,
                     _("The object you're trying to select is <b>not visible</b> (it is in &lt;defs&gt;)"));
             return;
         }
     }
 
     if (original) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         bool highlight = prefs->getBool("/options/highlightoriginal/value");
         if (highlight) {
             Geom::OptRect a = item->desktopVisualBounds();
@@ -2794,7 +2794,7 @@ void ObjectSet::cloneOriginal(bool at_chain_end) {
 
                 // We use a bpath as it supports dashes.
                 auto canvas_item_bpath =
-                    new Inkscape::CanvasItemBpath(desktop()->getCanvasTemp(), path_from_curve(line));
+                    new Linea::CanvasItemBpath(desktop()->getCanvasTemp(), path_from_curve(line));
                 canvas_item_bpath->set_stroke(0x0000ddff);
                 canvas_item_bpath->set_dashes({5.0, 3.0});
                 canvas_item_bpath->set_visible(true);
@@ -2814,7 +2814,7 @@ void ObjectSet::cloneOriginal(bool at_chain_end) {
  * This applies the Fill Between Many LPE, and has it refer to the selection.
  */
 void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip_undo) {
-    Inkscape::SVGOStringStream os;
+    Linea::SVGOStringStream os;
     SPObject* firstItem = nullptr;
     auto items_ = items();
     bool multiple = false;
@@ -2830,10 +2830,10 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
         }
     }
     if (firstItem) {
-        Inkscape::XML::Document* xml_doc = document()->getReprDoc();
+        Linea::XML::Document* xml_doc = document()->getReprDoc();
         SPObject* parent = firstItem->parent;
         // create the LPE
-        Inkscape::XML::Node* lpe_repr = xml_doc->createElement("inkscape:path-effect");
+        Linea::XML::Node* lpe_repr = xml_doc->createElement("inkscape:path-effect");
         if (multiple) {
             lpe_repr->setAttribute("effect", "fill_between_many");
             lpe_repr->setAttributeOrRemoveIfEmpty("linkedpaths", os.str());
@@ -2850,8 +2850,8 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
         lpe_repr->setAttribute("allow_transforms", allow_transforms_str);
         document()->getDefs()->getRepr()->addChild(lpe_repr, nullptr); // adds to <defs> and assigns the 'id' attribute
         std::string lpe_id_href = std::string("#") + lpe_repr->attribute("id").c_str();
-        Inkscape::GC::release(lpe_repr);
-        Inkscape::XML::Node* clone = nullptr;
+        Linea::GC::release(lpe_repr);
+        Linea::XML::Node* clone = nullptr;
         auto firstgroup = cast<SPGroup>(firstItem);
         auto shape = cast<SPShape>(firstItem);
         auto path = cast<SPPath>(firstItem);
@@ -2880,7 +2880,7 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
             parent->appendChildRepr(clone);
             // select the new object:
             set(clone);
-            Inkscape::GC::release(clone);
+            Linea::GC::release(clone);
             SPObject* clone_obj = document()->getObjectById(clone->attribute("id").data());
             auto clone_lpeitem = cast<SPLPEItem>(clone_obj);
             if (clone_lpeitem) {
@@ -2900,7 +2900,7 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
             }
         }
     } else {
-        if (desktop()) desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select path(s) to fill."));
+        if (desktop()) desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select path(s) to fill."));
     }
 }
 
@@ -2908,12 +2908,12 @@ void ObjectSet::toMarker(bool apply) {
     // sp_selection_tile has similar code
 
     SPDocument* doc = document();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // check if something is selected
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to convert to marker."));
         return;
     }
@@ -2941,7 +2941,7 @@ void ObjectSet::toMarker(bool apply) {
     }
 
     // Create a list of duplicates, to be pasted inside marker element.
-    std::vector<Inkscape::XML::Node*> repr_copies;
+    std::vector<Linea::XML::Node*> repr_copies;
     for (auto item : items_vec) {
         auto dup = item->getRepr()->duplicate(xml_doc);
         repr_copies.push_back(dup);
@@ -2965,7 +2965,7 @@ void ObjectSet::toMarker(bool apply) {
     // Hack: Temporarily set clone compensation to unmoved, so that we can move clone-originals
     // without disturbing clones.
     // See ActorAlign::on_button_click() in src/ui/dialog/align-and-distribute.cpp
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
     prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
 
@@ -2997,12 +2997,12 @@ void ObjectSet::toGuides() {
 
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to convert to guides."));
         return;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool deleteitems = !prefs->getBool("/tools/cvg_keep_objects", false);
     bool wholegroups = prefs->getBool("/tools/cvg_convert_whole_groups", false);
 
@@ -3044,11 +3044,11 @@ void ObjectSet::toGuides() {
  */
 void ObjectSet::toSymbol() {
     SPDocument* doc = document();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
     // Check if something is selected.
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>objects</b> to convert to symbol."));
         return;
     }
@@ -3059,8 +3059,8 @@ void ObjectSet::toSymbol() {
     sort(items_.begin(), items_.end(), sp_object_compare_position_bool);
 
     // Keep track of parent, this is where <use> will be inserted.
-    Inkscape::XML::Node* the_first_repr = items_[0]->getRepr();
-    Inkscape::XML::Node* the_parent_repr = the_first_repr->parent();
+    Linea::XML::Node* the_first_repr = items_[0]->getRepr();
+    Linea::XML::Node* the_parent_repr = the_first_repr->parent();
 
     // Find out if we have a single group
     bool single_group = false;
@@ -3081,7 +3081,7 @@ void ObjectSet::toSymbol() {
                 // Hack: Temporarily set clone compensation to unmoved, so that we can move clone-originals
                 // without disturbing clones.
                 // See ActorAlign::on_button_click() in src/ui/dialog/align-and-distribute.cpp
-                Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+                Linea::Preferences* prefs = Linea::Preferences::get();
                 int saved_compensation =
                     prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
                 prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
@@ -3096,8 +3096,8 @@ void ObjectSet::toSymbol() {
     }
 
     // Create new <symbol>
-    Inkscape::XML::Node* defsrepr = doc->getDefs()->getRepr();
-    Inkscape::XML::Node* symbol_repr = xml_doc->createElement("svg:symbol");
+    Linea::XML::Node* defsrepr = doc->getDefs()->getRepr();
+    Linea::XML::Node* symbol_repr = xml_doc->createElement("svg:symbol");
 
     defsrepr->appendChild(symbol_repr);
     bool settitle = false;
@@ -3123,22 +3123,22 @@ void ObjectSet::toSymbol() {
     for (std::vector<SPObject*>::const_reverse_iterator i = items_.rbegin(); i != items_.rend(); ++i) {
         gchar* title = (*i)->title();
         if (!single_group && !settitle && title) {
-            Inkscape::XML::Node* title_repr = xml_doc->createElement("svg:title");
+            Linea::XML::Node* title_repr = xml_doc->createElement("svg:title");
             symbol_repr->addChildAtPos(title_repr, 0);
             title_repr->appendChild(xml_doc->createTextNode(title));
-            Inkscape::GC::release(title_repr);
+            Linea::GC::release(title_repr);
             gchar* desc = (*i)->desc();
             if (desc) {
-                Inkscape::XML::Node* desc_repr = xml_doc->createElement("svg:desc");
+                Linea::XML::Node* desc_repr = xml_doc->createElement("svg:desc");
                 desc_repr->appendChild(xml_doc->createTextNode(desc));
                 symbol_repr->addChildAtPos(desc_repr, 1);
-                Inkscape::GC::release(desc_repr);
+                Linea::GC::release(desc_repr);
             }
             g_free(desc);
             settitle = true;
         }
         g_free(title);
-        Inkscape::XML::Node* repr = (*i)->getRepr();
+        Linea::XML::Node* repr = (*i)->getRepr();
         repr->parent()->removeChild(repr);
         symbol_repr->addChild(repr, nullptr);
     }
@@ -3148,7 +3148,7 @@ void ObjectSet::toSymbol() {
     }
 
     // Create <use> pointing to new symbol (to replace the moved objects).
-    Inkscape::XML::Node* clone = xml_doc->createElement("svg:use");
+    Linea::XML::Node* clone = xml_doc->createElement("svg:use");
 
     clone->setAttribute("xlink:href", Glib::ustring("#") + symbol_repr->attribute("id").c_str());
 
@@ -3162,7 +3162,7 @@ void ObjectSet::toSymbol() {
     set(clone);
 
     // Clean up
-    Inkscape::GC::release(symbol_repr);
+    Linea::GC::release(symbol_repr);
 
     DocumentUndo::done(doc, RC_("Undo", "Group to symbol"), "");
 }
@@ -3187,12 +3187,12 @@ void ObjectSet::tile(bool apply) {
     // toMarker has similar code
 
     SPDocument* doc = document();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // check if something is selected
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to convert to pattern."));
         return;
     }
@@ -3221,9 +3221,9 @@ void ObjectSet::tile(bool apply) {
     int pos = items_vec[0]->getRepr()->position();
 
     // create a list of duplicates
-    std::vector<Inkscape::XML::Node*> repr_copies;
+    std::vector<Linea::XML::Node*> repr_copies;
     for (auto item : items_vec) {
-        Inkscape::XML::Node* dup = item->getRepr()->duplicate(xml_doc);
+        Linea::XML::Node* dup = item->getRepr()->duplicate(xml_doc);
         repr_copies.push_back(dup);
     }
 
@@ -3239,7 +3239,7 @@ void ObjectSet::tile(bool apply) {
     // Hack: Temporarily set clone compensation to unmoved, so that we can move clone-originals
     // without disturbing clones.
     // See ActorAlign::on_button_click() in src/ui/dialog/align-and-distribute.cpp
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
     prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
 
@@ -3251,7 +3251,7 @@ void ObjectSet::tile(bool apply) {
     prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
     if (apply) {
-        Inkscape::XML::Node* rect = xml_doc->createElement("svg:rect");
+        Linea::XML::Node* rect = xml_doc->createElement("svg:rect");
         gchar* style_str = g_strdup_printf("stroke:none;fill:url(#%s)", pat_id);
         rect->setAttribute("style", style_str);
         g_free(style_str);
@@ -3267,7 +3267,7 @@ void ObjectSet::tile(bool apply) {
         parent->getRepr()->addChildAtPos(rect, pos);
         SPItem* rectangle = static_cast<SPItem*>(document()->getObjectByRepr(rect));
 
-        Inkscape::GC::release(rect);
+        Linea::GC::release(rect);
 
         clear();
         set(rectangle);
@@ -3278,12 +3278,12 @@ void ObjectSet::tile(bool apply) {
 
 void ObjectSet::untile() {
     SPDocument* doc = document();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // check if something is selected
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select an <b>object with pattern fill</b> to extract objects from."));
         return;
     }
@@ -3315,7 +3315,7 @@ void ObjectSet::untile() {
 
         for (auto& child : pattern->children) {
             if (is<SPItem>(&child)) {
-                Inkscape::XML::Node* copy = child.getRepr()->duplicate(xml_doc);
+                Linea::XML::Node* copy = child.getRepr()->duplicate(xml_doc);
                 auto i = cast<SPItem>(item->parent->appendChildRepr(copy));
 
                 // FIXME: relink clones to the new canvas objects
@@ -3342,7 +3342,7 @@ void ObjectSet::untile() {
 
     if (!did) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::ERROR_MESSAGE, _("<b>No pattern fills</b> in the selection."));
+            desktop()->messageStack()->flash(Linea::ERROR_MESSAGE, _("<b>No pattern fills</b> in the selection."));
     } else {
         DocumentUndo::done(document(), RC_("Undo", "Pattern to objects"), "");
         setList(new_select);
@@ -3351,18 +3351,18 @@ void ObjectSet::untile() {
 
 void ObjectSet::createBitmapCopy() {
     SPDocument* doc = document();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // check if something is selected
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to make a bitmap copy."));
         return;
     }
 
     if (desktop()) {
-        desktop()->messageStack()->flash(Inkscape::IMMEDIATE_MESSAGE, _("Rendering bitmap..."));
+        desktop()->messageStack()->flash(Linea::IMMEDIATE_MESSAGE, _("Rendering bitmap..."));
         // set "busy" cursor
         desktop()->setWaitingCursor();
     }
@@ -3385,10 +3385,10 @@ void ObjectSet::createBitmapCopy() {
     // Remember parent and z-order of the topmost one
     int pos = items_vec.back()->getRepr()->position();
     SPObject* parent_object = items_vec.back()->parent;
-    Inkscape::XML::Node* parent = parent_object->getRepr();
+    Linea::XML::Node* parent = parent_object->getRepr();
 
     // Calculate resolution
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double res;
     const int prefs_res = prefs->getInt("/options/createbitmap/resolution", 0);
     const int prefs_min = prefs->getInt("/options/createbitmap/minsize", 0);
@@ -3397,7 +3397,7 @@ void ObjectSet::createBitmapCopy() {
         res = prefs_res;
     } else if (0 < prefs_min) {
         // If minsize is given, look up minimum bitmap size (default 250 pixels) and calculate resolution from it
-        res = Inkscape::Util::Quantity::convert(prefs_min, "in", "px") / MIN(bbox->width(), bbox->height());
+        res = Linea::Util::Quantity::convert(prefs_min, "in", "px") / MIN(bbox->width(), bbox->height());
     } else {
         // Get export DPI from the first item available
         auto dpi = Geom::Point(0, 0);
@@ -3412,11 +3412,11 @@ void ObjectSet::createBitmapCopy() {
             res = dpi.x();
         } else {
             // if all else fails, take the default 96 dpi
-            res = Inkscape::Util::Quantity::convert(1, "in", "px");
+            res = Linea::Util::Quantity::convert(1, "in", "px");
         }
     }
 
-    if (res == Inkscape::Util::Quantity::convert(1, "in", "px")) { // for default 96 dpi, snap it to pixel grid
+    if (res == Linea::Util::Quantity::convert(1, "in", "px")) { // for default 96 dpi, snap it to pixel grid
         bbox = bbox->roundOutwards();
     }
 
@@ -3429,11 +3429,11 @@ void ObjectSet::createBitmapCopy() {
         }
     }
 
-    Inkscape::Pixbuf* pb = sp_generate_internal_bitmap(doc, *bbox, res, items_vec, false, nullptr, 1, antialias);
+    Linea::Pixbuf* pb = sp_generate_internal_bitmap(doc, *bbox, res, items_vec, false, nullptr, 1, antialias);
 
     if (pb) {
         // Create the repr for the image
-        Inkscape::XML::Node* repr = xml_doc->createElement("svg:image");
+        Linea::XML::Node* repr = xml_doc->createElement("svg:image");
         sp_embed_image(repr, pb);
         repr->setAttributeSvgDouble("width", bbox->width());
         repr->setAttributeSvgDouble("height", bbox->height());
@@ -3453,7 +3453,7 @@ void ObjectSet::createBitmapCopy() {
         add(repr);
 
         // Clean up
-        Inkscape::GC::release(repr);
+        Linea::GC::release(repr);
         delete pb;
 
         // Complete undoable transaction
@@ -3473,11 +3473,11 @@ void ObjectSet::createBitmapCopy() {
 
 void ObjectSet::setClipGroup() {
     SPDocument* doc = document();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to create clippath or mask from."));
         return;
     }
@@ -3489,20 +3489,20 @@ void ObjectSet::setClipGroup() {
     clear();
 
     int topmost = (p.back())->position();
-    Inkscape::XML::Node* topmost_parent = (p.back())->parent();
+    Linea::XML::Node* topmost_parent = (p.back())->parent();
 
-    Inkscape::XML::Node* inner = xml_doc->createElement("svg:g");
+    Linea::XML::Node* inner = xml_doc->createElement("svg:g");
     inner->setAttribute("inkscape:label", "Clip");
 
     for (auto current : p) {
         if (current->parent() == topmost_parent) {
-            Inkscape::XML::Node* spnew = current->duplicate(xml_doc);
+            Linea::XML::Node* spnew = current->duplicate(xml_doc);
             sp_repr_unparent(current);
             inner->appendChild(spnew);
-            Inkscape::GC::release(spnew);
+            Linea::GC::release(spnew);
             topmost--; // only reduce count for those items deleted from topmost_parent
         } else {       // move it to topmost_parent first
-            std::vector<Inkscape::XML::Node*> temp_clip;
+            std::vector<Linea::XML::Node*> temp_clip;
 
             // At this point, current may already have no item, due to its being a clone whose original is already moved
             // away So we copy it artificially calculating the transform from its repr->attr("transform") and the parent
@@ -3522,27 +3522,27 @@ void ObjectSet::setClipGroup() {
             sp_repr_unparent(current);
 
             // paste into topmost_parent (temporarily)
-            std::vector<Inkscape::XML::Node*> copied =
+            std::vector<Linea::XML::Node*> copied =
                 sp_selection_paste_impl(doc, doc->getObjectByRepr(topmost_parent), temp_clip);
             if (!copied.empty()) { // if success,
                 // take pasted object (now in topmost_parent)
-                Inkscape::XML::Node* in_topmost = copied.back();
+                Linea::XML::Node* in_topmost = copied.back();
                 // make a copy
-                Inkscape::XML::Node* spnew = in_topmost->duplicate(xml_doc);
+                Linea::XML::Node* spnew = in_topmost->duplicate(xml_doc);
                 // remove pasted
                 sp_repr_unparent(in_topmost);
                 // put its copy into group
                 inner->appendChild(spnew);
-                Inkscape::GC::release(spnew);
+                Linea::GC::release(spnew);
             }
         }
     }
 
-    Inkscape::XML::Node* outer = xml_doc->createElement("svg:g");
+    Linea::XML::Node* outer = xml_doc->createElement("svg:g");
     outer->appendChild(inner);
     topmost_parent->addChildAtPos(outer, topmost + 1);
 
-    Inkscape::XML::Node* clone = xml_doc->createElement("svg:use");
+    Linea::XML::Node* clone = xml_doc->createElement("svg:use");
     clone->setAttribute("x", "0");
     clone->setAttribute("y", "0");
     clone->setAttribute("xlink:href", g_strdup_printf("#%s", inner->attribute("id").data()));
@@ -3550,7 +3550,7 @@ void ObjectSet::setClipGroup() {
     clone->setAttribute("inkscape:transform-center-x", inner->attribute("inkscape:transform-center-x").data());
     clone->setAttribute("inkscape:transform-center-y", inner->attribute("inkscape:transform-center-y").data());
 
-    std::vector<Inkscape::XML::Node*> templist;
+    std::vector<Linea::XML::Node*> templist;
     templist.push_back(clone);
     // add the new clone to the top of the original's parent
     const gchar* mask_id = SPClipPath::create(templist, doc);
@@ -3559,7 +3559,7 @@ void ObjectSet::setClipGroup() {
     outer->setAttribute("clip-path", tmp);
     g_free(tmp);
 
-    Inkscape::GC::release(clone);
+    Linea::GC::release(clone);
 
     set(outer);
     DocumentUndo::done(doc, RC_("Undo", "Create Clip Group"), "");
@@ -3615,19 +3615,19 @@ void ObjectSet::setMask(bool apply_clip_path, bool apply_to_layer, bool remove_o
     if (!desktop() && apply_to_layer) return;
 
     SPDocument* doc = document();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // check if something is selected
     bool is_empty = isEmpty();
     if (apply_to_layer && is_empty) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to create clippath or mask from."));
         return;
     } else if (!apply_to_layer && (is_empty || std::ranges::distance(items()) == 1)) {
         if (desktop())
             desktop()->messageStack()->flash(
-                Inkscape::WARNING_MESSAGE, _("Select mask object and <b>object(s)</b> to apply clippath or mask to."));
+                Linea::WARNING_MESSAGE, _("Select mask object and <b>object(s)</b> to apply clippath or mask to."));
         return;
     }
 
@@ -3650,12 +3650,12 @@ void ObjectSet::setMask(bool apply_clip_path, bool apply_to_layer, bool remove_o
     clear();
 
     // create a list of duplicates
-    std::vector<std::pair<Inkscape::XML::Node*, Geom::Affine>> mask_items;
+    std::vector<std::pair<Linea::XML::Node*, Geom::Affine>> mask_items;
     std::vector<SPItem*> apply_to_items;
     std::vector<SPItem*> items_to_delete;
     std::vector<SPItem*> items_to_select;
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool topmost = prefs->getBool("/options/maskobject/topmost", true);
     int grouping = prefs->getInt("/options/maskobject/grouping", PREFS_MASKOBJECT_GROUPING_NONE);
 
@@ -3667,7 +3667,7 @@ void ObjectSet::setMask(bool apply_clip_path, bool apply_to_layer, bool remove_o
     for (auto i : items_vec) {
         if ((!topmost && !apply_to_layer && i == items_vec.front()) ||
             (topmost && !apply_to_layer && i == items_vec.back()) || apply_to_layer) {
-            Inkscape::XML::Node* dup = i->getRepr()->duplicate(xml_doc);
+            Linea::XML::Node* dup = i->getRepr()->duplicate(xml_doc);
             mask_items.emplace_back(dup, i->i2doc_affine());
 
             if (remove_original) {
@@ -3692,7 +3692,7 @@ void ObjectSet::setMask(bool apply_clip_path, bool apply_to_layer, bool remove_o
 
         items_to_select.clear();
 
-        Inkscape::XML::Node* group = set.group();
+        Linea::XML::Node* group = set.group();
         group->setAttribute("inkscape:groupmode", "maskhelper");
 
         // apply clip/mask only to newly created group
@@ -3701,7 +3701,7 @@ void ObjectSet::setMask(bool apply_clip_path, bool apply_to_layer, bool remove_o
 
         items_to_select.push_back(cast<SPItem>(doc->getObjectByRepr(group)));
 
-        Inkscape::GC::release(group);
+        Linea::GC::release(group);
     }
     if (grouping == PREFS_MASKOBJECT_GROUPING_SEPARATE) {
         items_to_select.clear();
@@ -3709,25 +3709,25 @@ void ObjectSet::setMask(bool apply_clip_path, bool apply_to_layer, bool remove_o
 
     const char* attributeName = apply_clip_path ? "clip-path" : "mask";
     for (auto item : apply_to_items | std::views::reverse) {
-        std::vector<Inkscape::XML::Node*> mask_items_dup;
-        std::map<Inkscape::XML::Node*, Geom::Affine> dup_transf;
+        std::vector<Linea::XML::Node*> mask_items_dup;
+        std::map<Linea::XML::Node*, Geom::Affine> dup_transf;
         for (const auto& mask_item : mask_items) {
-            Inkscape::XML::Node* dup = mask_item.first->duplicate(xml_doc);
+            Linea::XML::Node* dup = mask_item.first->duplicate(xml_doc);
             mask_items_dup.push_back(dup);
             dup_transf[dup] = mask_item.second;
         }
 
-        Inkscape::XML::Node* current = item->getRepr();
+        Linea::XML::Node* current = item->getRepr();
         // Node to apply mask to
-        Inkscape::XML::Node* apply_mask_to = current;
+        Linea::XML::Node* apply_mask_to = current;
 
         if (grouping == PREFS_MASKOBJECT_GROUPING_SEPARATE) {
             // enclose current node in group, and apply crop/mask on that
-            Inkscape::XML::Node* group = xml_doc->createElement("svg:g");
+            Linea::XML::Node* group = xml_doc->createElement("svg:g");
             // make a note we should ungroup this when unsetting mask
             group->setAttribute("inkscape:groupmode", "maskhelper");
 
-            Inkscape::XML::Node* spnew = current->duplicate(xml_doc);
+            Linea::XML::Node* spnew = current->duplicate(xml_doc);
             current->parent()->addChild(group, current);
             sp_repr_unparent(current);
             group->appendChild(spnew);
@@ -3737,8 +3737,8 @@ void ObjectSet::setMask(bool apply_clip_path, bool apply_to_layer, bool remove_o
             item = cast<SPItem>(doc->getObjectByRepr(group));
 
             items_to_select.push_back(item);
-            Inkscape::GC::release(spnew);
-            Inkscape::GC::release(group);
+            Linea::GC::release(spnew);
+            Linea::GC::release(group);
         }
 
         const char* mask_id = nullptr;
@@ -3769,17 +3769,17 @@ void ObjectSet::setMask(bool apply_clip_path, bool apply_to_layer, bool remove_o
 
 void ObjectSet::unsetMask(const bool apply_clip_path, const bool delete_helper_group, const bool remove_original) {
     SPDocument* doc = document();
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
     // check if something is selected
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>object(s)</b> to remove clippath or mask from."));
         return;
     }
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool ungroup_masked = prefs->getBool("/options/maskobject/ungrouping", true);
     doc->ensureUpToDate();
 
@@ -3829,10 +3829,10 @@ void ObjectSet::unsetMask(const bool apply_clip_path, const bool delete_helper_g
     // restore mask objects into a document
     for (auto& referenced_object : referenced_objects) {
         SPObject* obj = referenced_object.first; // Group containing the clipped paths or masks
-        std::vector<Inkscape::XML::Node*> items_to_move;
+        std::vector<Linea::XML::Node*> items_to_move;
         for (auto& child : obj->children) {
             // Collect all clipped paths and masks within a single group
-            Inkscape::XML::Node* copy = child.getRepr()->duplicate(xml_doc);
+            Linea::XML::Node* copy = child.getRepr()->duplicate(xml_doc);
             if (copy->attribute("inkscape:original-d") && copy->attribute("inkscape:path-effect")) {
                 copy->setAttribute("d", copy->attribute("inkscape:original-d").data());
             } else if (copy->attribute("inkscape:original-d")) {
@@ -3851,8 +3851,8 @@ void ObjectSet::unsetMask(const bool apply_clip_path, const bool delete_helper_g
         }
 
         // remember parent and position of the item to which the clippath/mask was applied
-        Inkscape::XML::Node* parent = (referenced_object.second)->getRepr()->parent();
-        Inkscape::XML::Node* ref_repr = referenced_object.second->getRepr();
+        Linea::XML::Node* parent = (referenced_object.second)->getRepr()->parent();
+        Linea::XML::Node* ref_repr = referenced_object.second->getRepr();
 
         // Iterate through all clipped paths / masks
         for (const auto repr : items_to_move | std::views::reverse) {
@@ -3897,7 +3897,7 @@ bool ObjectSet::fitCanvas(bool with_margins, bool skip_undo) {
 
     if (isEmpty()) {
         if (desktop())
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE, _("Select <b>object(s)</b> to fit canvas to."));
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE, _("Select <b>object(s)</b> to fit canvas to."));
         return false;
     }
     const Geom::OptRect bbox = documentBounds(SPItem::VISUAL_BBOX);
@@ -3931,7 +3931,7 @@ void ObjectSet::swapFillStroke() {
         else if (paint->set && paint->isPaintserver()) {
             server = SP_STYLE_FILL_SERVER(item->style);
             if (server) {
-                Inkscape::XML::Node* srepr = server->getRepr();
+                Linea::XML::Node* srepr = server->getRepr();
                 _paintserver_id += "url(#";
                 _paintserver_id += srepr->attribute("id").c_str();
                 _paintserver_id += ")";
@@ -3952,7 +3952,7 @@ void ObjectSet::swapFillStroke() {
         else if (paint->set && paint->isPaintserver()) {
             server = SP_STYLE_STROKE_SERVER(item->style);
             if (server) {
-                Inkscape::XML::Node* srepr = server->getRepr();
+                Linea::XML::Node* srepr = server->getRepr();
                 _paintserver_id += "url(#";
                 _paintserver_id += srepr->attribute("id").c_str();
                 _paintserver_id += ")";
@@ -3961,7 +3961,7 @@ void ObjectSet::swapFillStroke() {
         }
 
         if (desktop()) {
-            Inkscape::ObjectSet set{};
+            Linea::ObjectSet set{};
             set.add(item);
             sp_desktop_set_style(&set, desktop(), css);
         } else {
@@ -3989,7 +3989,7 @@ void ObjectSet::swapFillStroke() {
 void ObjectSet::fillBetweenMany() {
     if (isEmpty()) {
         if (desktop()) {
-            desktop()->messageStack()->flash(Inkscape::WARNING_MESSAGE,
+            desktop()->messageStack()->flash(Linea::WARNING_MESSAGE,
                                              _("Select <b>path(s)</b> to create fill between."));
         }
 
@@ -4000,8 +4000,8 @@ void ObjectSet::fillBetweenMany() {
     SPObject* defs = doc->getDefs();
     SPObject* effect = nullptr;
 
-    Inkscape::XML::Node* effectRepr = doc->getReprDoc()->createElement("inkscape:path-effect");
-    Inkscape::XML::Node* fillRepr = doc->getReprDoc()->createElement("svg:path");
+    Linea::XML::Node* effectRepr = doc->getReprDoc()->createElement("inkscape:path-effect");
+    Linea::XML::Node* fillRepr = doc->getReprDoc()->createElement("svg:path");
 
     Glib::ustring acc;
     Glib::ustring pathTarget;
@@ -4202,7 +4202,7 @@ const char* get_action_key(double mh, double sh, double mv, double sv) {
 
 } // namespace
 
-static void transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Inkscape::Util::Unit* unit,
+static void transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Linea::Util::Unit* unit,
                                      const std::string& action_prefix, const TransformOptions& options,
                                      bool use_visual_box) {
     if (!desktop || !unit) return;
@@ -4307,7 +4307,7 @@ static void transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect,
     }
 }
 
-void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Inkscape::Util::Unit* unit,
+void sp_transform_selected_items(SPDesktop* desktop, const Geom::Rect& rect, const Linea::Util::Unit* unit,
                                  const std::string& action_prefix, bool transform_stroke, bool preserve_transform,
                                  bool use_visual_box) {
     auto options = TransformOptions::forGeometryTransform();
@@ -4326,8 +4326,8 @@ void sp_set_selected_items_geometry(SPDesktop* desktop, double x, double y, doub
                              "object-properties-", options, use_visual);
 }
 
-Geom::Rect sp_bbox_to_xywh(const Geom::OptRect& bbox, Inkscape::Selection* selection, SPDesktop* desktop,
-                           const Inkscape::Util::Unit* unit) {
+Geom::Rect sp_bbox_to_xywh(const Geom::OptRect& bbox, Linea::Selection* selection, SPDesktop* desktop,
+                           const Linea::Util::Unit* unit) {
     if (!bbox || !selection || !desktop || !unit) return Geom::Rect();
 
     auto width = bbox->width();
@@ -4350,7 +4350,7 @@ Geom::Rect sp_bbox_to_xywh(const Geom::OptRect& bbox, Inkscape::Selection* selec
                                  Quantity::convert(width, "px", unit), Quantity::convert(height, "px", unit));
 }
 
-Geom::Rect sp_selection_get_xywh(SPDesktop* desktop, const Inkscape::Util::Unit* unit, bool use_visual_box) {
+Geom::Rect sp_selection_get_xywh(SPDesktop* desktop, const Linea::Util::Unit* unit, bool use_visual_box) {
     if (!desktop || !unit) return Geom::Rect();
 
     auto sel = desktop->getSelection();

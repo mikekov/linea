@@ -5,8 +5,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_GRAPHICS_H
-#define INKSCAPE_UI_WIDGET_CANVAS_GRAPHICS_H
+#ifndef LINEA_UI_WIDGET_CANVAS_GRAPHICS_H
+#define LINEA_UI_WIDGET_CANVAS_GRAPHICS_H
 
 #include <optional>
 #include <vector>
@@ -20,7 +20,7 @@ class Context;
 class ImageSurface;
 } // namespace Cairo
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 class Stores;
 class Prefs;
@@ -102,6 +102,6 @@ public:
                                  const Cairo::RefPtr<Cairo::Context>& cr);
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_GRAPHICS_H
+#endif // LINEA_UI_WIDGET_CANVAS_GRAPHICS_H

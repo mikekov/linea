@@ -11,11 +11,11 @@
  *   bulia byak <buliabyak@users.sf.net>
  *   Tavmjong Bah <tavmjong@free.fr>  (Documentation)
  *
- * Functions to manipulate SPCSSAttr which is a class derived from Inkscape::XML::Node See
+ * Functions to manipulate SPCSSAttr which is a class derived from Linea::XML::Node See
  * sp-css-attr.h and node.h
  *
  * SPCSSAttr is a special node type where the "attributes" are the properties in an element's style
- * attribute. For example, style="fill:blue;stroke:none" is stored in a List (Inkscape::Util:List)
+ * attribute. For example, style="fill:blue;stroke:none" is stored in a List (Linea::Util:List)
  * where the key is the property (e.g. "fill" or "stroke") and the value is the property's value
  * (e.g. "blue" or "none"). An element's properties are manipulated by adding, removing, or
  * changing an item in the List. Utility functions are provided to go back and forth between the
@@ -38,10 +38,10 @@
 #include "xml/simple-document.h"
 #include "xml/sp-css-attr.h"
 
-using Inkscape::XML::Document;
-using Inkscape::XML::Node;
-using Inkscape::XML::NodeType;
-using Inkscape::XML::SimpleNode;
+using Linea::XML::Document;
+using Linea::XML::Node;
+using Linea::XML::NodeType;
+using Linea::XML::SimpleNode;
 
 struct SPCSSAttrImpl
     : public SimpleNode
@@ -52,7 +52,7 @@ public:
     SPCSSAttrImpl(const SPCSSAttrImpl& other, Document* doc)
         : SimpleNode(other, doc) {}
 
-    NodeType type() const override { return Inkscape::XML::NodeType::ELEMENT_NODE; }
+    NodeType type() const override { return Linea::XML::NodeType::ELEMENT_NODE; }
 
 protected:
     SimpleNode* duplicate(Document* doc) const override { return new SPCSSAttrImpl(*this, doc); }
@@ -64,7 +64,7 @@ static void sp_repr_css_add_components(SPCSSAttr* css, const Node* repr, const g
  * Creates an empty SPCSSAttr (a class for manipulating CSS style properties).
  */
 SPCSSAttr* sp_repr_css_attr_new() {
-    static const auto attr_doc = new Inkscape::XML::SimpleDocument();
+    static const auto attr_doc = new Linea::XML::SimpleDocument();
     return new SPCSSAttrImpl(attr_doc);
 }
 
@@ -73,13 +73,13 @@ SPCSSAttr* sp_repr_css_attr_new() {
  */
 void sp_repr_css_attr_unref(SPCSSAttr* css) {
     g_assert(css != nullptr);
-    Inkscape::GC::release((Node*)css);
+    Linea::GC::release((Node*)css);
 }
 
 void intrusive_ptr_add_ref(SPCSSAttr* css) {
     // sp_repr_css_attr_ref(css);
     g_assert(css != nullptr);
-    Inkscape::GC::anchor((Node*)css);
+    Linea::GC::anchor((Node*)css);
 }
 
 void intrusive_ptr_release(SPCSSAttr* css) {
@@ -87,7 +87,7 @@ void intrusive_ptr_release(SPCSSAttr* css) {
 }
 // void sp_repr_css_attr_ref(SPCSSAttr* css) {
 //     g_assert(css != nullptr);
-//     Inkscape::GC::anchor((Node*)css);
+//     Linea::GC::anchor((Node*)css);
 // }
 
 /**

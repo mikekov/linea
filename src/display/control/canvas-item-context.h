@@ -11,7 +11,7 @@
 
 #include "util/snapshot-context.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace UI::Widget {
 class Canvas;
@@ -68,6 +68,6 @@ private:
     sigc::connection _device_scale_conn;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_CONTEXT_H

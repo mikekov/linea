@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_BOOLEANS_TOOL_H
-#define INKSCAPE_UI_TOOLS_BOOLEANS_TOOL_H
+#ifndef LINEA_UI_TOOLS_BOOLEANS_TOOL_H
+#define LINEA_UI_TOOLS_BOOLEANS_TOOL_H
 
 #include <vector>
 
@@ -21,7 +21,7 @@
 class SPDesktop;
 class SPItem;
 
-namespace Inkscape {
+namespace Linea {
 class BooleanBuilder;
 struct ButtonPressEvent;
 struct ButtonReleaseEvent;
@@ -75,6 +75,6 @@ private:
 
 } // namespace Tools
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOLS_BOOLEANS_TOOL_H
+#endif // LINEA_UI_TOOLS_BOOLEANS_TOOL_H

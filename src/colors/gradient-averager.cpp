@@ -5,7 +5,7 @@
 
 #include "utils.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 namespace {
 
 ChannelValues mult(ChannelValues vec, double x) {
@@ -82,4 +82,4 @@ void NonlinearGradientAverager::addStop(double pos, Color col) {
     _last = std::move(next);
 }
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors

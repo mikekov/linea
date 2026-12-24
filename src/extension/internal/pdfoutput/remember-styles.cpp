@@ -12,7 +12,7 @@
 
 #include "remember-styles.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 StyleMap StyleMemory::get_changes(const SPStyle* style) const {
     StyleMap map;
@@ -44,4 +44,4 @@ StyleMap StyleMemory::get_ifset(const SPStyle* style) const {
     return map;
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

@@ -10,13 +10,13 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_LOG_BUILDER_H
-#define SEEN_INKSCAPE_XML_LOG_BUILDER_H
+#ifndef SEEN_LINEA_XML_LOG_BUILDER_H
+#define SEEN_LINEA_XML_LOG_BUILDER_H
 
 #include "inkgc/gc-managed.h"
 #include "xml/node-observer.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 
 class Event;
@@ -68,6 +68,6 @@ private:
 };
 
 } // namespace XML
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -34,13 +34,13 @@ namespace {
 constexpr int swatchIconSize = 20;
 constexpr char pickerTypePref[] = "/dialogs/swatchEditor/colorPickerType";
 
-Inkscape::Colors::Space::Type pickerSpace() {
-    auto name = Inkscape::Preferences::get()->getString(pickerTypePref, "HSL");
-    auto space = Inkscape::Colors::Manager::get().find(name.raw());
-    return space ? space->getType() : Inkscape::Colors::Space::Type::HSL;
+Linea::Colors::Space::Type pickerSpace() {
+    auto name = Linea::Preferences::get()->getString(pickerTypePref, "HSL");
+    auto space = Linea::Colors::Manager::get().find(name.raw());
+    return space ? space->getType() : Linea::Colors::Space::Type::HSL;
 }
 
-QIcon swatchIcon(const Inkscape::Colors::Color& color) {
+QIcon swatchIcon(const Linea::Colors::Color& color) {
     ColorPreview preview(nullptr, color.toRGBA());
     preview.setStyle(ColorPreview::Outlined);
     preview.resize(swatchIconSize, swatchIconSize);
@@ -50,7 +50,7 @@ QIcon swatchIcon(const Inkscape::Colors::Color& color) {
     return QIcon(preview.grab());
 }
 
-const Inkscape::Colors::Color gray(Inkscape::Colors::Space::Type::RGB, {0.5, 0.5, 0.5, 1.0});
+const Linea::Colors::Color gray(Linea::Colors::Space::Type::RGB, {0.5, 0.5, 0.5, 1.0});
 } // namespace
 
 SwatchEditor::SwatchEditor(QWidget* parent)
@@ -64,9 +64,9 @@ SwatchEditor::SwatchEditor(QWidget* parent)
     _colors->set(gray);
     auto space = pickerSpace();
     _picker = ColorPickerPanel::create(space, true, _colors, this);
-    _picker->colorSpaceChanged().connect([space](Inkscape::Colors::Space::Type type) {
-        if (auto space = Inkscape::Colors::Manager::get().find(type)) {
-            Inkscape::Preferences::get()->setString(pickerTypePref, space->getName());
+    _picker->colorSpaceChanged().connect([space](Linea::Colors::Space::Type type) {
+        if (auto space = Linea::Colors::Manager::get().find(type)) {
+            Linea::Preferences::get()->setString(pickerTypePref, space->getName());
         }
     });
     auto pickerLayout = new QVBoxLayout(_ui->pickerPlaceholder);
@@ -178,7 +178,7 @@ void SwatchEditor::onItemRenamed(QListWidgetItem* item) {
     }
 
     auto css = _document->styleSheetText();
-    if (Inkscape::Css::rename_root_custom_property(css, oldName, newName)) {
+    if (Linea::Css::rename_root_custom_property(css, oldName, newName)) {
         // Update the name before writeCss — reload() preserves the selection
         // by name, and the rebuilt list only contains the new name.
         swatch.setName(newName);
@@ -198,7 +198,7 @@ void SwatchEditor::onColorChanged() {
     if (!color) return;
 
     auto css = _document->styleSheetText();
-    if (Inkscape::Css::set_root_custom_property(css, _swatches[_selected].cssName(), color->toString())) {
+    if (Linea::Css::set_root_custom_property(css, _swatches[_selected].cssName(), color->toString())) {
         _swatches[_selected].setColor(*color);
         writeCss(std::move(css));
     }
@@ -219,7 +219,7 @@ void SwatchEditor::onAdd() {
 
     const std::string value = _colors->isEmpty() ? "#000000" : _colors->getOrDefault().toString();
     auto css = _document->styleSheetText();
-    Inkscape::Css::add_root_custom_property(css, name, value);
+    Linea::Css::add_root_custom_property(css, name, value);
     writeCss(std::move(css));
 
     for (int i = 0; i < static_cast<int>(_swatches.size()); ++i) {
@@ -239,7 +239,7 @@ void SwatchEditor::onDelete() {
     }
     const int deleted = _selected;
     auto css = _document->styleSheetText();
-    if (Inkscape::Css::remove_root_custom_property(css, _swatches[_selected].cssName())) {
+    if (Linea::Css::remove_root_custom_property(css, _swatches[_selected].cssName())) {
         writeCss(std::move(css));
         // Select whatever slid into the deleted row's slot — the next swatch,
         // or the last one if the tail was deleted. An empty list keeps -1.
@@ -257,7 +257,7 @@ void SwatchEditor::writeCss(std::string&& css) {
     // stylesheet-changed signal synchronously; the pending update keeps the
     // local state as the authority.
     _document->setStyleSheetText(css);
-    Inkscape::DocumentUndo::maybeDone(_document, "document-swatches", RC_("Undo", "Edit document swatches"), "");
+    Linea::DocumentUndo::maybeDone(_document, "document-swatches", RC_("Undo", "Edit document swatches"), "");
     reload();
 }
 

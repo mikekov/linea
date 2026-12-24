@@ -58,8 +58,8 @@ void SPTagUsePath::link(char* to) {
             g_free(sourceHref);
             sourceHref = g_strdup(to);
             try {
-                attach(Inkscape::URI(to));
-            } catch (Inkscape::BadURIException& e) {
+                attach(Linea::URI(to));
+            } catch (Linea::BadURIException& e) {
                 /* TODO: Proper error handling as per
                  * http://www.w3.org/TR/SVG11/implnote.html#ErrorProcessing.
                  */

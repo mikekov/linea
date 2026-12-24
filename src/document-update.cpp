@@ -54,7 +54,7 @@
 #include "ui/shape-editor.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 int sp_file_convert_dpi_method_commandline = -1; // Unset
 
@@ -76,7 +76,7 @@ void fix_blank_line(SPObject* o) {
         SPObject* i = *ci;
         if ((is<SPTSpan>(i) && is_line(i)) || is<SPFlowpara>(i) || is<SPFlowdiv>(i)) {
             if (sp_text_get_length((SPItem*)i) <= 1) { // empty line
-                Inkscape::Text::Layout::iterator pos =
+                Linea::Text::Layout::iterator pos =
                     te_get_layout((SPItem*)(o))
                         ->charIndexToIterator(
                             ((is<SPFlowpara>(i) || is<SPFlowdiv>(i)) ? 0 : ((ci == cl.begin()) ? 0 : 1)) +
@@ -241,13 +241,13 @@ bool sp_file_save_backup(Glib::ustring uri) {
     Glib::ustring out = uri;
     out.insert(out.find(".svg"), "_backup");
 
-    FILE* filein = Inkscape::IO::fopen_utf8name(uri.c_str(), "rb");
+    FILE* filein = Linea::IO::fopen_utf8name(uri.c_str(), "rb");
     if (!filein) {
         std::cerr << "sp_file_save_backup: failed to open: " << uri.raw() << std::endl;
         return false;
     }
 
-    FILE* fileout = Inkscape::IO::fopen_utf8name(out.c_str(), "wb");
+    FILE* fileout = Linea::IO::fopen_utf8name(out.c_str(), "wb");
     if (!fileout) {
         std::cerr << "sp_file_save_backup: failed to open: " << out.raw() << std::endl;
         fclose(filein);
@@ -274,7 +274,7 @@ bool sp_file_save_backup(Glib::ustring uri) {
 
 int gui_request_dpi_fix_method(SPDocument* doc) {
 #if 0 // QT TODO
-    Inkscape::Preferences *prefs = Inkscape::Preferences::get();
+    Linea::Preferences *prefs = Linea::Preferences::get();
     Gtk::Dialog scale_dialog(_("Convert legacy Inkscape file"));
     // scale_dialog.set_transient_for(*SP_ACTIVE_DESKTOP->getLineaWindow());
     scale_dialog.set_margin(10);
@@ -327,8 +327,8 @@ int gui_request_dpi_fix_method(SPDocument* doc) {
     moreinfo_text.set_margin_end(15);
 
     Gtk::Box b;
-    Inkscape::UI::pack_start(b, choice2_1, false, false, 4);
-    Inkscape::UI::pack_start(b, choice2_2, false, false, 4);
+    Linea::UI::pack_start(b, choice2_1, false, false, 4);
+    Linea::UI::pack_start(b, choice2_2, false, false, 4);
     choice2_1.set_visible(true);
     choice2_2.set_visible(true);
 
@@ -343,12 +343,12 @@ int gui_request_dpi_fix_method(SPDocument* doc) {
     bool backup = prefs->getBool("/options/dpifixbackup", true);
     backup_button.set_active(backup);
     // clang-format off
-    Inkscape::UI::pack_start(*content, explanation,   false, false, 5);
-    Inkscape::UI::pack_start(*content, choice1,       false, false, 5);
-    Inkscape::UI::pack_start(*content, choice2,       false, false, 5);
-    Inkscape::UI::pack_start(*content, b,             false, false, 5);
-    Inkscape::UI::pack_start(*content, backup_button, false, false, 5);
-    Inkscape::UI::pack_start(*content, moreinfo,      false, false, 5);
+    Linea::UI::pack_start(*content, explanation,   false, false, 5);
+    Linea::UI::pack_start(*content, choice1,       false, false, 5);
+    Linea::UI::pack_start(*content, choice2,       false, false, 5);
+    Linea::UI::pack_start(*content, b,             false, false, 5);
+    Linea::UI::pack_start(*content, backup_button, false, false, 5);
+    Linea::UI::pack_start(*content, moreinfo,      false, false, 5);
     // clang-format on
     moreinfo.set_child(moreinfo_text);
     b.set_visible(false);
@@ -365,7 +365,7 @@ int gui_request_dpi_fix_method(SPDocument* doc) {
     }
     ok_button->grab_focus();
 
-    int status = Inkscape::UI::dialog_run(scale_dialog);
+    int status = Linea::UI::dialog_run(scale_dialog);
     if (status == GTK_RESPONSE_ACCEPT) {
         backup = backup_button.get_active();
         prefs->setBool("/options/dpifixbackup", backup);
@@ -380,7 +380,7 @@ int gui_request_dpi_fix_method(SPDocument* doc) {
 }
 
 void sp_file_convert_dpi(SPDocument* doc) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     SPRoot* root = doc->getRoot();
 
     // See if we need to offer the user a fix for the 90->96 px per inch change.
@@ -479,17 +479,17 @@ void sp_file_convert_dpi(SPDocument* doc) {
 
             doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value("px") * ratio_viewbox,
                                                   doc->getHeight().value("px") * ratio_viewbox));
-            Inkscape::Util::Quantity width = // maybe set it to mm ?
-                Inkscape::Util::Quantity(doc->getWidth().value("px") / ratio, "px");
-            Inkscape::Util::Quantity height = Inkscape::Util::Quantity(doc->getHeight().value("px") / ratio, "px");
+            Linea::Util::Quantity width = // maybe set it to mm ?
+                Linea::Util::Quantity(doc->getWidth().value("px") / ratio, "px");
+            Linea::Util::Quantity height = Linea::Util::Quantity(doc->getHeight().value("px") / ratio, "px");
             if (need_fix_units) {
                 doc->setWidthAndHeight(width, height, false);
             }
 
         } else if (response == FILE_DPI_DOCUMENT_SCALED) {
-            Inkscape::Util::Quantity width = // maybe set it to mm ?
-                Inkscape::Util::Quantity(doc->getWidth().value("px") / ratio, "px");
-            Inkscape::Util::Quantity height = Inkscape::Util::Quantity(doc->getHeight().value("px") / ratio, "px");
+            Linea::Util::Quantity width = // maybe set it to mm ?
+                Linea::Util::Quantity(doc->getWidth().value("px") / ratio, "px");
+            Linea::Util::Quantity height = Linea::Util::Quantity(doc->getHeight().value("px") / ratio, "px");
             if (need_fix_units) {
                 doc->setWidthAndHeight(width, height, false);
             }
@@ -501,9 +501,9 @@ void sp_file_convert_dpi(SPDocument* doc) {
                 options.transform_pattern = true;
                 options.transform_gradient = true;
 
-                Inkscape::UI::ShapeEditor::blockSetItem(true);
+                Linea::UI::ShapeEditor::blockSetItem(true);
                 doc->getRoot()->scaleChildItemsRec(Geom::Scale(1 / ratio), Geom::Point(0, 0), false, options);
-                Inkscape::UI::ShapeEditor::blockSetItem(false);
+                Linea::UI::ShapeEditor::blockSetItem(false);
 
                 did_scaling = true;
             }
@@ -684,8 +684,8 @@ void sp_file_fix_lpe(SPDocument* doc) {
 }
 
 void sp_file_fix_page_elements(std::unique_ptr<SPDocument>& doc) {
-    std::vector<Inkscape::XML::Node*> to_delete;
-    std::vector<Inkscape::XML::Node*> to_add;
+    std::vector<Linea::XML::Node*> to_delete;
+    std::vector<Linea::XML::Node*> to_add;
 
     if (auto nv = doc->getNamedView()) {
         bool done = false;
@@ -714,7 +714,7 @@ void sp_file_fix_page_elements(std::unique_ptr<SPDocument>& doc) {
             // To preserve ids, we remove and then add replacements
             for (auto& i : to_add) {
                 defs->appendChild(i);
-                Inkscape::GC::release(i);
+                Linea::GC::release(i);
             }
             DocumentUndo::done(doc.get(), RC_("Undo", "Convert Pages to SVG2"), "");
         }

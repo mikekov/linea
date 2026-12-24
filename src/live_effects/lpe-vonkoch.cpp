@@ -12,16 +12,16 @@
 
 #include "object/sp-lpe-item.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
-void VonKochPathParam::param_setup_nodepath(Inkscape::NodePath::Path* np) {
+void VonKochPathParam::param_setup_nodepath(Linea::NodePath::Path* np) {
     PathParam::param_setup_nodepath(np);
     // sp_nodepath_make_straight_path(np);
 }
 
 // FIXME: a path is used here instead of 2 points to work around path/point param incompatibility bug.
-void VonKochRefPathParam::param_setup_nodepath(Inkscape::NodePath::Path* np) {
+void VonKochRefPathParam::param_setup_nodepath(Linea::NodePath::Path* np) {
     PathParam::param_setup_nodepath(np);
     // sp_nodepath_make_straight_path(np);
 }
@@ -311,4 +311,4 @@ void LPEVonKoch::resetDefaults(const SPItem* item) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

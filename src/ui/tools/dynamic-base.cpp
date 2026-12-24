@@ -13,13 +13,13 @@
 #include "display/control/canvas-item-bpath.h"
 #include "util/units.h"
 
-using Inkscape::Util::Quantity;
-using Inkscape::Util::Unit;
+using Linea::Util::Quantity;
+using Linea::Util::Unit;
 
 static constexpr double DRAG_MIN = 0.0;
 static constexpr double DRAG_MAX = 1.0;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 DynamicBase::DynamicBase(SPDesktop* desktop, std::string&& prefs_path, std::string&& cursor_filename)
     : ToolBase(desktop, std::move(prefs_path), std::move(cursor_filename)) {}
@@ -78,4 +78,4 @@ Geom::Point DynamicBase::getViewPoint(const Geom::Point& n) const {
     return n * max + drect.bounds().min();
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

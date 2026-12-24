@@ -54,18 +54,18 @@ constexpr auto PRINT_EMF = "org.inkscape.print.emf";
 #define U_PS_JOIN_MASK (U_PS_JOIN_BEVEL | U_PS_JOIN_MITER | U_PS_JOIN_ROUND)
 #endif
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 static uint32_t ICMmode = 0; // not used yet, but code to read it from EMF implemented
 static uint32_t BLTmode = 0;
 constexpr float faraway = 10000000; // used in "exclude" clips, hopefully well outside any real drawing!
 
-bool Emf::check(Inkscape::Extension::Extension*) {
-    return Inkscape::Extension::db.get(PRINT_EMF);
+bool Emf::check(Linea::Extension::Extension*) {
+    return Linea::Extension::db.get(PRINT_EMF);
 }
 
 void Emf::print_document_to_file(SPDocument* doc, const gchar* filename) {
-    Inkscape::Extension::Print* mod;
+    Linea::Extension::Print* mod;
     SPPrintContext context;
     const gchar* oldconst;
     gchar* oldoutput;
@@ -73,7 +73,7 @@ void Emf::print_document_to_file(SPDocument* doc, const gchar* filename) {
 
     doc->ensureUpToDate();
 
-    mod = Inkscape::Extension::get_print(PRINT_EMF);
+    mod = Linea::Extension::get_print(PRINT_EMF);
     oldconst = mod->get_param_string("destination");
     oldoutput = g_strdup(oldconst);
     mod->set_param_string("destination", filename);
@@ -83,7 +83,7 @@ void Emf::print_document_to_file(SPDocument* doc, const gchar* filename) {
     /* fixme: This has to go into module constructor somehow */
     /* Create new arena */
     mod->base = doc->getRoot();
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     mod->dkey = SPItem::display_key_new(1);
     mod->root = mod->base->invoke_show(drawing, mod->dkey, SP_ITEM_SHOW_DISPLAY);
     drawing.setRoot(mod->root);
@@ -91,7 +91,7 @@ void Emf::print_document_to_file(SPDocument* doc, const gchar* filename) {
     ret = mod->begin(doc);
     if (ret) {
         g_free(oldoutput);
-        throw Inkscape::Extension::Output::save_failed();
+        throw Linea::Extension::Output::save_failed();
     }
     mod->base->invoke_print(&context);
     (void)mod->finish();
@@ -107,10 +107,10 @@ void Emf::print_document_to_file(SPDocument* doc, const gchar* filename) {
     return;
 }
 
-void Emf::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
-    Inkscape::Extension::Extension* ext;
+void Emf::save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+    Linea::Extension::Extension* ext;
 
-    ext = Inkscape::Extension::db.get(PRINT_EMF);
+    ext = Linea::Extension::db.get(PRINT_EMF);
     if (ext == nullptr) return;
 
     bool new_val = mod->get_param_bool("textToPath");
@@ -1737,7 +1737,7 @@ int Emf::myEnhMetaFileProc(char* contents, unsigned int length, PEMF_CALLBACK_DA
                 */
                 if ((pEmr->szlMillimeters.cx + pEmr->szlMillimeters.cy) && (pEmr->szlDevice.cx + pEmr->szlDevice.cy)) {
                     d->E2IdirY = 1.0; // assume MM_TEXT, if not, this will be changed later
-                    d->D2PscaleX = d->D2PscaleY = Inkscape::Util::Quantity::convert(1, "mm", "px") *
+                    d->D2PscaleX = d->D2PscaleY = Linea::Util::Quantity::convert(1, "mm", "px") *
                                                   (double)(pEmr->szlMillimeters.cx + pEmr->szlMillimeters.cy) /
                                                   (double)(pEmr->szlDevice.cx + pEmr->szlDevice.cy);
                 }
@@ -1757,8 +1757,8 @@ int Emf::myEnhMetaFileProc(char* contents, unsigned int length, PEMF_CALLBACK_DA
                 d->MMX = d->MM100InX / 100.0;
                 d->MMY = d->MM100InY / 100.0;
 
-                d->PixelsOutX = Inkscape::Util::Quantity::convert(d->MMX, "mm", "px");
-                d->PixelsOutY = Inkscape::Util::Quantity::convert(d->MMY, "mm", "px");
+                d->PixelsOutX = Linea::Util::Quantity::convert(d->MMX, "mm", "px");
+                d->PixelsOutY = Linea::Util::Quantity::convert(d->MMY, "mm", "px");
 
                 // Upper left corner, from header rclBounds, in device units, usually both 0, but not always
                 d->ulCornerInX = pEmr->rclBounds.left;
@@ -3515,7 +3515,7 @@ void Emf::free_emf_strings(EMF_STRINGS name) {
     name.size = 0;
 }
 
-std::unique_ptr<SPDocument> Emf::open(Inkscape::Extension::Input*, const char* uri, bool) {
+std::unique_ptr<SPDocument> Emf::open(Linea::Extension::Input*, const char* uri, bool) {
     if (!uri) {
         return nullptr;
     }
@@ -3599,7 +3599,7 @@ std::unique_ptr<SPDocument> Emf::open(Inkscape::Extension::Input*, const char* u
 void Emf::init() {
     /* EMF in */
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("EMF Input") "</name>\n"
             "<id>org.inkscape.input.emf</id>\n"
@@ -3614,7 +3614,7 @@ void Emf::init() {
 
     /* EMF out */
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("EMF Output") "</name>\n"
             "<id>org.inkscape.output.emf</id>\n"
@@ -3639,4 +3639,4 @@ void Emf::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

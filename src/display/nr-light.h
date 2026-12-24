@@ -28,7 +28,7 @@ class SPFePointLight;
 class SPFeSpotLight;
 typedef unsigned int guint32;
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 enum LightComponent { LIGHT_RED = 0, LIGHT_GREEN, LIGHT_BLUE };
@@ -154,6 +154,6 @@ private:
 };
 
 } /* namespace Filters */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
-#endif // SEEN_INKSCAPE_NR_LIGHT_H
+#endif // SEEN_LINEA_NR_LIGHT_H

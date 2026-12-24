@@ -7,8 +7,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LPE_EMBRODERY_STITCH_H
-#define INKSCAPE_LPE_EMBRODERY_STITCH_H
+#ifndef LINEA_LPE_EMBRODERY_STITCH_H
+#define LINEA_LPE_EMBRODERY_STITCH_H
 
 #include "live_effects/effect.h"
 #include "live_effects/lpe-embrodery-stitch-ordering.h"
@@ -16,7 +16,7 @@
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/parameter.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 using namespace LPEEmbroderyStitchOrdering;
@@ -69,6 +69,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

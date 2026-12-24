@@ -87,7 +87,7 @@ bool is_widget_effectively_visible(Gtk::Widget const *widget) {
 }
 #endif
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 #if 0
 /**
@@ -278,7 +278,7 @@ void close_parent_popover(Gtk::Widget &widget)
 }
 #endif
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
 /**
  * Color is store as a string in the form #RRGGBBAA, '0' means "unset"
@@ -337,7 +337,7 @@ guint32 to_guint32(Gdk::RGBA const &rgba)
                static_cast<guint32>(0xFF * rgba.get_alpha() + 0.5);
 }
 
-Gdk::RGBA color_to_rgba(Inkscape::Colors::Color const &color)
+Gdk::RGBA color_to_rgba(Linea::Colors::Color const &color)
 {
     return to_rgba(color.toRGBA());
 }
@@ -358,12 +358,12 @@ Gdk::RGBA to_rgba(guint32 const u32)
  * framework, which would be excessive for widget painting.
  */
 Glib::ustring gdk_to_css_color(const Gdk::RGBA& color) {
-    return Inkscape::Colors::rgba_to_hex(to_guint32(color), true);
+    return Linea::Colors::rgba_to_hex(to_guint32(color), true);
 }
 Gdk::RGBA css_color_to_gdk(const char *value) {
     try {
-        return to_rgba(value ? Inkscape::Colors::hex_to_rgba(value) : 0x0);
-    } catch (Inkscape::Colors::ColorError &e) {
+        return to_rgba(value ? Linea::Colors::hex_to_rgba(value) : 0x0);
+    } catch (Linea::Colors::ColorError &e) {
         return {};
     }
 }
@@ -483,7 +483,7 @@ static int fmt_number(const _GMatchInfo* match, _GString* ret, void* prec) {
     double val = g_ascii_strtod(number, &end);
     if (*number && (end == nullptr || end > number)) {
         auto precision = *static_cast<int*>(prec);
-        auto fmt = Inkscape::Util::format_number(val, precision);
+        auto fmt = Linea::Util::format_number(val, precision);
         g_string_append(ret, fmt.c_str());
     } else {
         g_string_append(ret, number);
@@ -576,12 +576,12 @@ void restrict_minsize_to_square(Gtk::Widget& widget, int min_size_px) {
     style_context->add_provider(css, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION + 2);
 }
 
-// void set_degree_suffix(Inkscape::UI::Widget::InkSpinButton& button) {
+// void set_degree_suffix(Linea::UI::Widget::InkSpinButton& button) {
     // QT TODO: InkSpinButton not available
     // button.set_suffix("\u00b0", false); // degree symbol
 // }
 
-// void set_percent_suffix(Inkscape::UI::Widget::InkSpinButton& button) {
+// void set_percent_suffix(Linea::UI::Widget::InkSpinButton& button) {
     // QT TODO: InkSpinButton not available
     // button.set_suffix(_("%"), false);
 // }
@@ -684,7 +684,7 @@ void set_toggle_button_state(Gtk::ToggleButton& button, Linea::mixed_property<bo
 #endif
 
 /*
-void set_spin_button_value(Inkscape::UI::Widget::InkSpinButton& button, Linea::mixed_property<double> prop,
+void set_spin_button_value(Linea::UI::Widget::InkSpinButton& button, Linea::mixed_property<double> prop,
 std::optional<double> not_set_value) { static const Glib::ustring mixed_text = "…"; // ellipsis static const
 Glib::ustring no_value = "–"; // en dash
 
@@ -709,14 +709,14 @@ Glib::ustring no_value = "–"; // en dash
     }
 }
 
-void set_spin_scale_value(Inkscape::UI::Widget::SpinScale& scale, Linea::mixed_property<double> prop,
+void set_spin_scale_value(Linea::UI::Widget::SpinScale& scale, Linea::mixed_property<double> prop,
 std::optional<double> not_set_value) {
     // set_spin_button_value(scale.get_spin_button(), prop, not_set_value);
     // scale.set_mixed_mode(prop.is_mixed());
 }
 */
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 QImage cairo_surface_to_qimage(cairo_surface_t* surface) {
     if (!surface) {
@@ -783,7 +783,7 @@ void style_overlay_panel(QWidget* panel, QWidget* container) {
     if (!panel || !container) return;
 
     auto apply = [panel, container]() {
-        const bool use_border = Inkscape::Preferences::get()->getBool(PANEL_BORDER_PREF, true);
+        const bool use_border = Linea::Preferences::get()->getBool(PANEL_BORDER_PREF, true);
         if (use_border) {
             panel->setGraphicsEffect(nullptr);
         } else if (!panel->graphicsEffect()) {
@@ -797,8 +797,8 @@ void style_overlay_panel(QWidget* panel, QWidget* container) {
 
     apply();
 
-    auto observer = std::shared_ptr(Inkscape::Preferences::get()->createObserver(PANEL_BORDER_PREF, apply));
+    auto observer = std::shared_ptr(Linea::Preferences::get()->createObserver(PANEL_BORDER_PREF, apply));
     QObject::connect(container, &QObject::destroyed, panel, [observer]() {});
 }
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI

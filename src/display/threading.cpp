@@ -13,7 +13,7 @@
 #include "dispatch-pool.h"
 #include "util/statics.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace {
 
@@ -51,4 +51,4 @@ std::shared_ptr<dispatch_pool> get_global_dispatch_pool() {
     return g_dispatch_pool;
 }
 
-} // namespace Inkscape
+} // namespace Linea

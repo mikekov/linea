@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_ENVELOPE_H
-#define INKSCAPE_LPE_ENVELOPE_H
+#ifndef LINEA_LPE_ENVELOPE_H
+#define LINEA_LPE_ENVELOPE_H
 
 /*
- * Inkscape::LPEEnvelope
+ * Linea::LPEEnvelope
  *
  * Copyright (C) Steren Giannini 2008 <steren.giannini@gmail.com>
  *
@@ -23,7 +23,7 @@
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/path.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEEnvelope
@@ -57,6 +57,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

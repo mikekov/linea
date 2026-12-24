@@ -7,7 +7,7 @@
  * Call showDialog() to run it modally as a QDialog wrapper, or embed it
  * directly and connect to the buttonBox signals.
  *
- * Mirrors the interface of the original Inkscape::Extension::Internal::PdfImportDialog
+ * Mirrors the interface of the original Linea::Extension::Internal::PdfImportDialog
  * but lives in the Linea::UI namespace and uses Qt widgets exclusively.
  */
 
@@ -50,11 +50,11 @@ class Page;
 struct _PopplerDocument;
 typedef struct _PopplerDocument PopplerDocument;
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 class Input;
 }
 
-namespace Inkscape::Async::Channel {
+namespace Linea::Async::Channel {
 class Dest;
 }
 
@@ -84,7 +84,7 @@ class PdfImportDialog : public QWidget {
     Q_OBJECT
 
 public:
-    PdfImportDialog(std::shared_ptr<PDFDoc> doc, const char* uri, Inkscape::Extension::Input* mod,
+    PdfImportDialog(std::shared_ptr<PDFDoc> doc, const char* uri, Linea::Extension::Input* mod,
                     QWidget* parent = nullptr);
     ~PdfImportDialog() override;
 
@@ -120,7 +120,7 @@ private:
 
     std::unique_ptr<Ui::PdfImportDialog> _ui;
 
-    Inkscape::Extension::Input* _mod = nullptr;
+    Linea::Extension::Input* _mod = nullptr;
     std::shared_ptr<PDFDoc> _pdfDoc;
     std::string _uri;
 
@@ -140,7 +140,7 @@ private:
     PopplerDocument* _popplerDoc = nullptr;
     bool _previewRenderingInProgress = false;
     std::unordered_map<int, std::shared_ptr<cairo_surface_t>> _cairoSurfaces;
-    std::vector<Inkscape::Async::Channel::Dest> _channels;
+    std::vector<Linea::Async::Channel::Dest> _channels;
 #endif
 
     // Thumbnail data (non-CAIRO path)

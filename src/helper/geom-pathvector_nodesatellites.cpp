@@ -172,7 +172,7 @@ void PathVectorNodeSatellites::convertUnit(Glib::ustring in, Glib::ustring to, b
                 continue;
             }
             _nodesatellites[i][j].amount =
-                Inkscape::Util::Quantity::convert(_nodesatellites[i][j].amount, in.c_str(), to.c_str());
+                Linea::Util::Quantity::convert(_nodesatellites[i][j].amount, in.c_str(), to.c_str());
         }
     }
 }

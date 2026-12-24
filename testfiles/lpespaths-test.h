@@ -23,7 +23,7 @@
 #include "svg/svg.h"
 #include "util/numeric/converters.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 /* This class allow test LPE's. To make possible in latest release of Inkscape
  * LPE is not updated on load (if in the future any do we must take account) so we load
@@ -43,11 +43,11 @@ protected:
     {
         // setup hidden dependency
         Application::create(false);
-        Inkscape::Extension::init();
+        Linea::Extension::init();
         const testing::TestInfo* const test_info =
         testing::UnitTest::GetInstance()->current_test_info();
         // Set the same precision used to originally create these files
-        Inkscape::Preferences::get()->setInt("/options/svgoutput/numericprecision", 8);
+        Linea::Preferences::get()->setInt("/options/svgoutput/numericprecision", 8);
         svg = test_info->file();
 #ifdef INKSCAPE_TESTS_DIR
         svg = INKSCAPE_TESTS_DIR;

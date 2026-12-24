@@ -19,7 +19,7 @@
 #include <vector>
 #include <glibmm/ustring.h>
 
-namespace Inkscape {
+namespace Linea {
 
 // Pass fontspec to and back from Pango to get a the fontspec in canonical form.
 Glib::ustring canonize_fontspec(const Glib::ustring& fontspec);
@@ -27,6 +27,6 @@ Glib::ustring canonize_fontspec(const Glib::ustring& fontspec);
 // Returns a map of 'tag' => 'value' from a variations string.
 std::map<std::string, std::string> parse_variations(const char* variations);
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // LIBNRTYPE_FONT_UTILS_H

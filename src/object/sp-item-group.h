@@ -18,12 +18,12 @@
 
 #include "sp-lpe-item.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class Drawing;
 class DrawingItem;
 
-} // namespace Inkscape
+} // namespace Linea
 
 class SPGroup : public SPLPEItem {
 public:
@@ -60,7 +60,7 @@ public:
                             const TransformOptions& options);
 
     int getItemCount() const;
-    virtual void _showChildren(Inkscape::Drawing& drawing, Inkscape::DrawingItem* ai, unsigned int key,
+    virtual void _showChildren(Linea::Drawing& drawing, Linea::DrawingItem* ai, unsigned int key,
                                unsigned int flags);
 
     std::vector<SPItem*> item_list();
@@ -70,12 +70,12 @@ private:
     bool adding_children = false;
 
 public:
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
-    void order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_ref, Inkscape::XML::Node* new_ref) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
+    void order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref, Linea::XML::Node* new_ref) override;
     void start_adding_children() { adding_children = true; }
     void end_adding_children(unsigned count, unsigned position);
 
@@ -83,7 +83,7 @@ public:
     void modified(unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 
     Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType bboxtype) const override;
@@ -91,11 +91,11 @@ public:
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
     void hide(unsigned int key) override;
 
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
 
     void update_patheffect(bool write) override;
 

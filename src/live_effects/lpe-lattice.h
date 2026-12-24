@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_LATTICE_H
-#define INKSCAPE_LPE_LATTICE_H
+#ifndef LINEA_LPE_LATTICE_H
+#define LINEA_LPE_LATTICE_H
 
 /** \file
  * LPE <lattice> implementation, see lpe-lattice.cpp.
@@ -23,7 +23,7 @@
 #include "live_effects/parameter/enum.h"
 #include "live_effects/parameter/point.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPELattice
@@ -65,6 +65,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

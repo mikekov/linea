@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -24,7 +24,7 @@ void Unsharpmask::applyEffect(Magick::Image* image) {
     image->unsharpmask(_radius, _sigma, amount, _threshold);
 }
 
-void Unsharpmask::refreshParameters(Inkscape::Extension::Effect* module) {
+void Unsharpmask::refreshParameters(Linea::Extension::Effect* module) {
     _radius = module->get_param_float("radius");
     _sigma = module->get_param_float("sigma");
     _amount = module->get_param_float("amount");
@@ -35,7 +35,7 @@ void Unsharpmask::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Unsharpmask::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Unsharp Mask") "</name>\n"
             "<id>org.inkscape.effect.bitmap.unsharpmask</id>\n"
@@ -57,4 +57,4 @@ void Unsharpmask::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

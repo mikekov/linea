@@ -26,7 +26,7 @@
 
 using namespace Geom;
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPELattice::LPELattice(LivePathEffectObject* lpeobject)
@@ -233,4 +233,4 @@ void LPELattice::resetDefaults(const SPItem* item) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

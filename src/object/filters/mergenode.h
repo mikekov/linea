@@ -34,12 +34,12 @@ public:
     void resolve_slots(const SlotResolver&);
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
 
 private:
     std::optional<std::string> in_name;
-    int in_slot = Inkscape::Filters::NR_FILTER_SLOT_NOT_SET;
+    int in_slot = Linea::Filters::NR_FILTER_SLOT_NOT_SET;
 };
 
 #endif // SP_FEMERGENODE_H_SEEN

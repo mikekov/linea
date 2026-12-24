@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOL_CONTROL_POINT_H
-#define INKSCAPE_UI_TOOL_CONTROL_POINT_H
+#ifndef LINEA_UI_TOOL_CONTROL_POINT_H
+#define LINEA_UI_TOOL_CONTROL_POINT_H
 
 #include <boost/noncopyable.hpp>
 #include <glibmm.h>
@@ -19,12 +19,12 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 struct MotionEvent;
 struct ButtonReleaseEvent;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI {
+namespace Linea::UI {
 
 namespace Tools {
 class ToolBase;
@@ -178,7 +178,7 @@ public:
     static Glib::ustring format_tip(const char* format, ...) G_GNUC_PRINTF(1, 2);
 
     // temporarily public, until snap delay is refactored a little
-    virtual bool _eventHandler(Inkscape::UI::Tools::ToolBase* event_context, const CanvasEvent& event);
+    virtual bool _eventHandler(Linea::UI::Tools::ToolBase* event_context, const CanvasEvent& event);
     SPDesktop* const _desktop; ///< The desktop this control point resides on.
 
     bool doubleClicked() const { return _double_clicked; }
@@ -197,8 +197,8 @@ protected:
      * @param type Logical type of the control point.
      * @param group The canvas group the point's canvas item should be created in
      */
-    ControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor, Inkscape::CanvasItemCtrlType type,
-                 Inkscape::CanvasItemGroup* group = nullptr);
+    ControlPoint(SPDesktop* d, const Geom::Point& initial_pos, SPAnchorType anchor, Linea::CanvasItemCtrlType type,
+                 Linea::CanvasItemGroup* group = nullptr);
 
     /// @name Handle control point events in subclasses
     /// @{
@@ -260,14 +260,14 @@ protected:
     void _handleControlStyling();
 
     void _setSize(unsigned int size);
-    void _setControlType(Inkscape::CanvasItemCtrlType type);
+    void _setControlType(Linea::CanvasItemCtrlType type);
     void _setAnchor(SPAnchorType anchor);
 
     virtual Glib::ustring _getTip(unsigned /*state*/) const { return ""; }
     virtual Glib::ustring _getDragTip(const MotionEvent& event) const { return ""; }
     virtual bool _hasDragTips() const { return false; }
 
-    CanvasItemPtr<Inkscape::CanvasItemCtrl> _canvas_item_ctrl; ///< Visual representation of the control point.
+    CanvasItemPtr<Linea::CanvasItemCtrl> _canvas_item_ctrl; ///< Visual representation of the control point.
 
     State _state = STATE_NORMAL;
 
@@ -286,7 +286,7 @@ private:
     bool _updateDragTip(const MotionEvent& event);
 
     void _setDefaultColors();
-    void _finishDrag(Inkscape::UI::Tools::ToolBase* tool, const ButtonReleaseEvent* event);
+    void _finishDrag(Linea::UI::Tools::ToolBase* tool, const ButtonReleaseEvent* event);
 
     void _commonInit();
 
@@ -306,6 +306,6 @@ private:
     bool _selected_appearance = false;
 };
 
-} // namespace Inkscape::UI
+} // namespace Linea::UI
 
-#endif // INKSCAPE_UI_TOOL_CONTROL_POINT_H
+#endif // LINEA_UI_TOOL_CONTROL_POINT_H

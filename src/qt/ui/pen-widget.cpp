@@ -51,7 +51,7 @@ void PenWidget::setMode(int mode) {
     if (!_desktop || mode < 0 || mode >= 5) return;
 
     Preferences::get()->setInt("/tools/freehand/pen/freehand-mode", mode);
-    if (auto tool = dynamic_cast<Inkscape::UI::Tools::PenTool*>(_desktop->getTool())) {
+    if (auto tool = dynamic_cast<Linea::UI::Tools::PenTool*>(_desktop->getTool())) {
         tool->setPolylineMode();
     }
 }

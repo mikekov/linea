@@ -29,7 +29,7 @@
 #include "colors/color.h"
 #include "preferences.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class Drawing;
 class DrawingItem;
@@ -43,11 +43,11 @@ public:
     bool contains(const Geom::Point& p, double tolerance = 0) override;
 
     // Display
-    Inkscape::Drawing* get_drawing() { return _drawing.get(); }
+    Linea::Drawing* get_drawing() { return _drawing.get(); }
 
     // Drawing items
-    void set_active(Inkscape::DrawingItem* active);
-    Inkscape::DrawingItem* get_active() { return _active_item ? _active_item->second : nullptr; }
+    void set_active(Linea::DrawingItem* active);
+    Linea::DrawingItem* get_active() { return _active_item ? _active_item->second : nullptr; }
 
     // Events
     bool handle_event(const CanvasEvent& event) override;
@@ -64,7 +64,7 @@ public:
     double get_pixel_preview_cap() const { return _pixel_preview_cap; }
 
     // Signals
-    sigc::connection connect_drawing_event(sigc::slot<bool(const CanvasEvent&, Inkscape::DrawingItem*)> slot) {
+    sigc::connection connect_drawing_event(sigc::slot<bool(const CanvasEvent&, Linea::DrawingItem*)> slot) {
         return _drawing_event_signal.connect(slot);
     }
 
@@ -78,15 +78,15 @@ protected:
     ~CanvasItemDrawing() override;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
 
     // Selection
     Geom::Point _c;
     double _delta = Geom::infinity();
-    std::optional<std::pair<unsigned, Inkscape::DrawingItem*>> _active_item;
+    std::optional<std::pair<unsigned, Linea::DrawingItem*>> _active_item;
 
     // Display
-    std::unique_ptr<Inkscape::Drawing> _drawing;
+    std::unique_ptr<Linea::Drawing> _drawing;
     Geom::Affine _drawing_affine;
 
     // Pixel preview: drawing is rendered at a capped resolution and magnified.
@@ -105,7 +105,7 @@ protected:
     bool _pick_outline = false;
 
     // Signals
-    sigc::signal<bool(const CanvasEvent&, Inkscape::DrawingItem*)> _drawing_event_signal;
+    sigc::signal<bool(const CanvasEvent&, Linea::DrawingItem*)> _drawing_event_signal;
 
     // Prefs
     void _loadPrefs();
@@ -125,6 +125,6 @@ private:
     sigc::scoped_connection _active_item_deleted;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_DRAWING_H

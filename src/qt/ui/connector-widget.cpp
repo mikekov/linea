@@ -23,7 +23,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::Preferences;
+using Linea::Preferences;
 
 ConnectorWidget::ConnectorWidget(QWidget* parent)
     : QWidget(parent)
@@ -61,10 +61,10 @@ ConnectorWidget::ConnectorWidget(QWidget* parent)
     connect(_ui->spacingSpin, &NumberEdit::valueChanged, this, &ConnectorWidget::spacingChanged);
 
     connect(_ui->avoidButton, &QPushButton::clicked, this, [this] {
-        if (_desktop) Inkscape::UI::Tools::cc_selection_set_avoid(_desktop, true);
+        if (_desktop) Linea::UI::Tools::cc_selection_set_avoid(_desktop, true);
     });
     connect(_ui->ignoreButton, &QPushButton::clicked, this, [this] {
-        if (_desktop) Inkscape::UI::Tools::cc_selection_set_avoid(_desktop, false);
+        if (_desktop) Linea::UI::Tools::cc_selection_set_avoid(_desktop, false);
     });
     connect(_ui->graphButton, &QPushButton::clicked, this, [] {
         if (auto action = ActionRegistry::get().action("object-rearrange-graph")) action->trigger();
@@ -75,7 +75,7 @@ ConnectorWidget::~ConnectorWidget() {
     _selectionChanged.disconnect();
     if (_repr) {
         _repr->removeObserver(*this);
-        Inkscape::GC::release(_repr);
+        Linea::GC::release(_repr);
     }
 }
 
@@ -83,7 +83,7 @@ void ConnectorWidget::setDesktop(SPDesktop* desktop) {
     _selectionChanged.disconnect();
     if (_repr) {
         _repr->removeObserver(*this);
-        Inkscape::GC::release(_repr);
+        Linea::GC::release(_repr);
         _repr = nullptr;
     }
     _desktop = desktop;
@@ -91,7 +91,7 @@ void ConnectorWidget::setDesktop(SPDesktop* desktop) {
 
     _selectionChanged = _desktop->getSelection()->connectChanged([this](auto) { selectionChanged(); });
     _repr = _desktop->getNamedView()->getRepr();
-    Inkscape::GC::anchor(_repr);
+    Linea::GC::anchor(_repr);
     _repr->addObserver(*this);
     selectionChanged();
 }
@@ -100,13 +100,13 @@ void ConnectorWidget::orthogonalToggled(bool orthogonal) {
     if (!_desktop || _updating) return;
 
     auto doc = _desktop->getDocument();
-    if (!Inkscape::DocumentUndo::getUndoSensitive(doc)) return;
+    if (!Linea::DocumentUndo::getUndoSensitive(doc)) return;
 
     _updating = true;
     bool modified = false;
     const auto value = orthogonal ? "orthogonal" : "polyline";
     for (auto item : _desktop->getSelection()->items()) {
-        if (Inkscape::UI::Tools::cc_item_is_connector(item)) {
+        if (Linea::UI::Tools::cc_item_is_connector(item)) {
             item->setAttribute("inkscape:connector-type", value);
             item->getAvoidRef().handleSettingChange();
             modified = true;
@@ -117,7 +117,7 @@ void ConnectorWidget::orthogonalToggled(bool orthogonal) {
     if (!modified) {
         Preferences::get()->setBool("/tools/connector/orthogonal", orthogonal);
     } else {
-        Inkscape::DocumentUndo::done(doc,
+        Linea::DocumentUndo::done(doc,
                                      orthogonal ? RC_("Undo", "Set connector type: orthogonal")
                                                 : RC_("Undo", "Set connector type: polyline"),
                                      INKSCAPE_ICON("draw-connector"));
@@ -128,12 +128,12 @@ void ConnectorWidget::curvatureChanged(double curvature) {
     if (!_desktop || _updating) return;
 
     auto doc = _desktop->getDocument();
-    if (!Inkscape::DocumentUndo::getUndoSensitive(doc)) return;
+    if (!Linea::DocumentUndo::getUndoSensitive(doc)) return;
 
     _updating = true;
     bool modified = false;
     for (auto item : _desktop->getSelection()->items()) {
-        if (Inkscape::UI::Tools::cc_item_is_connector(item)) {
+        if (Linea::UI::Tools::cc_item_is_connector(item)) {
             const auto value = std::to_string(curvature);
             item->setAttribute("inkscape:connector-curvature", value.c_str());
             item->getAvoidRef().handleSettingChange();
@@ -145,7 +145,7 @@ void ConnectorWidget::curvatureChanged(double curvature) {
     if (!modified) {
         Preferences::get()->setDouble("/tools/connector/curvature", curvature);
     } else {
-        Inkscape::DocumentUndo::done(doc, RC_("Undo", "Change connector curvature"), INKSCAPE_ICON("draw-connector"));
+        Linea::DocumentUndo::done(doc, RC_("Undo", "Change connector curvature"), INKSCAPE_ICON("draw-connector"));
     }
 }
 
@@ -153,7 +153,7 @@ void ConnectorWidget::spacingChanged(double spacing) {
     if (!_desktop || _updating) return;
 
     auto doc = _desktop->getDocument();
-    if (!Inkscape::DocumentUndo::getUndoSensitive(doc)) return;
+    if (!Linea::DocumentUndo::getUndoSensitive(doc)) return;
 
     auto repr = _desktop->getNamedView()->getRepr();
     if (repr->attribute("inkscape:connector-spacing").missing() && spacing == defaultConnSpacing) return;
@@ -170,7 +170,7 @@ void ConnectorWidget::spacingChanged(double spacing) {
     _updating = false;
 
     if (modified) {
-        Inkscape::DocumentUndo::done(doc, RC_("Undo", "Change connector spacing"), INKSCAPE_ICON("draw-connector"));
+        Linea::DocumentUndo::done(doc, RC_("Undo", "Change connector spacing"), INKSCAPE_ICON("draw-connector"));
     }
 }
 
@@ -185,8 +185,8 @@ void ConnectorWidget::selectionChanged() {
     }
 }
 
-void ConnectorWidget::notifyAttributeChanged(Inkscape::XML::Node&, GQuark name, Inkscape::Util::ptr_shared,
-                                             Inkscape::Util::ptr_shared) {
+void ConnectorWidget::notifyAttributeChanged(Linea::XML::Node&, GQuark name, Linea::Util::ptr_shared,
+                                             Linea::Util::ptr_shared) {
     static const auto spacingQuark = g_quark_from_static_string("inkscape:connector-spacing");
     if (name != spacingQuark || !_desktop || _updating) return;
 

@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_TOOLS_BOOLEANS_BUILDER_H
-#define INKSCAPE_UI_TOOLS_BOOLEANS_BUILDER_H
+#ifndef LINEA_UI_TOOLS_BOOLEANS_BUILDER_H
+#define LINEA_UI_TOOLS_BOOLEANS_BUILDER_H
 
 #include <sigc++/scoped_connection.h>
 
@@ -21,7 +21,7 @@ class SPDocument;
 class SPObject;
 class SPImage;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemGroup;
 class CanvasItemBpath;
@@ -78,6 +78,6 @@ private:
     void redraw_items();
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UI_TOOLS_BOOLEANS_BUILDER_H
+#endif // LINEA_UI_TOOLS_BOOLEANS_BUILDER_H

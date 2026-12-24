@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_TEXT_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_TEXT_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_TEXT_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_TEXT_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Authors:
  *   Maximilian Albert
@@ -22,7 +22,7 @@
 class QLineEdit;
 class QPushButton;
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemText;
 
@@ -31,7 +31,7 @@ namespace LivePathEffect {
 class TextParam : public Parameter {
 public:
     TextParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-              Inkscape::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value = "");
+              Linea::UI::Widget::Registry* wr, Effect* effect, const Glib::ustring default_value = "");
     ~TextParam() override;
 
     QWidget* param_newWidget() override;
@@ -79,6 +79,6 @@ public:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

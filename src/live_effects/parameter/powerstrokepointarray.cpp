@@ -24,15 +24,15 @@
 #include "ui/knot/knot-holder.h"
 #include "ui/knot/knot.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 PowerStrokePointArrayParam::PowerStrokePointArrayParam(const Glib::ustring& label, const Glib::ustring& tip,
-                                                       const Glib::ustring& key, Inkscape::UI::Widget::Registry* wr,
+                                                       const Glib::ustring& key, Linea::UI::Widget::Registry* wr,
                                                        Effect* effect)
     : ArrayParam<Geom::Point>(label, tip, key, wr, effect, 0)
-    , knot_shape(Inkscape::CANVAS_ITEM_CTRL_SHAPE_DIAMOND)
+    , knot_shape(Linea::CANVAS_ITEM_CTRL_SHAPE_DIAMOND)
     , knot_color(0xff88ff00) {}
 
 PowerStrokePointArrayParam::~PowerStrokePointArrayParam() = default;
@@ -44,7 +44,7 @@ QWidget* PowerStrokePointArrayParam::param_newWidget() {
 
 void PowerStrokePointArrayParam::param_transform_multiply(const Geom::Affine& postmul, bool /*set*/) {
     // Check if proportional stroke-width scaling is on
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     bool transform_stroke = prefs ? prefs->getBool("/options/transform/stroke", true) : true;
     if (transform_stroke) {
         std::vector<Geom::Point> result;
@@ -61,8 +61,8 @@ void PowerStrokePointArrayParam::param_transform_multiply(const Geom::Affine& po
 /** call this method to recalculate the controlpoints such that they stay at the same location relative to the new path.
  * Useful after adding/deleting nodes to the path.*/
 void PowerStrokePointArrayParam::recalculate_controlpoints(Geom::PathVector pv) {
-    Inkscape::LivePathEffect::LPEPowerStroke* lpe =
-        dynamic_cast<Inkscape::LivePathEffect::LPEPowerStroke*>(param_effect);
+    Linea::LivePathEffect::LPEPowerStroke* lpe =
+        dynamic_cast<Linea::LivePathEffect::LPEPowerStroke*>(param_effect);
     Geom::PathVector prev_pv = path_from_piecewise(last_pwd2, 0.01);
     if (lpe) {
         std::vector<Geom::Point> points;
@@ -255,7 +255,7 @@ void PowerStrokePointArrayParamKnotHolderEntity::knot_set(const Geom::Point& p, 
     offset = dot(s - pwd2.valueAt(t), n.valueAt(t));
     _pparam->_vector.at(_index) = Geom::Point(t, offset / _pparam->_scale_width);
     if (_pparam->_vector.size() == 1) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         prefs->setDouble("/live_effects/powerstroke/width", offset);
     }
     sp_lpe_item_update_patheffect(cast<SPLPEItem>(item), false, false);
@@ -326,7 +326,7 @@ void PowerStrokePointArrayParamKnotHolderEntity::knot_click(guint state) {
             // add knot to knotholder
             PowerStrokePointArrayParamKnotHolderEntity* e =
                 new PowerStrokePointArrayParamKnotHolderEntity(_pparam, _index + 1);
-            e->create(this->desktop, this->item, parent_holder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PowerStroke",
+            e->create(this->desktop, this->item, parent_holder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PowerStroke",
                       _("<b>Stroke width control point</b>: drag to alter the stroke width. <b>Ctrl+click</b> adds a "
                         "control point, <b>Ctrl+Alt+click</b> deletes it, <b>Shift+click</b> launches width dialog."),
                       _pparam->knot_color);
@@ -334,14 +334,14 @@ void PowerStrokePointArrayParamKnotHolderEntity::knot_click(guint state) {
         }
     } else if ((state & INK_ALT_MASK) || (state & INK_SHIFT_MASK)) {
         Geom::Point offset = Geom::Point(_pparam->_vector.at(_index).x(), _pparam->_vector.at(_index).y() * 2);
-        // QT TODO: Inkscape::UI::Dialog::PowerstrokePropertiesDialog::showDialog(this->desktop, offset, this);
+        // QT TODO: Linea::UI::Dialog::PowerstrokePropertiesDialog::showDialog(this->desktop, offset, this);
     }
 }
 
 void PowerStrokePointArrayParam::addKnotHolderEntities(KnotHolder* knotholder, SPItem* item) {
     for (unsigned int i = 0; i < _vector.size(); ++i) {
         PowerStrokePointArrayParamKnotHolderEntity* e = new PowerStrokePointArrayParamKnotHolderEntity(this, i);
-        e->create(nullptr, item, knotholder, Inkscape::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PowerStroke",
+        e->create(nullptr, item, knotholder, Linea::CANVAS_ITEM_CTRL_TYPE_LPE, "LPE:PowerStroke",
                   _("<b>Stroke width control point</b>: drag to alter the stroke width. <b>Ctrl+click</b> adds a "
                     "control point, <b>Ctrl+Alt+click</b> deletes it, <b>Shift+click</b> launches width dialog."),
                   knot_color);
@@ -351,4 +351,4 @@ void PowerStrokePointArrayParam::addKnotHolderEntities(KnotHolder* knotholder, S
 
 } /* namespace LivePathEffect */
 
-} /* namespace Inkscape */
+} /* namespace Linea */

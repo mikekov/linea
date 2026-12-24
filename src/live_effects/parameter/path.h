@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_PATH_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_PATH_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_PATH_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_PATH_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
@@ -18,14 +18,14 @@
 #include "live_effects/parameter/parameter.h"
 #include "live_effects/parameter/path-reference.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class PathParam : public Parameter {
 public:
     PathParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-              Inkscape::UI::Widget::Registry* wr, Effect* effect, const gchar* default_value = "M0,0 L1,1");
+              Linea::UI::Widget::Registry* wr, Effect* effect, const gchar* default_value = "M0,0 L1,1");
     ~PathParam() override;
 
     const Geom::PathVector& get_pathvector() const;
@@ -46,7 +46,7 @@ public:
     void set_new_value(const Geom::Piecewise<Geom::D2<Geom::SBasis>>& newpath, bool write_to_svg);
     void set_buttons(bool edit_button, bool copy_button, bool paste_button, bool link_button);
     void param_editOncanvas(SPItem* item, SPDesktop* dt) override;
-    void param_setup_nodepath(Inkscape::NodePath::Path* np) override;
+    void param_setup_nodepath(Linea::NodePath::Path* np) override;
     void addCanvasIndicators(const SPLPEItem* lpeitem, std::vector<Geom::PathVector>& hp_vec) override;
 
     void param_transform_multiply(const Geom::Affine& postmul, bool set) override;
@@ -119,6 +119,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

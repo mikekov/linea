@@ -9,14 +9,14 @@
  * these and uses the document's own color attributes.
  */
 
-#ifndef INKSCAPE_DISPLAY_CANVAS_THEMES_H
-#define INKSCAPE_DISPLAY_CANVAS_THEMES_H
+#ifndef LINEA_DISPLAY_CANVAS_THEMES_H
+#define LINEA_DISPLAY_CANVAS_THEMES_H
 
 #include "colors/color.h"
 
 enum class CanvasTheme;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * Colors for one canvas theme.
@@ -38,6 +38,6 @@ struct CanvasThemeColors {
  */
 const CanvasThemeColors& canvasThemeColors(CanvasTheme theme);
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_CANVAS_THEMES_H
+#endif // LINEA_DISPLAY_CANVAS_THEMES_H

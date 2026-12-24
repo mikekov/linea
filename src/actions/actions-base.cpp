@@ -28,7 +28,7 @@
 #include "util-string/ustring-format.h"
 
 void print_linea_version() {
-    show_output(Inkscape::inkscape_version(), false);
+    show_output(Linea::inkscape_version(), false);
 }
 
 #if 0
@@ -42,11 +42,11 @@ void active_window_end() {
 }
 
 void save_preferences() {
-    Inkscape::Preferences::get()->save();
+    Linea::Preferences::get()->save();
 }
 
 void print_debug_info() {
-    show_output(Inkscape::debug_info(), false);
+    show_output(Linea::debug_info(), false);
 }
 
 void print_system_data_directory() {
@@ -54,13 +54,13 @@ void print_system_data_directory() {
 }
 
 void print_user_data_directory() {
-    show_output(Inkscape::IO::Resource::profile_path(), false);
+    show_output(Linea::IO::Resource::profile_path(), false);
 }
 
 // Helper function for query_x(), query_y(), query_width(), and query_height().
 void query_dimension(InkscapeApplication* app, bool extent, const Geom::Dim2 axis) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -80,9 +80,9 @@ void query_dimension(InkscapeApplication* app, bool extent, const Geom::Dim2 axi
         Geom::OptRect area = item->documentVisualBounds();
         if (area) {
             if (extent) {
-                out += Inkscape::ustring::format_classic(area->dimensions()[axis]);
+                out += Linea::ustring::format_classic(area->dimensions()[axis]);
             } else {
-                out += Inkscape::ustring::format_classic(area->min()[axis]);
+                out += Linea::ustring::format_classic(area->min()[axis]);
             }
         } else {
             out += "0";
@@ -116,10 +116,10 @@ void query_all_recurse(SPObject* o) {
         if (area) {
             // clang-format off
             out += Glib::ustring(item->getId()) + ",";
-            out += Inkscape::ustring::format_classic(area->min()[Geom::X]) + ",";
-            out += Inkscape::ustring::format_classic(area->min()[Geom::Y]) + ",";
-            out += Inkscape::ustring::format_classic(area->dimensions()[Geom::X]) + ",";
-            out += Inkscape::ustring::format_classic(area->dimensions()[Geom::Y]);
+            out += Linea::ustring::format_classic(area->min()[Geom::X]) + ",";
+            out += Linea::ustring::format_classic(area->min()[Geom::Y]) + ",";
+            out += Linea::ustring::format_classic(area->dimensions()[Geom::X]) + ",";
+            out += Linea::ustring::format_classic(area->dimensions()[Geom::Y]);
             // clang-format on
         }
         show_output(out, false);
@@ -145,7 +145,7 @@ void query_all(InkscapeApplication* app) {
 void query_pages(InkscapeApplication* app) {
     if (SPDocument* doc = app->get_active_document()) {
         auto& pm = doc->getPageManager();
-        show_output(Inkscape::ustring::format_classic(pm.getPageCount()));
+        show_output(Linea::ustring::format_classic(pm.getPageCount()));
         return;
     }
     show_output("query-pages: no document!");
@@ -242,7 +242,7 @@ void add_actions_base(InkscapeApplication* app) {
     // clang-format on
 
     // Revision string is going to be added to the actions interface so it can be queried for existance by GApplication
-    gapp->add_action(Inkscape::inkscape_revision(), [=]() { g_warning("Don't call this action"); });
+    gapp->add_action(Linea::inkscape_revision(), [=]() { g_warning("Don't call this action"); });
 
     app->get_action_extra_data().add_data(raw_data_base);
 }
@@ -274,11 +274,11 @@ void app_action_list(LineaApplication* /*app*/) {
 }
 
 void app_save_preferences(LineaApplication* /*app*/) {
-    Inkscape::Preferences::get()->save();
+    Linea::Preferences::get()->save();
 }
 
 void print_debug_info(LineaApplication* /*app*/) {
-    show_output(Inkscape::debug_info(), false);
+    show_output(Linea::debug_info(), false);
 }
 
 void print_system_data_directory(LineaApplication* /*app*/) {
@@ -286,7 +286,7 @@ void print_system_data_directory(LineaApplication* /*app*/) {
 }
 
 void print_user_data_directory(LineaApplication* /*app*/) {
-    show_output(Inkscape::IO::Resource::profile_path(), false);
+    show_output(Linea::IO::Resource::profile_path(), false);
 }
 
 void active_document_file_name(LineaApplication* app) {
@@ -302,7 +302,7 @@ void active_document_file_name(LineaApplication* app) {
 // selected item, or the whole document when nothing is selected.
 void query_dimension(LineaApplication* app, bool extent, const Geom::Dim2 axis) {
     SPDocument* document = nullptr;
-    Inkscape::Selection* selection = nullptr;
+    Linea::Selection* selection = nullptr;
     if (!get_document_and_selection(app, &document, &selection)) {
         return;
     }
@@ -320,7 +320,7 @@ void query_dimension(LineaApplication* app, bool extent, const Geom::Dim2 axis) 
         first = false;
         Geom::OptRect area = item->documentVisualBounds();
         if (area) {
-            out += Inkscape::ustring::format_classic(extent ? area->dimensions()[axis] : area->min()[axis]);
+            out += Linea::ustring::format_classic(extent ? area->dimensions()[axis] : area->min()[axis]);
         } else {
             out += "0";
         }
@@ -353,10 +353,10 @@ void query_all_recurse(SPObject* o) {
         if (area) {
             // clang-format off
             out += Glib::ustring(item->getId()) + ",";
-            out += Inkscape::ustring::format_classic(area->min()[Geom::X]) + ",";
-            out += Inkscape::ustring::format_classic(area->min()[Geom::Y]) + ",";
-            out += Inkscape::ustring::format_classic(area->dimensions()[Geom::X]) + ",";
-            out += Inkscape::ustring::format_classic(area->dimensions()[Geom::Y]);
+            out += Linea::ustring::format_classic(area->min()[Geom::X]) + ",";
+            out += Linea::ustring::format_classic(area->min()[Geom::Y]) + ",";
+            out += Linea::ustring::format_classic(area->dimensions()[Geom::X]) + ",";
+            out += Linea::ustring::format_classic(area->dimensions()[Geom::Y]);
             // clang-format on
         }
         show_output(out, false);
@@ -380,7 +380,7 @@ void query_all(LineaApplication* app) {
 
 void query_pages(LineaApplication* app) {
     if (SPDocument* doc = app->get_active_document()) {
-        show_output(Inkscape::ustring::format_classic(doc->getPageManager().getPageCount()));
+        show_output(Linea::ustring::format_classic(doc->getPageManager().getPageCount()));
         return;
     }
     show_output("query-pages: no document!");

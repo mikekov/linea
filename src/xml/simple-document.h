@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** @file
- * Inkscape::XML::SimpleDocument - generic XML document implementation
+ * Linea::XML::SimpleDocument - generic XML document implementation
  *//*
  * Authors: see git history
  *
@@ -10,15 +10,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_XML_SIMPLE_DOCUMENT_H
-#define SEEN_INKSCAPE_XML_SIMPLE_DOCUMENT_H
+#ifndef SEEN_LINEA_XML_SIMPLE_DOCUMENT_H
+#define SEEN_LINEA_XML_SIMPLE_DOCUMENT_H
 
 #include "xml/document.h"
 #include "xml/log-builder.h"
 #include "xml/node-observer.h"
 #include "xml/simple-node.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 
@@ -30,14 +30,14 @@ public:
     explicit SimpleDocument()
         : SimpleNode(g_quark_from_static_string("xml"), this) {}
 
-    NodeType type() const override { return Inkscape::XML::NodeType::DOCUMENT_NODE; }
+    NodeType type() const override { return Linea::XML::NodeType::DOCUMENT_NODE; }
 
     bool inTransaction() override { return _in_transaction; }
 
     void beginTransaction() override;
     void rollback() override;
     void commit() override;
-    Inkscape::XML::Event* commitUndoable() override;
+    Linea::XML::Event* commitUndoable() override;
 
     Node* createElement(const char* name) override;
     Node* createTextNode(const char* content) override;
@@ -73,6 +73,6 @@ private:
 
 } // namespace XML
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

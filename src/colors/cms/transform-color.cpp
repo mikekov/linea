@@ -15,7 +15,7 @@
 #include "colors/color.h"
 #include "profile.h"
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 /**
  * Construct a transformation suitable for Space::CMS transformations using the given rendering intent
@@ -112,4 +112,4 @@ bool GamutChecker::check_gamut(std::span<const double> input) const {
     return std::accumulate(std::begin(out), std::end(out), 0, std::plus<int>()) == 0;
 }
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS

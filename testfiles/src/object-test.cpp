@@ -16,8 +16,8 @@
 #include <src/object/sp-path.h>
 #include <src/object/sp-rect.h>
 
-using namespace Inkscape;
-using namespace Inkscape::XML;
+using namespace Linea;
+using namespace Linea::XML;
 using namespace std::literals;
 
 class ObjectTest: public DocPerCaseTest {
@@ -110,7 +110,7 @@ TEST_F(ObjectTest, Clones) {
     // Create num_clones clones of this path and stick them in the document
     for (size_t i = 0; i < num_clones; ++i) {
         Node *clone = xml_doc->createElement("svg:use");
-        Inkscape::GC::release(clone);
+        Linea::GC::release(clone);
         clone->setAttribute("xlink:href", href);
         parent->addChild(clone, node);
         clones[i] = clone;
@@ -143,14 +143,14 @@ TEST_F(ObjectTest, Grouping) {
     const size_t num_elements = 1000;
 
     Node *new_group = xml_doc->createElement("svg:g");
-    Inkscape::GC::release(new_group);
+    Linea::GC::release(new_group);
     node->addChild(new_group, nullptr);
 
     std::vector<Node *> elements(num_elements, nullptr);
 
     for (size_t i = 0; i < num_elements; ++i) {
         Node *circle = xml_doc->createElement("svg:circle");
-        Inkscape::GC::release(circle);
+        Linea::GC::release(circle);
         circle->setAttribute("cx", "2048");
         circle->setAttribute("cy", "1024");
         circle->setAttribute("r", "1.5");

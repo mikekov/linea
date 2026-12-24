@@ -18,7 +18,7 @@ class SPDesktop;
 class SPObject;
 class SPGroup;
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
 
@@ -59,7 +59,7 @@ public:
 Q_SIGNALS:
     void objectsSelected(std::vector<SPObject*> objects, Qt::KeyboardModifiers modifiers, bool reselected);
     void virtualNodeSelected(int type);
-    void xmlNodeSelected(Inkscape::XML::Node* node);
+    void xmlNodeSelected(Linea::XML::Node* node);
     void panelSwitchChanged(int index);
 
 private:

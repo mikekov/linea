@@ -57,7 +57,7 @@ QRect get_monitor_geometry_at_point(int x, int y) {
 }
 
 double get_effective_default_dpi() {
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     double dpi = prefs->getDouble("/dialogs/import/defaultxdpi/value", 0.0);
     if (dpi <= 0) {
         // "auto": derive from the primary screen's device pixel ratio
@@ -65,7 +65,7 @@ double get_effective_default_dpi() {
         if (auto screen = QGuiApplication::primaryScreen()) {
             dpr = screen->devicePixelRatio();
         }
-        dpi = Inkscape::Util::Quantity::convert(1, "in", "px") * dpr;
+        dpi = Linea::Util::Quantity::convert(1, "in", "px") * dpr;
     }
     return dpi;
 }

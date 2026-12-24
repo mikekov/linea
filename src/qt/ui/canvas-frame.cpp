@@ -115,7 +115,7 @@ CanvasFrame::CanvasFrame(QWidget* parent)
 
 CanvasFrame::~CanvasFrame() = default;
 
-void CanvasFrame::connectToCanvas(Inkscape::UI::Widget::Canvas* canvas) {
+void CanvasFrame::connectToCanvas(Linea::UI::Widget::Canvas* canvas) {
     if (!canvas) return;
 
     canvas->setParent(nullptr);
@@ -124,7 +124,7 @@ void CanvasFrame::connectToCanvas(Inkscape::UI::Widget::Canvas* canvas) {
     canvas->installEventFilter(this);
 }
 
-void CanvasFrame::disconnectFromCanvas(Inkscape::UI::Widget::Canvas* canvas) {
+void CanvasFrame::disconnectFromCanvas(Linea::UI::Widget::Canvas* canvas) {
     if (!canvas) return;
 
     if (_slot->widget() == canvas) {
@@ -135,13 +135,13 @@ void CanvasFrame::disconnectFromCanvas(Inkscape::UI::Widget::Canvas* canvas) {
     canvas->removeEventFilter(this);
 }
 
-void CanvasFrame::setCurrentCanvas(SPDesktop* desktop, Inkscape::UI::Widget::Canvas* canvas) {
+void CanvasFrame::setCurrentCanvas(SPDesktop* desktop, Linea::UI::Widget::Canvas* canvas) {
     _slot->setWidget(canvas);
     setDesktop(desktop);
 }
 
-Inkscape::UI::Widget::Canvas* CanvasFrame::currentCanvas() const {
-    return dynamic_cast<Inkscape::UI::Widget::Canvas*>(_slot->widget());
+Linea::UI::Widget::Canvas* CanvasFrame::currentCanvas() const {
+    return dynamic_cast<Linea::UI::Widget::Canvas*>(_slot->widget());
 }
 
 void CanvasFrame::onCanvasMouseMoved(QPointF pos) {
@@ -206,8 +206,8 @@ void CanvasFrame::setDesktop(SPDesktop* desktop) {
     _pageOriginConn = pm.connectSelectedPageOriginChanged([this] { updateRulers(); });
 
     if (sel) {
-        _selModifiedConn = sel->connectModified([this](const Inkscape::Selection*, int) { updateRulers(); });
-        _selChangedConn = sel->connectChanged([this](const Inkscape::Selection*) { updateRulers(); });
+        _selModifiedConn = sel->connectModified([this](const Linea::Selection*, int) { updateRulers(); });
+        _selChangedConn = sel->connectChanged([this](const Linea::Selection*) { updateRulers(); });
     }
 
     if (_desktop) {
@@ -219,7 +219,7 @@ void CanvasFrame::setRulersUnit(const QString& abbr) {
     if (abbr.isEmpty()) return;
 
     const auto unit_name = Glib::ustring(abbr.toStdString());
-    auto unit = Inkscape::Util::UnitTable::get().getUnit(unit_name);
+    auto unit = Linea::Util::UnitTable::get().getUnit(unit_name);
     if (!unit) return;
 
     _hruler->setUnit(unit);

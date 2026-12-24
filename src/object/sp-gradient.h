@@ -56,7 +56,7 @@ enum GrPointType {
     POINT_G_INVALID
 };
 
-namespace Inkscape {
+namespace Linea {
 
 enum PaintTarget { FOR_FILL, FOR_STROKE };
 
@@ -65,7 +65,7 @@ enum PaintTarget { FOR_FILL, FOR_STROKE };
  */
 const std::vector<PaintTarget>& allPaintTargets();
 
-} // namespace Inkscape
+} // namespace Linea
 
 /**
  * Gradient
@@ -239,8 +239,8 @@ public:
     void repr_clear_vector();
 
     void
-    forEachPreviewPatternStop(const std::function<void(double offset, const Inkscape::Colors::Color& col)>& callback);
-    Inkscape::Colors::Color getPreviewAverageColor();
+    forEachPreviewPatternStop(const std::function<void(double offset, const Linea::Colors::Color& col)>& callback);
+    Linea::Colors::Color getPreviewAverageColor();
     cairo_pattern_t* create_preview_pattern(double width);
 
     /** Transforms to/from gradient position space in given environment */
@@ -257,15 +257,15 @@ private:
     void rebuildArray() const;
 
 protected:
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void modified(unsigned int flags) override;
     void update(SPCtx* ctx, unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
 
     void set(SPAttr key, const char* value) override;
 };

@@ -28,13 +28,13 @@ namespace {
 
 void undo(SPDocument* document) {
     if (document) {
-        Inkscape::DocumentUndo::undo(document);
+        Linea::DocumentUndo::undo(document);
     }
 }
 
 void redo(SPDocument* document) {
     if (document) {
-        Inkscape::DocumentUndo::redo(document);
+        Linea::DocumentUndo::redo(document);
     }
 }
 

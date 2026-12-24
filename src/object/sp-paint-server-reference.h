@@ -22,7 +22,7 @@ class SPDocument;
 class SPObject;
 class SPPaintServer;
 
-class SPPaintServerReference : public Inkscape::URIReference {
+class SPPaintServerReference : public Linea::URIReference {
 public:
     SPPaintServerReference(SPObject* obj)
         : URIReference(obj) {}

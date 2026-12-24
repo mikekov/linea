@@ -42,7 +42,7 @@
 // #include "ui/toolbar/spray-toolbar.h"
 #include "ui/widget/events/canvas-event.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 #define DDC_RED_RGBA 0xff0000ff
 #define DYNA_MIN_WIDTH 1.0e-6
@@ -52,7 +52,7 @@ using Inkscape::DocumentUndo;
 // Please enable again when working on 1.0
 #define ENABLE_SPRAY_MODE_SINGLE_PATH
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 enum { PICK_COLOR, PICK_OPACITY, PICK_R, PICK_G, PICK_B, PICK_H, PICK_S, PICK_L };
 
@@ -125,7 +125,7 @@ SprayTool::SprayTool(SPDesktop* desktop)
     shapes_area->set_fill(0x0, SP_WIND_RULE_EVENODD);
     shapes_area->set_visible(false);
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     prefs->setBool("/dialogs/clonetiler/dotrace", false);
     if (prefs->getBool("/tools/spray/selcue")) {
         this->enableSelectionCue();
@@ -180,19 +180,19 @@ void SprayTool::update_cursor() {
 
     switch (this->mode) {
         case SPRAY_MODE_COPY:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag, click or click and scroll to spray <b>copies</b> of the initial "
                                           "selection. Right-click + move to update single click item."),
                                         sel_message);
             break;
         case SPRAY_MODE_CLONE:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag, click or click and scroll to spray <b>clones</b> of the initial "
                                           "selection. Right-click + move to update single click item."),
                                         sel_message);
             break;
         case SPRAY_MODE_SINGLE_PATH:
-            this->message_context->setF(Inkscape::NORMAL_MESSAGE,
+            this->message_context->setF(Linea::NORMAL_MESSAGE,
                                         _("%s. Drag, click or click and scroll to spray into a <b>single path</b>. "
                                           "Right-click + move to update single click item."),
                                         sel_message);
@@ -204,7 +204,7 @@ void SprayTool::update_cursor() {
 }
 
 void SprayTool::setCloneTilerPrefs() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     do_trace = prefs->getBool("/dialogs/clonetiler/dotrace", false);
     pick = prefs->getInt("/dialogs/clonetiler/pick");
     pick_to_size = prefs->getBool("/dialogs/clonetiler/pick_to_size", false);
@@ -216,7 +216,7 @@ void SprayTool::setCloneTilerPrefs() {
     gamma_picked = prefs->getDoubleLimited("/dialogs/clonetiler/gamma_picked", 0, -10, 10);
 }
 
-void SprayTool::set(const Inkscape::Preferences::Entry& val) {
+void SprayTool::set(const Linea::Preferences::Entry& val) {
     Glib::ustring path = val.getEntryName();
 
     if (path == "mode") {
@@ -366,8 +366,8 @@ double randomize01(double val, double rand) {
 }
 
 static guint32 getPickerData(Geom::IntRect area, SPDesktop* desktop) {
-    Inkscape::CanvasItemDrawing* canvas_item_drawing = desktop->getCanvasDrawing();
-    Inkscape::Drawing* drawing = canvas_item_drawing->get_drawing();
+    Linea::CanvasItemDrawing* canvas_item_drawing = desktop->getCanvasDrawing();
+    Linea::Drawing* drawing = canvas_item_drawing->get_drawing();
 
     // Get average color.
     auto avg = drawing->averageColor(area);
@@ -389,7 +389,7 @@ static void showHidden(std::vector<SPItem*> items_down) {
     }
 }
 // todo: maybe move same parameter to preferences
-static bool fit_item(SPDesktop* desktop, Inkscape::ObjectSet* set, SPItem* item, Geom::OptRect bbox, Geom::Point& move,
+static bool fit_item(SPDesktop* desktop, Linea::ObjectSet* set, SPItem* item, Geom::OptRect bbox, Geom::Point& move,
                      Geom::Point center, gint mode, double angle, double& _scale, double scale, bool picker,
                      bool pick_center, bool pick_inverse_value, bool pick_fill, bool pick_stroke, bool pick_no_overlap,
                      bool over_no_transparent, bool over_transparent, bool no_overlap, double offset, SPCSSAttr* css,
@@ -661,7 +661,7 @@ static bool fit_item(SPDesktop* desktop, Inkscape::ObjectSet* set, SPItem* item,
             }
             if (pick_to_color) {
                 sp_repr_css_set_property_string(css, pick_fill ? "fill" : "stroke",
-                                                Inkscape::Colors::rgba_to_hex(rgba));
+                                                Linea::Colors::rgba_to_hex(rgba));
             }
             if (opacity < 1e-6) { // invisibly transparent, skip
                 if (!no_overlap && (picker || over_transparent || over_no_transparent)) {
@@ -687,7 +687,7 @@ static bool fit_item(SPDesktop* desktop, Inkscape::ObjectSet* set, SPItem* item,
     return true;
 }
 
-static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPItem* item, SPItem*& single_path_output,
+static bool sp_spray_recursive(SPDesktop* desktop, Linea::ObjectSet* set, SPItem* item, SPItem*& single_path_output,
                                Geom::Point p, Geom::Point /*vector*/, gint mode, double radius, double population,
                                double& scale, double scale_variation, double mean, double standard_deviation,
                                double ratio, double tilt, double rotation_variation, gint _distrib, bool no_overlap,
@@ -767,10 +767,10 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
                 }
                 SPItem* item_copied;
                 // Duplicate
-                Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-                Inkscape::XML::Node* old_repr = item->getRepr();
-                Inkscape::XML::Node* parent = old_repr->parent();
-                Inkscape::XML::Node* clone = nullptr;
+                Linea::XML::Document* xml_doc = doc->getReprDoc();
+                Linea::XML::Node* old_repr = item->getRepr();
+                Linea::XML::Node* parent = old_repr->parent();
+                Linea::XML::Node* clone = nullptr;
                 if (mode == SPRAY_MODE_CLONE) {
                     // Creation of the clone
                     clone = xml_doc->createElement("svg:use");
@@ -787,7 +787,7 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
                     SPObject* clone_object = doc->getObjectByRepr(clone);
                     item_copied = cast<SPItem>(clone_object);
                 } else {
-                    Inkscape::XML::Node* copy = old_repr->duplicate(xml_doc);
+                    Linea::XML::Node* copy = old_repr->duplicate(xml_doc);
                     if (copy->attribute("inkscape:spray-origin").missing()) {
                         copy->setAttribute("inkscape:spray-origin", spray_origin);
                     }
@@ -811,7 +811,7 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
                     sp_desktop_apply_css_recursive(item_copied, css, true);
                 }
                 if (mode == SPRAY_MODE_CLONE) {
-                    Inkscape::GC::release(clone);
+                    Linea::GC::release(clone);
                 }
                 did = true;
             }
@@ -821,14 +821,14 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
     else if (mode == SPRAY_MODE_SINGLE_PATH) {
         if (item) {
             SPDocument* doc = item->document;
-            Inkscape::XML::Document* xml_doc = doc->getReprDoc();
-            Inkscape::XML::Node* old_repr = item->getRepr();
-            Inkscape::XML::Node* parent = old_repr->parent();
+            Linea::XML::Document* xml_doc = doc->getReprDoc();
+            Linea::XML::Node* old_repr = item->getRepr();
+            Linea::XML::Node* parent = old_repr->parent();
 
             if (auto bbox = item->documentVisualBounds()) {
                 if (_fid <= population) { // Rules the population of objects sprayed
                     // Duplicates the parent item
-                    Inkscape::XML::Node* copy = old_repr->duplicate(xml_doc);
+                    Linea::XML::Node* copy = old_repr->duplicate(xml_doc);
                     const gchar* spray_origin;
                     if (copy->attribute("inkscape:spray-origin").missing()) {
                         spray_origin = g_strdup_printf("#%s", old_repr->attribute("id").data());
@@ -868,7 +868,7 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
                         auto repr = item->getRepr();
                         repr->setAttribute("inkscape:spray-origin", spray_origin);
                     }
-                    Inkscape::GC::release(copy);
+                    Linea::GC::release(copy);
                     did = true;
                 }
             }
@@ -880,7 +880,7 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
 
 static bool sp_spray_dilate(SprayTool* tc, Geom::Point p, Geom::Point vector, bool force = false) {
     SPDesktop* desktop = tc->getDesktop();
-    Inkscape::ObjectSet* set = tc->objectSet();
+    Linea::ObjectSet* set = tc->objectSet();
     if (set->isEmpty()) {
         return false;
     }
@@ -985,7 +985,7 @@ bool SprayTool::root_handler(const CanvasEvent& event) {
         },
         [&](const ButtonPressEvent& event) {
             if (event.num_press == 1 && event.button == 1) {
-                if (Inkscape::have_viable_layer(_desktop, defaultMessageContext())) {
+                if (Linea::have_viable_layer(_desktop, defaultMessageContext())) {
                     xyp = event.pos.floor();
                     setCloneTilerPrefs();
                     const Geom::Point motion_dt(_desktop->w2d(event.pos));
@@ -1077,7 +1077,7 @@ bool SprayTool::root_handler(const CanvasEvent& event) {
             }
             unsigned num = items.size();
             if (num == 0) {
-                this->message_context->flash(Inkscape::ERROR_MESSAGE,
+                this->message_context->flash(Linea::ERROR_MESSAGE,
                                              _("<b>Nothing selected!</b> Select objects to spray."));
             }
 
@@ -1102,7 +1102,7 @@ bool SprayTool::root_handler(const CanvasEvent& event) {
                 const Geom::Point scroll_dt = _desktop->point();
                 ;
 
-                if (event.delta.y() != 0 && Inkscape::have_viable_layer(_desktop, defaultMessageContext())) {
+                if (event.delta.y() != 0 && Linea::have_viable_layer(_desktop, defaultMessageContext())) {
                     last_push = _desktop->dt2doc(scroll_dt);
                     sp_spray_extinput(this, event.extinput);
                     if (is_dilating) {
@@ -1256,7 +1256,7 @@ bool SprayTool::root_handler(const CanvasEvent& event) {
             }
         },
         [&](const KeyReleaseEvent& event) {
-            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            Linea::Preferences* prefs = Linea::Preferences::get();
             switch (get_latin_keyval(event)) {
                 case INK_KEY_Shift_L:
                 case INK_KEY_Shift_R:
@@ -1278,4 +1278,4 @@ bool SprayTool::root_handler(const CanvasEvent& event) {
     return ret || ToolBase::root_handler(event);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

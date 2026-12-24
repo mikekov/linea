@@ -35,8 +35,8 @@ public:
     double rounded;
     double randomized;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
@@ -44,8 +44,8 @@ public:
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
     void update_patheffect(bool write) override;
     void set_shape() override;
     ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;

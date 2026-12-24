@@ -44,7 +44,7 @@ SPRadialGradient::~SPRadialGradient() = default;
 /**
  * Set radial gradient attributes from associated repr.
  */
-void SPRadialGradient::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPRadialGradient::build(SPDocument* document, Linea::XML::Node* repr) {
     SPGradient::build(document, repr);
 
     this->readAttr(SPAttr::CX);
@@ -165,7 +165,7 @@ void SPRadialGradient::update(SPCtx* ctx, guint flags) {
 /**
  * Write radial gradient attributes to associated repr.
  */
-Inkscape::XML::Node* SPRadialGradient::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPRadialGradient::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:radialGradient");
     }

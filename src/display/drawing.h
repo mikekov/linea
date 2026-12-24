@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_DISPLAY_DRAWING_H
-#define INKSCAPE_DISPLAY_DRAWING_H
+#ifndef LINEA_DISPLAY_DRAWING_H
+#define LINEA_DISPLAY_DRAWING_H
 
 #include <optional>
 #include <set>
@@ -27,7 +27,7 @@
 #include "nr-filter-colormatrix.h"
 #include "util/snapshot-context.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class DrawingItem;
 class DrawingContext;
@@ -138,6 +138,6 @@ private:
     friend class DrawingItem;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_DISPLAY_DRAWING_H
+#endif // LINEA_DISPLAY_DRAWING_H

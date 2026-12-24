@@ -26,7 +26,7 @@
 
 GType sp_select_context_get_type();
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 namespace {
@@ -59,21 +59,21 @@ SPAnchorType side_to_anchor(unsigned s) {
 
 // TODO move those two functions into a common place
 double snap_angle(double a) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
     double unit_angle = M_PI / snaps;
     return CLAMP(unit_angle * round(a / unit_angle), -M_PI, M_PI);
 }
 
 double snap_increment_degrees() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
     return 180.0 / snaps;
 }
 
 } // anonymous namespace
 
-TransformHandle::TransformHandle(TransformHandleSet& th, SPAnchorType anchor, Inkscape::CanvasItemCtrlType type)
+TransformHandle::TransformHandle(TransformHandleSet& th, SPAnchorType anchor, Linea::CanvasItemCtrlType type)
     : ControlPoint(th._desktop, Geom::Point(), anchor, type, th._transform_handle_group)
     , _th(th) {
     _canvas_item_ctrl->set_name("CanvasItemCtrl:TransformHandle");
@@ -82,7 +82,7 @@ TransformHandle::TransformHandle(TransformHandleSet& th, SPAnchorType anchor, In
 
 // TODO: This code is duplicated in seltrans.cpp; fix this!
 void TransformHandle::getNextClosestPoint(bool reverse) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/options/snapclosestonly/value", false)) {
         if (!_all_snap_sources_sorted.empty()) {
             if (reverse) { // Shift-tab will find a closer point
@@ -126,7 +126,7 @@ bool TransformHandle::grabbed(const MotionEvent&) {
     selection->getOriginalPoints(_snap_points);
     selection->getUnselectedPoints(_unselected_points);
 
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     if (prefs->getBool("/options/snapclosestonly/value", false)) {
         // Find the closest snap source candidate
         _all_snap_sources_sorted = _snap_points;
@@ -176,7 +176,7 @@ void TransformHandle::ungrabbed(const ButtonReleaseEvent*) {
 
 class ScaleHandle : public TransformHandle {
 public:
-    ScaleHandle(TransformHandleSet& th, SPAnchorType anchor, Inkscape::CanvasItemCtrlType type)
+    ScaleHandle(TransformHandleSet& th, SPAnchorType anchor, Linea::CanvasItemCtrlType type)
         : TransformHandle(th, anchor, type) {}
 
 protected:
@@ -231,7 +231,7 @@ double ScaleHandle::_last_scale_y = 1.0;
 class ScaleCornerHandle : public ScaleHandle {
 public:
     ScaleCornerHandle(TransformHandleSet& th, unsigned corner, unsigned d_corner)
-        : ScaleHandle(th, corner_to_anchor(d_corner), Inkscape::CANVAS_ITEM_CTRL_TYPE_ADJ_HANDLE)
+        : ScaleHandle(th, corner_to_anchor(d_corner), Linea::CANVAS_ITEM_CTRL_TYPE_ADJ_HANDLE)
         , _corner(corner) {}
 
 protected:
@@ -265,12 +265,12 @@ protected:
             SnapManager& m = _th._desktop->getNamedView()->snap_manager;
             m.setupIgnoreSelection(_th._desktop, true, &_unselected_points);
 
-            Inkscape::PureScale* ptr;
+            Linea::PureScale* ptr;
             if (uniform) {
                 scale[0] = scale[1] = std::min(scale[0], scale[1]);
-                ptr = new Inkscape::PureScaleConstrained(Geom::Scale(scale[0], scale[1]), scc);
+                ptr = new Linea::PureScaleConstrained(Geom::Scale(scale[0], scale[1]), scc);
             } else {
-                ptr = new Inkscape::PureScale(Geom::Scale(scale[0], scale[1]), scc, false);
+                ptr = new Linea::PureScale(Geom::Scale(scale[0], scale[1]), scc, false);
             }
             m.snapTransformed(_snap_points, _origin, (*ptr));
             m.unSetup();
@@ -303,7 +303,7 @@ private:
 class ScaleSideHandle : public ScaleHandle {
 public:
     ScaleSideHandle(TransformHandleSet& th, unsigned side, unsigned d_side)
-        : ScaleHandle(th, side_to_anchor(d_side), Inkscape::CANVAS_ITEM_CTRL_TYPE_ADJ_HANDLE)
+        : ScaleHandle(th, side_to_anchor(d_side), Linea::CANVAS_ITEM_CTRL_TYPE_ADJ_HANDLE)
         , _side(side) {}
 
 protected:
@@ -339,7 +339,7 @@ protected:
             auto& m = _th._desktop->getNamedView()->snap_manager;
             m.setupIgnoreSelection(_th._desktop, true, &_unselected_points);
 
-            auto psc = Inkscape::PureStretchConstrained(vs[d1], scc, d1, uniform);
+            auto psc = Linea::PureStretchConstrained(vs[d1], scc, d1, uniform);
             m.snapTransformed(_snap_points, _origin, psc);
             m.unSetup();
 
@@ -376,7 +376,7 @@ private:
 class RotateHandle : public TransformHandle {
 public:
     RotateHandle(TransformHandleSet& th, unsigned corner, unsigned d_corner)
-        : TransformHandle(th, corner_to_anchor(d_corner), Inkscape::CANVAS_ITEM_CTRL_TYPE_ADJ_ROTATE)
+        : TransformHandle(th, corner_to_anchor(d_corner), Linea::CANVAS_ITEM_CTRL_TYPE_ADJ_ROTATE)
         , _corner(corner) {}
 
 protected:
@@ -397,7 +397,7 @@ protected:
         } else {
             auto& m = _th._desktop->getNamedView()->snap_manager;
             m.setupIgnoreSelection(_th._desktop, true, &_unselected_points);
-            Inkscape::PureRotateConstrained prc = Inkscape::PureRotateConstrained(angle, rotc);
+            Linea::PureRotateConstrained prc = Linea::PureRotateConstrained(angle, rotc);
             m.snapTransformed(_snap_points, _origin, prc);
             m.unSetup();
 
@@ -454,7 +454,7 @@ double RotateHandle::_last_angle = 0;
 class SkewHandle : public TransformHandle {
 public:
     SkewHandle(TransformHandleSet& th, unsigned side, unsigned d_side)
-        : TransformHandle(th, side_to_anchor(d_side), Inkscape::CANVAS_ITEM_CTRL_TYPE_ADJ_SKEW)
+        : TransformHandle(th, side_to_anchor(d_side), Linea::CANVAS_ITEM_CTRL_TYPE_ADJ_SKEW)
         , _side(side) {}
 
 protected:
@@ -507,7 +507,7 @@ protected:
             SnapManager& m = _th._desktop->getNamedView()->snap_manager;
             m.setupIgnoreSelection(_th._desktop, true, &_unselected_points);
 
-            Inkscape::PureSkewConstrained psc = Inkscape::PureSkewConstrained(skew[d1], scale[d1], scc, d2);
+            Linea::PureSkewConstrained psc = Linea::PureSkewConstrained(skew[d1], scale[d1], scc, d2);
             m.snapTransformed(_snap_points, _origin, psc);
             m.unSetup();
 
@@ -590,7 +590,7 @@ double SkewHandle::_last_angle = 0;
 class RotationCenter : public ControlPoint {
 public:
     RotationCenter(TransformHandleSet& th)
-        : ControlPoint(th._desktop, Geom::Point(), SP_ANCHOR_CENTER, Inkscape::CANVAS_ITEM_CTRL_TYPE_ADJ_CENTER,
+        : ControlPoint(th._desktop, Geom::Point(), SP_ANCHOR_CENTER, Linea::CANVAS_ITEM_CTRL_TYPE_ADJ_CENTER,
                        th._transform_handle_group)
         , _th(th) {
         setVisible(false);
@@ -607,10 +607,10 @@ protected:
         if (confine) {
             // constrain to axes
             Geom::Point origin = _last_drag_origin();
-            std::vector<Inkscape::Snapper::SnapConstraint> constraints;
+            std::vector<Linea::Snapper::SnapConstraint> constraints;
             constraints.emplace_back(origin, Geom::Point(1, 0));
             constraints.emplace_back(origin, Geom::Point(0, 1));
-            new_pos = sm.multipleConstrainedSnaps(Inkscape::SnapCandidatePoint(new_pos, SNAPSOURCE_ROTATION_CENTER),
+            new_pos = sm.multipleConstrainedSnaps(Linea::SnapCandidatePoint(new_pos, SNAPSOURCE_ROTATION_CENTER),
                                                   constraints, no_snap)
                           .getPoint();
         } else if (snap) {
@@ -627,14 +627,14 @@ private:
     TransformHandleSet& _th;
 };
 
-TransformHandleSet::TransformHandleSet(SPDesktop* d, Inkscape::CanvasItemGroup* th_group)
+TransformHandleSet::TransformHandleSet(SPDesktop* d, Linea::CanvasItemGroup* th_group)
     : Manipulator(d)
     , _active(nullptr)
     , _transform_handle_group(th_group)
     , _mode(MODE_SCALE)
     , _in_transform(false)
     , _visible(true) {
-    _trans_outline = new Inkscape::CanvasItemRect(_desktop->getCanvasControls());
+    _trans_outline = new Linea::CanvasItemRect(_desktop->getCanvasControls());
     _trans_outline->set_name("CanvasItemRect:Transform");
     _trans_outline->set_visible(false);
     _trans_outline->set_dashed(true);
@@ -698,7 +698,7 @@ void TransformHandleSet::setBounds(const Geom::Rect& r, bool preserve_center) {
     }
 }
 
-bool TransformHandleSet::event(Inkscape::UI::Tools::ToolBase*, const CanvasEvent&) {
+bool TransformHandleSet::event(Linea::UI::Tools::ToolBase*, const CanvasEvent&) {
     return false;
 }
 
@@ -729,7 +729,7 @@ void TransformHandleSet::_updateVisibility(bool v) {
         Geom::Rect b = bounds();
 
         // Roughly estimate handle size.
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         int handle_index = prefs->getIntLimited("/options/grabsize/value", 7, 3, 15);
         int handle_size = handle_index * 2 +
                           1; // Handle pixmaps are actually larger but that's to allow space when handle is rotated.
@@ -772,4 +772,4 @@ void TransformHandleSet::_updateVisibility(bool v) {
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

@@ -12,7 +12,7 @@
 #include "object/sp-shape.h"
 #include "object/sp-text.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 SPItem* PathReference::getObject() const {
@@ -33,4 +33,4 @@ bool PathReference::_acceptObject(SPObject* obj) const {
 }
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea

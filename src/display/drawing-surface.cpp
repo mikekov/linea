@@ -16,7 +16,7 @@
 #include "display/drawing-context.h"
 #include "ui/util.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * @class DrawingSurface
@@ -267,7 +267,7 @@ void DrawingCache::_dumpCache(const Geom::OptIntRect& area) {
     cairo_surface_t* surface = ink_cairo_surface_copy(_surface);
     DrawingContext dc(surface, _origin);
     if (!cairo_region_is_empty(_clean_region)) {
-        Inkscape::DrawingContext::Save save(dc);
+        Linea::DrawingContext::Save save(dc);
         int nr = cairo_region_num_rectangles(_clean_region);
         cairo_rectangle_int_t tmp;
         for (int i = 0; i < nr; ++i) {
@@ -286,4 +286,4 @@ void DrawingCache::_dumpCache(const Geom::OptIntRect& area) {
     g_free(fn);
 }
 
-} // namespace Inkscape
+} // namespace Linea

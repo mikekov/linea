@@ -16,7 +16,7 @@
 
 #include "xml/sp-css-attr.h"
 
-using Inkscape::XML::Node;
+using Linea::XML::Node;
 
 /**
  * Utility functions for cleaning XML tree.

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2008 <j.b.c.engelen@utwente.nl>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_ARRAY_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_ARRAY_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_ARRAY_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_ARRAY_H
 
 #include <cstddef>
 #include <vector>
@@ -21,7 +21,7 @@
 #include "object/uri.h"
 #include "svg/stringstream.h"
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 namespace TpS {
 // we need a separate namespace to avoid clashes with other LPEs
@@ -33,7 +33,7 @@ template <typename StorageType>
 class ArrayParam : public Parameter {
 public:
     ArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-               Inkscape::UI::Widget::Registry* wr, Effect* effect, std::size_t n = 0)
+               Linea::UI::Widget::Registry* wr, Effect* effect, std::size_t n = 0)
         : Parameter(label, tip, key, wr, effect)
         , _vector(n)
         , _default_size(n) {}
@@ -67,7 +67,7 @@ public:
     void param_update_default(const char* default_value) override {};
 
     Glib::ustring param_getSVGValue() const override {
-        Inkscape::SVGOStringStream os;
+        Linea::SVGOStringStream os;
         writesvg(os, _vector);
         return os.str();
     }
@@ -79,7 +79,7 @@ public:
     void param_set_default() override { param_setValue(std::vector<StorageType>(_default_size)); }
 
     void param_set_and_write_new_value(const std::vector<StorageType>& new_vector) {
-        Inkscape::SVGOStringStream os;
+        Linea::SVGOStringStream os;
         writesvg(os, new_vector);
         param_write_to_repr(os.str().c_str());
     }
@@ -148,6 +148,6 @@ protected:
     StorageType readsvg(const char* str);
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_ARRAY_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_ARRAY_H

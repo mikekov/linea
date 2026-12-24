@@ -14,7 +14,7 @@
 
 #include "rgb.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 class HWB : public RGBBase<HWB> {
 public:
@@ -134,6 +134,6 @@ public:
     };
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_HWB_H

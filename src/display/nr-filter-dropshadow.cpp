@@ -25,7 +25,7 @@
 #include "display/nr-filter-units.h"
 #include "util/scope_exit.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 using Geom::X;
@@ -213,4 +213,4 @@ double FilterDropShadow::complexity(const Geom::Affine& ctm) const {
 }
 
 } // namespace Filters
-} // namespace Inkscape
+} // namespace Linea

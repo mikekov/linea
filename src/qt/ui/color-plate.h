@@ -34,12 +34,12 @@ struct PlateMarker {
 
 // Gamut inputs for plates drawn in unbounded spaces (OkLch rect plate)
 struct PlateGamut {
-    Inkscape::Colors::Gamut gamut = Inkscape::Colors::Gamut::sRGB; // colors shown only within this gamut
+    Linea::Colors::Gamut gamut = Linea::Colors::Gamut::sRGB; // colors shown only within this gamut
     bool srgb_line = false;                                        // outline sRGB when a wider gamut is drawn
     bool p3_line = false;                                          // outline Display P3 when Rec2020 is drawn
     // space of the window surface the plate's pixels are read in:
     // DisplayP3 when the surface is tagged Display P3
-    Inkscape::Colors::Gamut surface = Inkscape::Colors::Gamut::sRGB;
+    Linea::Colors::Gamut surface = Linea::Colors::Gamut::sRGB;
 };
 
 /**
@@ -52,43 +52,43 @@ public:
     ~ColorPlate() override;
 
     // null if 'source' has no plate or shape is None
-    static ColorPlate* create(Inkscape::Colors::Space::Type source, ColorPlateType shape, const PlateGamut& gamut,
+    static ColorPlate* create(Linea::Colors::Space::Type source, ColorPlateType shape, const PlateGamut& gamut,
                               QWidget* parent = nullptr);
     // true if 'source' has a plate space
-    static bool supports(Inkscape::Colors::Space::Type source);
+    static bool supports(Linea::Colors::Space::Type source);
     // the single plate shape configured for 'source' (None if it has none)
-    static ColorPlateType plateTypeFor(Inkscape::Colors::Space::Type source);
+    static ColorPlateType plateTypeFor(Linea::Colors::Space::Type source);
 
     // set current color, in any space; ignored while the user is dragging
-    void setColor(const Inkscape::Colors::Color& color);
+    void setColor(const Linea::Colors::Color& color);
     // adopt a color already in plate space — drives the fixed channel
     // directly, used by the page's proxy hue slider
-    void setPlateColor(const Inkscape::Colors::Color& color);
+    void setPlateColor(const Linea::Colors::Color& color);
     // the space the plate is drawn/picked in
-    Inkscape::Colors::Space::Type plateSpace() const { return _space; }
+    Linea::Colors::Space::Type plateSpace() const { return _space; }
     // channel the plate holds constant — driven by an external slider
     int fixedChannel() const { return _fixed_channel; }
     // current color in plate space, with hue preservation already applied
-    const Inkscape::Colors::Color& plateColor() const { return _color; }
+    const Linea::Colors::Color& plateColor() const { return _color; }
     // connect a callback invoked when the user picks a color; emits colors in the source space
-    sigc::connection connectColorChanged(sigc::slot<void(const Inkscape::Colors::Color&)> cb);
+    sigc::connection connectColorChanged(sigc::slot<void(const Linea::Colors::Color&)> cb);
 
     QSize sizeHint() const override { return {215, 215}; }
 
 protected:
-    ColorPlate(Inkscape::Colors::Space::Type source, Inkscape::Colors::Space::Type space, int fixed_channel,
-               Inkscape::Colors::Gamut surface, QWidget* parent);
+    ColorPlate(Linea::Colors::Space::Type source, Linea::Colors::Space::Type space, int fixed_channel,
+               Linea::Colors::Gamut surface, QWidget* parent);
 
     // subclass hooks, all in plate-space colors
     virtual void colorChanged() = 0; // _color changed: invalidate images, recompute cached local marker positions
     virtual void paintPlate(QPainter& p) = 0;             // images, clip, borders
     virtual std::vector<PlateMarker> markers() const = 0; // marker positions + fills, from cached local positions
     virtual void beginPick(const QPointF& pos) {}         // drag start (ring: band vs triangle)
-    virtual Inkscape::Colors::Color colorAt(const QPointF& pos) const = 0; // plate color at a widget position, clamped
+    virtual Linea::Colors::Color colorAt(const QPointF& pos) const = 0; // plate color at a widget position, clamped
                                                                            // onto the pickable area
 
-    const Inkscape::Colors::Color& color() const { return _color; }
-    Inkscape::Colors::Gamut surface() const { return _surface; }
+    const Linea::Colors::Color& color() const { return _color; }
+    Linea::Colors::Gamut surface() const { return _surface; }
     // convert a built image's bytes into the surface color space when they
     // differ — call after building/tagging an image, never per paint
     void toSurface(QImage& img) const;
@@ -97,7 +97,7 @@ protected:
     QRectF activeArea() const;
     // |a-b|, wrapping around at 1 for the space's hue channel — shared by
     // subclasses' image rebuild thresholds
-    static double channelDelta(Inkscape::Colors::Space::Type space, int channel, double a, double b);
+    static double channelDelta(Linea::Colors::Space::Type space, int channel, double a, double b);
 
     void paintEvent(QPaintEvent*) override;
     void mousePressEvent(QMouseEvent*) override;
@@ -118,15 +118,15 @@ private:
     // the plate space's hue channel; unset when the space has none
     std::optional<unsigned> hueChannel() const;
     // Hue is meaningless at zero saturation and at black.
-    bool achromatic(const Inkscape::Colors::Color& plate) const;
+    bool achromatic(const Linea::Colors::Color& plate) const;
     // true when type's hue convention matches the plate space's
-    bool sharesHue(Inkscape::Colors::Space::Type type) const;
+    bool sharesHue(Linea::Colors::Space::Type type) const;
 
-    Inkscape::Colors::Space::Type _source; // space colors are emitted in
-    Inkscape::Colors::Space::Type _space;  // space the plate is drawn/picked in
+    Linea::Colors::Space::Type _source; // space colors are emitted in
+    Linea::Colors::Space::Type _space;  // space the plate is drawn/picked in
     int _fixed_channel;                    // channel the plate holds constant (driven by its slider)
-    Inkscape::Colors::Gamut _surface;      // space the window surface reads the plate's pixels in
-    Inkscape::Colors::Color _color;        // current color in plate space, opacity 1
+    Linea::Colors::Gamut _surface;      // space the window surface reads the plate's pixels in
+    Linea::Colors::Color _color;        // current color in plate space, opacity 1
     double _last_hue = -1.0;               // last hue rendered on the plate; -1 before the first setColor
     // true while the user is dragging; the widget suppresses incoming
     // setColor() updates then, the same way edit controls block signal
@@ -136,7 +136,7 @@ private:
     // extend past the plate's edges, which a regular child cannot draw into
     std::vector<QPointer<IndicatorOverlay>> _overlays;
 
-    sigc::signal<void(const Inkscape::Colors::Color&)> _signal_color_changed;
+    sigc::signal<void(const Linea::Colors::Color&)> _signal_color_changed;
 };
 
 } // namespace Linea::UI

@@ -20,14 +20,14 @@
 
 #include "geom-predicates.h"
 
-using namespace Inkscape;
-using namespace Inkscape::XML;
+using namespace Linea;
+using namespace Linea::XML;
 using namespace std::literals;
 
 class MultiPageTest : public ::testing::Test {
 public:
     static void SetUpTestCase() {
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
     }
 
     void SetUp() override {
@@ -125,7 +125,7 @@ TEST_F(MultiPageTest, swapPages)
 class OldPageTest : public ::testing::Test {
 public:
     static void SetUpTestCase() {
-        Inkscape::Application::create(false);
+        Linea::Application::create(false);
     }
 
     void SetUp() override {

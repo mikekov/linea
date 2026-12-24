@@ -25,7 +25,7 @@
 
 class SPItem; // forward declaration
 
-namespace Inkscape {
+namespace Linea {
 
 /// Class to store data for points which are snap candidates, either as a source or as a target
 class SnapCandidatePoint {
@@ -33,8 +33,8 @@ public:
     SnapCandidatePoint() = default;
     ; // only needed / used for resizing() of a vector in seltrans.cpp; do not use uninitialized instances!
 
-    SnapCandidatePoint(const Geom::Point& point, const Inkscape::SnapSourceType source, const long source_num,
-                       const Inkscape::SnapTargetType target, Geom::OptRect bbox)
+    SnapCandidatePoint(const Geom::Point& point, const Linea::SnapSourceType source, const long source_num,
+                       const Linea::SnapTargetType target, Geom::OptRect bbox)
         : _point(point)
         , _source_type(source)
         , _target_type(target)
@@ -43,8 +43,8 @@ public:
         , _dist()
         , _alignment(false) {};
 
-    SnapCandidatePoint(const Geom::Point& point, const Inkscape::SnapSourceType source,
-                       const Inkscape::SnapTargetType target)
+    SnapCandidatePoint(const Geom::Point& point, const Linea::SnapSourceType source,
+                       const Linea::SnapTargetType target)
         : _point(point)
         , _source_type(source)
         , _target_type(target)
@@ -54,18 +54,18 @@ public:
         _source_num = -1;
     }
 
-    SnapCandidatePoint(const Geom::Point& point, const Inkscape::SnapSourceType source)
+    SnapCandidatePoint(const Geom::Point& point, const Linea::SnapSourceType source)
         : _point(point)
         , _source_type(source)
-        , _target_type(Inkscape::SNAPTARGET_UNDEFINED)
+        , _target_type(Linea::SNAPTARGET_UNDEFINED)
         , _source_num(-1)
         , _target_bbox(Geom::OptRect())
         , _dist()
         , _alignment(true) {};
 
     inline const Geom::Point& getPoint() const { return _point; }
-    inline Inkscape::SnapSourceType getSourceType() const { return _source_type; }
-    inline Inkscape::SnapTargetType getTargetType() const { return _target_type; }
+    inline Linea::SnapSourceType getSourceType() const { return _source_type; }
+    inline Linea::SnapTargetType getTargetType() const { return _target_type; }
     bool isSingleHandle() const {
         return (_source_type == SNAPSOURCE_NODE_HANDLE || _source_type == SNAPSOURCE_OTHER_HANDLE) && _source_num == -1;
     }
@@ -104,8 +104,8 @@ private:
     // If this SnapCandidatePoint is a snap source, then _source_type must be defined. If it
     // is a snap target, then _target_type must be defined. If it's yet unknown whether it will
     // be a source or target, then both may be defined
-    Inkscape::SnapSourceType _source_type;
-    Inkscape::SnapTargetType _target_type;
+    Linea::SnapSourceType _source_type;
+    Linea::SnapTargetType _target_type;
 
     // Sequence number of the source point within the set of points that is to be snapped.
     //  - Starts counting at zero, but only if there might be more points following (e.g. in the selector tool)
@@ -155,5 +155,5 @@ public:
     Geom::OptRect target_bbox;
     bool currently_being_edited; // true for the path that's currently being edited in the node tool (if any)
 };
-} // end of namespace Inkscape
+} // end of namespace Linea
 #endif /* !SEEN_SNAP_CANDIDATE_H */

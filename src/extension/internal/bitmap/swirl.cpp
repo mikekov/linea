@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -23,7 +23,7 @@ void Swirl::applyEffect(Magick::Image* image) {
     image->swirl(_degrees);
 }
 
-void Swirl::refreshParameters(Inkscape::Extension::Effect* module) {
+void Swirl::refreshParameters(Linea::Extension::Effect* module) {
     _degrees = module->get_param_int("degrees");
 }
 
@@ -31,7 +31,7 @@ void Swirl::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Swirl::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Swirl") "</name>\n"
             "<id>org.inkscape.effect.bitmap.swirl</id>\n"
@@ -50,4 +50,4 @@ void Swirl::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

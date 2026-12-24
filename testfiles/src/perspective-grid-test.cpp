@@ -26,7 +26,7 @@
 #include "util/units.h"
 #include "xml/repr.h"
 
-using namespace Inkscape;
+using namespace Linea;
 
 TEST(PerspectiveGridGeometry, Families) {
     PerspectiveGrid grid;

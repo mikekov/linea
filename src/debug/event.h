@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Debug::Event - event for debug tracing
+ * Linea::Debug::Event - event for debug tracing
  *
  * Authors:
  *   MenTaLguY <mental@rydia.net>
@@ -10,14 +10,14 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_DEBUG_EVENT_H
-#define SEEN_INKSCAPE_DEBUG_EVENT_H
+#ifndef SEEN_LINEA_DEBUG_EVENT_H
+#define SEEN_LINEA_DEBUG_EVENT_H
 
 #include <memory>
 #include <string>
 #include <utility>
 
-namespace Inkscape {
+namespace Linea {
 
 namespace Debug {
 
@@ -67,6 +67,6 @@ public:
 
 } // namespace Debug
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -15,7 +15,7 @@
 #include "document.h"
 #include "object/sp-object.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Colors {
 class Color;
 };
@@ -113,7 +113,7 @@ std::unique_ptr<SPDocument> ink_markers_preview_doc(const Glib::ustring& group_i
 Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& group_id, SPDocument* _sandbox,
                                                        QColor marker_color, Geom::IntPoint pixel_size,
                                                        const char* mname, SPDocument* source,
-                                                       Inkscape::Drawing& drawing, std::optional<guint32> checkerboard,
+                                                       Linea::Drawing& drawing, std::optional<guint32> checkerboard,
                                                        bool no_clip, double scale, double device_scale, bool add_cross);
 
 /**
@@ -122,9 +122,9 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& grou
 void draw_gradient(const Cairo::RefPtr<Cairo::Context>& cr, SPGradient* gradient, int x, int width,
                    int checkerboard_tile_size = 6);
 
-} // namespace Inkscape
+} // namespace Linea
 
-void set_source_inkscape_color(Cairo::RefPtr<Cairo::Context> context, const Inkscape::Colors::Color& color,
+void set_source_inkscape_color(Cairo::RefPtr<Cairo::Context> context, const Linea::Colors::Color& color,
                                double opacity);
 
 #endif // SEEN_OBJECT_RENDERER_H

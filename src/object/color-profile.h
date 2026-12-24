@@ -14,7 +14,7 @@
 #include "colors/spaces/enum.h" // RenderingIntent
 #include "sp-object.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class URI;
 
@@ -44,24 +44,24 @@ public:
     void setRenderingIntent(Colors::RenderingIntent intent);
 
     // For unit test usage
-    const Inkscape::URI* getUri() const { return _uri.get(); }
+    const Linea::URI* getUri() const { return _uri.get(); }
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
 
     void set(SPAttr key, const char* value) override;
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 
 private:
     std::string _name;
     std::string _local;
     Colors::RenderingIntent _intent;
 
-    std::unique_ptr<Inkscape::URI> _uri;
+    std::unique_ptr<Linea::URI> _uri;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // !SEEN_COLOR_PROFILE_H

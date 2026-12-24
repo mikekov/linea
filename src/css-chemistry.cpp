@@ -6,7 +6,7 @@
 
 class SPObject;
 
-namespace Inkscape::Css {
+namespace Linea::Css {
 
 bool transfer_item_style(SPObject* src, SPObject* dest) {
     if (!src || !dest) return false;
@@ -31,4 +31,4 @@ bool remove_item_style(SPObject* obj) {
     return false;
 }
 
-} // namespace Inkscape::Css
+} // namespace Linea::Css

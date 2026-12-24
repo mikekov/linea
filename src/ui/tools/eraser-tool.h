@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_ERASER_TOOL_H
-#define INKSCAPE_UI_TOOLS_ERASER_TOOL_H
+#ifndef LINEA_UI_TOOLS_ERASER_TOOL_H
+#define LINEA_UI_TOOLS_ERASER_TOOL_H
 
 /*
  * Handwriting-like drawing mode
@@ -26,12 +26,12 @@
 #include "style-enums.h"
 #include "ui/tools/dynamic-base.h"
 
-namespace Inkscape {
+namespace Linea {
 struct KeyPressEvent;
 struct ExtendedInput;
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 enum class EraserToolMode { DELETE, CUT, CLIP };
 static inline constexpr auto DEFAULT_ERASER_MODE = EraserToolMode::CUT;
@@ -129,6 +129,6 @@ private:
                                     bool store_survivors = true);
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_ERASER_TOOL_H
+#endif // LINEA_UI_TOOLS_ERASER_TOOL_H

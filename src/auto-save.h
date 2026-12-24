@@ -10,12 +10,12 @@
  *
  */
 
-#ifndef INKSCAPE_AUTOSAVE_H
-#define INKSCAPE_AUTOSAVE_H
+#ifndef LINEA_AUTOSAVE_H
+#define LINEA_AUTOSAVE_H
 
 class LineaApplication;
 
-namespace Inkscape {
+namespace Linea {
 
 class AutoSave final {
 private:
@@ -41,6 +41,6 @@ private:
     LineaApplication* _app = nullptr;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_AUTOSAVE_H
+#endif // LINEA_AUTOSAVE_H

@@ -13,7 +13,7 @@
 
 #include "rgb.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 class Gray : public RGBBase<Gray> {
 public:
@@ -57,6 +57,6 @@ public:
     std::string toString(std::span<const double> values, bool opacity) const override { return ""; }
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_SPACES_GRAY_H

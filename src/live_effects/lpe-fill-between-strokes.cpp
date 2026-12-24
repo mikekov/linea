@@ -13,7 +13,7 @@
 #include "path/path-curve.h"
 #include "selection.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEFillBetweenStrokes::LPEFillBetweenStrokes(LivePathEffectObject* lpeobject)
@@ -94,7 +94,7 @@ void LPEFillBetweenStrokes::doBeforeEffect(const SPLPEItem* lpeitem) {
 void LPEFillBetweenStrokes::transform_multiply_nested(const Geom::Affine& postmul) {
     if (is_visible && sp_lpe_item->pathEffectsEnabled() && !isOnClipboard() && !postmul.isIdentity()) {
         SPDesktop* desktop = SP_ACTIVE_DESKTOP;
-        Inkscape::Selection* selection = nullptr;
+        Linea::Selection* selection = nullptr;
         if (desktop) {
             selection = desktop->getSelection();
         }
@@ -215,4 +215,4 @@ void LPEFillBetweenStrokes::doEffect(Geom::PathVector& curve) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

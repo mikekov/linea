@@ -37,20 +37,20 @@
 #include "path-chemistry.h"
 #include "path/path-curve.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
-bool CairoPsOutput::check(Inkscape::Extension::Extension* /*module*/) {
-    if (nullptr == Inkscape::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_PS)) {
+bool CairoPsOutput::check(Linea::Extension::Extension* /*module*/) {
+    if (nullptr == Linea::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_PS)) {
         return FALSE;
     } else {
         return TRUE;
     }
 }
 
-bool CairoEpsOutput::check(Inkscape::Extension::Extension* /*module*/) {
-    if (nullptr == Inkscape::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_EPS)) {
+bool CairoEpsOutput::check(Linea::Extension::Extension* /*module*/) {
+    if (nullptr == Linea::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_EPS)) {
         return FALSE;
     } else {
         return TRUE;
@@ -64,7 +64,7 @@ static bool ps_print_document_to_file(SPDocument* doc, const gchar* filename, un
         // Cairo's text-to-path method has numerical precision and font matching
         // issues (https://gitlab.com/inkscape/inkscape/-/issues/1979).
         // We get better results by using Inkscape's Object-to-Path method.
-        Inkscape::convert_text_to_curves(doc);
+        Linea::convert_text_to_curves(doc);
     }
 
     doc->ensureUpToDate();
@@ -74,7 +74,7 @@ static bool ps_print_document_to_file(SPDocument* doc, const gchar* filename, un
         return false;
     }
 
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     unsigned dkey = SPItem::display_key_new(1);
     root->invoke_show(drawing, dkey, SP_ITEM_SHOW_DISPLAY);
 
@@ -109,11 +109,11 @@ static bool ps_print_document_to_file(SPDocument* doc, const gchar* filename, un
     \param  doc   Document to be saved
     \param  filename   Filename to save to (probably will end in .ps)
 */
-void CairoPsOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
-    Inkscape::Extension::Extension* ext;
+void CairoPsOutput::save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+    Linea::Extension::Extension* ext;
     unsigned int ret;
 
-    ext = Inkscape::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_PS);
+    ext = Linea::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_PS);
     if (ext == nullptr) return;
 
     int level = CAIRO_PS_LEVEL_2;
@@ -158,14 +158,14 @@ void CairoPsOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, cons
                                         new_bitmapResolution);
         g_free(final_name);
 
-        if (!ret) throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Linea::Extension::Output::save_failed();
     }
 
     // Create LaTeX file (if requested)
     if (new_textToLaTeX) {
         ret = latex_render_document_text_to_file(doc, filename, false);
 
-        if (!ret) throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Linea::Extension::Output::save_failed();
     }
 }
 
@@ -175,11 +175,11 @@ void CairoPsOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, cons
     \param  doc   Document to be saved
     \param  filename   Filename to save to (probably will end in .ps)
 */
-void CairoEpsOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
-    Inkscape::Extension::Extension* ext;
+void CairoEpsOutput::save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) {
+    Linea::Extension::Extension* ext;
     unsigned int ret;
 
-    ext = Inkscape::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_EPS);
+    ext = Linea::Extension::db.get(SP_MODULE_KEY_PRINT_CAIRO_EPS);
     if (ext == nullptr) return;
 
     int level = CAIRO_PS_LEVEL_2;
@@ -224,22 +224,22 @@ void CairoEpsOutput::save(Inkscape::Extension::Output* mod, SPDocument* doc, con
                                         new_bitmapResolution, true);
         g_free(final_name);
 
-        if (!ret) throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Linea::Extension::Output::save_failed();
     }
 
     // Create LaTeX file (if requested)
     if (new_textToLaTeX) {
         ret = latex_render_document_text_to_file(doc, filename, false);
 
-        if (!ret) throw Inkscape::Extension::Output::save_failed();
+        if (!ret) throw Linea::Extension::Output::save_failed();
     }
 }
 
-bool CairoPsOutput::textToPath(Inkscape::Extension::Print* ext) {
+bool CairoPsOutput::textToPath(Linea::Extension::Print* ext) {
     return ext->get_param_bool("textToPath");
 }
 
-bool CairoEpsOutput::textToPath(Inkscape::Extension::Print* ext) {
+bool CairoEpsOutput::textToPath(Linea::Extension::Print* ext) {
     return ext->get_param_bool("textToPath");
 }
 
@@ -254,7 +254,7 @@ bool CairoEpsOutput::textToPath(Inkscape::Extension::Print* ext) {
 */
 void CairoPsOutput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("PostScript") "</name>\n"
             "<id>" SP_MODULE_KEY_PRINT_CAIRO_PS "</id>\n"
@@ -296,7 +296,7 @@ void CairoPsOutput::init() {
 */
 void CairoEpsOutput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Encapsulated PostScript") "</name>\n"
             "<id>" SP_MODULE_KEY_PRINT_CAIRO_EPS "</id>\n"
@@ -331,6 +331,6 @@ void CairoEpsOutput::init() {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* HAVE_CAIRO_PDF */

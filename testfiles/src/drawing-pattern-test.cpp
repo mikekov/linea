@@ -25,12 +25,12 @@
 #include "display/drawing-surface.h"
 #include "display/drawing-context.h"
 
-namespace Inkscape {
+namespace Linea {
 
 TEST(DrawingPatternTest, fragments)
 {
-    if (!Inkscape::Application::exists()) {
-        Inkscape::Application::create(false);
+    if (!Linea::Application::exists()) {
+        Linea::Application::create(false);
     }
 
     auto doc = std::unique_ptr<SPDocument>(SPDocument::createNewDoc(INKSCAPE_TESTS_DIR "/rendering_tests/drawing-pattern-test.svg"));
@@ -58,16 +58,16 @@ TEST(DrawingPatternTest, fragments)
         auto draw(Geom::IntRect const &rect)
         {
             auto cs = Cairo::ImageSurface::create(Cairo::Surface::Format::ARGB32, rect.width(), rect.height());
-            auto ds = Inkscape::DrawingSurface(cs->cobj(), rect.min());
-            auto dc = Inkscape::DrawingContext(ds);
+            auto ds = Linea::DrawingSurface(cs->cobj(), rect.min());
+            auto dc = Linea::DrawingContext(ds);
             drawing.render(dc, rect);
             return cs;
         }
 
     private:
-        Inkscape::Drawing drawing;
+        Linea::Drawing drawing;
         SPRoot *root;
-        Inkscape::DrawingItem *rootitem;
+        Linea::DrawingItem *rootitem;
         unsigned dkey;
     };
 
@@ -142,4 +142,4 @@ TEST(DrawingPatternTest, ZeroRankPatternMatrix)
 
     EXPECT_FALSE(testPattern.renderPattern(fakeContext, Geom::IntRect::from_xywh(0, 0, 1, 1), 1.0, 1));
 }
-} // namespace Inkscape
+} // namespace Linea

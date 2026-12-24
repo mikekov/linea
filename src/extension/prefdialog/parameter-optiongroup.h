@@ -25,7 +25,7 @@
 
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 
 class Extension;
@@ -35,7 +35,7 @@ class ParamOptionGroup : public InxParameter {
 public:
     enum AppearanceMode { RADIOBUTTON, COMBOBOX };
 
-    ParamOptionGroup(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext);
+    ParamOptionGroup(Linea::XML::Node* xml, Linea::Extension::Extension* ext);
     ~ParamOptionGroup() override;
 
     QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
@@ -66,8 +66,8 @@ private:
         friend class ParamOptionGroup;
 
     public:
-        ParamOptionGroupOption(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext,
-                               const Inkscape::Extension::ParamOptionGroup* parent);
+        ParamOptionGroupOption(Linea::XML::Node* xml, Linea::Extension::Extension* ext,
+                               const Linea::Extension::ParamOptionGroup* parent);
 
     private:
         Glib::ustring _value;
@@ -79,6 +79,6 @@ private:
 }; /* class ParamOptionGroup */
 
 } /* namespace Extension */
-} /* namespace Inkscape */
+} /* namespace Linea */
 
 #endif /*INK_EXTENSION_PARAMOPTIONGROUP_H_SEEN */

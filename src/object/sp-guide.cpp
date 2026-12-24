@@ -37,7 +37,7 @@
 #include "util/units.h"
 #include "xml/repr.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
 SPGuide::SPGuide()
     : SPObject()
@@ -57,7 +57,7 @@ void SPGuide::setColor(guint32 color) {
     }
 }
 
-void SPGuide::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPGuide::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::INKSCAPE_COLOR);
@@ -84,7 +84,7 @@ void SPGuide::release() {
 void SPGuide::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::INKSCAPE_COLOR:
-            if (auto c = Inkscape::Colors::Color::parse(value)) {
+            if (auto c = Linea::Colors::Color::parse(value)) {
                 if (!c->hasOpacity()) c->addOpacity(0.5);
                 setColor(c->toRGBA());
             }
@@ -102,7 +102,7 @@ void SPGuide::set(SPAttr key, const gchar* value) {
             break;
         case SPAttr::INKSCAPE_LOCKED:
             if (value) {
-                this->set_locked(Inkscape::Util::read_bool(value, false), false);
+                this->set_locked(Linea::Util::read_bool(value, false), false);
             }
             break;
         case SPAttr::ORIENTATION: {
@@ -201,9 +201,9 @@ void SPGuide::fix_orientation() {
 
 /* Only used internally and in sp-line.cpp */
 SPGuide* SPGuide::createSPGuide(SPDocument* doc, const Geom::Point& pt1, const Geom::Point& pt2) {
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
 
-    Inkscape::XML::Node* repr = xml_doc->createElement("sodipodi:guide");
+    Linea::XML::Node* repr = xml_doc->createElement("sodipodi:guide");
 
     Geom::Point n = Geom::rot90(pt2 - pt1);
 
@@ -244,7 +244,7 @@ SPGuide* SPGuide::createSPGuide(SPDocument* doc, const Geom::Point& pt1, const G
         }
         namedview->appendChild(repr);
     }
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 
     auto guide = cast<SPGuide>(doc->getObjectByRepr(repr));
     return guide;
@@ -288,9 +288,9 @@ void sp_guide_delete_all_guides(SPDocument* doc) {
 }
 
 // Actually, create a new guide.
-void SPGuide::showSPGuide(Inkscape::CanvasItemGroup* group) {
+void SPGuide::showSPGuide(Linea::CanvasItemGroup* group) {
     Glib::ustring ulabel = (label ? label : "");
-    auto item = new Inkscape::CanvasItemGuideLine(group, ulabel, point_on_line, normal_to_line);
+    auto item = new Linea::CanvasItemGuideLine(group, ulabel, point_on_line, normal_to_line);
     item->set_stroke(color);
     item->set_locked(locked);
 
@@ -298,7 +298,7 @@ void SPGuide::showSPGuide(Inkscape::CanvasItemGroup* group) {
 
     // Ensure event forwarding by the guide handle ("the dot") to the corresponding line
     auto dot = item->dot();
-    auto dot_handler = [=, this](const Inkscape::CanvasEvent& ev) { return sp_dt_guide_event(ev, item, this); };
+    auto dot_handler = [=, this](const Linea::CanvasEvent& ev) { return sp_dt_guide_event(ev, item, this); };
     dot->connect_event(dot_handler);
 
     views.emplace_back(item);
@@ -311,7 +311,7 @@ void SPGuide::showSPGuide() {
 }
 
 // Actually deleted guide from a particular canvas.
-void SPGuide::hideSPGuide(Inkscape::UI::Widget::Canvas* canvas) {
+void SPGuide::hideSPGuide(Linea::UI::Widget::Canvas* canvas) {
     g_assert(canvas != nullptr);
     for (auto it = views.begin(); it != views.end(); ++it) {
         if (canvas == (*it)->get_canvas()) { // A guide can be displayed on more than one desktop with the same
@@ -330,7 +330,7 @@ void SPGuide::hideSPGuide() {
     }
 }
 
-void SPGuide::sensitize(Inkscape::UI::Widget::Canvas* canvas, bool sensitive) {
+void SPGuide::sensitize(Linea::UI::Widget::Canvas* canvas, bool sensitive) {
     g_assert(canvas != nullptr);
 
     for (auto& view : views) {
@@ -357,7 +357,7 @@ void SPGuide::moveto(const Geom::Point point_on_line, const bool commit) {
         view->set_origin(point_on_line);
     }
 
-    /* Calling Inkscape::XML::Node::setAttributePoint must precede calling sp_item_notify_moveto in the commit
+    /* Calling Linea::XML::Node::setAttributePoint must precede calling sp_item_notify_moveto in the commit
        case, so that the guide's new position is available for sp_item_rm_unsatisfied_cns. */
     if (commit) {
         // If root viewBox set, interpret guides in terms of viewBox (90/96)
@@ -476,8 +476,8 @@ char* SPGuide::description(const bool verbose) const {
     } else {
         SPNamedView* namedview = this->document->getNamedView();
 
-        Inkscape::Util::Quantity x_q = Inkscape::Util::Quantity(this->point_on_line[X], "px");
-        Inkscape::Util::Quantity y_q = Inkscape::Util::Quantity(this->point_on_line[Y], "px");
+        Linea::Util::Quantity x_q = Linea::Util::Quantity(this->point_on_line[X], "px");
+        Linea::Util::Quantity y_q = Linea::Util::Quantity(this->point_on_line[Y], "px");
         Glib::ustring position_string_x = x_q.string(namedview->display_units);
         Glib::ustring position_string_y = y_q.string(namedview->display_units);
 
@@ -520,7 +520,7 @@ bool SPGuide::remove(bool force) {
     return true;
 }
 
-Inkscape::CanvasItemGuideLine* SPGuide::findGuide(Inkscape::UI::Widget::Canvas* canvas) const {
+Linea::CanvasItemGuideLine* SPGuide::findGuide(Linea::UI::Widget::Canvas* canvas) const {
     for (auto& view : views) {
         if (view->get_canvas() == canvas) {
             return view.get();

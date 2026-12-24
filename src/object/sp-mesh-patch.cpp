@@ -62,7 +62,7 @@ SPMeshpatch::SPMeshpatch()
 
 SPMeshpatch::~SPMeshpatch() = default;
 
-void SPMeshpatch::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPMeshpatch::build(SPDocument* doc, Linea::XML::Node* repr) {
     SPObject::build(doc, repr);
 
     this->readAttr(SPAttr::TENSOR);
@@ -109,7 +109,7 @@ void SPMeshpatch::modified(unsigned int flags) {
 /**
  * Virtual set: set attribute to value.
  */
-Inkscape::XML::Node* SPMeshpatch::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPMeshpatch::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:meshpatch");
     }

@@ -10,8 +10,8 @@
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef SEEN_INKSCAPE_UTIL_CONST_CHAR_PTR_H
-#define SEEN_INKSCAPE_UTIL_CONST_CHAR_PTR_H
+#ifndef SEEN_LINEA_UTIL_CONST_CHAR_PTR_H
+#define SEEN_LINEA_UTIL_CONST_CHAR_PTR_H
 #include <string>
 #include <glibmm/ustring.h>
 
@@ -19,10 +19,6 @@
 
 namespace Linea::Util {
 class NullableString;
-}
-
-namespace Inkscape {
-namespace Util {
 
 /**
  * Non-owning reference to 'const char*'
@@ -50,6 +46,7 @@ public:
 private:
     const char* const m_data = nullptr;
 };
-} // namespace Util
-} // namespace Inkscape
-#endif // SEEN_INKSCAPE_UTIL_CONST_CHAR_PTR_H
+
+} // namespace Linea::Util
+
+#endif // SEEN_LINEA_UTIL_CONST_CHAR_PTR_H

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /**
  * @file
- * Qt implementation of Inkscape::choose_file_open_images().
+ * Qt implementation of Linea::choose_file_open_images().
  */
 
 #include "choose-file.h"
@@ -24,7 +24,7 @@
 #include "linea-window.h"
 #include "preferences.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace {
 
@@ -46,8 +46,8 @@ struct FileDialogGuard {
  * mirroring what create_open_filters() does for GTK.
  */
 QString build_qt_open_filters() {
-    Inkscape::Extension::DB::InputList ext_list;
-    Inkscape::Extension::db.get_input_list(ext_list);
+    Linea::Extension::DB::InputList ext_list;
+    Linea::Extension::db.get_input_list(ext_list);
 
     QStringList all_patterns;
     QStringList per_format;
@@ -88,8 +88,8 @@ namespace UI::Dialog {
  * handle them).
  */
 QString create_export_filters(bool for_save) {
-    Inkscape::Extension::DB::OutputList ext_list;
-    Inkscape::Extension::db.get_output_list(ext_list);
+    Linea::Extension::DB::OutputList ext_list;
+    Linea::Extension::db.get_output_list(ext_list);
 
     QStringList all_patterns;
     QStringList per_format;
@@ -156,7 +156,7 @@ std::vector<Glib::RefPtr<Gio::File>> choose_file_open_images(const Glib::ustring
     const FileDialogGuard guard;
 
     // Resolve starting directory: check prefs, fall back to Documents then home.
-    std::string start_dir = Inkscape::Preferences::get()->getString(pref_path);
+    std::string start_dir = Linea::Preferences::get()->getString(pref_path);
     if (!start_dir.empty() && !Glib::file_test(start_dir, Glib::FileTest::EXISTS)) {
         start_dir.clear();
     }
@@ -177,7 +177,7 @@ std::vector<Glib::RefPtr<Gio::File>> choose_file_open_images(const Glib::ustring
     // Persist the directory for single-file selections (matches GTK behavior).
     if (paths.size() == 1) {
         std::string dir = QFileInfo(paths.first()).dir().absolutePath().toStdString();
-        Inkscape::Preferences::get()->setString(pref_path, dir);
+        Linea::Preferences::get()->setString(pref_path, dir);
     }
 
     std::vector<Glib::RefPtr<Gio::File>> files;
@@ -251,4 +251,4 @@ Glib::RefPtr<Gio::File> choose_file_save(const Glib::ustring& title, LineaWindow
     return choose_file_save(title, parent, mime_type_to_filter(mime_type), file_name, current_folder);
 }
 
-} // namespace Inkscape
+} // namespace Linea

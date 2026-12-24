@@ -7,15 +7,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_UI_WIDGET_CANVAS_STORES_H
-#define INKSCAPE_UI_WIDGET_CANVAS_STORES_H
+#ifndef LINEA_UI_WIDGET_CANVAS_STORES_H
+#define LINEA_UI_WIDGET_CANVAS_STORES_H
 
 #include <cairomm/region.h>
 
 #include "fragment.h"
 #include "ui/util.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 struct Fragment;
 class Prefs;
@@ -88,6 +88,6 @@ private:
     void snapshot_combine(const Fragment& view);
 };
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget
 
-#endif // INKSCAPE_UI_WIDGET_CANVAS_STORES_H
+#endif // LINEA_UI_WIDGET_CANVAS_STORES_H

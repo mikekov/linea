@@ -18,7 +18,7 @@
 #include "extension/extension.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -29,7 +29,7 @@ namespace Internal {
     \brief    What would an SVG editor be without loading/saving SVG
               files.  This function sets that up.
 
-    For each module there is a call to Inkscape::Extension::build_from_mem
+    For each module there is a call to Linea::Extension::build_from_mem
     with a rather large XML file passed in.  This is a constant string
     that describes the module.  At the end of this call a module is
     returned that is basically filled out.  The one thing that it doesn't
@@ -39,7 +39,7 @@ namespace Internal {
 void Svgz::init() {
     // clang-format off
     /* SVGZ in */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("SVGZ Input") "</name>\n"
             "<id>" SP_MODULE_KEY_INPUT_SVGZ "</id>\n"
@@ -54,7 +54,7 @@ void Svgz::init() {
         "</inkscape-extension>", std::make_unique<Svgz>());
 
     /* SVGZ out Inkscape */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("SVGZ Output") "</name>\n"
             "<id>" SP_MODULE_KEY_OUTPUT_SVGZ_INKSCAPE "</id>\n"
@@ -68,7 +68,7 @@ void Svgz::init() {
         "</inkscape-extension>", std::make_unique<Svgz>());
 
     /* SVGZ out */
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("SVGZ Output") "</name>\n"
             "<id>" SP_MODULE_KEY_OUTPUT_SVGZ "</id>\n"
@@ -86,4 +86,4 @@ void Svgz::init() {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

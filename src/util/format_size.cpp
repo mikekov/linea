@@ -5,7 +5,7 @@
 #include <sstream>
 #include <glibmm/ustring.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 Glib::ustring format_size(std::size_t value) {
@@ -75,4 +75,4 @@ Glib::ustring format_file_size(std::size_t value) {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea

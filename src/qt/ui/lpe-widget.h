@@ -30,7 +30,7 @@ class SPLPEItem;
 class SPDesktop;
 class SPDocument;
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 class Effect;
 }
 
@@ -98,11 +98,11 @@ private:
 
     SPObject* _object = nullptr;
     SPDesktop* _desktop = nullptr;
-    Inkscape::LivePathEffect::Effect* _expandedEffect = nullptr;
+    Linea::LivePathEffect::Effect* _expandedEffect = nullptr;
     bool _expandPanels = false;
     struct PanelState {
-        Inkscape::SPWeakPtr<SPObject> object;
-        Inkscape::SPWeakPtr<SPObject> effect;
+        Linea::SPWeakPtr<SPObject> object;
+        Linea::SPWeakPtr<SPObject> effect;
         bool expanded = false;
     };
     std::vector<PanelState> _panelStates;

@@ -27,21 +27,21 @@
 
 namespace {
 
-Inkscape::CanvasItemCtrlType nodeTypeToCtrlType(Inkscape::UI::NodeType type) {
-    Inkscape::CanvasItemCtrlType result = Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP;
+Linea::CanvasItemCtrlType nodeTypeToCtrlType(Linea::UI::NodeType type) {
+    Linea::CanvasItemCtrlType result = Linea::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP;
     switch (type) {
-        case Inkscape::UI::NODE_SMOOTH:
-            result = Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH;
+        case Linea::UI::NODE_SMOOTH:
+            result = Linea::CANVAS_ITEM_CTRL_TYPE_NODE_SMOOTH;
             break;
-        case Inkscape::UI::NODE_AUTO:
-            result = Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_AUTO;
+        case Linea::UI::NODE_AUTO:
+            result = Linea::CANVAS_ITEM_CTRL_TYPE_NODE_AUTO;
             break;
-        case Inkscape::UI::NODE_SYMMETRIC:
-            result = Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_SYMMETRICAL;
+        case Linea::UI::NODE_SYMMETRIC:
+            result = Linea::CANVAS_ITEM_CTRL_TYPE_NODE_SYMMETRICAL;
             break;
-        case Inkscape::UI::NODE_CUSP:
+        case Linea::UI::NODE_CUSP:
         default:
-            result = Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP;
+            result = Linea::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP;
             break;
     }
     return result;
@@ -53,12 +53,12 @@ Inkscape::CanvasItemCtrlType nodeTypeToCtrlType(Inkscape::UI::NodeType type) {
  *  Keeps cached value up to date with preferences option `/options/svgoutput/numericprecision`
  *  to avoid costly direct reads
  * */
-class SvgOutputPrecisionWatcher : public Inkscape::Preferences::Observer {
+class SvgOutputPrecisionWatcher : public Linea::Preferences::Observer {
 public:
     /// Returns absolute \a value`s rounding serialization error based on current preferences settings
     static double error_of(double value) { return value * instance().rel_error; }
 
-    void notify(const Inkscape::Preferences::Entry& new_val) override {
+    void notify(const Linea::Preferences::Entry& new_val) override {
         int digits = new_val.getIntLimited(10, 1, 16);
         set_numeric_precision(digits);
     }
@@ -67,12 +67,12 @@ private:
     SvgOutputPrecisionWatcher()
         : Observer("/options/svgoutput/numericprecision")
         , rel_error(1) {
-        Inkscape::Preferences::get()->addObserver(*this);
-        int digits = Inkscape::Preferences::get()->getIntLimited("/options/svgoutput/numericprecision", 10, 1, 16);
+        Linea::Preferences::get()->addObserver(*this);
+        int digits = Linea::Preferences::get()->getIntLimited("/options/svgoutput/numericprecision", 10, 1, 16);
         set_numeric_precision(digits);
     }
 
-    ~SvgOutputPrecisionWatcher() override { Inkscape::Preferences::get()->removeObserver(*this); }
+    ~SvgOutputPrecisionWatcher() override { Linea::Preferences::get()->removeObserver(*this); }
     /// Update cached value of relative error with number of significant digits
     void set_numeric_precision(int digits) {
         double relative_error = 0.5; // the error is half of last digit
@@ -121,7 +121,7 @@ bool are_collinear_within_serializing_error(const Geom::Point& A, const Geom::Po
 
 } // namespace
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 
 const double BSPLINE_TOL = 0.001;
@@ -162,7 +162,7 @@ double Handle::_saved_length = 0.0;
 bool Handle::_drag_out = false;
 
 Handle::Handle(const NodeSharedData& data, const Geom::Point& initial_pos, Node* parent)
-    : ControlPoint(data.desktop, initial_pos, SP_ANCHOR_CENTER, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CONTROL,
+    : ControlPoint(data.desktop, initial_pos, SP_ANCHOR_CENTER, Linea::CANVAS_ITEM_CTRL_TYPE_NODE_CONTROL,
                    data.handle_group)
     , _handle_line(make_canvasitem<CanvasItemCurve>(data.handle_line_group))
     , _parent(parent)
@@ -270,7 +270,7 @@ void Handle::move(const Geom::Point& new_pos) {
 
     // move the handle and its opposite the same proportion
     _update_bspline_handles();
-    Inkscape::UI::Tools::sp_update_helperpath(_desktop);
+    Linea::UI::Tools::sp_update_helperpath(_desktop);
 }
 
 void Handle::setPosition(const Geom::Point& p) {
@@ -439,7 +439,7 @@ void Handle::dragged(Geom::Point& new_pos, const MotionEvent& event) {
     Geom::Point origin = _last_drag_origin();
     SnapManager& sm = _desktop->getNamedView()->snap_manager;
     bool snap = no_snap ? false : sm.someSnapperMightSnap();
-    std::optional<Inkscape::Snapper::SnapConstraint> ctrl_constraint;
+    std::optional<Linea::Snapper::SnapConstraint> ctrl_constraint;
 
     if (preserve_length) {
         // with Alt, preserve length of the handle
@@ -464,14 +464,14 @@ void Handle::dragged(Geom::Point& new_pos, const MotionEvent& event) {
         if (Geom::L2sq(tangent_dir) != 0) {
             Geom::Line tangent_line(parent_pos, parent_pos + tangent_dir);
             new_pos = tangent_line.pointAt(tangent_line.nearestTime(new_pos));
-            ctrl_constraint = Inkscape::Snapper::SnapConstraint(parent_pos, parent_pos + tangent_dir);
+            ctrl_constraint = Linea::Snapper::SnapConstraint(parent_pos, parent_pos + tangent_dir);
         }
     }
 
     // with Ctrl, constrain to M_PI/rotationsnapsperpi increments from vertical
     // and the original position.
     if (confine) {
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         double snaps = 2 * prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
 
         // note: if snapping to the original position is only desired in the original
@@ -484,14 +484,14 @@ void Handle::dragged(Geom::Point& new_pos, const MotionEvent& event) {
         Geom::Point perp_pos = perp_line.pointAt(perp_line.nearestTime(new_pos));
 
         Geom::Point result = snap_pos;
-        ctrl_constraint = Inkscape::Snapper::SnapConstraint(parent_pos, parent_pos - snap_pos);
+        ctrl_constraint = Linea::Snapper::SnapConstraint(parent_pos, parent_pos - snap_pos);
         if (Geom::distance(orig_pos, new_pos) < Geom::distance(result, new_pos)) {
             result = orig_pos;
-            ctrl_constraint = Inkscape::Snapper::SnapConstraint(parent_pos, parent_pos - orig_pos);
+            ctrl_constraint = Linea::Snapper::SnapConstraint(parent_pos, parent_pos - orig_pos);
         }
         if (Geom::distance(perp_pos, new_pos) < Geom::distance(result, new_pos)) {
             result = perp_pos;
-            ctrl_constraint = Inkscape::Snapper::SnapConstraint(parent_pos, parent_pos - perp_pos);
+            ctrl_constraint = Linea::Snapper::SnapConstraint(parent_pos, parent_pos - perp_pos);
         }
         new_pos = result;
         // move the handle and its opposite in X fixed positions depending on parameter "steps with control"
@@ -504,7 +504,7 @@ void Handle::dragged(Geom::Point& new_pos, const MotionEvent& event) {
         }
     }
 
-    std::vector<Inkscape::SnapCandidatePoint> unselected;
+    std::vector<Linea::SnapCandidatePoint> unselected;
     // If the snapping is active and we're not working with a B-spline
     if (snap && !_pm()._isBSpline()) {
         // We will only snap this handle to stationary path segments; some path segments may move as we move the
@@ -520,16 +520,16 @@ void Handle::dragged(Geom::Point& new_pos, const MotionEvent& event) {
 
         Node* node_away = _parent->nodeAwayFrom(this);
         if (_parent->type() == NODE_SMOOTH && Node::_is_line_segment(_parent, node_away)) {
-            Inkscape::Snapper::SnapConstraint cl(_parent->position(), _parent->position() - node_away->position());
-            Inkscape::SnappedPoint p;
-            p = sm.constrainedSnap(Inkscape::SnapCandidatePoint(new_pos, SNAPSOURCE_NODE_HANDLE), cl);
+            Linea::Snapper::SnapConstraint cl(_parent->position(), _parent->position() - node_away->position());
+            Linea::SnappedPoint p;
+            p = sm.constrainedSnap(Linea::SnapCandidatePoint(new_pos, SNAPSOURCE_NODE_HANDLE), cl);
             new_pos = p.getPoint();
         } else if (ctrl_constraint) {
             // NOTE: this is subtly wrong.
             // We should get all possible constraints and snap along them using
             // multipleConstrainedSnaps, instead of first snapping to angle and then to objects
-            Inkscape::SnappedPoint p;
-            p = sm.constrainedSnap(Inkscape::SnapCandidatePoint(new_pos, SNAPSOURCE_NODE_HANDLE), *ctrl_constraint);
+            Linea::SnappedPoint p;
+            p = sm.constrainedSnap(Linea::SnapCandidatePoint(new_pos, SNAPSOURCE_NODE_HANDLE), *ctrl_constraint);
             new_pos = p.getPoint();
         } else {
             sm.freeSnapReturnByRef(new_pos, SNAPSOURCE_NODE_HANDLE);
@@ -599,7 +599,7 @@ Handle* Handle::other() {
 }
 
 static double snap_increment_degrees() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
     return 180.0 / snaps;
 }
@@ -692,7 +692,7 @@ Glib::ustring Handle::_getTip(unsigned state) const {
                 labels.insert(mod_link_handles->get_label());
                 labels.insert(mod_preserve_length->get_label());
             }
-            const auto more = Inkscape::Util::join_with_separator(labels);
+            const auto more = Linea::Util::join_with_separator(labels);
 
             if (isBSpline) {
                 double power = _pm()._bsplineHandlePosition(h);
@@ -755,9 +755,9 @@ Glib::ustring Handle::_getDragTip(const MotionEvent& /*event*/) const {
     angle += M_PI; // angle is (-M_PI...M_PI] - offset by +pi and scale to 0...360
     angle *= 360.0 / (2 * M_PI);
 
-    Inkscape::Util::Quantity x_q = Inkscape::Util::Quantity(dist[Geom::X], "px");
-    Inkscape::Util::Quantity y_q = Inkscape::Util::Quantity(dist[Geom::Y], "px");
-    Inkscape::Util::Quantity len_q = Inkscape::Util::Quantity(length(), "px");
+    Linea::Util::Quantity x_q = Linea::Util::Quantity(dist[Geom::X], "px");
+    Linea::Util::Quantity y_q = Linea::Util::Quantity(dist[Geom::Y], "px");
+    Linea::Util::Quantity len_q = Linea::Util::Quantity(length(), "px");
     Glib::ustring x = x_q.string(_desktop->getNamedView()->display_units);
     Glib::ustring y = y_q.string(_desktop->getNamedView()->display_units);
     Glib::ustring len = len_q.string(_desktop->getNamedView()->display_units);
@@ -767,7 +767,7 @@ Glib::ustring Handle::_getDragTip(const MotionEvent& /*event*/) const {
 }
 
 Node::Node(const NodeSharedData& data, const Geom::Point& initial_pos)
-    : SelectableControlPoint(data.desktop, initial_pos, SP_ANCHOR_CENTER, Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP,
+    : SelectableControlPoint(data.desktop, initial_pos, SP_ANCHOR_CENTER, Linea::CANVAS_ITEM_CTRL_TYPE_NODE_CUSP,
                              *data.selection, data.node_group)
     , _front(data, initial_pos, this)
     , _back(data, initial_pos, this)
@@ -841,7 +841,7 @@ void Node::move(const Geom::Point& new_pos) {
             nextNode->back()->setPosition(_pm()._bsplineHandleReposition(nextNode->back(), nextNodeWeight));
         }
     }
-    Inkscape::UI::Tools::sp_update_helperpath(_desktop);
+    Linea::UI::Tools::sp_update_helperpath(_desktop);
 }
 
 void Node::setPosition(const Geom::Point& p) {
@@ -1167,7 +1167,7 @@ void Node::_updateEndShape() {
         return;
     }
 
-    _setControlType(Inkscape::CANVAS_ITEM_CTRL_TYPE_NODE_END);
+    _setControlType(Linea::CANVAS_ITEM_CTRL_TYPE_NODE_END);
 
     // Direction of the path at the node: the adjacent handle if extended,
     // otherwise the chord to the adjacent node.
@@ -1231,7 +1231,7 @@ bool Node::_eventHandler(Tools::ToolBase* event_context, const CanvasEvent& even
         },
         [&](const CanvasEvent& event) {});
 
-    using namespace Inkscape::Modifiers;
+    using namespace Linea::Modifiers;
     auto linear_grow = Modifier::get(Modifiers::Type::NODE_GROW_LINEAR)->active(state);
     auto spatial_grow = Modifier::get(Modifiers::Type::NODE_GROW_SPATIAL)->active(state);
 
@@ -1464,8 +1464,8 @@ void Node::dragged(Geom::Point& new_pos, const MotionEvent& event) {
 
     bool snap = !no_snap && sm.someSnapperMightSnap();
 
-    Inkscape::SnappedPoint sp;
-    std::vector<Inkscape::SnapCandidatePoint> unselected;
+    Linea::SnappedPoint sp;
+    std::vector<Linea::SnapCandidatePoint> unselected;
     if (snap) {
         /* setup
          * TODO We are doing this every time a snap happens. It should once be done only once
@@ -1487,7 +1487,7 @@ void Node::dragged(Geom::Point& new_pos, const MotionEvent& event) {
 
     // Snap candidate point for free snapping; this will consider snapping tangentially
     // and perpendicularly and therefore the origin or direction vector must be set
-    Inkscape::SnapCandidatePoint scp_free(new_pos, _snapSourceType());
+    Linea::SnapCandidatePoint scp_free(new_pos, _snapSourceType());
 
     std::optional<Geom::Point> front_direction, back_direction;
     Geom::Point origin = _last_drag_origin();
@@ -1535,8 +1535,8 @@ void Node::dragged(Geom::Point& new_pos, const MotionEvent& event) {
         new_pos = _short_segment_path->pointAt(*time_on_line);
 
         // 2. Free snap to move the line point to a grid or guide
-        Inkscape::SnapCandidatePoint scp_mid(new_pos, _snapSourceType());
-        Inkscape::SnappedPoint sp = sm.freeSnap(scp_mid);
+        Linea::SnapCandidatePoint scp_mid(new_pos, _snapSourceType());
+        Linea::SnappedPoint sp = sm.freeSnap(scp_mid);
         new_pos = sp.getPoint();
 
         // 3. And finally move it back to the segment line to aproximate a constrained snap
@@ -1548,9 +1548,9 @@ void Node::dragged(Geom::Point& new_pos, const MotionEvent& event) {
         // We're about to consider a constrained snap, which is already limited to 1D
         // Therefore tangential or perpendicular snapping will not be considered, and therefore
         // all calls above to scp_free.addVector() and scp_free.addOrigin() can be neglected
-        std::vector<Inkscape::Snapper::SnapConstraint> constraints;
+        std::vector<Linea::Snapper::SnapConstraint> constraints;
         if (confine_handles) { // constrain to handle lines
-            Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+            Linea::Preferences* prefs = Linea::Preferences::get();
             double snaps = prefs->getDoubleLimited("/options/rotationsnapsperpi/value", 12.0, 0.1, 1800.0);
             double min_angle = M_PI / snaps;
 
@@ -1587,10 +1587,10 @@ void Node::dragged(Geom::Point& new_pos, const MotionEvent& event) {
             constraints.emplace_back(origin, Geom::Point(0, 1));
         }
         sp =
-            sm.multipleConstrainedSnaps(Inkscape::SnapCandidatePoint(new_pos, _snapSourceType()), constraints, no_snap);
+            sm.multipleConstrainedSnaps(Linea::SnapCandidatePoint(new_pos, _snapSourceType()), constraints, no_snap);
         new_pos = sp.getPoint();
     } else if (snap) {
-        Inkscape::SnappedPoint sp = sm.freeSnap(scp_free);
+        Linea::SnappedPoint sp = sm.freeSnap(scp_free);
         new_pos = sp.getPoint();
     }
 
@@ -1606,17 +1606,17 @@ bool Node::clicked(const ButtonReleaseEvent& event) {
     return SelectableControlPoint::clicked(event);
 }
 
-Inkscape::SnapSourceType Node::_snapSourceType() const {
+Linea::SnapSourceType Node::_snapSourceType() const {
     if (_type == NODE_SMOOTH || _type == NODE_AUTO) return SNAPSOURCE_NODE_SMOOTH;
     return SNAPSOURCE_NODE_CUSP;
 }
 
-Inkscape::SnapTargetType Node::_snapTargetType() const {
+Linea::SnapTargetType Node::_snapTargetType() const {
     if (_type == NODE_SMOOTH || _type == NODE_AUTO) return SNAPTARGET_NODE_SMOOTH;
     return SNAPTARGET_NODE_CUSP;
 }
 
-Inkscape::SnapCandidatePoint Node::snapCandidatePoint() {
+Linea::SnapCandidatePoint Node::snapCandidatePoint() {
     return SnapCandidatePoint(position(), _snapSourceType(), _snapTargetType());
 }
 
@@ -1706,7 +1706,7 @@ Glib::ustring Node::_getTip(unsigned state) const {
         labels.insert(mod_cycle_type->get_label());
         labels.insert(mod_delete->get_label());
         labels.insert(mod_drag_handle->get_label());
-        const auto more_labels = Inkscape::Util::join_with_separator(labels);
+        const auto more_labels = Linea::Util::join_with_separator(labels);
 
         if (_selection.transformHandlesEnabled() && selected()) {
             if (_selection.size() == 1) {
@@ -1757,8 +1757,8 @@ Glib::ustring Node::_getTip(unsigned state) const {
 Glib::ustring Node::_getDragTip(const MotionEvent& /*event*/) const {
     Geom::Point dist = position() - _last_drag_origin();
 
-    Inkscape::Util::Quantity x_q = Inkscape::Util::Quantity(dist[Geom::X], "px");
-    Inkscape::Util::Quantity y_q = Inkscape::Util::Quantity(dist[Geom::Y], "px");
+    Linea::Util::Quantity x_q = Linea::Util::Quantity(dist[Geom::X], "px");
+    Linea::Util::Quantity y_q = Linea::Util::Quantity(dist[Geom::Y], "px");
     Glib::ustring x = x_q.string(_desktop->getNamedView()->display_units);
     Glib::ustring y = y_q.string(_desktop->getNamedView()->display_units);
     Glib::ustring ret = format_tip(C_("Path node tip", "Move node by %s, %s"), x.c_str(), y.c_str());
@@ -2074,4 +2074,4 @@ NodeList& NodeList::get(const iterator& i) {
 }
 
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Util::ptr_shared<T> - like T const *, but stronger.
+ * Linea::Util::ptr_shared<T> - like T const *, but stronger.
  * Used to hold c-style strings for objects that are managed by the gc.
  *
  * Authors:
@@ -11,15 +11,15 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_UTIL_SHARE_H
-#define SEEN_INKSCAPE_UTIL_SHARE_H
+#ifndef SEEN_LINEA_UTIL_SHARE_H
+#define SEEN_LINEA_UTIL_SHARE_H
 
 #include <cstddef>
 #include <cstring>
 
 #include "inkgc/gc-core.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 class ptr_shared {
@@ -83,6 +83,6 @@ inline ptr_shared share_static_string(const char* string) {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

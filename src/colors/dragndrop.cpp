@@ -16,7 +16,7 @@
 
 #include "colors/color.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 /**
  * Convert a paint into a draggable object.
@@ -74,4 +74,4 @@ Paint fromMIMEData(std::span<const char> data, const char* mime_type) {
     throw ColorError("Unknown color data found");
 }
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors

@@ -17,11 +17,11 @@
 #include "extension/extension.h"
 #include "extension/system.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 void TemplateSocial::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">"
             "<id>org.inkscape.template.social</id>"
             "<name>" N_("Social Sizes") "</name>"
@@ -64,4 +64,4 @@ void TemplateSocial::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

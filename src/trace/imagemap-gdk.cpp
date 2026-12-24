@@ -11,7 +11,7 @@
 
 #include <cassert>
 
-namespace Inkscape {
+namespace Linea {
 namespace Trace {
 
 GrayMap bitmapToGrayMap(const BitmapView& bmp) {
@@ -191,4 +191,4 @@ std::vector<unsigned char> bitmapToRgba(const BitmapView& bmp) {
 }
 
 } // namespace Trace
-} // namespace Inkscape
+} // namespace Linea

@@ -21,7 +21,7 @@
 #include "extension/system.h"
 #include "object/sp-root.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 
@@ -35,16 +35,16 @@ LatexOutput::~LatexOutput() // The destructor
     return;
 }
 
-bool LatexOutput::check(Inkscape::Extension::Extension* /*module*/) {
-    bool result = Inkscape::Extension::db.get("org.inkscape.print.latex") != nullptr;
+bool LatexOutput::check(Linea::Extension::Extension* /*module*/) {
+    bool result = Linea::Extension::db.get("org.inkscape.print.latex") != nullptr;
     return result;
 }
 
-void LatexOutput::save(Inkscape::Extension::Output* /*mod2*/, SPDocument* doc, const gchar* filename) {
+void LatexOutput::save(Linea::Extension::Output* /*mod2*/, SPDocument* doc, const gchar* filename) {
     SPPrintContext context;
     doc->ensureUpToDate();
 
-    Inkscape::Extension::Print* mod = Inkscape::Extension::get_print(SP_MODULE_KEY_PRINT_LATEX);
+    Linea::Extension::Print* mod = Linea::Extension::get_print(SP_MODULE_KEY_PRINT_LATEX);
     const gchar* oldconst = mod->get_param_string("destination");
     gchar* oldoutput = g_strdup(oldconst);
     mod->set_param_string("destination", filename);
@@ -53,7 +53,7 @@ void LatexOutput::save(Inkscape::Extension::Output* /*mod2*/, SPDocument* doc, c
     context.module = mod;
     // fixme: This has to go into module constructor somehow
     mod->base = doc->getRoot();
-    Inkscape::Drawing drawing;
+    Linea::Drawing drawing;
     mod->dkey = SPItem::display_key_new(1);
     mod->root = (mod->base)->invoke_show(drawing, mod->dkey, SP_ITEM_SHOW_DISPLAY);
     drawing.setRoot(mod->root);
@@ -82,7 +82,7 @@ void LatexOutput::save(Inkscape::Extension::Output* /*mod2*/, SPDocument* doc, c
 */
 void LatexOutput::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("LaTeX Output") "</name>\n"
             "<id>org.inkscape.output.latex</id>\n"
@@ -100,4 +100,4 @@ void LatexOutput::init() {
 
 } // namespace Internal
 } // namespace Extension
-} // namespace Inkscape
+} // namespace Linea

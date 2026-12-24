@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_CURVESTITCH_H
-#define INKSCAPE_LPE_CURVESTITCH_H
+#ifndef LINEA_LPE_CURVESTITCH_H
+#define LINEA_LPE_CURVESTITCH_H
 
 /** \file
  * Implementation of the curve stitch effect, see lpe-curvestitch.cpp
@@ -21,7 +21,7 @@
 #include "live_effects/parameter/path.h"
 #include "live_effects/parameter/random.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPECurveStitch : public Effect {
@@ -49,6 +49,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

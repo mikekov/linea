@@ -27,8 +27,8 @@
  * <http://www.gnu.org/licenses/>.
  */
 
-#ifndef INKSCAPE_UTIL_EXPRESSION_EVALUATOR_H
-#define INKSCAPE_UTIL_EXPRESSION_EVALUATOR_H
+#ifndef LINEA_UTIL_EXPRESSION_EVALUATOR_H
+#define LINEA_UTIL_EXPRESSION_EVALUATOR_H
 
 #include <exception>
 #include <sstream>
@@ -81,7 +81,7 @@
  * throw anyone off.
  */
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 class Unit;
@@ -183,6 +183,6 @@ protected:
 };
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UTIL_EXPRESSION_EVALUATOR_H
+#endif // LINEA_UTIL_EXPRESSION_EVALUATOR_H

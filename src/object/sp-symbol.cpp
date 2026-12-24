@@ -29,9 +29,9 @@
 #include "svg/svg.h"
 #include "xml/document.h" // for Document
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
-} // namespace Inkscape
+} // namespace Linea
 
 SPSymbol::SPSymbol()
     : SPGroup()
@@ -39,7 +39,7 @@ SPSymbol::SPSymbol()
 
 SPSymbol::~SPSymbol() = default;
 
-void SPSymbol::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPSymbol::build(SPDocument* document, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::REFX);
     this->readAttr(SPAttr::REFY);
     this->readAttr(SPAttr::X);
@@ -65,13 +65,13 @@ void SPSymbol::release() {
 void SPSymbol::set(SPAttr key, const gchar* value) {
     switch (key) {
         case SPAttr::REFX:
-            value = Inkscape::refX_named_to_percent(value);
+            value = Linea::refX_named_to_percent(value);
             this->refX.readOrUnset(value);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
 
         case SPAttr::REFY:
-            value = Inkscape::refY_named_to_percent(value);
+            value = Linea::refY_named_to_percent(value);
             this->refY.readOrUnset(value);
             this->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
             break;
@@ -114,19 +114,19 @@ void SPSymbol::set(SPAttr key, const gchar* value) {
     }
 }
 
-void SPSymbol::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPSymbol::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPGroup::child_added(child, ref);
 }
 
 void SPSymbol::unSymbol() {
     SPDocument* doc = this->document;
-    Inkscape::XML::Document* xml_doc = doc->getReprDoc();
+    Linea::XML::Document* xml_doc = doc->getReprDoc();
     // Check if something is selected.
 
     doc->ensureUpToDate();
 
     // Create new <g> and insert in current layer
-    Inkscape::XML::Node* group = xml_doc->createElement("svg:g");
+    Linea::XML::Node* group = xml_doc->createElement("svg:g");
     // TODO: Better handle if no desktop, currently go to defs without it
     SPDesktop* desktop = SP_ACTIVE_DESKTOP;
     if (desktop && desktop->doc() == doc) {
@@ -151,7 +151,7 @@ void SPSymbol::unSymbol() {
         }
     }
     for (std::vector<SPObject*>::const_reverse_iterator i = children.rbegin(); i != children.rend(); ++i) {
-        Inkscape::XML::Node* repr = (*i)->getRepr();
+        Linea::XML::Node* repr = (*i)->getRepr();
         repr->parent()->removeChild(repr);
         group->addChild(repr, nullptr);
     }
@@ -171,7 +171,7 @@ void SPSymbol::unSymbol() {
     deleteObject(true);
 
     // Clean up
-    Inkscape::GC::release(group);
+    Linea::GC::release(group);
 }
 
 std::optional<Geom::PathVector> SPSymbol::documentExactBounds() const {
@@ -216,7 +216,7 @@ void SPSymbol::update(SPCtx* ctx, guint flags) {
 
         // As last step set additional transform of drawing group
         for (auto& v : views) {
-            auto g = cast<Inkscape::DrawingGroup>(v.drawingitem.get());
+            auto g = cast<Linea::DrawingGroup>(v.drawingitem.get());
             g->setChildTransform(this->c2p);
         }
     } else {
@@ -229,7 +229,7 @@ void SPSymbol::modified(unsigned int flags) {
     SPGroup::modified(flags);
 }
 
-Inkscape::XML::Node* SPSymbol::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPSymbol::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:symbol");
     }
@@ -250,14 +250,14 @@ Inkscape::XML::Node* SPSymbol::write(Inkscape::XML::Document* xml_doc, Inkscape:
     return repr;
 }
 
-Inkscape::DrawingItem* SPSymbol::show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) {
-    Inkscape::DrawingItem* ai = nullptr;
+Linea::DrawingItem* SPSymbol::show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) {
+    Linea::DrawingItem* ai = nullptr;
 
     if (cloned) {
         // Cloned <symbol> is actually renderable
         ai = SPGroup::show(drawing, key, flags);
 
-        if (auto g = cast<Inkscape::DrawingGroup>(ai)) {
+        if (auto g = cast<Linea::DrawingGroup>(ai)) {
             g->setChildTransform(this->c2p);
         }
     }

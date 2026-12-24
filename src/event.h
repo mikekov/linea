@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_EVENT_H
-#define INKSCAPE_EVENT_H
+#ifndef LINEA_EVENT_H
+#define LINEA_EVENT_H
 
 /*
- * Inkscape::Event -- Container for an XML::Event along with some additional information
+ * Linea::Event -- Container for an XML::Event along with some additional information
  *                     describing it.
  *
  * Author:
@@ -19,13 +19,13 @@
 
 #include "xml/event-fns.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace XML {
 class Event;
 }
-} // namespace Inkscape
+} // namespace Linea
 
-namespace Inkscape {
+namespace Linea {
 
 class Event {
 public:
@@ -42,6 +42,6 @@ public:
     Glib::ustring icon_name;   // The icon to use in the Undo dialog.
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_EVENT_H
+#endif // LINEA_EVENT_H

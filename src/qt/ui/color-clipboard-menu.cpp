@@ -20,7 +20,7 @@
 
 namespace Linea::UI {
 
-using namespace Inkscape::Colors;
+using namespace Linea::Colors;
 
 namespace {
 
@@ -71,7 +71,7 @@ QMenu* createColorClipboardMenu(std::shared_ptr<ColorHolder> colors, std::functi
     QAction* css = nullptr;
     if (entry) {
         // apply the persisted format — the widget itself stays prefs-free
-        auto* prefs = Inkscape::Preferences::get();
+        auto* prefs = Linea::Preferences::get();
         entry->setFormat(static_cast<ColorEntry::Format>(prefs->getIntLimited("/colorselector/entry-format", 0, 0, 1)));
 
         menu->addSeparator();
@@ -87,11 +87,11 @@ QMenu* createColorClipboardMenu(std::shared_ptr<ColorHolder> colors, std::functi
         // entry as context: connections die with it
         QObject::connect(rgb, &QAction::triggered, entry, [entry] {
             entry->setFormat(ColorEntry::Format::RgbHex);
-            Inkscape::Preferences::get()->setInt("/colorselector/entry-format", 0);
+            Linea::Preferences::get()->setInt("/colorselector/entry-format", 0);
         });
         QObject::connect(css, &QAction::triggered, entry, [entry] {
             entry->setFormat(ColorEntry::Format::Css);
-            Inkscape::Preferences::get()->setInt("/colorselector/entry-format", 1);
+            Linea::Preferences::get()->setInt("/colorselector/entry-format", 1);
         });
     }
 

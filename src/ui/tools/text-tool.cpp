@@ -51,9 +51,9 @@
 #include "ui/widget/events/debug.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
+using Linea::DocumentUndo;
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 TextTool::TextTool(SPDesktop* desktop)
     : ToolBase(desktop, "/tools/text", "text.svg") {
@@ -1641,7 +1641,7 @@ std::vector<SPItem*> TextTool::get_subselection(bool include_empty_selection_ite
     }
 
     std::vector<SPItem*> styles_list;
-    Inkscape::Text::Layout::iterator begin_it, end_it;
+    Linea::Text::Layout::iterator begin_it, end_it;
     if (text_sel_start < text_sel_end) {
         begin_it = text_sel_start;
         end_it = text_sel_end;
@@ -2151,4 +2151,4 @@ TextTool::TextOnPathMetrics::getNearestPath(SPDesktop* desktop, const std::vecto
     return {};
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

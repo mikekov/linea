@@ -40,7 +40,7 @@ SPFont::SPFont()
 
 SPFont::~SPFont() = default;
 
-void SPFont::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPFont::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObject::build(document, repr);
 
     this->readAttr(SPAttr::HORIZ_ORIGIN_X);
@@ -56,7 +56,7 @@ void SPFont::build(SPDocument* document, Inkscape::XML::Node* repr) {
 /**
  * Callback for child_added event.
  */
-void SPFont::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPFont::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObject::child_added(child, ref);
 
     if (!_block) this->parent->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -65,7 +65,7 @@ void SPFont::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
 /**
  * Callback for remove_child event.
  */
-void SPFont::remove_child(Inkscape::XML::Node* child) {
+void SPFont::remove_child(Linea::XML::Node* child) {
     SPObject::remove_child(child);
 
     if (!_block) this->parent->requestModified(SP_OBJECT_MODIFIED_FLAG);
@@ -158,7 +158,7 @@ void SPFont::update(SPCtx* ctx, guint flags) {
 
 #define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key).data());
 
-Inkscape::XML::Node* SPFont::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPFont::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {
         repr = xml_doc->createElement("svg:font");
     }
@@ -186,20 +186,20 @@ Inkscape::XML::Node* SPFont::write(Inkscape::XML::Document* xml_doc, Inkscape::X
     return repr;
 }
 
-using Inkscape::XML::Node;
+using Linea::XML::Node;
 
 SPGlyph* SPFont::create_new_glyph(const char* name, const char* unicode) {
-    Inkscape::XML::Document* xml_doc = document->getReprDoc();
+    Linea::XML::Document* xml_doc = document->getReprDoc();
 
     // create a new glyph
-    Inkscape::XML::Node* grepr = xml_doc->createElement("svg:glyph");
+    Linea::XML::Node* grepr = xml_doc->createElement("svg:glyph");
 
     grepr->setAttribute("glyph-name", name);
     grepr->setAttribute("unicode", unicode);
 
     // Append the new glyph node to the current font
     getRepr()->appendChild(grepr);
-    Inkscape::GC::release(grepr);
+    Linea::GC::release(grepr);
 
     // get corresponding object
     auto g = cast<SPGlyph>(document->getObjectByRepr(grepr));

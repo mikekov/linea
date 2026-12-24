@@ -17,7 +17,7 @@ EditTarget::EditTarget(SPItem* item)
     assert(item);
 }
 
-EditTarget::EditTarget(SPItem* text, Inkscape::Text::Layout::iterator start, Inkscape::Text::Layout::iterator end)
+EditTarget::EditTarget(SPItem* text, Linea::Text::Layout::iterator start, Linea::Text::Layout::iterator end)
     : _item(text)
     , _object(text)
     , _isTextRange(true)

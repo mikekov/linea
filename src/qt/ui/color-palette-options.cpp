@@ -26,7 +26,7 @@
 
 namespace Linea::UI {
 
-using Inkscape::UI::Dialog::PaletteFileData;
+using Linea::UI::Dialog::PaletteFileData;
 using ColorItem = PaletteFileData::ColorItem;
 
 // ─── delegate ───────────────────────────────────────────────────────────────
@@ -36,7 +36,7 @@ static std::vector<QColor> extractColors(const PaletteFileData& palette) {
     std::vector<QColor> colors;
     colors.reserve(palette.colors.size());
     for (const auto& item : palette.colors) {
-        if (const auto* c = std::get_if<Inkscape::Colors::Color>(&item)) {
+        if (const auto* c = std::get_if<Linea::Colors::Color>(&item)) {
             colors.emplace_back(QColor::fromRgba(static_cast<QRgb>(c->toARGB())));
         }
     }
@@ -87,7 +87,7 @@ public:
         // Draw color preview strip
         // Colors are looked up from GlobalPalettes by index stored in UserRole.
         const int palIndex = index.data(Qt::UserRole).toInt();
-        const auto& palettes = Inkscape::UI::Dialog::GlobalPalettes::get().palettes();
+        const auto& palettes = Linea::UI::Dialog::GlobalPalettes::get().palettes();
         if (palIndex >= 0 && palIndex < static_cast<int>(palettes.size())) {
             auto colors = extractColors(palettes[palIndex]);
             if (!colors.empty() && rect.width() > 0) {
@@ -142,7 +142,7 @@ ColorPaletteOptions::~ColorPaletteOptions() = default;
 void ColorPaletteOptions::populatePalettes() {
     _ui->palettesList->clear();
 
-    const auto& palettes = Inkscape::UI::Dialog::GlobalPalettes::get().palettes();
+    const auto& palettes = Linea::UI::Dialog::GlobalPalettes::get().palettes();
     for (int i = 0; i < static_cast<int>(palettes.size()); ++i) {
         const auto& pal = palettes[i];
         auto name = QString::fromStdString(pal.name.raw());

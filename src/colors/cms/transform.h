@@ -14,7 +14,7 @@
 
 #include "colors/spaces/enum.h"
 
-namespace Inkscape::Colors::CMS {
+namespace Linea::Colors::CMS {
 
 enum class Alpha {
     NONE,
@@ -67,6 +67,6 @@ public:
     int _channels_out;
 };
 
-} // namespace Inkscape::Colors::CMS
+} // namespace Linea::Colors::CMS
 
 #endif // SEEN_COLORS_CMS_TRANSFORM_H

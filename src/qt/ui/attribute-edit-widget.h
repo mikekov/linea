@@ -23,7 +23,7 @@ class QStackedWidget;
 class QVBoxLayout;
 QT_END_NAMESPACE
 
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 }
 
@@ -69,14 +69,14 @@ private:
  */
 class AttributeEditWidget
     : public QWidget
-    , private Inkscape::XML::NodeObserver {
+    , private Linea::XML::NodeObserver {
     Q_OBJECT
 
 public:
     explicit AttributeEditWidget(QWidget* parent = nullptr);
     ~AttributeEditWidget() override;
 
-    void setRepr(Inkscape::XML::Node* repr);
+    void setRepr(Linea::XML::Node* repr);
 
     // Use a monospaced font for the attribute list and content editor
     void setMonoFont(bool enabled);
@@ -99,12 +99,12 @@ private:
     void clearAttributeList();
     void ensureContentView(Syntax::SyntaxMode mode);
 
-    void notifyAttributeChanged(Inkscape::XML::Node& node, GQuark name, Inkscape::Util::ptr_shared old_value,
-                                Inkscape::Util::ptr_shared new_value) override;
-    void notifyContentChanged(Inkscape::XML::Node& node, Inkscape::Util::ptr_shared old_content,
-                              Inkscape::Util::ptr_shared new_content) override;
+    void notifyAttributeChanged(Linea::XML::Node& node, GQuark name, Linea::Util::ptr_shared old_value,
+                                Linea::Util::ptr_shared new_value) override;
+    void notifyContentChanged(Linea::XML::Node& node, Linea::Util::ptr_shared old_content,
+                              Linea::Util::ptr_shared new_content) override;
 
-    Inkscape::XML::Node* _repr = nullptr;
+    Linea::XML::Node* _repr = nullptr;
     QStackedWidget* _stack = nullptr;
     QWidget* _treePage = nullptr;
     QTreeView* _treeView = nullptr;

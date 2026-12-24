@@ -12,8 +12,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_SP_IMAGE_H
-#define SEEN_INKSCAPE_SP_IMAGE_H
+#ifndef SEEN_LINEA_SP_IMAGE_H
+#define SEEN_LINEA_SP_IMAGE_H
 
 #include <memory>
 #include <glibmm/ustring.h>
@@ -25,10 +25,10 @@
 
 #define SP_IMAGE_HREF_MODIFIED_FLAG SP_OBJECT_USER_MODIFIED_FLAG_A
 
-namespace Inkscape {
+namespace Linea {
 class Pixbuf;
 class URI;
-} // namespace Inkscape
+} // namespace Linea
 class SPImage final
     : public SPItem
     , public SPViewBox
@@ -49,14 +49,14 @@ public:
     char* href;
     char* color_profile;
 
-    std::shared_ptr<const Inkscape::Pixbuf> pixbuf;
+    std::shared_ptr<const Linea::Pixbuf> pixbuf;
     bool missing = true;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     void modified(unsigned int flags) override;
 
@@ -65,31 +65,31 @@ public:
     const char* typeName() const override;
     const char* displayName() const override;
     char* description() const override;
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
     ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
-    void previewTransformView(Inkscape::DrawingItem& view, const ItemTransformPlan& plan,
+    void previewTransformView(Linea::DrawingItem& view, const ItemTransformPlan& plan,
                               const Geom::Affine& absorbed) const override;
-    void clearTransformPreviewView(Inkscape::DrawingItem& view) const override;
+    void clearTransformPreviewView(Linea::DrawingItem& view) const override;
 
-    void apply_profile(Inkscape::Pixbuf* pixbuf);
+    void apply_profile(Linea::Pixbuf* pixbuf);
 
     const Geom::PathVector* get_curve() const;
     void refresh_if_outdated();
     bool cropToArea(Geom::Rect area);
     bool cropToArea(const Geom::IntRect& area);
 
-    Inkscape::URI getURI() const;
+    Linea::URI getURI() const;
 
 private:
-    static Inkscape::Pixbuf* readImage(const gchar* href, const gchar* absref, const gchar* base, double svgdpi = 0);
-    static Inkscape::Pixbuf* getBrokenImage(double width, double height);
+    static Linea::Pixbuf* readImage(const gchar* href, const gchar* absref, const gchar* base, double svgdpi = 0);
+    static Linea::Pixbuf* getBrokenImage(double width, double height);
 };
 
 /* Return duplicate of curve or NULL */
-void sp_embed_image(Inkscape::XML::Node* imgnode, Inkscape::Pixbuf* pb);
-void sp_embed_svg(Inkscape::XML::Node* image_node, const std::string& fn);
+void sp_embed_image(Linea::XML::Node* imgnode, Linea::Pixbuf* pb);
+void sp_embed_svg(Linea::XML::Node* image_node, const std::string& fn);
 
 #endif

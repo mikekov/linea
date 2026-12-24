@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_OBJECT_HIERARCHY_H
-#define SEEN_INKSCAPE_OBJECT_HIERARCHY_H
+#ifndef SEEN_LINEA_OBJECT_HIERARCHY_H
+#define SEEN_LINEA_OBJECT_HIERARCHY_H
 
 #include <cstddef>
 #include <exception>
@@ -19,10 +19,10 @@
 
 class SPObject;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
- * An Inkscape::ObjectHierarchy is useful for situations where one wishes
+ * An Linea::ObjectHierarchy is useful for situations where one wishes
  * to keep a reference to an SPObject, but fall back on one of its ancestors
  * when that object is removed.
  *
@@ -133,6 +133,6 @@ private:
     sigc::signal<void(SPObject*, SPObject*)> _changed_signal;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

@@ -22,7 +22,7 @@
 #include "display/nr-filter-slot.h"
 #include "display/nr-filter-units.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Filters {
 
 FilterMorphology::FilterMorphology() = default;
@@ -239,4 +239,4 @@ void FilterMorphology::set_yradius(double y) {
 }
 
 } /* namespace Filters */
-} /* namespace Inkscape */
+} /* namespace Linea */

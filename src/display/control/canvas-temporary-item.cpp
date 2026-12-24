@@ -24,7 +24,7 @@
 
 #include "canvas-item.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Display {
 
 TemporaryItem::TemporaryItem(CanvasItem* item, int lifetime_msecs)
@@ -49,4 +49,4 @@ TemporaryItem::~TemporaryItem() {
 }
 
 } // namespace Display
-} // namespace Inkscape
+} // namespace Linea

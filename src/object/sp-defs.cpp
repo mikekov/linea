@@ -31,7 +31,7 @@ SPDefs::SPDefs()
 
 SPDefs::~SPDefs() = default;
 
-void SPDefs::build(SPDocument* doc, Inkscape::XML::Node* repr) {
+void SPDefs::build(SPDocument* doc, Linea::XML::Node* repr) {
     this->readAttr(SPAttr::STYLE);
     SPObject::build(doc, repr);
 }
@@ -76,22 +76,22 @@ void SPDefs::modified(unsigned int flags) {
     }
 }
 
-Inkscape::XML::Node* SPDefs::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPDefs::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if (flags & SP_OBJECT_WRITE_BUILD) {
         if (!repr) {
             repr = xml_doc->createElement("svg:defs");
         }
 
-        std::vector<Inkscape::XML::Node*> l;
+        std::vector<Linea::XML::Node*> l;
         for (auto& child : children) {
-            Inkscape::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
+            Linea::XML::Node* crepr = child.updateRepr(xml_doc, nullptr, flags);
             if (crepr) {
                 l.push_back(crepr);
             }
         }
         for (auto i = l.rbegin(); i != l.rend(); ++i) {
             repr->addChild(*i, nullptr);
-            Inkscape::GC::release(*i);
+            Linea::GC::release(*i);
         }
     } else {
         for (auto& child : children) {

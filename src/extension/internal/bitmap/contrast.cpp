@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -26,7 +26,7 @@ void Contrast::applyEffect(Magick::Image* image) {
         image->contrast(1);
 }
 
-void Contrast::refreshParameters(Inkscape::Extension::Effect* module) {
+void Contrast::refreshParameters(Linea::Extension::Effect* module) {
     _sharpen = module->get_param_int("sharpen");
 }
 
@@ -34,7 +34,7 @@ void Contrast::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Contrast::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Contrast") "</name>\n"
             "<id>org.inkscape.effect.bitmap.contrast</id>\n"
@@ -53,4 +53,4 @@ void Contrast::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

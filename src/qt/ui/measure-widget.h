@@ -15,13 +15,13 @@
 
 class SPDesktop;
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Tools {
 class MeasureTool;
 }
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea
 
 namespace Ui {
 class MeasureWidget;
@@ -44,7 +44,7 @@ public:
     void setDesktop(SPDesktop* desktop);
 
 private:
-    Inkscape::UI::Tools::MeasureTool* getMeasureTool() const;
+    Linea::UI::Tools::MeasureTool* getMeasureTool() const;
     void showOptionsPopup();
     void showCopyOptionsPopup();
 

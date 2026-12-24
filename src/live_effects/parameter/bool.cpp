@@ -16,7 +16,7 @@
 #include "qt/ui/eliding-label.h"
 #include "util/numeric/converters.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
@@ -57,7 +57,7 @@ private:
 } // namespace
 
 BoolParam::BoolParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                     Inkscape::UI::Widget::Registry* wr, Effect* effect, bool default_value)
+                     Linea::UI::Widget::Registry* wr, Effect* effect, bool default_value)
     : Parameter(label, tip, key, wr, effect)
     , value(default_value)
     , defvalue(default_value) {}
@@ -73,11 +73,11 @@ void BoolParam::param_update_default(const bool default_value) {
 }
 
 void BoolParam::param_update_default(const gchar* default_value) {
-    param_update_default(Inkscape::Util::read_bool(default_value, defvalue));
+    param_update_default(Linea::Util::read_bool(default_value, defvalue));
 }
 
 bool BoolParam::param_readSVGValue(const gchar* strvalue) {
-    param_setValue(Inkscape::Util::read_bool(strvalue, defvalue));
+    param_setValue(Linea::Util::read_bool(strvalue, defvalue));
     return true; // not correct: if value is unacceptable, should return false!
 }
 
@@ -126,4 +126,4 @@ void BoolParam::param_setValue(bool newvalue) {
 
 } /* namespace LivePathEffect */
 
-} /* namespace Inkscape */
+} /* namespace Linea */

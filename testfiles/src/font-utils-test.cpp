@@ -31,7 +31,7 @@ class CanonizeFontspec : public testing::TestWithParam<data>
 TEST_P(CanonizeFontspec, canonize_fontspec)
 {
     data test = GetParam();
-    EXPECT_EQ(Inkscape::canonize_fontspec(test.in), test.out);
+    EXPECT_EQ(Linea::canonize_fontspec(test.in), test.out);
 };
 
 // clang-format off
@@ -105,7 +105,7 @@ class ParseVariations : public testing::TestWithParam<data2>
 TEST_P(ParseVariations, parse_variations)
 {
     data2 test = GetParam();
-    EXPECT_EQ(Inkscape::parse_variations(test.in), test.out);
+    EXPECT_EQ(Linea::parse_variations(test.in), test.out);
 };
 
 INSTANTIATE_TEST_SUITE_P(FontUtilsTest, ParseVariations, testing::Values(

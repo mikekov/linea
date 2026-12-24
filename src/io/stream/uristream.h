@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_IO_URISTREAM_H
-#define SEEN_INKSCAPE_IO_URISTREAM_H
+#ifndef SEEN_LINEA_IO_URISTREAM_H
+#define SEEN_LINEA_IO_URISTREAM_H
 /**
  * @file
  * This should be the only way that we provide sources/sinks
@@ -18,7 +18,7 @@
 #include "inkscapestream.h"
 #include "object/uri.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class URI;
 
@@ -75,6 +75,6 @@ private:
 }; // class FileOutputStream
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_IO_URISTREAM_H
+#endif // SEEN_LINEA_IO_URISTREAM_H

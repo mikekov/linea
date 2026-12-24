@@ -159,7 +159,7 @@ Context active_context(LineaApplication* app) {
         return app->get_active_window();
     } else if constexpr (std::same_as<Context, SPDocument*>) {
         return app->get_active_document();
-    } else if constexpr (std::same_as<Context, Inkscape::Selection*>) {
+    } else if constexpr (std::same_as<Context, Linea::Selection*>) {
         return app->get_active_selection();
     } else if constexpr (std::same_as<Context, SPDesktop*>) {
         return app->get_active_desktop();

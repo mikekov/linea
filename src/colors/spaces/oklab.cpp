@@ -16,7 +16,7 @@
 
 #include "colors/printer.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 bool OkLab::Parser::parse(std::istringstream& ss, ChannelVector& output) const {
     bool end = false;
@@ -51,4 +51,4 @@ std::string OkLab::toString(std::span<const double> values, bool opacity) const 
     return os;
 }
 
-}; // namespace Inkscape::Colors::Space
+}; // namespace Linea::Colors::Space

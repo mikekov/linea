@@ -31,7 +31,7 @@ class SPDesktop;
 class SPMarker;
 struct ItemTransformPlan;
 struct TransformOptions;
-namespace Inkscape {
+namespace Linea {
 class DrawingItem;
 }
 
@@ -57,10 +57,10 @@ public:
     /**
      * Position marker instances for an evaluated curve during a transform preview.
      */
-    void previewMarkers(Inkscape::DrawingItem& view, const Geom::PathVector& curve,
+    void previewMarkers(Linea::DrawingItem& view, const Geom::PathVector& curve,
                         double stroke_width);
     /** Restore marker instances to reflect the item's unchanged curve. */
-    void restoreMarkers(Inkscape::DrawingItem& view);
+    void restoreMarkers(Linea::DrawingItem& view);
     const Geom::PathVector* curveBeforeLPE() const;
     const Geom::PathVector* curveForEdit() const;
 
@@ -96,13 +96,13 @@ public:
     sigc::connection _release_connect[SP_MARKER_LOC_QTY];
     sigc::connection _modified_connect[SP_MARKER_LOC_QTY];
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void update(SPCtx* ctx, unsigned int flags) override;
     void modified(unsigned int flags) override;
 
     void set(SPAttr key, const char* value) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 
     Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType bboxtype) const override;
@@ -111,11 +111,11 @@ public:
     void print(SPPrintContext* ctx) override;
     std::optional<Geom::PathVector> documentExactBounds() const override;
 
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
     void hide(unsigned int key) override;
 
-    void snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                    const Inkscape::SnapPreferences* snapprefs) const override;
+    void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                    const Linea::SnapPreferences* snapprefs) const override;
 
     virtual void set_shape();
     void update_patheffect(bool write) override;

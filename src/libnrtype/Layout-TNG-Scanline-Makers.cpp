@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::Text::Layout::ScanlineMaker - text layout engine shape measurers
+ * Linea::Text::Layout::ScanlineMaker - text layout engine shape measurers
  *
  * Authors:
  *   Richard Hughes <cyreve@users.sf.net>
@@ -15,7 +15,7 @@
 #include "livarot/Shape.h"
 #include "livarot/float-line.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Text {
 
 // *********************** infinite version
@@ -184,4 +184,4 @@ void Layout::ShapeScanlineMaker::setLineHeight(const Layout::FontMetrics& line_h
 }
 
 } // namespace Text
-} // namespace Inkscape
+} // namespace Linea

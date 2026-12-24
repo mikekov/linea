@@ -30,19 +30,19 @@ public:
     double get_dy() const { return dy; }
     double get_stdDeviation() const { return stdDeviation.getNumber(); }
     double get_flood_opacity() const { return flood_opacity; }
-    std::optional<Inkscape::Colors::Color> get_flood_color() const { return flood_color; }
+    std::optional<Linea::Colors::Color> get_flood_color() const { return flood_color; }
 
 private:
     double dx = 2.0;                                    // Default horizontal offset
     double dy = 2.0;                                    // Default vertical offset
     NumberOptNumber stdDeviation = NumberOptNumber(2.0); // Default blur amount
-    std::optional<Inkscape::Colors::Color> flood_color; // Shadow color
+    std::optional<Linea::Colors::Color> flood_color; // Shadow color
     double flood_opacity = 1.0;                         // Default full opacity
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
 
-    std::unique_ptr<Inkscape::Filters::FilterPrimitive> build_renderer(Inkscape::DrawingItem* item) const override;
+    std::unique_ptr<Linea::Filters::FilterPrimitive> build_renderer(Linea::DrawingItem* item) const override;
 };
 
 #endif // SP_FEDROPSHADOW_H_SEEN

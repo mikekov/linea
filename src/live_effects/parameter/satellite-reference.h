@@ -15,10 +15,10 @@
 /**
  * The reference corresponding to a satelite in a LivePathEffectObject.
  */
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
-class SatelliteReference : public Inkscape::URIReference {
+class SatelliteReference : public Linea::URIReference {
 public:
     SatelliteReference(SPObject* owner, bool hasactive = false)
         : URIReference(owner)
@@ -38,6 +38,6 @@ private:
 };
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
 #endif /* !SEEN_SP_SATELLITE_REFERENCE_H */

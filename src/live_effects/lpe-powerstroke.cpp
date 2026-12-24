@@ -113,7 +113,7 @@ static Circle touching_circle(const D2<SBasis>& curve, double t, double tol = 0.
 
 } // namespace Geom
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 static const Util::EnumData<unsigned> InterpolatorTypeData[] = {
@@ -224,7 +224,7 @@ void LPEPowerStroke::doOnApply(const SPLPEItem* lpeitem) {
         std::vector<Geom::Point> points;
         const Geom::PathVector& pathv = pathv_to_linear_and_cubic_beziers(*shape->curve());
         double width = (lpeitem && lpeitem->style) ? lpeitem->style->stroke_width.computed / 2 : 1.;
-        Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+        Linea::Preferences* prefs = Linea::Preferences::get();
         Glib::ustring pref_path_pp = "/live_effects/powerstroke/powerpencil";
         bool powerpencil = prefs->getBool(pref_path_pp, false);
         bool clipboard = offset_points.data().size() > 0;
@@ -896,8 +896,8 @@ void LPEPowerStroke::transform_multiply(const Geom::Affine& postmul, bool /*set*
 void LPEPowerStroke::doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector*) {
     if (pathvector_before_effect[0].size() == pathvector_after_effect[0].size()) {
         if (recusion_limit < 6) {
-            Inkscape::LivePathEffect::Effect* effect =
-                sp_lpe_item->getFirstPathEffectOfType(Inkscape::LivePathEffect::SIMPLIFY);
+            Linea::LivePathEffect::Effect* effect =
+                sp_lpe_item->getFirstPathEffectOfType(Linea::LivePathEffect::SIMPLIFY);
             if (effect) {
                 LivePathEffect::LPESimplify* simplify =
                     dynamic_cast<LivePathEffect::LPESimplify*>(effect->getLPEObj()->get_lpe());
@@ -916,4 +916,4 @@ void LPEPowerStroke::doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector*) 
 /* ######################## */
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

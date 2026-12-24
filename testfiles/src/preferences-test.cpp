@@ -16,13 +16,13 @@
 #include "colors/color.h"
 
 // test observer
-class TestObserver : public Inkscape::Preferences::Observer {
+class TestObserver : public Linea::Preferences::Observer {
 public:
     TestObserver(Glib::ustring const &path) :
-        Inkscape::Preferences::Observer(path),
+        Linea::Preferences::Observer(path),
         value(0) {}
 
-    virtual void notify(Inkscape::Preferences::Entry const &val)
+    virtual void notify(Linea::Preferences::Entry const &val)
     {
         value = val.getInt();
         value_str = val.getString();
@@ -36,16 +36,16 @@ public:
 class PreferencesTest : public ::testing::Test
 {
 public:
-    Inkscape::Preferences *prefs = nullptr;
+    Linea::Preferences *prefs = nullptr;
 
 protected:
     void SetUp() override {
-        prefs = Inkscape::Preferences::get();
+        prefs = Linea::Preferences::get();
     }
 
     void TearDown() override {
         prefs = nullptr;
-        Inkscape::Preferences::unload();
+        Linea::Preferences::unload();
     }
 };
 
@@ -149,11 +149,11 @@ TEST_F(PreferencesTest, testLimitedReturn)
 
 TEST_F(PreferencesTest, testColor)
 {
-    const auto blue = Inkscape::Colors::Color::parse("blue").value();
+    const auto blue = Linea::Colors::Color::parse("blue").value();
     prefs->setColor("/test/colorvalue", blue);
     ASSERT_EQ(prefs->getColor("/test/colorvalue", "green"), blue);
 
-    const auto red = Inkscape::Colors::Color::parse("red").value();
+    const auto red = Linea::Colors::Color::parse("red").value();
     prefs->setColor("/test/colorvalue", red);
     ASSERT_EQ(prefs->getColor("/test/colorvalue", "green"), red);
 }
@@ -166,7 +166,7 @@ TEST_F(PreferencesTest, testColorReadsUint)
 
 TEST_F(PreferencesTest, testColorDefaultReturn)
 {
-    const auto green = Inkscape::Colors::Color::parse("green").value();
+    const auto green = Linea::Colors::Color::parse("green").value();
     ASSERT_EQ(prefs->getColor("/test/colorvalueNonExistent", "green"), green);
 }
 
@@ -218,7 +218,7 @@ TEST_F(PreferencesTest, testIsValidDouble)
 
 TEST_F(PreferencesTest, testIsValidColor)
 {
-    prefs->setColor("/test/colorvalue", Inkscape::Colors::Color::parse("blue").value());
+    prefs->setColor("/test/colorvalue", Linea::Colors::Color::parse("blue").value());
     ASSERT_TRUE(prefs->getEntry("/test/colorvalue").isValidColor());
     prefs->setString("/test/colorvalue", "#2E3436ff");
     ASSERT_TRUE(prefs->getEntry("/test/colorvalue").isValidColor());
@@ -354,7 +354,7 @@ TEST_F(PreferencesTest, testEntryObserverNotification)
 TEST_F(PreferencesTest, testPreferencesEntryMethods)
 {
     prefs->setInt("/test/prefentry", 100);
-    Inkscape::Preferences::Entry val = prefs->getEntry("/test/prefentry");
+    Linea::Preferences::Entry val = prefs->getEntry("/test/prefentry");
     ASSERT_TRUE(val.isSet());
     ASSERT_EQ(val.getPath(), "/test/prefentry");
     ASSERT_EQ(val.getEntryName(), "prefentry");

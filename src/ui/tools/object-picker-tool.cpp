@@ -6,7 +6,7 @@
 #include "object/sp-page.h"
 #include "ui/widget/events/canvas-event.h"
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 // label text size
 static const auto fontsize = 12;
@@ -119,4 +119,4 @@ void ObjectPickerTool::show_text(const Geom::Point& cursor, const char* text) {
     _frame->set_visible(true);
 }
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools

@@ -43,7 +43,7 @@ class SPDesktopWidget;
 
 class LineaWindow;
 class SPDesktop;
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 class Canvas;
 }
 namespace Glib {
@@ -73,14 +73,14 @@ class Linea::UI::SPDesktopWidget : public QWidget {
     Q_OBJECT
 
 public:
-    explicit SPDesktopWidget(Inkscape::UI::Widget::Canvas* canvas, LineaWindow* parent);
+    explicit SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow* parent);
     ~SPDesktopWidget() override;
 
     // Window access
     LineaWindow* get_window() const { return _window; }
 
     // Canvas access
-    Inkscape::UI::Widget::Canvas* get_canvas() const { return _canvas; }
+    Linea::UI::Widget::Canvas* get_canvas() const { return _canvas; }
 
     // Desktop access
     SPDesktop* get_desktop() const { return _desktop; }
@@ -128,7 +128,7 @@ public:
     void updatePanelMargins();
 
     // Messages and dialogs
-    void setMessage(Inkscape::MessageType type, const char* message);
+    void setMessage(Linea::MessageType type, const char* message);
     void showInfoDialog(const Glib::ustring& message);
     bool warnDialog(const Glib::ustring& text);
 
@@ -170,9 +170,9 @@ private:
 
     Ui::SPDesktopWidget* _ui = nullptr;
     LineaWindow* _window = nullptr;
-    Inkscape::UI::Widget::Canvas* _canvas = nullptr; // canvas of the first desktop (bootstrap only)
+    Linea::UI::Widget::Canvas* _canvas = nullptr; // canvas of the first desktop (bootstrap only)
     CanvasFrame* _canvasFrame = nullptr;             // hosts rulers + canvas stack
-    std::unordered_map<SPDesktop*, Inkscape::UI::Widget::Canvas*> _canvasForDesktop; // desktop → its canvas
+    std::unordered_map<SPDesktop*, Linea::UI::Widget::Canvas*> _canvasForDesktop; // desktop → its canvas
     LeftPanel* _leftPanel = nullptr;
     RightPanel* _rightPanel = nullptr;
     MainToolbar* _toolbar = nullptr;

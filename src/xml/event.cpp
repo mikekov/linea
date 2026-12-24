@@ -25,12 +25,12 @@
 #include "xml/document.h"
 #include "xml/node-observer.h"
 
-int Inkscape::XML::Event::_next_serial = 0;
+int Linea::XML::Event::_next_serial = 0;
 
-void sp_repr_begin_transaction(Inkscape::XML::Document* doc) {
-    using Inkscape::Debug::Event;
-    using Inkscape::Debug::EventTracker;
-    using Inkscape::Debug::SimpleEvent;
+void sp_repr_begin_transaction(Linea::XML::Document* doc) {
+    using Linea::Debug::Event;
+    using Linea::Debug::EventTracker;
+    using Linea::Debug::SimpleEvent;
 
     EventTracker<SimpleEvent<Event::XML>> tracker("begin-transaction");
 
@@ -38,10 +38,10 @@ void sp_repr_begin_transaction(Inkscape::XML::Document* doc) {
     doc->beginTransaction();
 }
 
-void sp_repr_rollback(Inkscape::XML::Document* doc) {
-    using Inkscape::Debug::Event;
-    using Inkscape::Debug::EventTracker;
-    using Inkscape::Debug::SimpleEvent;
+void sp_repr_rollback(Linea::XML::Document* doc) {
+    using Linea::Debug::Event;
+    using Linea::Debug::EventTracker;
+    using Linea::Debug::SimpleEvent;
 
     EventTracker<SimpleEvent<Event::XML>> tracker("rollback");
 
@@ -49,10 +49,10 @@ void sp_repr_rollback(Inkscape::XML::Document* doc) {
     doc->rollback();
 }
 
-void sp_repr_commit(Inkscape::XML::Document* doc) {
-    using Inkscape::Debug::Event;
-    using Inkscape::Debug::EventTracker;
-    using Inkscape::Debug::SimpleEvent;
+void sp_repr_commit(Linea::XML::Document* doc) {
+    using Linea::Debug::Event;
+    using Linea::Debug::EventTracker;
+    using Linea::Debug::SimpleEvent;
 
     EventTracker<SimpleEvent<Event::XML>> tracker("commit");
 
@@ -60,10 +60,10 @@ void sp_repr_commit(Inkscape::XML::Document* doc) {
     doc->commit();
 }
 
-Inkscape::XML::Event* sp_repr_commit_undoable(Inkscape::XML::Document* doc) {
-    using Inkscape::Debug::Event;
-    using Inkscape::Debug::EventTracker;
-    using Inkscape::Debug::SimpleEvent;
+Linea::XML::Event* sp_repr_commit_undoable(Linea::XML::Document* doc) {
+    using Linea::Debug::Event;
+    using Linea::Debug::EventTracker;
+    using Linea::Debug::SimpleEvent;
 
     EventTracker<SimpleEvent<Event::XML>> tracker("commit");
 
@@ -73,9 +73,9 @@ Inkscape::XML::Event* sp_repr_commit_undoable(Inkscape::XML::Document* doc) {
 
 namespace {
 
-class LogPerformer : public Inkscape::XML::NodeObserver {
+class LogPerformer : public Linea::XML::NodeObserver {
 public:
-    typedef Inkscape::XML::Node Node;
+    typedef Linea::XML::Node Node;
 
     static LogPerformer& instance() {
         static LogPerformer singleton;
@@ -90,13 +90,13 @@ public:
         parent.changeOrder(&child, new_ref);
     }
 
-    void notifyAttributeChanged(Node& node, GQuark name, Inkscape::Util::ptr_shared /*old_value*/,
-                                Inkscape::Util::ptr_shared new_value) override {
+    void notifyAttributeChanged(Node& node, GQuark name, Linea::Util::ptr_shared /*old_value*/,
+                                Linea::Util::ptr_shared new_value) override {
         node.setAttribute(g_quark_to_string(name), new_value);
     }
 
-    void notifyContentChanged(Node& node, Inkscape::Util::ptr_shared /*old_value*/,
-                              Inkscape::Util::ptr_shared new_value) override {
+    void notifyContentChanged(Node& node, Linea::Util::ptr_shared /*old_value*/,
+                              Linea::Util::ptr_shared new_value) override {
         node.setContent(new_value);
     }
 
@@ -107,16 +107,16 @@ public:
 
 } // namespace
 
-void Inkscape::XML::undo_log_to_observer(const Inkscape::XML::Event* log, Inkscape::XML::NodeObserver& observer) {
+void Linea::XML::undo_log_to_observer(const Linea::XML::Event* log, Linea::XML::NodeObserver& observer) {
     for (const Event* action = log; action; action = action->next) {
         action->undoOne(observer);
     }
 }
 
-void sp_repr_undo_log(Inkscape::XML::Event* log) {
-    using Inkscape::Debug::Event;
-    using Inkscape::Debug::EventTracker;
-    using Inkscape::Debug::SimpleEvent;
+void sp_repr_undo_log(Linea::XML::Event* log) {
+    using Linea::Debug::Event;
+    using Linea::Debug::EventTracker;
+    using Linea::Debug::SimpleEvent;
 
     EventTracker<SimpleEvent<Event::XML>> tracker("undo-log");
 
@@ -126,35 +126,35 @@ void sp_repr_undo_log(Inkscape::XML::Event* log) {
         }
     }
 
-    Inkscape::XML::undo_log_to_observer(log, LogPerformer::instance());
+    Linea::XML::undo_log_to_observer(log, LogPerformer::instance());
 }
 
-void Inkscape::XML::EventAdd::_undoOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventAdd::_undoOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyChildRemoved(*this->repr, *this->child, this->ref);
 }
 
-void Inkscape::XML::EventDel::_undoOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventDel::_undoOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyChildAdded(*this->repr, *this->child, this->ref);
 }
 
-void Inkscape::XML::EventChgAttr::_undoOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventChgAttr::_undoOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyAttributeChanged(*this->repr, this->key, this->newval, this->oldval);
 }
 
-void Inkscape::XML::EventChgContent::_undoOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventChgContent::_undoOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyContentChanged(*this->repr, this->newval, this->oldval);
 }
 
-void Inkscape::XML::EventChgOrder::_undoOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventChgOrder::_undoOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyChildOrderChanged(*this->repr, *this->child, this->newref, this->oldref);
 }
 
-void Inkscape::XML::EventChgElementName::_undoOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventChgElementName::_undoOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyElementNameChanged(*this->repr, this->new_name, this->old_name);
 }
 
-void Inkscape::XML::replay_log_to_observer(const Inkscape::XML::Event* log, Inkscape::XML::NodeObserver& observer) {
-    std::vector<const Inkscape::XML::Event*> r;
+void Linea::XML::replay_log_to_observer(const Linea::XML::Event* log, Linea::XML::NodeObserver& observer) {
+    std::vector<const Linea::XML::Event*> r;
     while (log) {
         r.push_back(log);
         log = log->next;
@@ -164,10 +164,10 @@ void Inkscape::XML::replay_log_to_observer(const Inkscape::XML::Event* log, Inks
     }
 }
 
-void sp_repr_replay_log(Inkscape::XML::Event* log) {
-    using Inkscape::Debug::Event;
-    using Inkscape::Debug::EventTracker;
-    using Inkscape::Debug::SimpleEvent;
+void sp_repr_replay_log(Linea::XML::Event* log) {
+    using Linea::Debug::Event;
+    using Linea::Debug::EventTracker;
+    using Linea::Debug::SimpleEvent;
 
     EventTracker<SimpleEvent<Event::XML>> tracker("replay-log");
 
@@ -177,36 +177,36 @@ void sp_repr_replay_log(Inkscape::XML::Event* log) {
         }
     }
 
-    Inkscape::XML::replay_log_to_observer(log, LogPerformer::instance());
+    Linea::XML::replay_log_to_observer(log, LogPerformer::instance());
 }
 
-void Inkscape::XML::EventAdd::_replayOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventAdd::_replayOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyChildAdded(*this->repr, *this->child, this->ref);
 }
 
-void Inkscape::XML::EventDel::_replayOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventDel::_replayOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyChildRemoved(*this->repr, *this->child, this->ref);
 }
 
-void Inkscape::XML::EventChgAttr::_replayOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventChgAttr::_replayOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyAttributeChanged(*this->repr, this->key, this->oldval, this->newval);
 }
 
-void Inkscape::XML::EventChgContent::_replayOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventChgContent::_replayOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyContentChanged(*this->repr, this->oldval, this->newval);
 }
 
-void Inkscape::XML::EventChgOrder::_replayOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventChgOrder::_replayOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyChildOrderChanged(*this->repr, *this->child, this->oldref, this->newref);
 }
 
-void Inkscape::XML::EventChgElementName::_replayOne(Inkscape::XML::NodeObserver& observer) const {
+void Linea::XML::EventChgElementName::_replayOne(Linea::XML::NodeObserver& observer) const {
     observer.notifyElementNameChanged(*this->repr, this->old_name, this->new_name);
 }
 
-Inkscape::XML::Event* sp_repr_coalesce_log(Inkscape::XML::Event* a, Inkscape::XML::Event* b) {
-    Inkscape::XML::Event* action;
-    Inkscape::XML::Event** prev_ptr;
+Linea::XML::Event* sp_repr_coalesce_log(Linea::XML::Event* a, Linea::XML::Event* b) {
+    Linea::XML::Event* action;
+    Linea::XML::Event** prev_ptr;
 
     if (!b) return a;
     if (!a) return b;
@@ -228,9 +228,9 @@ Inkscape::XML::Event* sp_repr_coalesce_log(Inkscape::XML::Event* a, Inkscape::XM
     return b;
 }
 
-void sp_repr_free_log(Inkscape::XML::Event* log) {
+void sp_repr_free_log(Linea::XML::Event* log) {
     while (log) {
-        Inkscape::XML::Event* action;
+        Linea::XML::Event* action;
         action = log;
         log = action->next;
         delete action;
@@ -243,17 +243,17 @@ template <typename T>
 struct ActionRelations;
 
 template <>
-struct ActionRelations<Inkscape::XML::EventAdd> {
-    typedef Inkscape::XML::EventDel Opposite;
+struct ActionRelations<Linea::XML::EventAdd> {
+    typedef Linea::XML::EventDel Opposite;
 };
 
 template <>
-struct ActionRelations<Inkscape::XML::EventDel> {
-    typedef Inkscape::XML::EventAdd Opposite;
+struct ActionRelations<Linea::XML::EventDel> {
+    typedef Linea::XML::EventAdd Opposite;
 };
 
 template <typename A>
-Inkscape::XML::Event* cancel_add_or_remove(A* action) {
+Linea::XML::Event* cancel_add_or_remove(A* action) {
     typedef typename ActionRelations<A>::Opposite Opposite;
     Opposite* opposite = dynamic_cast<Opposite*>(action->next);
 
@@ -264,7 +264,7 @@ Inkscape::XML::Event* cancel_add_or_remove(A* action) {
         }
     }
     if (OK) {
-        Inkscape::XML::Event* remaining = opposite->next;
+        Linea::XML::Event* remaining = opposite->next;
 
         delete opposite;
         delete action;
@@ -276,16 +276,16 @@ Inkscape::XML::Event* cancel_add_or_remove(A* action) {
 }
 } // namespace
 
-Inkscape::XML::Event* Inkscape::XML::EventAdd::_optimizeOne() {
+Linea::XML::Event* Linea::XML::EventAdd::_optimizeOne() {
     return cancel_add_or_remove(this);
 }
 
-Inkscape::XML::Event* Inkscape::XML::EventDel::_optimizeOne() {
+Linea::XML::Event* Linea::XML::EventDel::_optimizeOne() {
     return cancel_add_or_remove(this);
 }
 
-Inkscape::XML::Event* Inkscape::XML::EventChgAttr::_optimizeOne() {
-    Inkscape::XML::EventChgAttr* chg_attr = dynamic_cast<Inkscape::XML::EventChgAttr*>(this->next);
+Linea::XML::Event* Linea::XML::EventChgAttr::_optimizeOne() {
+    Linea::XML::EventChgAttr* chg_attr = dynamic_cast<Linea::XML::EventChgAttr*>(this->next);
 
     /* consecutive chgattrs on the same key can be combined */
     if (chg_attr) {
@@ -302,8 +302,8 @@ Inkscape::XML::Event* Inkscape::XML::EventChgAttr::_optimizeOne() {
     return this;
 }
 
-Inkscape::XML::Event* Inkscape::XML::EventChgContent::_optimizeOne() {
-    Inkscape::XML::EventChgContent* chg_content = dynamic_cast<Inkscape::XML::EventChgContent*>(this->next);
+Linea::XML::Event* Linea::XML::EventChgContent::_optimizeOne() {
+    Linea::XML::EventChgContent* chg_content = dynamic_cast<Linea::XML::EventChgContent*>(this->next);
 
     /* consecutive content changes can be combined */
     if (chg_content) {
@@ -320,8 +320,8 @@ Inkscape::XML::Event* Inkscape::XML::EventChgContent::_optimizeOne() {
     return this;
 }
 
-Inkscape::XML::Event* Inkscape::XML::EventChgOrder::_optimizeOne() {
-    Inkscape::XML::EventChgOrder* chg_order = dynamic_cast<Inkscape::XML::EventChgOrder*>(this->next);
+Linea::XML::Event* Linea::XML::EventChgOrder::_optimizeOne() {
+    Linea::XML::EventChgOrder* chg_order = dynamic_cast<Linea::XML::EventChgOrder*>(this->next);
 
     /* consecutive chgorders for the same child may be combined or
      * canceled out */
@@ -334,7 +334,7 @@ Inkscape::XML::Event* Inkscape::XML::EventChgOrder::_optimizeOne() {
     if (OK) {
         if (chg_order->oldref == this->newref) {
             /* cancel them out */
-            Inkscape::XML::Event* after = chg_order->next;
+            Linea::XML::Event* after = chg_order->next;
 
             delete chg_order;
             delete this;
@@ -355,8 +355,8 @@ Inkscape::XML::Event* Inkscape::XML::EventChgOrder::_optimizeOne() {
     }
 }
 
-Inkscape::XML::Event* Inkscape::XML::EventChgElementName::_optimizeOne() {
-    auto next_chg_element_name = dynamic_cast<Inkscape::XML::EventChgElementName*>(this->next);
+Linea::XML::Event* Linea::XML::EventChgElementName::_optimizeOne() {
+    auto next_chg_element_name = dynamic_cast<Linea::XML::EventChgElementName*>(this->next);
     if (next_chg_element_name && next_chg_element_name->repr == this->repr) {
         // Combine name changes to the same element.
         this->old_name = next_chg_element_name->old_name;
@@ -368,9 +368,9 @@ Inkscape::XML::Event* Inkscape::XML::EventChgElementName::_optimizeOne() {
 
 namespace {
 
-class LogPrinter : public Inkscape::XML::NodeObserver {
+class LogPrinter : public Linea::XML::NodeObserver {
 public:
-    typedef Inkscape::XML::Node Node;
+    typedef Linea::XML::Node Node;
 
     static LogPrinter& instance() {
         static LogPrinter singleton;
@@ -381,16 +381,16 @@ public:
         Glib::ustring result;
         const char* type_name = nullptr;
         switch (node.type()) {
-            case Inkscape::XML::NodeType::DOCUMENT_NODE:
+            case Linea::XML::NodeType::DOCUMENT_NODE:
                 type_name = "Document";
                 break;
-            case Inkscape::XML::NodeType::ELEMENT_NODE:
+            case Linea::XML::NodeType::ELEMENT_NODE:
                 type_name = "Element";
                 break;
-            case Inkscape::XML::NodeType::TEXT_NODE:
+            case Linea::XML::NodeType::TEXT_NODE:
                 type_name = "Text";
                 break;
-            case Inkscape::XML::NodeType::COMMENT_NODE:
+            case Linea::XML::NodeType::COMMENT_NODE:
                 type_name = "Comment";
                 break;
             default:
@@ -433,8 +433,8 @@ public:
                   node_to_string(parent).c_str());
     }
 
-    void notifyAttributeChanged(Node& node, GQuark name, Inkscape::Util::ptr_shared /*old_value*/,
-                                Inkscape::Util::ptr_shared new_value) override {
+    void notifyAttributeChanged(Node& node, GQuark name, Linea::Util::ptr_shared /*old_value*/,
+                                Linea::Util::ptr_shared new_value) override {
         if (new_value) {
             g_warning("Event: Set attribute %s to \"%s\" on %s", g_quark_to_string(name), new_value.pointer(),
                       node_to_string(node).c_str());
@@ -443,8 +443,8 @@ public:
         }
     }
 
-    void notifyContentChanged(Node& node, Inkscape::Util::ptr_shared /*old_value*/,
-                              Inkscape::Util::ptr_shared new_value) override {
+    void notifyContentChanged(Node& node, Linea::Util::ptr_shared /*old_value*/,
+                              Linea::Util::ptr_shared new_value) override {
         if (new_value) {
             g_warning("Event: Set content of %s to \"%s\"", node_to_string(node).c_str(), new_value.pointer());
         } else {
@@ -460,6 +460,6 @@ public:
 
 } // namespace
 
-void sp_repr_debug_print_log(const Inkscape::XML::Event* log) {
-    Inkscape::XML::replay_log_to_observer(log, LogPrinter::instance());
+void sp_repr_debug_print_log(const Linea::XML::Event* log) {
+    Linea::XML::replay_log_to_observer(log, LogPrinter::instance());
 }

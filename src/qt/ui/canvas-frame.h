@@ -24,11 +24,11 @@
 
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 class Canvas;
 }
 class SPDesktop;
@@ -45,14 +45,14 @@ public:
     ~CanvasFrame() override;
 
     /// Connect to canvas mouse callbacks. The canvas will drive the rulers when visible.
-    void connectToCanvas(Inkscape::UI::Widget::Canvas* canvas);
+    void connectToCanvas(Linea::UI::Widget::Canvas* canvas);
     /// Disconnect from canvas mouse callbacks and remove it from the slot.
-    void disconnectFromCanvas(Inkscape::UI::Widget::Canvas* canvas);
+    void disconnectFromCanvas(Linea::UI::Widget::Canvas* canvas);
     /// Show the given canvas (switch current page), or the "no document"
     /// empty page when @p canvas is null.
-    void setCurrentCanvas(SPDesktop* desktop, Inkscape::UI::Widget::Canvas* canvas);
+    void setCurrentCanvas(SPDesktop* desktop, Linea::UI::Widget::Canvas* canvas);
     /// Get the currently visible canvas.
-    Inkscape::UI::Widget::Canvas* currentCanvas() const;
+    Linea::UI::Widget::Canvas* currentCanvas() const;
 
     /// Update ruler data (unit, range, page, selection) from the current desktop.
     void updateRulers();

@@ -6,8 +6,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_H
-#define INKSCAPE_LIVEPATHEFFECT_H
+#ifndef LINEA_LIVEPATHEFFECT_H
+#define LINEA_LIVEPATHEFFECT_H
 
 #include <iostream>
 #include <glibmm/ustring.h>
@@ -32,7 +32,7 @@ class KnotHolderEntity;
 class SPPath;
 class QWidget;
 
-namespace Inkscape {
+namespace Linea {
 
 namespace XML {
 class Node;
@@ -101,7 +101,7 @@ public:
     SPShape* getCurrentShape() const { return current_shape; };
     void setCurrentShape(SPShape* shape) { current_shape = shape; }
     virtual void processObjects(LPEAction lpe_action);
-    void makeUndoDone(Inkscape::Util::Internal::ContextString message);
+    void makeUndoDone(Linea::Util::Internal::ContextString message);
     /*
      * isReady() indicates whether all preparations which are necessary to apply the LPE are done,
      * e.g., waiting for a parameter path either before the effect is created or when it needs a
@@ -137,13 +137,13 @@ public:
     inline bool showOrigPath() const { return show_orig_path; }
 
     Glib::ustring getName() const;
-    Inkscape::XML::Node* getRepr();
+    Linea::XML::Node* getRepr();
     SPDocument* getSPDoc();
     LivePathEffectObject* getLPEObj() { return lpeobj; };
     const LivePathEffectObject* getLPEObj() const { return lpeobj; };
     Parameter* getParameter(const char* key);
 
-    void readallParameters(const Inkscape::XML::Node* repr);
+    void readallParameters(const Linea::XML::Node* repr);
     void setParameter(const gchar* key, const gchar* new_value);
 
     inline bool isVisible() const { return is_visible; }
@@ -208,7 +208,7 @@ protected:
     bool concatenate_before_pwd2;
     double current_zoom;
     std::vector<Geom::Point> selectedNodesPoints;
-    Inkscape::UI::Widget::Registry wr;
+    Linea::UI::Widget::Registry wr;
 
 private:
     LivePathEffectObject* lpeobj;
@@ -232,6 +232,6 @@ private:
 bool can_have_lpe(const SPObject* object);
 
 } // namespace LivePathEffect
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_LIVEPATHEFFECT_H
+#endif // LINEA_LIVEPATHEFFECT_H

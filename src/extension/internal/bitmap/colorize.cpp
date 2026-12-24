@@ -17,7 +17,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -32,7 +32,7 @@ void Colorize::applyEffect(Magick::Image* image) {
     }
 }
 
-void Colorize::refreshParameters(Inkscape::Extension::Effect* module) {
+void Colorize::refreshParameters(Linea::Extension::Effect* module) {
     _color = module->get_param_color("color");
 }
 
@@ -40,7 +40,7 @@ void Colorize::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void Colorize::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Colorize") "</name>\n"
             "<id>org.inkscape.effect.bitmap.colorize</id>\n"
@@ -59,4 +59,4 @@ void Colorize::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

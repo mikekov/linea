@@ -19,7 +19,7 @@
 #include "snapped-line.h"
 #include "snapped-point.h"
 
-namespace Inkscape {
+namespace Linea {
 
 /// Class describing the result of an attempt to snap to a curve.
 class SnappedCurve : public SnappedPoint {
@@ -30,9 +30,9 @@ public:
                  const bool& fully_constrained, const Geom::Curve* curve, SnapSourceType source, long source_num,
                  SnapTargetType target, Geom::OptRect target_bbox);
     ~SnappedCurve();
-    Inkscape::SnappedPoint intersect(const SnappedCurve& curve, const Geom::Point& p,
+    Linea::SnappedPoint intersect(const SnappedCurve& curve, const Geom::Point& p,
                                      Geom::Affine dt2doc) const; // intersect with another SnappedCurve
-    Inkscape::SnappedPoint intersect(const SnappedLine& line, const Geom::Point& p,
+    Linea::SnappedPoint intersect(const SnappedLine& line, const Geom::Point& p,
                                      Geom::Affine dt2doc) const; // intersect with a SnappedLine
 
 private:
@@ -41,14 +41,14 @@ private:
     int _num_segm; // Sequence number of this segment in the path
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-bool getClosestCurve(const std::list<Inkscape::SnappedCurve>& list, Inkscape::SnappedCurve& result,
+bool getClosestCurve(const std::list<Linea::SnappedCurve>& list, Linea::SnappedCurve& result,
                      bool exclude_paths = false, bool paths_only = false);
-bool getClosestIntersectionCS(const std::list<Inkscape::SnappedCurve>& list, const Geom::Point& p,
-                              Inkscape::SnappedPoint& result, Geom::Affine dt2doc);
-bool getClosestIntersectionCL(const std::list<Inkscape::SnappedCurve>& list1,
-                              const std::list<Inkscape::SnappedLine>& list2, const Geom::Point& p,
-                              Inkscape::SnappedPoint& result, Geom::Affine dt2doc);
+bool getClosestIntersectionCS(const std::list<Linea::SnappedCurve>& list, const Geom::Point& p,
+                              Linea::SnappedPoint& result, Geom::Affine dt2doc);
+bool getClosestIntersectionCL(const std::list<Linea::SnappedCurve>& list1,
+                              const std::list<Linea::SnappedLine>& list2, const Geom::Point& p,
+                              Linea::SnappedPoint& result, Geom::Affine dt2doc);
 
 #endif /* !SEEN_SNAPPEDCURVE_H */

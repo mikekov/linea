@@ -25,14 +25,14 @@ class ActionMap;
 class SPDocument;
 class LineaWindow;
 
-namespace Inkscape {
+namespace Linea {
 class SnapPreferences;
-} // namespace Inkscape
+} // namespace Linea
 
 void add_actions_canvas_snapping(Gio::ActionMap* map);
 void add_actions_canvas_snapping(LineaWindow* win);
 std::vector<std::vector<Glib::ustring>> get_extra_data_canvas_snapping();
-Inkscape::SnapPreferences& get_snapping_preferences();
+Linea::SnapPreferences& get_snapping_preferences();
 void transition_to_simple_snapping();
 void apply_simple_snap_defaults(Gio::ActionMap& map);
 

@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_LIVEPATHEFFECT_PARAMETER_RANDOM_H
-#define INKSCAPE_LIVEPATHEFFECT_PARAMETER_RANDOM_H
+#ifndef LINEA_LIVEPATHEFFECT_PARAMETER_RANDOM_H
+#define LINEA_LIVEPATHEFFECT_PARAMETER_RANDOM_H
 
 #include "live_effects/parameter/parameter.h"
 
@@ -16,12 +16,12 @@ namespace Glib {
 class ustring;
 } // namespace Glib
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 class RandomParam : public Parameter {
 public:
     RandomParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                Inkscape::UI::Widget::Registry* wr, Effect* effect, gdouble default_value = 1.0, long default_seed = 0,
+                Linea::UI::Widget::Registry* wr, Effect* effect, gdouble default_value = 1.0, long default_seed = 0,
                 bool randomsign = false);
 
     bool param_readSVGValue(const gchar* strvalue) override;
@@ -64,6 +64,6 @@ private:
     RandomParam& operator = (const RandomParam&) = delete;
 };
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect
 
-#endif // INKSCAPE_LIVEPATHEFFECT_PARAMETER_RANDOM_H
+#endif // LINEA_LIVEPATHEFFECT_PARAMETER_RANDOM_H

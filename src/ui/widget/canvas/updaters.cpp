@@ -4,7 +4,7 @@
 
 #include "ui/util.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace UI {
 namespace Widget {
 
@@ -216,4 +216,4 @@ std::unique_ptr<Updater> Updater::create(Strategy strategy) {
 
 } // namespace Widget
 } // namespace UI
-} // namespace Inkscape
+} // namespace Linea

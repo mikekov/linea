@@ -28,7 +28,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 static const Util::EnumData<Filletmethod> FilletmethodData[] = {{FM_AUTO, N_("Auto"), "auto"},
                                                                 {FM_ARC, N_("Force arc"), "arc"},
@@ -128,7 +128,7 @@ void LPEFilletChamfer::doOnApply(const SPLPEItem* lpeItem) {
     NodeSatellites nodesatellites;
     if (!flexible && Geom::are_near(a, 0)) {
         auto trans = lpeItem->transform.inverse();
-        power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
+        power = Linea::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
                 getSPDoc()->getDocumentScale()[Geom::X];
         power *= ((trans.expansionX() + trans.expansionY()) / 2.0);
     }
@@ -213,7 +213,7 @@ void LPEFilletChamfer::updateAmount() {
     setSelected(_pathvector_nodesatellites);
     double power = radius;
     if (!flexible) {
-        power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
+        power = Linea::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
                 getSPDoc()->getDocumentScale()[Geom::X];
         std::vector<SPLPEItem*> lpeitems = getCurrrentLPEItems();
         if (lpeitems.size() == 1) {
@@ -351,7 +351,7 @@ void LPEFilletChamfer::doBeforeEffect(const SPLPEItem* lpeItem) {
         if (is_load || _adjust_path) {
             double power = radius;
             if (!flexible) {
-                power = Inkscape::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
+                power = Linea::Util::Quantity::convert(power, unit.get_abbreviation(), "px") /
                         getSPDoc()->getDocumentScale()[Geom::X];
             }
             _adjust_path = false; // not wait till effect finish
@@ -688,4 +688,4 @@ Geom::PathVector LPEFilletChamfer::doEffect_path(const Geom::PathVector& path_in
     return path_out;
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

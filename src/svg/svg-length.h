@@ -16,7 +16,7 @@
 #include <optional>
 #include <string>
 
-namespace Inkscape::Util {
+namespace Linea::Util {
 class Unit;
 }
 
@@ -65,7 +65,7 @@ public:
     bool read(const char* str);
     void readOrUnset(const char* str, Unit u = NONE, double v = 0, double c = 0);
     bool readAbsolute(const char* str);
-    const Inkscape::Util::Unit* getUnit() const;
+    const Linea::Util::Unit* getUnit() const;
     bool isAbsolute();
 
     std::string write() const;
@@ -85,9 +85,9 @@ public:
 
 bool svg_length_absolute_unit(SVGLength::Unit unit);
 
-namespace Inkscape {
+namespace Linea {
 const char* refX_named_to_percent(const char* str);
 const char* refY_named_to_percent(const char* str);
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_SP_SVG_LENGTH_H

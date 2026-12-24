@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_SPIRAL_TOOl_H
-#define INKSCAPE_UI_TOOLS_SPIRAL_TOOl_H
+#ifndef LINEA_UI_TOOLS_SPIRAL_TOOl_H
+#define LINEA_UI_TOOLS_SPIRAL_TOOl_H
 
 /** \file
  * Spiral drawing context
@@ -21,11 +21,11 @@
 
 class SPSpiral;
 
-namespace Inkscape {
+namespace Linea {
 class Selection;
 }
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 class SpiralTool : public ToolBase {
 public:
@@ -53,6 +53,6 @@ private:
     void selection_changed(Selection* selection);
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_ARC_TOOl_H
+#endif // LINEA_UI_TOOLS_ARC_TOOl_H

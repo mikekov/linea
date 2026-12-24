@@ -47,18 +47,18 @@ public:
      */
     SPDefs* defs;
 
-    void build(SPDocument* document, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* document, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr,
+    Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
 
     void modified(unsigned int flags) override;
-    void child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) override;
-    void remove_child(Inkscape::XML::Node* child) override;
+    void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
+    void remove_child(Linea::XML::Node* child) override;
 
-    Inkscape::DrawingItem* show(Inkscape::Drawing& drawing, unsigned int key, unsigned int flags) override;
+    Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;
     void print(SPPrintContext* ctx) override;
     const char* typeName() const override;
     const char* displayName() const override;
@@ -70,8 +70,8 @@ public:
     SVGLength root_y;
 
     // Version information
-    Inkscape::Version svg_version;
-    Inkscape::Version inkscape_version;
+    Linea::Version svg_version;
+    Linea::Version inkscape_version;
 
 private:
     void unset_x_and_y();

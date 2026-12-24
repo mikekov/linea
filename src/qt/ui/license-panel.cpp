@@ -131,8 +131,8 @@ void LicensePanel::onLicenseChanged() {
     rdf_set_license(_document, license->details ? license : nullptr);
 
     // Check undo sensitivity using DocumentUndo
-    if (Inkscape::DocumentUndo::getUndoSensitive(_document)) {
-        Inkscape::DocumentUndo::done(_document, RC_("Undo", "Document license updated"), "");
+    if (Linea::DocumentUndo::getUndoSensitive(_document)) {
+        Linea::DocumentUndo::done(_document, RC_("Undo", "Document license updated"), "");
     }
 
     // Update URI entry
@@ -154,8 +154,8 @@ void LicensePanel::onUriChanged() {
 
     QString text = _uriEntry->text();
     if (rdf_set_work_entity(_document, entity, text.toUtf8().constData())) {
-        if (Inkscape::DocumentUndo::getUndoSensitive(_document)) {
-            Inkscape::DocumentUndo::done(_document, RC_("Undo", "Document metadata updated"), "");
+        if (Linea::DocumentUndo::getUndoSensitive(_document)) {
+            Linea::DocumentUndo::done(_document, RC_("Undo", "Document metadata updated"), "");
         }
     }
 }

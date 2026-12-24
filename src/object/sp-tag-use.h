@@ -26,10 +26,10 @@ class SPDocument;
 class SPItem;
 class SPTagUseReference;
 enum class SPAttr;
-namespace Inkscape::XML {
+namespace Linea::XML {
 class Node;
 class Document;
-} // namespace Inkscape::XML
+} // namespace Linea::XML
 
 class SPTagUse final : public SPObject {
     int tag() const override { return tag_of<decltype(*this)>; }
@@ -43,9 +43,9 @@ public:
     SPTagUse();
     ~SPTagUse() override;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned flags) override;
     void release() override;
 
     virtual void href_changed(SPObject* old_ref, SPObject* ref);

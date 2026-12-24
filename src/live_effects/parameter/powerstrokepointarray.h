@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LIVEPATHEFFECT_POWERSTROKE_POINT_ARRAY_H
-#define INKSCAPE_LIVEPATHEFFECT_POWERSTROKE_POINT_ARRAY_H
+#ifndef LINEA_LIVEPATHEFFECT_POWERSTROKE_POINT_ARRAY_H
+#define LINEA_LIVEPATHEFFECT_POWERSTROKE_POINT_ARRAY_H
 
 /*
- * Inkscape::LivePathEffectParameters
+ * Linea::LivePathEffectParameters
  *
  * Copyright (C) Johan Engelen 2007 <j.b.c.engelen@utwente.nl>
  *
@@ -16,14 +16,14 @@
 #include "live_effects/parameter/array.h"
 #include "ui/knot/knot-holder-entity.h"
 
-namespace Inkscape {
+namespace Linea {
 
 namespace LivePathEffect {
 
 class PowerStrokePointArrayParam : public ArrayParam<Geom::Point> {
 public:
     PowerStrokePointArrayParam(const Glib::ustring& label, const Glib::ustring& tip, const Glib::ustring& key,
-                               Inkscape::UI::Widget::Registry* wr, Effect* effect);
+                               Linea::UI::Widget::Registry* wr, Effect* effect);
     ~PowerStrokePointArrayParam() override;
 
     PowerStrokePointArrayParam(const PowerStrokePointArrayParam&) = delete;
@@ -58,7 +58,7 @@ public:
     size_t current_path = Glib::ustring::npos;
 
 private:
-    Inkscape::CanvasItemCtrlShape knot_shape = Inkscape::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
+    Linea::CanvasItemCtrlShape knot_shape = Linea::CANVAS_ITEM_CTRL_SHAPE_DIAMOND;
     guint32 knot_color;
 
     Geom::Piecewise<Geom::D2<Geom::SBasis>> last_pwd2;
@@ -86,6 +86,6 @@ private:
 
 } // namespace LivePathEffect
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

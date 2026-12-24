@@ -24,7 +24,7 @@
 #include "canvas-item.h"
 #include "ui/pixel-alignment.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class CanvasItemRect final : public CanvasItem {
 public:
@@ -52,7 +52,7 @@ protected:
     ~CanvasItemRect() override = default;
 
     void _update(bool propagate) override;
-    void _render(Inkscape::CanvasItemBuffer& buf) const override;
+    void _render(Linea::CanvasItemBuffer& buf) const override;
 
     // Geometry
     double get_shadow_size() const;
@@ -70,6 +70,6 @@ protected:
     RectLineAlignment _pixel_alignment = RectLineAlignment::CenterInside;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // SEEN_CANVAS_ITEM_RECT_H

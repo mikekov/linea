@@ -27,18 +27,18 @@
 #include <sys/stat.h>
 #include <sys/types.h>
 
-using namespace Inkscape::IO::Resource;
+using namespace Linea::IO::Resource;
 
-namespace Inkscape {
+namespace Linea {
 
 // get_instance method for the singleton class.
 RecentlyUsedFonts* RecentlyUsedFonts::get() {
-    static RecentlyUsedFonts* s_instance = new Inkscape::RecentlyUsedFonts();
+    static RecentlyUsedFonts* s_instance = new Linea::RecentlyUsedFonts();
     return s_instance;
 }
 
 RecentlyUsedFonts::RecentlyUsedFonts() {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     _max_size = prefs->getInt("/tools/text/recently_used_fonts_size", 10);
 
     init();
@@ -101,7 +101,7 @@ void RecentlyUsedFonts::_read(const Glib::ustring& file_path) {
     if (input_file.is_open()) {
         // Now read all the fonts stored in this file.
         std::string line;
-        FontCollections* font_collections = Inkscape::FontCollections::get();
+        FontCollections* font_collections = Linea::FontCollections::get();
 
         while (getline(input_file, line)) {
             // Get rid of unwanted characters from the left and right.
@@ -110,7 +110,7 @@ void RecentlyUsedFonts::_read(const Glib::ustring& file_path) {
 
             // Now check if the font is installed on the system because it is possible
             // that a previously installed font may not be available now.
-            if (Inkscape::FontLister::get_instance()->font_installed_on_system(font)) {
+            if (Linea::FontLister::get_instance()->font_installed_on_system(font)) {
                 _recent_list.push_front(font);
             }
         }
@@ -246,4 +246,4 @@ const std::list<Glib::ustring>& RecentlyUsedFonts::get_fonts() const {
     return _recent_list;
 }
 
-} // namespace Inkscape
+} // namespace Linea

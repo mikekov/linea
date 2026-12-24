@@ -41,7 +41,7 @@ double stod_finite(const std::string& str) {
     return result;
 }
 
-void object_trace(const QString& value, Inkscape::Selection* selection) {
+void object_trace(const QString& value, Linea::Selection* selection) {
     if (!selection || selection->isEmpty()) {
         show_output("action:object_trace: selection empty!", true);
         return;
@@ -77,8 +77,8 @@ void object_trace(const QString& value, Inkscape::Selection* selection) {
         return;
     }
 
-    auto tracer = std::make_unique<Inkscape::Trace::Potrace::PotraceTracingEngine>(
-        Inkscape::Trace::Potrace::TraceType::QUANT_COLOR, false, 64, 0.45, 0.0, 0.65, scans, stack, smooth,
+    auto tracer = std::make_unique<Linea::Trace::Potrace::PotraceTracingEngine>(
+        Linea::Trace::Potrace::TraceType::QUANT_COLOR, false, 64, 0.45, 0.0, 0.65, scans, stack, smooth,
         remove_background);
     tracer->setOptiCurve(true);
     tracer->setTurdSize(speckles);
@@ -87,7 +87,7 @@ void object_trace(const QString& value, Inkscape::Selection* selection) {
 
     auto mainloop = Glib::MainLoop::create();
 
-    auto future = Inkscape::Trace::trace(
+    auto future = Linea::Trace::trace(
         std::move(tracer), false,
         [](double progress) { std::cout << "Tracing... " << std::round(100 * progress) << '%' << std::endl; },
         [&] {
@@ -103,23 +103,23 @@ void object_trace(const QString& value, Inkscape::Selection* selection) {
     mainloop->run();
 }
 
-void object_get_attribute(const QString& value, Inkscape::Selection* selection) {
+void object_get_attribute(const QString& value, Linea::Selection* selection) {
     if (!selection) return;
     const Glib::ustring attribute = value.toStdString();
 
     for (auto obj : selection->objects()) {
-        Inkscape::XML::Node* repr = obj->getRepr();
+        Linea::XML::Node* repr = obj->getRepr();
         auto val = repr->attribute(attribute.c_str()).data();
         show_output(val ? Glib::strescape(val) : "", false);
     }
 }
 
-void object_get_property(const QString& value, Inkscape::Selection* selection) {
+void object_get_property(const QString& value, Linea::Selection* selection) {
     if (!selection) return;
     const Glib::ustring attribute = value.toStdString();
 
     for (auto obj : selection->objects()) {
-        Inkscape::XML::Node* repr = obj->getRepr();
+        Linea::XML::Node* repr = obj->getRepr();
         SPCSSAttr* css = sp_repr_css_attr(repr, "style");
         auto val = sp_repr_css_property(css, attribute.c_str(), "");
         show_output(val ? Glib::strescape(val) : "", false);
@@ -127,7 +127,7 @@ void object_get_property(const QString& value, Inkscape::Selection* selection) {
     }
 }
 
-void object_remove_attribute(const QString& value, Inkscape::Selection* selection) {
+void object_remove_attribute(const QString& value, Linea::Selection* selection) {
     if (!selection || selection->isEmpty()) {
         show_output("action:object_remove_attribute: selection empty!");
         return;
@@ -135,13 +135,13 @@ void object_remove_attribute(const QString& value, Inkscape::Selection* selectio
     const Glib::ustring attribute = value.toStdString();
 
     for (auto obj : selection->objects()) {
-        Inkscape::XML::Node* repr = obj->getRepr();
+        Linea::XML::Node* repr = obj->getRepr();
         repr->removeAttribute(attribute);
     }
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Action remove attribute from objects"), "");
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Action remove attribute from objects"), "");
 }
 
-void object_remove_property(const QString& value, Inkscape::Selection* selection) {
+void object_remove_property(const QString& value, Linea::Selection* selection) {
     if (!selection || selection->isEmpty()) {
         show_output("action:object_remove_property: selection empty!");
         return;
@@ -149,17 +149,17 @@ void object_remove_property(const QString& value, Inkscape::Selection* selection
     const Glib::ustring property = value.toStdString();
 
     for (auto obj : selection->objects()) {
-        Inkscape::XML::Node* repr = obj->getRepr();
+        Linea::XML::Node* repr = obj->getRepr();
         SPCSSAttr* css = sp_repr_css_attr(repr, "style");
         sp_repr_css_set_property(css, property.c_str(), nullptr);
         sp_repr_css_set(repr, css, "style");
         sp_repr_css_attr_unref(css);
     }
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Action remove property from objects"), "");
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Action remove property from objects"), "");
 }
 
 // No sanity checking is done... should probably add.
-void object_set_attribute(const QString& value, Inkscape::Selection* selection) {
+void object_set_attribute(const QString& value, Linea::Selection* selection) {
     const Glib::ustring argument = value.toStdString();
     const auto comma_position = argument.find_first_of(',');
     if (comma_position == 0 || comma_position == Glib::ustring::npos) {
@@ -176,17 +176,17 @@ void object_set_attribute(const QString& value, Inkscape::Selection* selection) 
 
     // Should this be a selection member function?
     for (auto obj : selection->objects()) {
-        Inkscape::XML::Node* repr = obj->getRepr();
+        Linea::XML::Node* repr = obj->getRepr();
         repr->setAttribute(attribute, new_value);
     }
 
     // TODO: Needed to update repr (is this the best way?).
-    Inkscape::DocumentUndo::done(selection->document(),
-                                 Inkscape::Util::Internal::ContextString("ActionObjectSetAttribute"), "");
+    Linea::DocumentUndo::done(selection->document(),
+                                 Linea::Util::Internal::ContextString("ActionObjectSetAttribute"), "");
 }
 
 // No sanity checking is done... should probably add.
-void object_set_property(const QString& value, Inkscape::Selection* selection) {
+void object_set_property(const QString& value, Linea::Selection* selection) {
     const Glib::ustring s = value.toStdString();
 
     std::vector<Glib::ustring> tokens = Glib::Regex::split_simple(",", s);
@@ -202,7 +202,7 @@ void object_set_property(const QString& value, Inkscape::Selection* selection) {
 
     // Should this be a selection member function?
     for (auto obj : selection->objects()) {
-        Inkscape::XML::Node* repr = obj->getRepr();
+        Linea::XML::Node* repr = obj->getRepr();
         SPCSSAttr* css = sp_repr_css_attr(repr, "style");
         sp_repr_css_set_property(css, tokens[0].c_str(), tokens[1].c_str());
         sp_repr_css_set(repr, css, "style");
@@ -210,11 +210,11 @@ void object_set_property(const QString& value, Inkscape::Selection* selection) {
     }
 
     // Needed to update repr (is this the best way?).
-    Inkscape::DocumentUndo::done(selection->document(),
-                                 Inkscape::Util::Internal::ContextString("ActionObjectSetProperty"), "");
+    Linea::DocumentUndo::done(selection->document(),
+                                 Linea::Util::Internal::ContextString("ActionObjectSetProperty"), "");
 }
 
-void object_unlink_clones(Inkscape::Selection* selection) {
+void object_unlink_clones(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -223,42 +223,42 @@ void object_unlink_clones(Inkscape::Selection* selection) {
 }
 
 bool should_remove_original() {
-    return Inkscape::Preferences::get()->getBool("/options/maskobject/remove", true);
+    return Linea::Preferences::get()->getBool("/options/maskobject/remove", true);
 }
 
-void object_clip_set(Inkscape::Selection* selection) {
+void object_clip_set(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
 
     // Object Clip Set
     selection->setMask(true, false, should_remove_original());
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Set clipping path"), "");
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Set clipping path"), "");
 }
 
-void object_clip_set_inverse(Inkscape::Selection* selection) {
+void object_clip_set_inverse(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
 
     // Object Clip Set Inverse
     selection->setMask(true, false, should_remove_original());
-    Inkscape::LivePathEffect::sp_inverse_powerclip(selection);
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Set Inverse Clip(LPE)"), "");
+    Linea::LivePathEffect::sp_inverse_powerclip(selection);
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Set Inverse Clip(LPE)"), "");
 }
 
-void object_clip_release(Inkscape::Selection* selection) {
+void object_clip_release(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
 
     // Object Clip Release
-    Inkscape::LivePathEffect::sp_remove_powerclip(selection);
+    Linea::LivePathEffect::sp_remove_powerclip(selection);
     selection->unsetMask(true, true, should_remove_original());
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Release clipping path"), "");
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Release clipping path"), "");
 }
 
-void object_clip_set_group(Inkscape::Selection* selection) {
+void object_clip_set_group(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -267,39 +267,39 @@ void object_clip_set_group(Inkscape::Selection* selection) {
     // Undo added in setClipGroup().
 }
 
-void object_mask_set(Inkscape::Selection* selection) {
+void object_mask_set(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
 
     // Object Mask Set
     selection->setMask(false, false, should_remove_original());
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Set mask"), "");
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Set mask"), "");
 }
 
-void object_mask_set_inverse(Inkscape::Selection* selection) {
+void object_mask_set_inverse(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
 
     // Object Mask Set Inverse
     selection->setMask(false, false, should_remove_original());
-    Inkscape::LivePathEffect::sp_inverse_powermask(selection);
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Set Inverse Mask (LPE)"), "");
+    Linea::LivePathEffect::sp_inverse_powermask(selection);
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Set Inverse Mask (LPE)"), "");
 }
 
-void object_mask_release(Inkscape::Selection* selection) {
+void object_mask_release(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
 
     // Object Mask Release
-    Inkscape::LivePathEffect::sp_remove_powermask(selection);
+    Linea::LivePathEffect::sp_remove_powermask(selection);
     selection->unsetMask(false, true, should_remove_original());
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Release mask"), "");
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Release mask"), "");
 }
 
-void object_rotate_90_cw(Inkscape::Selection* selection) {
+void object_rotate_90_cw(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -309,7 +309,7 @@ void object_rotate_90_cw(Inkscape::Selection* selection) {
     selection->rotateAnchored((!doc || doc->yaxisdown()) ? 90 : -90);
 }
 
-void object_rotate_90_ccw(Inkscape::Selection* selection) {
+void object_rotate_90_ccw(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -319,7 +319,7 @@ void object_rotate_90_ccw(Inkscape::Selection* selection) {
     selection->rotateAnchored((!doc || doc->yaxisdown()) ? -90 : 90);
 }
 
-void object_flip_horizontal(Inkscape::Selection* selection) {
+void object_flip_horizontal(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -339,11 +339,11 @@ void object_flip_horizontal(Inkscape::Selection* selection) {
 
     // Object Flip Horizontal
     selection->scaleRelative(center, Geom::Scale(-1.0, 1.0));
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Flip horizontally"),
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Flip horizontally"),
                                  INKSCAPE_ICON("object-flip-horizontal"));
 }
 
-void object_flip_vertical(Inkscape::Selection* selection) {
+void object_flip_vertical(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -363,11 +363,11 @@ void object_flip_vertical(Inkscape::Selection* selection) {
 
     // Object Flip Vertical
     selection->scaleRelative(center, Geom::Scale(1.0, -1.0));
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Flip vertically"),
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Flip vertically"),
                                  INKSCAPE_ICON("object-flip-vertical"));
 }
 
-void object_star_turn_upright(Inkscape::Selection* selection) {
+void object_star_turn_upright(Linea::Selection* selection) {
     if (!selection || selection->isEmpty()) {
         show_output("action:object_star_turn_upright: selection empty!");
         return;
@@ -386,19 +386,19 @@ void object_star_turn_upright(Inkscape::Selection* selection) {
         return;
     }
 
-    Inkscape::DocumentUndo::done(selection->document(), RC_("Undo", "Turn stars upright"),
+    Linea::DocumentUndo::done(selection->document(), RC_("Undo", "Turn stars upright"),
                                  INKSCAPE_ICON("object-level"));
 }
 
-void object_to_path(Inkscape::Selection* selection) {
+void object_to_path(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
 
-    selection->toCurves(false, Inkscape::Preferences::get()->getBool("/options/clonestocurvesjustunlink/value", true));
+    selection->toCurves(false, Linea::Preferences::get()->getBool("/options/clonestocurvesjustunlink/value", true));
 }
 
-void object_add_corners_lpe(Inkscape::Selection* selection) {
+void object_add_corners_lpe(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -413,13 +413,13 @@ void object_add_corners_lpe(Inkscape::Selection* selection) {
     selection->clear();
     for (auto i : items) {
         if (auto lpeitem = cast<SPLPEItem>(i)) {
-            if (auto lpe = lpeitem->getFirstPathEffectOfType(Inkscape::LivePathEffect::FILLET_CHAMFER)) {
+            if (auto lpe = lpeitem->getFirstPathEffectOfType(Linea::LivePathEffect::FILLET_CHAMFER)) {
                 lpeitem->removePathEffect(lpe, false);
-                Inkscape::DocumentUndo::done(document, RC_("Undo", "Remove Live Path Effect"),
+                Linea::DocumentUndo::done(document, RC_("Undo", "Remove Live Path Effect"),
                                              INKSCAPE_ICON("dialog-path-effects"));
             } else {
-                Inkscape::LivePathEffect::Effect::createAndApply("fillet_chamfer", document, lpeitem);
-                Inkscape::DocumentUndo::done(document, RC_("Undo", "Create and apply path effect"),
+                Linea::LivePathEffect::Effect::createAndApply("fillet_chamfer", document, lpeitem);
+                Linea::DocumentUndo::done(document, RC_("Undo", "Create and apply path effect"),
                                              INKSCAPE_ICON("dialog-path-effects"));
             }
             if (auto lpe = lpeitem->getCurrentLPE()) {
@@ -430,7 +430,7 @@ void object_add_corners_lpe(Inkscape::Selection* selection) {
     }
 }
 
-void object_stroke_to_path(Inkscape::Selection* selection) {
+void object_stroke_to_path(Linea::Selection* selection) {
     if (!selection) {
         return;
     }
@@ -441,7 +441,7 @@ void object_stroke_to_path(Inkscape::Selection* selection) {
 const Glib::ustring SECTION = NC_("Action Section", "Object");
 const Glib::ustring SECTION_TRANSFORM = NC_("Action Section", "Transform");
 
-static auto object_action_defs = std::to_array<ActionSpec<Inkscape::Selection*>>({
+static auto object_action_defs = std::to_array<ActionSpec<Linea::Selection*>>({
     // clang-format off
     {"object-set-attribute",       N_("Set Attribute"),           SECTION, N_("Set or update an attribute of selected objects"), nullptr,
         [](auto selection){ object_set_attribute(QString(), selection); }},

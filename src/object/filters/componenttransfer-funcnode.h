@@ -27,7 +27,7 @@ public:
         : channel(channel) {}
     int tag() const override { return tag_of<decltype(*this)>; }
 
-    Inkscape::Filters::FilterComponentTransferType type = Inkscape::Filters::COMPONENTTRANSFER_TYPE_IDENTITY;
+    Linea::Filters::FilterComponentTransferType type = Linea::Filters::COMPONENTTRANSFER_TYPE_IDENTITY;
     std::vector<double> tableValues;
     double slope = 1;
     double intercept = 0;
@@ -37,7 +37,7 @@ public:
     Channel channel;
 
 protected:
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void release() override;
     void set(SPAttr key, const char* value) override;
 };

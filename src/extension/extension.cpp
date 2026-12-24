@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /** \file
- * Inkscape::Extension::Extension:
+ * Linea::Extension::Extension:
  * Frontend to certain, possibly pluggable, actions.
  * the ability to have features that are more modular so that they
  * can be added and removed easily.  This is the basis for defining
@@ -43,13 +43,13 @@
 #include "xml/node.h"
 #include "xml/repr.h"
 
-namespace Inkscape::Extension {
+namespace Linea::Extension {
 
 FILE* Extension::error_file = nullptr;
 
 /**
     \return  none
-    \brief   Constructs an Extension from a Inkscape::XML::Node
+    \brief   Constructs an Extension from a Linea::XML::Node
     \param   in_repr        The repr that should be used to build it
     \param   base_directory Base directory of extensions that were loaded from a file (.inx file's location)
 
@@ -59,14 +59,14 @@ FILE* Extension::error_file = nullptr;
     not related to the module directly.  If the Repr does not include
     a name and an ID the module will be left in an errored state.
 */
-Extension::Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
+Extension::Extension(Linea::XML::Node* in_repr, ImplementationHolder implementation, std::string* base_directory)
     : imp{std::move(implementation)} {
     if (!imp) {
         throw no_implementation_for_extension();
     }
     g_return_if_fail(in_repr); // should be ensured in system.cpp
     repr = in_repr;
-    Inkscape::GC::anchor(repr);
+    Linea::GC::anchor(repr);
 
     if (base_directory) {
         _base_directory = *base_directory;
@@ -92,7 +92,7 @@ Extension::Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implemen
     }
 
     // Read XML tree and parse extension
-    Inkscape::XML::Node* child_repr = repr->firstChild();
+    Linea::XML::Node* child_repr = repr->firstChild();
     while (child_repr) {
         const char* chname = child_repr->name();
         if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
@@ -127,7 +127,7 @@ Extension::Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implemen
             _deps.push_back(std::make_unique<Dependency>(child_repr, this));
         } else if (!strcmp(chname, "script")) { // TODO: should these be parsed in their respective Implementation?
             for (auto child = child_repr->firstChild(); child != nullptr; child = child->next()) {
-                if (child->type() == Inkscape::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP
+                if (child->type() == Linea::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP
                                                                               // #1372200)
                     const char* interpreted = child->attribute("interpreter").data();
                     Dependency::type_t type = interpreted ? Dependency::TYPE_FILE : Dependency::TYPE_EXECUTABLE;
@@ -137,7 +137,7 @@ Extension::Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implemen
             }
         } else if (!strcmp(chname, "xslt")) { // TODO: should these be parsed in their respective Implementation?
             for (auto child = child_repr->firstChild(); child != nullptr; child = child->next()) {
-                if (child->type() == Inkscape::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP
+                if (child->type() == Linea::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP
                                                                               // #1372200)
                     _deps.push_back(std::make_unique<Dependency>(child, this, Dependency::TYPE_FILE));
                     break;
@@ -168,7 +168,7 @@ Extension::Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implemen
 }
 
 Extension::~Extension() {
-    Inkscape::GC::release(repr);
+    Linea::GC::release(repr);
 }
 
 /**
@@ -286,7 +286,7 @@ void Extension::printFailure(const Glib::ustring& reason) {
     \return  The XML tree that is used to define the extension
     \brief   A getter for the internal Repr, does not add a reference.
 */
-Inkscape::XML::Node* Extension::get_repr() {
+Linea::XML::Node* Extension::get_repr() {
     return repr;
 }
 
@@ -493,7 +493,7 @@ void Extension::set_environment(const SPDocument* doc) {
     Glib::unsetenv("INKEX_GETTEXT_DIRECTORY");
 
     // This is needed so extensions can interact with the user's profile, keep settings etc.
-    Glib::setenv("INKSCAPE_PROFILE_DIR", Inkscape::IO::Resource::profile_path());
+    Glib::setenv("INKSCAPE_PROFILE_DIR", Linea::IO::Resource::profile_path());
 
     // This is needed if an extension calls inkscape itself
     Glib::setenv("SELF_CALL", "true");
@@ -836,7 +836,7 @@ const char* Extension::set_param_optiongroup(const char* name, const char* value
 
 Look up in the parameters list, const then execute the function on that found parameter.
 */
-void Extension::set_param_color(const char* name, const Inkscape::Colors::Color& color) {
+void Extension::set_param_color(const char* name, const Linea::Colors::Color& color) {
     InxParameter* param;
     param = get_param(name);
     param->set_color(color);
@@ -857,8 +857,8 @@ void Extension::set_param_hidden(const char* name, bool hidden) {
 
 /** \brief A function to open the error log file. */
 void Extension::error_file_open() {
-    auto ext_error_file = Inkscape::IO::Resource::log_path(EXTENSION_ERROR_LOG_FILENAME);
-    error_file = Inkscape::IO::fopen_utf8name(ext_error_file.c_str(), "w+");
+    auto ext_error_file = Linea::IO::Resource::log_path(EXTENSION_ERROR_LOG_FILENAME);
+    error_file = Linea::IO::fopen_utf8name(ext_error_file.c_str(), "w+");
     if (!error_file) {
         g_warning(_("Could not create extension error log file '%s'"), ext_error_file.c_str());
     }
@@ -924,7 +924,7 @@ private:
 
     If there are no visible parameters, this function just returns NULL.
 */
-QWidget* Extension::autogui(SPDocument* doc, Inkscape::XML::Node* node, sigc::signal<void()>* changeSignal) {
+QWidget* Extension::autogui(SPDocument* doc, Linea::XML::Node* node, sigc::signal<void()>* changeSignal) {
     if (!_gui || widget_visible_count() == 0) {
         return nullptr;
     }
@@ -1023,4 +1023,4 @@ void Extension::run_processing_actions(SPDocument* doc) {
     }
 }
 
-} // namespace Inkscape::Extension
+} // namespace Linea::Extension

@@ -21,7 +21,7 @@
 // TODO due to internal breakage in glibmm headers, this must be last:
 #include <glibmm/i18n.h>
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 LPEInterpolate::LPEInterpolate(LivePathEffectObject* lpeobject)
@@ -174,4 +174,4 @@ void LPEInterpolate::resetDefaults(const SPItem* item) {
 }
 
 } // namespace LivePathEffect
-} /* namespace Inkscape */
+} /* namespace Linea */

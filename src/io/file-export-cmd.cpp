@@ -130,7 +130,7 @@ void InkFileExportCmd::do_export(SPDocument* doc, std::string filename_in) {
             export_type_list.emplace_back(export_type_filename); // use extension from filename
         } else if (!export_extension.empty()) {
             // guess export type from extension
-            auto ext = dynamic_cast<Inkscape::Extension::Output*>(Inkscape::Extension::db.get(export_extension.data()));
+            auto ext = dynamic_cast<Linea::Extension::Output*>(Linea::Extension::db.get(export_extension.data()));
             if (ext) {
                 export_type_list.emplace_back(std::string(ext->get_extension()).substr(1));
             } else {
@@ -149,19 +149,19 @@ void InkFileExportCmd::do_export(SPDocument* doc, std::string filename_in) {
             << "InkFileExportCmd::do_export: You may only specify one export type if --export-extension is supplied";
         return;
     }
-    Inkscape::Extension::DB::OutputList extension_list;
-    Inkscape::Extension::db.get_output_list(extension_list);
+    Linea::Extension::DB::OutputList extension_list;
+    Linea::Extension::db.get_output_list(extension_list);
 
     // Export filename should be used when specified as the output file
     const auto filename_out = !export_filename.empty() ? export_filename : filename_in;
 
     auto path_out = Glib::path_get_dirname(filename_out);
     if (make_paths &&
-        !Inkscape::IO::file_test(path_out.c_str(), (GFileTest)(G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR))) {
+        !Linea::IO::file_test(path_out.c_str(), (GFileTest)(G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR))) {
         g_mkdir_with_parents(path_out.c_str(), 0755);
     }
 
-    if (!Inkscape::IO::file_test(path_out.c_str(), (GFileTest)(G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR))) {
+    if (!Linea::IO::file_test(path_out.c_str(), (GFileTest)(G_FILE_TEST_EXISTS | G_FILE_TEST_IS_DIR))) {
         std::cerr << "InkFileExportCmd::do_export: "
                   << "file directory doesn't exist for export: " << path_out.c_str() << std::endl;
         return;
@@ -271,7 +271,7 @@ std::string InkFileExportCmd::get_filename_out(std::string filename_in, std::str
 
     // Use filename provided with --export-filename if given
     if (!export_filename.empty()) {
-        auto ext = Inkscape::IO::get_file_extension(export_filename);
+        auto ext = Linea::IO::get_file_extension(export_filename);
         auto cmp = "." + export_type_current_native;
         return export_filename + (ext == cmp ? "" : cmp);
     }
@@ -311,12 +311,12 @@ std::string InkFileExportCmd::get_filename_out(std::string filename_in, std::str
  *  \param export_filename Filename for export
  */
 int InkFileExportCmd::do_export_svg(SPDocument* doc, const std::string& export_filename) {
-    Inkscape::Extension::Output* oext;
+    Linea::Extension::Output* oext;
     if (export_plain_svg) {
-        oext = dynamic_cast<Inkscape::Extension::Output*>(Inkscape::Extension::db.get("org.inkscape.output.svg.plain"));
+        oext = dynamic_cast<Linea::Extension::Output*>(Linea::Extension::db.get("org.inkscape.output.svg.plain"));
     } else {
         oext =
-            dynamic_cast<Inkscape::Extension::Output*>(Inkscape::Extension::db.get("org.inkscape.output.svg.inkscape"));
+            dynamic_cast<Linea::Extension::Output*>(Linea::Extension::db.get("org.inkscape.output.svg.inkscape"));
     }
     return do_export_vector(doc, export_filename, *oext);
 }
@@ -328,17 +328,17 @@ int InkFileExportCmd::do_export_svg(SPDocument* doc, const std::string& export_f
  *  \param extension Output extension used for exporting
  */
 int InkFileExportCmd::do_export_vector(SPDocument* doc, const std::string& export_filename,
-                                       Inkscape::Extension::Output& extension) {
+                                       Linea::Extension::Output& extension) {
     // Start with options that are once per document.
     if (export_text_to_path) {
-        Inkscape::convert_text_to_curves(doc);
+        Linea::convert_text_to_curves(doc);
     }
 
     if (export_margin != 0) {
         gdouble margin = export_margin;
         doc->ensureUpToDate();
         SPNamedView* nv;
-        Inkscape::XML::Node* nv_repr;
+        Linea::XML::Node* nv_repr;
         if ((nv = doc->getNamedView()) && (nv_repr = nv->getRepr())) {
             nv_repr->setAttributeSvgDouble("fit-margin-top", margin);
             nv_repr->setAttributeSvgDouble("fit-margin-left", margin);
@@ -369,7 +369,7 @@ int InkFileExportCmd::do_export_vector(SPDocument* doc, const std::string& expor
             ext = tmp_out.substr(extension_pos + 1);
         }
 
-        auto pages = Inkscape::parseIntRange(export_page, 1, pm.getPageCount());
+        auto pages = Linea::parseIntRange(export_page, 1, pm.getPageCount());
         for (auto page_num : pages) {
             // And if only one page is selected then we assume the user knows the filename they intended.
             std::string filename_out = base + (pages.size() > 1 ? "_p" + std::to_string(page_num) : "") + "." + ext;
@@ -381,9 +381,9 @@ int InkFileExportCmd::do_export_vector(SPDocument* doc, const std::string& expor
 
             try {
                 extension.set_gui(false);
-                Inkscape::Extension::save(&extension, copy_doc.get(), filename_out.c_str(), false, false,
-                                          Inkscape::Extension::FILE_SAVE_METHOD_SAVE_COPY);
-            } catch (const Inkscape::Extension::Output::save_failed&) {
+                Linea::Extension::save(&extension, copy_doc.get(), filename_out.c_str(), false, false,
+                                          Linea::Extension::FILE_SAVE_METHOD_SAVE_COPY);
+            } catch (const Linea::Extension::Output::save_failed&) {
                 std::cerr << "InkFileExportCmd::do_export_vector: Failed to save "
                           << (export_plain_svg ? "" : "Inkscape") << " file to: " << filename_out << std::endl;
                 return 1;
@@ -422,17 +422,17 @@ int InkFileExportCmd::do_export_vector(SPDocument* doc, const std::string& expor
                 copy_doc->getRoot()->cropToObject(obj);
             }
             if (export_area_type != ExportAreaType::Drawing && export_area_type != ExportAreaType::Page) {
-                Inkscape::ObjectSet s(copy_doc.get());
+                Linea::ObjectSet s(copy_doc.get());
                 s.set(obj);
                 s.fitCanvas((bool)export_margin);
             }
         }
         try {
             extension.set_gui(false);
-            Inkscape::Extension::save(&extension, copy_doc.get(), filename_out.c_str(), false, false,
-                                      export_plain_svg ? Inkscape::Extension::FILE_SAVE_METHOD_SAVE_COPY
-                                                       : Inkscape::Extension::FILE_SAVE_METHOD_INKSCAPE_SVG);
-        } catch (Inkscape::Extension::Output::save_failed& e) {
+            Linea::Extension::save(&extension, copy_doc.get(), filename_out.c_str(), false, false,
+                                      export_plain_svg ? Linea::Extension::FILE_SAVE_METHOD_SAVE_COPY
+                                                       : Linea::Extension::FILE_SAVE_METHOD_INKSCAPE_SVG);
+        } catch (Linea::Extension::Output::save_failed& e) {
             std::cerr << "InkFileExportCmd::do_export_vector: Failed to save " << (export_plain_svg ? "" : "Inkscape")
                       << " file to: " << filename_out << std::endl;
             return 1;
@@ -441,11 +441,11 @@ int InkFileExportCmd::do_export_vector(SPDocument* doc, const std::string& expor
     return 0;
 }
 
-Inkscape::Colors::Color InkFileExportCmd::get_bgcolor(SPDocument* doc) {
-    Inkscape::Colors::Color bgcolor = Inkscape::Colors::Color::white();
+Linea::Colors::Color InkFileExportCmd::get_bgcolor(SPDocument* doc) {
+    Linea::Colors::Color bgcolor = Linea::Colors::Color::white();
     if (!export_background.empty()) {
         // override the page color
-        if (auto c = Inkscape::Color::parse(export_background)) {
+        if (auto c = Linea::Color::parse(export_background)) {
             bgcolor = *c;
         }
         // default is opaque if a color is given on commandline
@@ -454,9 +454,9 @@ Inkscape::Colors::Color InkFileExportCmd::get_bgcolor(SPDocument* doc) {
         }
     } else {
         // read from namedview
-        Inkscape::XML::Node* nv = doc->getReprNamedView();
+        Linea::XML::Node* nv = doc->getReprNamedView();
         if (nv && nv->attribute("pagecolor")) {
-            if (auto c = Inkscape::Color::parse(nv->attribute("pagecolor").data())) {
+            if (auto c = Linea::Color::parse(nv->attribute("pagecolor").data())) {
                 bgcolor = *c;
             }
         }
@@ -485,7 +485,7 @@ int InkFileExportCmd::do_export_png(SPDocument* doc, const std::string& export_f
     bool filename_from_hint = false;
     gdouble dpi = 0.0;
 
-    auto prefs = Inkscape::Preferences::get();
+    auto prefs = Linea::Preferences::get();
     bool old_dither = prefs->getBool("/options/dithering/value", true);
     prefs->setBool("/options/dithering/value", export_png_use_dithering);
 
@@ -524,7 +524,7 @@ int InkFileExportCmd::do_export_png(SPDocument* doc, const std::string& export_f
         auto extension_pos = export_filename.find_last_of('.');
         if (extension_pos != std::string::npos) base = export_filename.substr(0, extension_pos);
 
-        auto pages = Inkscape::parseIntRange(export_page, 1, pm.getPageCount());
+        auto pages = Linea::parseIntRange(export_page, 1, pm.getPageCount());
         for (auto page_num : pages) {
             // We always use the png extension and ignore the extension given by the user
             // And if only one page is selected then we assume the user knows the filename they intended.
@@ -691,7 +691,7 @@ void InkFileExportCmd::do_export_png_now(SPDocument* doc, const std::string& fil
 
     // default dpi
     if (dpi == 0.0) {
-        dpi = Inkscape::Util::Quantity::convert(1, "in", "px");
+        dpi = Linea::Util::Quantity::convert(1, "in", "px");
     }
 
     // -------------------------- Width and Height ---------------------------------
@@ -708,7 +708,7 @@ void InkFileExportCmd::do_export_png_now(SPDocument* doc, const std::string& fil
                       << "Export height " << height << " out of range (1 to " << PNG_UINT_31_MAX << ")" << std::endl;
             return;
         }
-        ydpi = Inkscape::Util::Quantity::convert(height, "in", "px") / area.height();
+        ydpi = Linea::Util::Quantity::convert(height, "in", "px") / area.height();
         xdpi = ydpi;
         dpi = ydpi;
     }
@@ -720,17 +720,17 @@ void InkFileExportCmd::do_export_png_now(SPDocument* doc, const std::string& fil
                       << "Export width " << width << " out of range (1 to " << PNG_UINT_31_MAX << ")." << std::endl;
             return;
         }
-        xdpi = Inkscape::Util::Quantity::convert(width, "in", "px") / area.width();
+        xdpi = Linea::Util::Quantity::convert(width, "in", "px") / area.width();
         ydpi = export_height ? ydpi : xdpi;
         dpi = xdpi;
     }
 
     if (width == 0) {
-        width = (unsigned long int)(Inkscape::Util::Quantity::convert(area.width(), "px", "in") * dpi + 0.5);
+        width = (unsigned long int)(Linea::Util::Quantity::convert(area.width(), "px", "in") * dpi + 0.5);
     }
 
     if (height == 0) {
-        height = (unsigned long int)(Inkscape::Util::Quantity::convert(area.height(), "px", "in") * dpi + 0.5);
+        height = (unsigned long int)(Linea::Util::Quantity::convert(area.height(), "px", "in") * dpi + 0.5);
     }
 
     if ((width < 1) || (height < 1) || (width > PNG_UINT_31_MAX) || (height > PNG_UINT_31_MAX)) {
@@ -814,9 +814,9 @@ void InkFileExportCmd::do_export_png_now(SPDocument* doc, const std::string& fil
  */
 int InkFileExportCmd::do_export_ps_pdf(SPDocument* doc, const std::string& filename_in, const std::string& mime_type) {
     // Check if we support mime type.
-    Inkscape::Extension::DB::OutputList o;
-    Inkscape::Extension::db.get_output_list(o);
-    Inkscape::Extension::DB::OutputList::const_iterator i = o.begin();
+    Linea::Extension::DB::OutputList o;
+    Linea::Extension::db.get_output_list(o);
+    Linea::Extension::DB::OutputList::const_iterator i = o.begin();
     while (i != o.end() && strcmp((*i)->get_mimetype(), mime_type.c_str()) != 0) {
         ++i;
     }
@@ -826,7 +826,7 @@ int InkFileExportCmd::do_export_ps_pdf(SPDocument* doc, const std::string& filen
                   << mime_type << std::endl;
         return 1;
     }
-    return do_export_ps_pdf(doc, filename_in, mime_type, *dynamic_cast<Inkscape::Extension::Output*>(*i));
+    return do_export_ps_pdf(doc, filename_in, mime_type, *dynamic_cast<Linea::Extension::Output*>(*i));
 }
 
 /**
@@ -838,7 +838,7 @@ int InkFileExportCmd::do_export_ps_pdf(SPDocument* doc, const std::string& filen
  *  \param Extension used for exporting
  */
 int InkFileExportCmd::do_export_ps_pdf(SPDocument* doc, const std::string& filename_in, const std::string& mime_type,
-                                       Inkscape::Extension::Output& extension) {
+                                       Linea::Extension::Output& extension) {
     // check if the passed extension conforms to the mime type.
     assert(std::string(extension.get_mimetype()) == mime_type);
     // Start with options that are once per document.
@@ -919,14 +919,14 @@ int InkFileExportCmd::do_export_ps_pdf(SPDocument* doc, const std::string& filen
  *  \param output extension used for export
  */
 int InkFileExportCmd::do_export_extension(SPDocument* doc, const std::string& filename_in,
-                                          Inkscape::Extension::Output* extension) {
+                                          Linea::Extension::Output* extension) {
     std::string filename_out = get_filename_out(filename_in);
     if (extension) {
-        extension->set_state(Inkscape::Extension::Extension::STATE_LOADED);
+        extension->set_state(Linea::Extension::Extension::STATE_LOADED);
         try {
             extension->set_gui(false);
             extension->save(doc, filename_out.c_str());
-        } catch (const Inkscape::Extension::Output::save_failed&) {
+        } catch (const Linea::Extension::Output::save_failed&) {
             std::cerr << __PRETTY_FUNCTION__ << ": Failed to save " << extension->get_id() << " to: " << filename_out
                       << std::endl;
             return 1;

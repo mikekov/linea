@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_H
-#define SEEN_INKSCAPE_H
+#ifndef SEEN_LINEA_H
+#define SEEN_LINEA_H
 
 /*
  * Interface to main application
@@ -22,7 +22,7 @@
 class SPDesktop;
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 class Application;
 class Selection;
@@ -43,7 +43,7 @@ public:
     SPDocument* active_document();
     SPDesktop* active_desktop();
 
-    Inkscape::UI::ThemeContext* themecontext = nullptr;
+    Linea::UI::ThemeContext* themecontext = nullptr;
 
     // Inkscape desktop stuff
     void add_desktop(SPDesktop* desktop);
@@ -97,9 +97,9 @@ private:
     std::string _pdf_group_by;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#define INKSCAPE (Inkscape::Application::instance())
+#define INKSCAPE (Linea::Application::instance())
 #define SP_ACTIVE_DOCUMENT (INKSCAPE.active_document())
 #define SP_ACTIVE_DESKTOP (INKSCAPE.active_desktop())
 

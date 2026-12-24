@@ -25,8 +25,8 @@
 #include "xml/node.h"
 #include "xml/repr.h"
 
-using Inkscape::XML::AttributeRecord;
-using Inkscape::XML::AttributeVector;
+using Linea::XML::AttributeRecord;
+using Linea::XML::AttributeVector;
 
 /**
  * Determine if a href needs rebasing.
@@ -53,9 +53,9 @@ static bool href_needs_rebasing(const char* href) {
     return !scheme || g_str_equal(scheme.get(), "file");
 }
 
-AttributeVector Inkscape::XML::rebase_href_attrs(const gchar* const old_abs_base, const gchar* const new_abs_base,
+AttributeVector Linea::XML::rebase_href_attrs(const gchar* const old_abs_base, const gchar* const new_abs_base,
                                                  const AttributeVector& attributes) {
-    using Inkscape::Util::share_string;
+    using Linea::Util::share_string;
 
     auto ret = attributes; // copy
 
@@ -114,11 +114,11 @@ AttributeVector Inkscape::XML::rebase_href_attrs(const gchar* const old_abs_base
     return ret;
 }
 
-static void rebase_image_href(Inkscape::XML::Node* ir, const std::string& old_base_url_str,
+static void rebase_image_href(Linea::XML::Node* ir, const std::string& old_base_url_str,
                               const std::string& new_base_url_str, const bool spns) {
-    using Inkscape::URI;
+    using Linea::URI;
 
-    auto [href_key, href_cstr] = Inkscape::getHrefAttribute(*ir);
+    auto [href_key, href_cstr] = Linea::getHrefAttribute(*ir);
     if (!href_cstr) {
         return;
     }
@@ -162,17 +162,17 @@ static void rebase_image_href(Inkscape::XML::Node* ir, const std::string& old_ba
     }
 
     auto href_str = url.str(new_base_url_str.c_str());
-    href_str = Inkscape::uri_to_iri(href_str.c_str());
+    href_str = Linea::uri_to_iri(href_str.c_str());
 
     ir->setAttribute(href_key, href_str);
 }
 
-void Inkscape::XML::rebase_hrefs(Inkscape::XML::Node* rootxml, const gchar* const old_base, const gchar* const new_base,
+void Linea::XML::rebase_hrefs(Linea::XML::Node* rootxml, const gchar* const old_base, const gchar* const new_base,
                                  const bool spns) {
     static const GQuark code_svg_image = g_quark_from_static_string("svg:image");
     static const GQuark code_svg_use = g_quark_from_static_string("svg:use");
 
-    using Inkscape::URI;
+    using Linea::URI;
 
     std::string old_base_url_str = URI::from_dirname(old_base).str();
     std::string new_base_url_str;
@@ -180,7 +180,7 @@ void Inkscape::XML::rebase_hrefs(Inkscape::XML::Node* rootxml, const gchar* cons
     if (new_base) {
         new_base_url_str = URI::from_dirname(new_base).str();
     }
-    sp_repr_visit_descendants(rootxml, [&](Inkscape::XML::Node* ir) {
+    sp_repr_visit_descendants(rootxml, [&](Linea::XML::Node* ir) {
         if (ir->code() == code_svg_image) {
             rebase_image_href(ir, old_base_url_str, new_base_url_str, spns);
         } else if (ir->code() == code_svg_use) {
@@ -190,7 +190,7 @@ void Inkscape::XML::rebase_hrefs(Inkscape::XML::Node* rootxml, const gchar* cons
     });
 }
 
-void Inkscape::XML::rebase_hrefs(SPDocument* const doc, const gchar* const new_base, const bool spns) {
+void Linea::XML::rebase_hrefs(SPDocument* const doc, const gchar* const new_base, const bool spns) {
     rebase_hrefs(doc->getReprRoot(), doc->getDocumentBase(), new_base, spns);
     doc->setDocumentBase(new_base);
 }

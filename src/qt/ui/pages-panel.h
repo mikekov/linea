@@ -28,7 +28,7 @@ class PagesPanel;
 }
 QT_END_NAMESPACE
 
-namespace Inkscape {
+namespace Linea {
 class Drawing;
 }
 
@@ -60,7 +60,7 @@ private:
     void rebuildMaxPageRect();
     void updateSelection();
 
-    // manages the Inkscape::Drawing lifecycle for the document preview
+    // manages the Linea::Drawing lifecycle for the document preview
     class PagePreviewDrawing;
     std::unique_ptr<PagePreviewDrawing> _preview;
 

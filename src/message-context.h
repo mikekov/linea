@@ -12,8 +12,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef INKSCAPE_MESSAGE_CONTEXT_H
-#define INKSCAPE_MESSAGE_CONTEXT_H
+#ifndef LINEA_MESSAGE_CONTEXT_H
+#define LINEA_MESSAGE_CONTEXT_H
 
 #include <cstdarg>
 #include <memory>
@@ -21,7 +21,7 @@
 
 #include "message.h"
 
-namespace Inkscape {
+namespace Linea {
 
 class MessageStack;
 
@@ -32,16 +32,16 @@ class MessageStack;
  * a "current" message id in a particular stack for us, and provides
  * a convenient means to remove or replace it.
  *
- * @see Inkscape::MessageStack
+ * @see Linea::MessageStack
  */
 class MessageContext {
 public:
-    /** Constructs an Inkscape::MessageContext referencing a particular
-     * Inkscape::MessageStack, which will be used for our messages
+    /** Constructs an Linea::MessageContext referencing a particular
+     * Linea::MessageStack, which will be used for our messages
      *
      * MessageContexts retain references to the MessageStacks they use.
      *
-     * @param stack the Inkscape::MessageStack to use for our messages
+     * @param stack the Linea::MessageStack to use for our messages
      */
     MessageContext(MessageStack& stack);
     ~MessageContext();
@@ -106,6 +106,6 @@ private:
     MessageId _flash_message_id = 0; ///< current flashed message id, or 0
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_MESSAGE_CONTEXT_H
+#endif // LINEA_MESSAGE_CONTEXT_H

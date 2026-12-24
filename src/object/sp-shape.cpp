@@ -42,7 +42,7 @@
 
 #define noSHAPE_VERBOSE
 
-static void sp_shape_update_marker_view(SPShape* shape, Inkscape::DrawingItem* ai);
+static void sp_shape_update_marker_view(SPShape* shape, Linea::DrawingItem* ai);
 
 SPShape::SPShape()
     : SPLPEItem() {
@@ -58,7 +58,7 @@ SPShape::~SPShape() {
     }
 }
 
-void SPShape::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPShape::build(SPDocument* document, Linea::XML::Node* repr) {
     SPLPEItem::build(document, repr);
 
     for (int i = 0; i < SP_MARKER_LOC_QTY; i++) {
@@ -111,7 +111,7 @@ void SPShape::set(SPAttr key, const gchar* value) {
     SPLPEItem::set(key, value);
 }
 
-Inkscape::XML::Node* SPShape::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPShape::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     SPLPEItem::write(xml_doc, repr, flags);
     return repr;
 }
@@ -142,7 +142,7 @@ void SPShape::update(SPCtx* ctx, guint flags) {
             this->style->stroke_width.computed = this->style->stroke_width.value * aw;
 
             for (auto& v : views) {
-                auto sh = cast<Inkscape::DrawingShape>(v.drawingitem.get());
+                auto sh = cast<Linea::DrawingShape>(v.drawingitem.get());
                 if (hasMarkers()) {
                     context_style = style;
                     sh->setStyle(style, context_style);
@@ -161,7 +161,7 @@ void SPShape::update(SPCtx* ctx, guint flags) {
         /* But on the other hand - how can we know that parent does not tie style and transform */
         for (auto& v : views) {
             if (flags & SP_OBJECT_MODIFIED_FLAG) {
-                auto sh = cast_unsafe<Inkscape::DrawingShape>(v.drawingitem.get());
+                auto sh = cast_unsafe<Linea::DrawingShape>(v.drawingitem.get());
                 sh->setPath(_curve);
             }
         }
@@ -186,7 +186,7 @@ void SPShape::update(SPCtx* ctx, guint flags) {
 
         // Marker selector needs this here or marker previews are not rendered.
         for (auto& v : views) {
-            auto sh = static_cast<Inkscape::DrawingShape*>(v.drawingitem.get());
+            auto sh = static_cast<Linea::DrawingShape*>(v.drawingitem.get());
             sh->setChildrenStyle(this->context_style); // Resolve 'context-xxx' in children.
         }
     }
@@ -396,7 +396,7 @@ Geom::Affine sp_shape_marker_get_transform_at_end(const Geom::Curve& c) {
  *
  * @todo figure out what to do when both 'marker' and for instance 'marker-end' are set.
  */
-static void sp_shape_update_marker_view(SPShape* shape, Inkscape::DrawingItem* ai) {
+static void sp_shape_update_marker_view(SPShape* shape, Linea::DrawingItem* ai) {
     if (!shape->curve()) return;
 
     // the first vertex should get a start marker, the last an end marker, and all the others a mid marker
@@ -412,7 +412,7 @@ static void sp_shape_update_marker_view(SPShape* shape, Inkscape::DrawingItem* a
     }
 }
 
-void SPShape::previewMarkers(Inkscape::DrawingItem& ai, const Geom::PathVector& curve,
+void SPShape::previewMarkers(Linea::DrawingItem& ai, const Geom::PathVector& curve,
                              double stroke_width) {
     if (!hasMarkers()) return;
 
@@ -423,7 +423,7 @@ void SPShape::previewMarkers(Inkscape::DrawingItem& ai, const Geom::PathVector& 
     }
 }
 
-void SPShape::restoreMarkers(Inkscape::DrawingItem& ai) {
+void SPShape::restoreMarkers(Linea::DrawingItem& ai) {
     sp_shape_update_marker_view(this, &ai);
 }
 
@@ -433,7 +433,7 @@ void SPShape::modified(unsigned int flags) {
 
     if (flags & SP_OBJECT_STYLE_MODIFIED_FLAG) {
         for (auto& v : views) {
-            auto sh = cast<Inkscape::DrawingShape>(v.drawingitem.get());
+            auto sh = cast<Linea::DrawingShape>(v.drawingitem.get());
             if (hasMarkers()) {
                 this->context_style = this->style;
                 sh->setStyle(this->style, this->context_style);
@@ -682,9 +682,9 @@ void SPShape::update_patheffect(bool write) {
     }
 }
 
-Inkscape::DrawingItem* SPShape::show(Inkscape::Drawing& drawing, unsigned int /*key*/, unsigned int /*flags*/) {
+Linea::DrawingItem* SPShape::show(Linea::Drawing& drawing, unsigned int /*key*/, unsigned int /*flags*/) {
     // std::cout << "SPShape::show(): " << (getId()?getId():"null") << std::endl;
-    Inkscape::DrawingShape* s = new Inkscape::DrawingShape(drawing);
+    Linea::DrawingShape* s = new Linea::DrawingShape(drawing);
 
     bool has_markers = this->hasMarkers();
 
@@ -720,7 +720,7 @@ Inkscape::DrawingItem* SPShape::show(Inkscape::Drawing& drawing, unsigned int /*
     }
 
     // apply 'shape-rendering' presentation attribute
-    Inkscape::propagate_antialias(style->shape_rendering.computed, *s);
+    Linea::propagate_antialias(style->shape_rendering.computed, *s);
 
     return s;
 }
@@ -956,7 +956,7 @@ void SPShape::applyCompensationPreview(const Geom::Affine& relative, const Trans
     const double expansion = 1.0 / relative.descrim();
     if (expansion < 1e-9 || expansion > 1e9) return;
     for (auto& v : views) {
-        if (auto shape_view = cast<Inkscape::DrawingShape>(v.drawingitem.get())) {
+        if (auto shape_view = cast<Linea::DrawingShape>(v.drawingitem.get())) {
             shape_view->setStrokeScale(expansion);
         }
     }
@@ -980,8 +980,8 @@ const Geom::PathVector* SPShape::curveForEdit() const {
     return _curve_before_lpe ? &*_curve_before_lpe : curve();
 }
 
-void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
-                         const Inkscape::SnapPreferences* snapprefs) const {
+void SPShape::snappoints(std::vector<Linea::SnapCandidatePoint>& p,
+                         const Linea::SnapPreferences* snapprefs) const {
     if (this->_curve == nullptr) {
         return;
     }
@@ -994,20 +994,20 @@ void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
 
     const Geom::Affine i2dt(this->i2dt_affine());
 
-    if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_OBJECT_MIDPOINT)) {
+    if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_OBJECT_MIDPOINT)) {
         Geom::OptRect bbox = this->desktopVisualBounds();
 
         if (bbox) {
-            p.emplace_back(bbox->midpoint(), Inkscape::SNAPSOURCE_OBJECT_MIDPOINT,
-                           Inkscape::SNAPTARGET_OBJECT_MIDPOINT);
+            p.emplace_back(bbox->midpoint(), Linea::SNAPSOURCE_OBJECT_MIDPOINT,
+                           Linea::SNAPTARGET_OBJECT_MIDPOINT);
         }
     }
 
     for (const auto& path_it : pathv) {
-        if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP)) {
+        if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_NODE_CUSP)) {
             // Add the first point of the path
-            p.emplace_back(path_it.initialPoint() * i2dt, Inkscape::SNAPSOURCE_NODE_CUSP,
-                           Inkscape::SNAPTARGET_NODE_CUSP);
+            p.emplace_back(path_it.initialPoint() * i2dt, Linea::SNAPSOURCE_NODE_CUSP,
+                           Linea::SNAPTARGET_NODE_CUSP);
         }
 
         Geom::Path::const_iterator curve_it1 = path_it.begin();     // incoming curve
@@ -1015,19 +1015,19 @@ void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
 
         while (curve_it1 != path_it.end_default()) {
             // For each path: consider midpoints of line segments for snapping
-            if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_LINE_MIDPOINT)) {
+            if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_LINE_MIDPOINT)) {
                 if (const Geom::LineSegment* line_segment = dynamic_cast<const Geom::LineSegment*>(&(*curve_it1))) {
-                    p.emplace_back(Geom::middle_point(*line_segment) * i2dt, Inkscape::SNAPSOURCE_LINE_MIDPOINT,
-                                   Inkscape::SNAPTARGET_LINE_MIDPOINT);
+                    p.emplace_back(Geom::middle_point(*line_segment) * i2dt, Linea::SNAPSOURCE_LINE_MIDPOINT,
+                                   Linea::SNAPTARGET_LINE_MIDPOINT);
                 }
             }
 
             if (curve_it2 == path_it.end_default()) { // Test will only pass for the last iteration of the while loop
-                if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP) && !path_it.closed()) {
+                if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_NODE_CUSP) && !path_it.closed()) {
                     // Add the last point of the path, but only for open paths
                     // (for closed paths the first and last point will coincide)
-                    p.emplace_back((*curve_it1).finalPoint() * i2dt, Inkscape::SNAPSOURCE_NODE_CUSP,
-                                   Inkscape::SNAPTARGET_NODE_CUSP);
+                    p.emplace_back((*curve_it1).finalPoint() * i2dt, Linea::SNAPSOURCE_NODE_CUSP,
+                                   Linea::SNAPTARGET_NODE_CUSP);
                 }
             } else {
                 /* Test whether to add the node between curve_it1 and curve_it2.
@@ -1035,28 +1035,28 @@ void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
 
                 Geom::NodeType nodetype = Geom::get_nodetype(*curve_it1, *curve_it2);
 
-                bool c1 = snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_CUSP) &&
+                bool c1 = snapprefs->isTargetSnappable(Linea::SNAPTARGET_NODE_CUSP) &&
                           (nodetype == Geom::NODE_CUSP || nodetype == Geom::NODE_NONE);
-                bool c2 = snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_NODE_SMOOTH) &&
+                bool c2 = snapprefs->isTargetSnappable(Linea::SNAPTARGET_NODE_SMOOTH) &&
                           (nodetype == Geom::NODE_SMOOTH || nodetype == Geom::NODE_SYMM);
 
                 if (c1 || c2) {
-                    Inkscape::SnapSourceType sst;
-                    Inkscape::SnapTargetType stt;
+                    Linea::SnapSourceType sst;
+                    Linea::SnapTargetType stt;
 
                     switch (nodetype) {
                         case Geom::NODE_CUSP:
-                            sst = Inkscape::SNAPSOURCE_NODE_CUSP;
-                            stt = Inkscape::SNAPTARGET_NODE_CUSP;
+                            sst = Linea::SNAPSOURCE_NODE_CUSP;
+                            stt = Linea::SNAPTARGET_NODE_CUSP;
                             break;
                         case Geom::NODE_SMOOTH:
                         case Geom::NODE_SYMM:
-                            sst = Inkscape::SNAPSOURCE_NODE_SMOOTH;
-                            stt = Inkscape::SNAPTARGET_NODE_SMOOTH;
+                            sst = Linea::SNAPSOURCE_NODE_SMOOTH;
+                            stt = Linea::SNAPTARGET_NODE_SMOOTH;
                             break;
                         default:
-                            sst = Inkscape::SNAPSOURCE_UNDEFINED;
-                            stt = Inkscape::SNAPTARGET_UNDEFINED;
+                            sst = Linea::SNAPSOURCE_UNDEFINED;
+                            stt = Linea::SNAPTARGET_UNDEFINED;
                             break;
                     }
 
@@ -1069,9 +1069,9 @@ void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
         }
 
         // Find the internal intersections of each path and consider these for snapping
-        // (using "Method 1" as described in Inkscape::ObjectSnapper::_collectNodes())
-        if (snapprefs->isTargetSnappable(Inkscape::SNAPTARGET_PATH_INTERSECTION) ||
-            snapprefs->isSourceSnappable(Inkscape::SNAPSOURCE_PATH_INTERSECTION)) {
+        // (using "Method 1" as described in Linea::ObjectSnapper::_collectNodes())
+        if (snapprefs->isTargetSnappable(Linea::SNAPTARGET_PATH_INTERSECTION) ||
+            snapprefs->isSourceSnappable(Linea::SNAPSOURCE_PATH_INTERSECTION)) {
             Geom::Crossings cs;
 
             try {
@@ -1080,8 +1080,8 @@ void SPShape::snappoints(std::vector<Inkscape::SnapCandidatePoint>& p,
                 if (!cs.empty()) { // There might be multiple intersections...
                     for (const auto& c : cs) {
                         Geom::Point p_ix = path_it.pointAt(c.ta);
-                        p.emplace_back(p_ix * i2dt, Inkscape::SNAPSOURCE_PATH_INTERSECTION,
-                                       Inkscape::SNAPTARGET_PATH_INTERSECTION);
+                        p.emplace_back(p_ix * i2dt, Linea::SNAPSOURCE_PATH_INTERSECTION,
+                                       Linea::SNAPTARGET_PATH_INTERSECTION);
                     }
                 }
             } catch (Geom::RangeError& e) {

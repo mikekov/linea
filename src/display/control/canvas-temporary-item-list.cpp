@@ -17,7 +17,7 @@
 
 #include "canvas-temporary-item.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Display {
 
 TemporaryItemList::~TemporaryItemList() {
@@ -56,4 +56,4 @@ void TemporaryItemList::delete_item(TemporaryItem* tempitem) {
 }
 
 } // namespace Display
-} // namespace Inkscape
+} // namespace Linea

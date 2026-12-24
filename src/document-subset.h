@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Inkscape::DocumentSubset - view of a document including only a subset
+ * Linea::DocumentSubset - view of a document including only a subset
  *                            of nodes
  *
  * Copyright 2006  MenTaLguY  <mental@rydia.net>
@@ -8,8 +8,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_DOCUMENT_SUBSET_H
-#define SEEN_INKSCAPE_DOCUMENT_SUBSET_H
+#ifndef SEEN_LINEA_DOCUMENT_SUBSET_H
+#define SEEN_LINEA_DOCUMENT_SUBSET_H
 
 #include <cstddef>
 #include <memory>
@@ -19,7 +19,7 @@
 class SPObject;
 class SPDocument;
 
-namespace Inkscape {
+namespace Linea {
 
 class DocumentSubset {
 public:
@@ -54,6 +54,6 @@ private:
     std::unique_ptr<Relations> _relations;
 };
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif

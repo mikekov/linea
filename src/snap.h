@@ -40,7 +40,7 @@ class SPGuide;
 class SPPage;
 class SPNamedView;
 
-namespace Inkscape {
+namespace Linea {
 class PureTransform;
 }
 
@@ -82,10 +82,10 @@ public:
      *
      * @param v 'Owning' SPNamedView.
      */
-    SnapManager(const SPNamedView* v, Inkscape::SnapPreferences& preferences);
+    SnapManager(const SPNamedView* v, Linea::SnapPreferences& preferences);
     ~SnapManager();
 
-    typedef std::list<const Inkscape::Snapper*> SnapperList;
+    typedef std::list<const Linea::Snapper*> SnapperList;
 
     /**
      * Return true if any snapping might occur, whether its to grids, guides or objects.
@@ -108,7 +108,7 @@ public:
      * Convenience shortcut when there is only one item to ignore.
      */
     void setup(const SPDesktop* desktop, bool snapindicator = true, const SPObject* item_to_ignore = nullptr,
-               std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes = nullptr);
+               std::vector<Linea::SnapCandidatePoint>* unselected_nodes = nullptr);
 
     /**
      * Prepare the snap manager for the actual snapping, which includes building a list of snap targets
@@ -124,13 +124,13 @@ public:
      * This avoids "self-snapping" this includes guides and other non-items.
      * @param unselected_nodes Stationary nodes of the path that is currently being edited in the node tool and
      * that can be snapped too. Nodes not in this list will not be snapped to, to avoid "self-snapping". Of each
-     * unselected node both the position (Geom::Point) and the type (Inkscape::SnapTargetType) will be stored.
+     * unselected node both the position (Geom::Point) and the type (Linea::SnapTargetType) will be stored.
      */
     void setup(const SPDesktop* desktop, bool snapindicator, std::vector<const SPObject*>& objects_to_ignore,
-               std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes = nullptr);
+               std::vector<Linea::SnapCandidatePoint>* unselected_nodes = nullptr);
 
     void setupIgnoreSelection(const SPDesktop* desktop, bool snapindicator = true,
-                              std::vector<Inkscape::SnapCandidatePoint>* unselected_nodes = nullptr);
+                              std::vector<Linea::SnapCandidatePoint>* unselected_nodes = nullptr);
 
     void unSetup() {
         _rotation_center_source_items.clear();
@@ -175,7 +175,7 @@ public:
      * @param bbox_to_snap Bounding box hulling the set of points, all from the same selection and having the same
      * transformation.
      */
-    void freeSnapReturnByRef(Geom::Point& p, const Inkscape::SnapSourceType source_type,
+    void freeSnapReturnByRef(Geom::Point& p, const Linea::SnapSourceType source_type,
                              const Geom::OptRect& bbox_to_snap = Geom::OptRect()) const;
 
     /**
@@ -197,7 +197,7 @@ public:
      * @return An instance of the SnappedPoint class, which holds data on the snap source, snap target, and various
      * metrics.
      */
-    Inkscape::SnappedPoint freeSnap(const Inkscape::SnapCandidatePoint& p,
+    Linea::SnappedPoint freeSnap(const Linea::SnapCandidatePoint& p,
                                     const Geom::OptRect& bbox_to_snap = Geom::OptRect(),
                                     bool to_path_only = false) const;
 
@@ -206,7 +206,7 @@ public:
      */
     void hideSnapIndicator();
 
-    void preSnap(const Inkscape::SnapCandidatePoint& p, bool to_path_only = false);
+    void preSnap(const Linea::SnapCandidatePoint& p, bool to_path_only = false);
 
     /**
      * Snap to the closest multiple of a grid pitch.
@@ -262,8 +262,8 @@ public:
      * @param bbox_to_snap Bounding box hulling the set of points, all from the same selection and having the same
      transformation.
      */
-    void constrainedSnapReturnByRef(Geom::Point& p, const Inkscape::SnapSourceType source_type,
-                                    const Inkscape::Snapper::SnapConstraint& constraint,
+    void constrainedSnapReturnByRef(Geom::Point& p, const Linea::SnapSourceType source_type,
+                                    const Linea::Snapper::SnapConstraint& constraint,
                                     const Geom::OptRect& bbox_to_snap = Geom::OptRect()) const;
 
     /**
@@ -284,12 +284,12 @@ public:
      * @param bbox_to_snap Bounding box hulling the set of points, all from the same selection and having the same
      * transformation.
      */
-    Inkscape::SnappedPoint constrainedSnap(const Inkscape::SnapCandidatePoint& p,
-                                           const Inkscape::Snapper::SnapConstraint& constraint,
+    Linea::SnappedPoint constrainedSnap(const Linea::SnapCandidatePoint& p,
+                                           const Linea::Snapper::SnapConstraint& constraint,
                                            const Geom::OptRect& bbox_to_snap = Geom::OptRect()) const;
 
-    Inkscape::SnappedPoint multipleConstrainedSnaps(const Inkscape::SnapCandidatePoint& p,
-                                                    const std::vector<Inkscape::Snapper::SnapConstraint>& constraints,
+    Linea::SnappedPoint multipleConstrainedSnaps(const Linea::SnapCandidatePoint& p,
+                                                    const std::vector<Linea::Snapper::SnapConstraint>& constraints,
                                                     bool dont_snap = false,
                                                     const Geom::OptRect& bbox_to_snap = Geom::OptRect()) const;
 
@@ -306,7 +306,7 @@ public:
      * @param snaps Number of angular increments per PI radians; E.g. if snaps = 2 then we will snap every PI/2 = 90
      * degrees.
      */
-    Inkscape::SnappedPoint constrainedAngularSnap(const Inkscape::SnapCandidatePoint& p,
+    Linea::SnappedPoint constrainedAngularSnap(const Linea::SnapCandidatePoint& p,
                                                   const std::optional<Geom::Point>& p_ref, const Geom::Point& o,
                                                   const unsigned snaps) const;
 
@@ -338,11 +338,11 @@ public:
      */
     void guideConstrainedSnap(Geom::Point& p, const SPGuide& guideline) const;
 
-    Inkscape::GuideSnapper guide;         ///< guide snapper
-    Inkscape::ObjectSnapper object;       ///< snapper to other objects
-    Inkscape::AlignmentSnapper alignment; ///< snapper to align with other objects
-    Inkscape::DistributionSnapper distribution;
-    Inkscape::SnapPreferences& snapprefs;
+    Linea::GuideSnapper guide;         ///< guide snapper
+    Linea::ObjectSnapper object;       ///< snapper to other objects
+    Linea::AlignmentSnapper alignment; ///< snapper to align with other objects
+    Linea::DistributionSnapper distribution;
+    Linea::SnapPreferences& snapprefs;
 
     /**
      * Return a list of snappers.
@@ -399,7 +399,7 @@ public:
      * @return An instance of the SnappedPoint class, which holds data on the snap source, snap target, and various
      * metrics.
      */
-    Inkscape::SnappedPoint findBestSnap(const Inkscape::SnapCandidatePoint& p, const IntermSnapResults& isr,
+    Linea::SnappedPoint findBestSnap(const Linea::SnapCandidatePoint& p, const IntermSnapResults& isr,
                                         bool constrained, bool allowOffScreen = false,
                                         bool to_paths_only = false) const;
 
@@ -409,7 +409,7 @@ public:
      * @param point_type Category of points to which the source point belongs: node, guide or bounding box.
      * @param p The transformed position of the source point, paired with an identifier of the type of the snap source.
      */
-    void displaySnapsource(const Inkscape::SnapCandidatePoint& p) const;
+    void displaySnapsource(const Linea::SnapCandidatePoint& p) const;
 
     /**
      * Method for snapping sets of points while they are being transformed.
@@ -430,14 +430,14 @@ public:
      * untransformed).
      * @param transform Describes the type of transformation, it's parameters, and any additional constraints
      */
-    void snapTransformed(const std::vector<Inkscape::SnapCandidatePoint>& points, const Geom::Point& pointer,
-                         Inkscape::PureTransform& transform);
+    void snapTransformed(const std::vector<Linea::SnapCandidatePoint>& points, const Geom::Point& pointer,
+                         Linea::PureTransform& transform);
 
     /**
      * Snap the point p to one of the given points.
      */
-    Geom::Point snapToPoints(const Geom::Point& p, const Inkscape::SnapSourceType source_type,
-                             const std::vector<Inkscape::SnapCandidatePoint>& points) const;
+    Geom::Point snapToPoints(const Geom::Point& p, const Linea::SnapSourceType source_type,
+                             const std::vector<Linea::SnapCandidatePoint>& points) const;
 
 protected:
     const SPNamedView* _named_view;
@@ -448,12 +448,12 @@ private:
     std::vector<SPItem*> _rotation_center_source_items; // to avoid snapping a rotation center to itself
     const SPDesktop* _desktop;
     bool _snapindicator; ///< When true, an indicator will be drawn at the position that was being snapped to
-    std::vector<Inkscape::SnapCandidatePoint>* _unselected_nodes; ///< Nodes of the path that is currently being edited
+    std::vector<Linea::SnapCandidatePoint>* _unselected_nodes; ///< Nodes of the path that is currently being edited
                                                                   ///< and which have not been selected and which will
                                                                   ///< therefore be stationary. Only these nodes will be
                                                                   ///< considered for snapping to. Of each unselected
                                                                   ///< node both the position (Geom::Point) and the type
-                                                                  ///< (Inkscape::SnapTargetType) will be stored
+                                                                  ///< (Linea::SnapTargetType) will be stored
 
     /**
      * Find all items within snapping range.
@@ -467,12 +467,12 @@ private:
                          const bool _clip_or_mask, const Geom::Affine additional_affine);
     bool _findCandidates_already_called;
 
-    std::unique_ptr<std::vector<Inkscape::SnapCandidateItem>> _obj_snapper_candidates;
-    std::unique_ptr<std::vector<Inkscape::SnapCandidateItem>> _align_snapper_candidates;
+    std::unique_ptr<std::vector<Linea::SnapCandidateItem>> _obj_snapper_candidates;
+    std::unique_ptr<std::vector<Linea::SnapCandidateItem>> _align_snapper_candidates;
 
-    friend class Inkscape::ObjectSnapper;
-    friend class Inkscape::AlignmentSnapper;
-    friend class Inkscape::DistributionSnapper;
+    friend class Linea::ObjectSnapper;
+    friend class Linea::AlignmentSnapper;
+    friend class Linea::DistributionSnapper;
 };
 
 #endif // !SEEN_SNAP_H

@@ -14,7 +14,7 @@
 #include "extension/effect.h"
 #include "extension/system.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Extension {
 namespace Internal {
 namespace Bitmap {
@@ -44,7 +44,7 @@ void LevelChannel::applyEffect(Magick::Image* image) {
     image->levelChannel(channel, black_point, white_point, _mid_point);
 }
 
-void LevelChannel::refreshParameters(Inkscape::Extension::Effect* module) {
+void LevelChannel::refreshParameters(Linea::Extension::Effect* module) {
     _channelName = module->get_param_optiongroup("channel");
     _black_point = module->get_param_float("blackPoint");
     _white_point = module->get_param_float("whitePoint");
@@ -55,7 +55,7 @@ void LevelChannel::refreshParameters(Inkscape::Extension::Effect* module) {
 
 void LevelChannel::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">\n"
             "<name>" N_("Level (with Channel)") "</name>\n"
             "<id>org.inkscape.effect.bitmap.levelChannel</id>\n"
@@ -87,4 +87,4 @@ void LevelChannel::init() {
 }; /* namespace Bitmap */
 }; /* namespace Internal */
 }; /* namespace Extension */
-}; /* namespace Inkscape */
+}; /* namespace Linea */

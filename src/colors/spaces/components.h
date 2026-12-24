@@ -20,7 +20,7 @@
 
 #include "enum.h"
 
-namespace Inkscape::Colors::Space {
+namespace Linea::Colors::Space {
 
 enum class Type;
 
@@ -121,6 +121,6 @@ private:
     Traits _traits = Traits::None;
 };
 
-} // namespace Inkscape::Colors::Space
+} // namespace Linea::Colors::Space
 
 #endif // SEEN_COLORS_COMPONENTS_H

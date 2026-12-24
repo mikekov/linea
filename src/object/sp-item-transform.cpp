@@ -36,7 +36,7 @@ Geom::Scale clamp_resize_scale(Geom::Scale scale, const Geom::Point& size) {
 }
 
 TransformOptions TransformOptions::fromPreferences() {
-    const auto prefs = Inkscape::Preferences::get();
+    const auto prefs = Linea::Preferences::get();
     TransformOptions options;
     options.preserve_transform = prefs->getBool("/options/preservetransform/value", false);
     options.scale_stroke = prefs->getBool("/options/transform/stroke", true);

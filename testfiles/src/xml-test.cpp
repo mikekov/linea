@@ -21,7 +21,7 @@
 
 TEST(XmlTest, nodeiter)
 {
-    auto testdoc = std::shared_ptr<Inkscape::XML::Document>(sp_repr_read_buf("<svg><g/></svg>", SP_SVG_NS_URI));
+    auto testdoc = std::shared_ptr<Linea::XML::Document>(sp_repr_read_buf("<svg><g/></svg>", SP_SVG_NS_URI));
     ASSERT_TRUE(testdoc);
 
     auto count = 0;
@@ -32,7 +32,7 @@ TEST(XmlTest, nodeiter)
     ASSERT_EQ(count, 1);
 
     testdoc =
-        std::shared_ptr<Inkscape::XML::Document>(sp_repr_read_buf("<svg><g/><g/><g><g/></g></svg>", SP_SVG_NS_URI));
+        std::shared_ptr<Linea::XML::Document>(sp_repr_read_buf("<svg><g/><g/><g><g/></g></svg>", SP_SVG_NS_URI));
     ASSERT_TRUE(testdoc);
 
     count = 0;
@@ -42,7 +42,7 @@ TEST(XmlTest, nodeiter)
     }
     ASSERT_EQ(count, 3);
 
-    testdoc = std::shared_ptr<Inkscape::XML::Document>(sp_repr_read_buf(R"""(
+    testdoc = std::shared_ptr<Linea::XML::Document>(sp_repr_read_buf(R"""(
 <svg>
   <g/>
   <!-- comment -->
@@ -72,16 +72,16 @@ TEST(XmlTest, nodeiter)
     ASSERT_EQ(testdoc->root()->findChildPath(path), nullptr);
 
     // root with no children
-    testdoc = std::shared_ptr<Inkscape::XML::Document>(sp_repr_read_buf("<svg/>", SP_SVG_NS_URI));
+    testdoc = std::shared_ptr<Linea::XML::Document>(sp_repr_read_buf("<svg/>", SP_SVG_NS_URI));
     ASSERT_EQ(testdoc->root()->findChildPath(path), nullptr);
 }
 
 TEST(XmlQuoteTest, nodeiter)
 {
     // Linea defaults to inline attributes; exercise the one-attr-per-line format explicitly.
-    Inkscape::Preferences::get()->setBool("/options/svgoutput/inlineattrs", false);
+    Linea::Preferences::get()->setBool("/options/svgoutput/inlineattrs", false);
 
-    auto testdoc = std::shared_ptr<Inkscape::XML::Document>(sp_repr_read_buf("<svg attr='&lt;foo&#10;bar\n&quot;amp&amp;&gt;'>\nTEXT\n&#10;NODE\n<g><![CDATA[TEST&#10;CDATA]]></g></svg>", SP_SVG_NS_URI));
+    auto testdoc = std::shared_ptr<Linea::XML::Document>(sp_repr_read_buf("<svg attr='&lt;foo&#10;bar\n&quot;amp&amp;&gt;'>\nTEXT\n&#10;NODE\n<g><![CDATA[TEST&#10;CDATA]]></g></svg>", SP_SVG_NS_URI));
     ASSERT_STREQ(testdoc->root()->attribute("attr").data(), "<foo\nbar \"amp&>");
 
     for (auto &child : *testdoc->root()) {

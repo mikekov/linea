@@ -2,15 +2,15 @@
 /** \file Progress-splitter
  * Dynamically split a Progress into several sub-tasks.
  */
-#ifndef INKSCAPE_ASYNC_PROGRESS_SPLITTER_H
-#define INKSCAPE_ASYNC_PROGRESS_SPLITTER_H
+#ifndef LINEA_ASYNC_PROGRESS_SPLITTER_H
+#define LINEA_ASYNC_PROGRESS_SPLITTER_H
 
 #include <optional>
 #include <vector>
 
 #include "progress.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace Async {
 
 /**
@@ -65,6 +65,6 @@ private:
 };
 
 } // namespace Async
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_ASYNC_PROGRESS_SPLITTER_H
+#endif // LINEA_ASYNC_PROGRESS_SPLITTER_H

@@ -7,8 +7,8 @@
  * Copyright (C) 2018 Authors
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
-#ifndef INKSCAPE_SP_STYLE_ELEM_H
-#define INKSCAPE_SP_STYLE_ELEM_H
+#ifndef LINEA_SP_STYLE_ELEM_H
+#define LINEA_SP_STYLE_ELEM_H
 
 #include <memory>
 #include <vector>
@@ -20,21 +20,21 @@
 
 class SPStyleElem;
 
-class SPStyleElemNodeObserver : public Inkscape::XML::NodeObserver {
+class SPStyleElemNodeObserver : public Linea::XML::NodeObserver {
     friend class SPStyleElem;
     ~SPStyleElemNodeObserver() override = default; // can only exist as a direct base of SPStyleElem
 
-    void notifyChildAdded(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*) final;
-    void notifyChildRemoved(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*) final;
-    void notifyChildOrderChanged(Inkscape::XML::Node&, Inkscape::XML::Node&, Inkscape::XML::Node*,
-                                 Inkscape::XML::Node*) final;
+    void notifyChildAdded(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*) final;
+    void notifyChildRemoved(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*) final;
+    void notifyChildOrderChanged(Linea::XML::Node&, Linea::XML::Node&, Linea::XML::Node*,
+                                 Linea::XML::Node*) final;
 };
 
-class SPStyleElemTextNodeObserver : public Inkscape::XML::NodeObserver {
+class SPStyleElemTextNodeObserver : public Linea::XML::NodeObserver {
     friend class SPStyleElem;
     ~SPStyleElemTextNodeObserver() override = default; // can only exist as a direct base of SPStyleElem
 
-    void notifyContentChanged(Inkscape::XML::Node&, Inkscape::Util::ptr_shared, Inkscape::Util::ptr_shared) final;
+    void notifyContentChanged(Linea::XML::Node&, Linea::Util::ptr_shared, Linea::Util::ptr_shared) final;
 };
 
 class SPStyleElem final
@@ -54,12 +54,12 @@ public:
 
     std::vector<std::unique_ptr<SPStyle>> get_styles() const;
 
-    void build(SPDocument* doc, Inkscape::XML::Node* repr) override;
+    void build(SPDocument* doc, Linea::XML::Node* repr) override;
     void set(SPAttr key, const char* value) override;
     void read_content() override;
     void release() override;
 
-    Inkscape::XML::Node* write(Inkscape::XML::Document* doc, Inkscape::XML::Node* repr, unsigned int flags) override;
+    Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, unsigned int flags) override;
 
 private:
     SPStyleElemNodeObserver& nodeObserver() { return *this; }
@@ -70,4 +70,4 @@ private:
     friend SPStyleElemTextNodeObserver;
 };
 
-#endif /* !INKSCAPE_SP_STYLE_ELEM_H */
+#endif /* !LINEA_SP_STYLE_ELEM_H */

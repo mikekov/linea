@@ -18,7 +18,7 @@
 class LineaWindow;
 class QString;
 
-namespace Inkscape {
+namespace Linea {
 
 /**
  * True while a choose_file_* dialog is open. Native platform dialogs do not
@@ -46,7 +46,7 @@ namespace UI::Dialog {
  * Show a modal "open file(s)" dialog filtered to all formats supported by
  * Inkscape's input extensions (SVG, PNG, JPEG, …).
  *
- * Mirrors the GTK-based Inkscape::choose_file_open_images() signature but
+ * Mirrors the GTK-based Linea::choose_file_open_images() signature but
  * takes a LineaWindow* instead of a Gtk::Window*.
  *
  * @param title       Dialog title.
@@ -88,6 +88,6 @@ namespace UI::Dialog {
                                                        const Glib::ustring& mime_type, const std::string& file_name,
                                                        std::string& current_folder);
 
-} // namespace Inkscape
+} // namespace Linea
 
 #endif // LINEA_QT_CHOOSE_FILE_H

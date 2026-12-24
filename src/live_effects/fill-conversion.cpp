@@ -29,9 +29,9 @@ static SPObject* generate_linked_fill(SPShape* source) {
     SPDocument* doc = source->document;
     SPObject* defs = doc->getDefs();
 
-    Inkscape::XML::Node* effectRepr = doc->getReprDoc()->createElement("inkscape:path-effect");
+    Linea::XML::Node* effectRepr = doc->getReprDoc()->createElement("inkscape:path-effect");
     SPObject* effectObj = nullptr;
-    Inkscape::XML::Node* pathRepr = doc->getReprDoc()->createElement("svg:path");
+    Linea::XML::Node* pathRepr = doc->getReprDoc()->createElement("svg:path");
     SPObject* pathObj = nullptr;
 
     gchar* effectTarget = nullptr;
@@ -45,7 +45,7 @@ static SPObject* generate_linked_fill(SPShape* source) {
     effectRepr->setAttribute("join", "false");
     effectRepr->setAttribute("linkedpaths", effectTarget);
     defs->appendChild(effectRepr);
-    Inkscape::GC::release(effectRepr);
+    Linea::GC::release(effectRepr);
 
     effectObj = doc->getObjectByRepr(effectRepr);
 
@@ -56,7 +56,7 @@ static SPObject* generate_linked_fill(SPShape* source) {
 
     SPObject* prev = source->getPrev();
     source->parent->addChild(pathRepr, prev ? prev->getRepr() : nullptr);
-    Inkscape::GC::release(pathRepr);
+    Linea::GC::release(pathRepr);
     pathObj = doc->getObjectByRepr(pathRepr);
     source->setAttribute("inkscape:linked-fill", pathObj->getId());
 
@@ -139,7 +139,7 @@ static bool has_stroke(SPObject* source) {
     return source->style->stroke.isColor() || source->style->stroke.isPaintserver();
 }
 
-namespace Inkscape::LivePathEffect {
+namespace Linea::LivePathEffect {
 
 void lpe_shape_convert_stroke_and_fill(SPShape* shape) {
     if (has_fill(shape)) {
@@ -195,7 +195,7 @@ void lpe_shape_revert_stroke_and_fill(SPShape* shape, double width) {
         sp_repr_css_set_property(css, "fill", "none");
     }
 
-    Inkscape::CSSOStringStream os;
+    Linea::CSSOStringStream os;
     os << fabs(width);
     sp_repr_css_set_property(css, "stroke-width", os.str().c_str());
     // Reverse affine by desktop style apply.
@@ -223,4 +223,4 @@ void lpe_shape_revert_stroke_and_fill(SPShape* shape, double width) {
     }
 }
 
-} // namespace Inkscape::LivePathEffect
+} // namespace Linea::LivePathEffect

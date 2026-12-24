@@ -18,7 +18,7 @@
 #include "object/sp-root.h"
 #include "style.h"
 
-namespace Inkscape::Display {
+namespace Linea::Display {
 
 TranslucencyGroups::TranslucencyGroups(unsigned int dkey)
     : _dkey(dkey) {}
@@ -100,7 +100,7 @@ void TranslucencyGroups::_update() {
             }
 
             for (auto& item : _translucent_items) {
-                Inkscape::DrawingItem* arenaitem = item->get_arenaitem(_dkey);
+                Linea::DrawingItem* arenaitem = item->get_arenaitem(_dkey);
                 arenaitem->setOpacityOverride(group.translucency);
             }
 
@@ -128,4 +128,4 @@ void TranslucencyGroups::_generateTranslucentItems(SPItem* item, SPItem* parent)
     }
 }
 
-} /* namespace Inkscape::Display */
+} /* namespace Linea::Display */

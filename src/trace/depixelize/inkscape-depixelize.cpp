@@ -19,7 +19,7 @@
 #include "svg/css-ostringstream.h"
 #include "trace/imagemap-gdk.h"
 
-namespace Inkscape::Trace::Depixelize {
+namespace Linea::Trace::Depixelize {
 
 DepixelizeTracingEngine::DepixelizeTracingEngine(TraceType traceType, double curves, int islands, int sparsePixels,
                                                  double sparseMultiplier, bool optimize)
@@ -65,9 +65,9 @@ TraceResult DepixelizeTracingEngine::trace(const BitmapView& bmp, Async::Progres
         throttled.report_or_throw((double)i / num_splines);
         i++;
 
-        auto hex = Inkscape::Colors::rgba_to_hex(SP_RGBA32_U_COMPOSE(unsigned(it.rgba[0]), unsigned(it.rgba[1]),
+        auto hex = Linea::Colors::rgba_to_hex(SP_RGBA32_U_COMPOSE(unsigned(it.rgba[0]), unsigned(it.rgba[1]),
                                                                      unsigned(it.rgba[2]), unsigned(it.rgba[3])));
-        Inkscape::CSSOStringStream ss;
+        Linea::CSSOStringStream ss;
         ss << "fill:" << hex.c_str() << ";fill-opacity:" << (it.rgba[3] / 255.0f) << ";";
         res.emplace_back(ss.str(), std::move(it.pathVector));
     }
@@ -83,4 +83,4 @@ bool DepixelizeTracingEngine::check_image_size(const Geom::IntPoint& size) const
     return size.x() > 256 || size.y() > 256;
 }
 
-} // namespace Inkscape::Trace::Depixelize
+} // namespace Linea::Trace::Depixelize

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef SEEN_INKSCAPE_IO_INKSCAPESTREAM_H
-#define SEEN_INKSCAPE_IO_INKSCAPESTREAM_H
+#ifndef SEEN_LINEA_IO_LINEASTREAM_H
+#define SEEN_LINEA_IO_LINEASTREAM_H
 /*
  * Authors:
  *   Bob Jamison <rjamison@titan.com>
@@ -17,7 +17,7 @@
 #undef printf
 #endif
 
-namespace Inkscape {
+namespace Linea {
 namespace IO {
 
 class StreamException : public std::exception {
@@ -534,6 +534,6 @@ private:
 void pipeStream(InputStream& source, OutputStream& dest);
 
 } // namespace IO
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // SEEN_INKSCAPE_IO_INKSCAPESTREAM_H
+#endif // SEEN_LINEA_IO_LINEASTREAM_H

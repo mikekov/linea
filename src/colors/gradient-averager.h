@@ -1,11 +1,11 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_COLORS_GRADIENT_AVERAGER_H
-#define INKSCAPE_COLORS_GRADIENT_AVERAGER_H
+#ifndef LINEA_COLORS_GRADIENT_AVERAGER_H
+#define LINEA_COLORS_GRADIENT_AVERAGER_H
 
 #include "color.h"
 #include "manager.h"
 
-namespace Inkscape::Colors {
+namespace Linea::Colors {
 
 /**
  * Accepts a sequence of gradient stops and computes the average colour of a gradient.
@@ -81,6 +81,6 @@ private:
     std::optional<Stop> _last; ///< The last gradient stop added
 };
 
-} // namespace Inkscape::Colors
+} // namespace Linea::Colors
 
-#endif // INKSCAPE_COLORS_GRADIENT_AVERAGER_H
+#endif // LINEA_COLORS_GRADIENT_AVERAGER_H

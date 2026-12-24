@@ -9,7 +9,7 @@
 #include "stores.h"
 #include "util.h"
 
-namespace Inkscape::UI::Widget {
+namespace Linea::UI::Widget {
 
 CairoGraphics::CairoGraphics(const Prefs& prefs, const Stores& stores, const PageInfo& pi)
     : prefs(prefs)
@@ -333,7 +333,7 @@ void CairoGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const
         cr->restore();
     };
 
-    if (a.splitmode == Inkscape::SplitMode::SPLIT) {
+    if (a.splitmode == Linea::SplitMode::SPLIT) {
         // Calculate the clipping rectangles for split view.
         auto [store_clip, outline_clip] = calc_splitview_cliprects(view.rect.dimensions(), a.splitfrac, a.splitdir);
 
@@ -367,7 +367,7 @@ void CairoGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const
         if (a.outline_overlay) draw_overlay();
 
         // Draw outline if in X-ray mode.
-        if (a.splitmode == Inkscape::SplitMode::XRAY && a.mouse) {
+        if (a.splitmode == Linea::SplitMode::XRAY && a.mouse) {
             // Clip to circle
             cr->set_antialias(Cairo::ANTIALIAS_DEFAULT);
             cr->arc(a.mouse->x(), a.mouse->y(), prefs.xray_radius, 0, 2 * M_PI);
@@ -384,9 +384,9 @@ void CairoGraphics::paint_widget(const Fragment& view, const PaintArgs& a, const
     // The rest can be done with antialiasing.
     cr->set_antialias(Cairo::ANTIALIAS_DEFAULT);
 
-    if (a.splitmode == Inkscape::SplitMode::SPLIT) {
+    if (a.splitmode == Linea::SplitMode::SPLIT) {
         paint_splitview_controller(view.rect.dimensions(), a.splitfrac, a.splitdir, a.hoverdir, cr);
     }
 }
 
-} // namespace Inkscape::UI::Widget
+} // namespace Linea::UI::Widget

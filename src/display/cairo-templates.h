@@ -10,8 +10,8 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
-#ifndef SEEN_INKSCAPE_DISPLAY_CAIRO_TEMPLATES_H
-#define SEEN_INKSCAPE_DISPLAY_CAIRO_TEMPLATES_H
+#ifndef SEEN_LINEA_DISPLAY_CAIRO_TEMPLATES_H
+#define SEEN_LINEA_DISPLAY_CAIRO_TEMPLATES_H
 
 #include <glib.h>
 
@@ -64,7 +64,7 @@ void ink_cairo_surface_blend_internal(cairo_surface_t* out, cairo_surface_t* in1
     // NOTE
     // This probably doesn't help much here.
     // It would be better to render more than 1 tile at a time.
-    const auto pool = Inkscape::get_global_dispatch_pool();
+    const auto pool = Linea::get_global_dispatch_pool();
     pool->dispatch_threshold(h, (w * h) > POOL_THRESHOLD, [&](int i, int) {
         for (int j = 0; j < w; ++j) {
             acc_out.set(j, i, blend(acc_in1.get(j, i), acc_in2.get(j, i)));
@@ -80,7 +80,7 @@ void ink_cairo_surface_filter_internal(cairo_surface_t* out, cairo_surface_t* in
     // NOTE
     // This probably doesn't help much here.
     // It would be better to render more than 1 tile at a time.
-    const auto pool = Inkscape::get_global_dispatch_pool();
+    const auto pool = Linea::get_global_dispatch_pool();
     pool->dispatch_threshold(h, (w * h) > POOL_THRESHOLD, [&](int i, int) {
         for (int j = 0; j < w; ++j) {
             acc_out.set(j, i, filter(acc_in.get(j, i)));
@@ -96,7 +96,7 @@ void ink_cairo_surface_synthesize_internal(cairo_surface_t* out, int x0, int y0,
     // This probably doesn't help much here.
     // It would be better to render more than 1 tile at a time.
     const int limit = (x1 - x0) * (y1 - y0);
-    const auto pool = Inkscape::get_global_dispatch_pool();
+    const auto pool = Linea::get_global_dispatch_pool();
     pool->dispatch_threshold(y1 - y0, limit > POOL_THRESHOLD, [&](int y, int) {
         const int i = y0 + y;
 

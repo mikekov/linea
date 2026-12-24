@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_LPE_FILL_BETWEEN_STROKES_H
-#define INKSCAPE_LPE_FILL_BETWEEN_STROKES_H
+#ifndef LINEA_LPE_FILL_BETWEEN_STROKES_H
+#define LINEA_LPE_FILL_BETWEEN_STROKES_H
 
 /*
- * Inkscape::LPEFillBetweenStrokes
+ * Linea::LPEFillBetweenStrokes
  *
  * Copyright (C) Theodore Janeczko 2012 <flutterguy317@gmail.com>
  *
@@ -13,7 +13,7 @@
 #include "live_effects/effect.h"
 #include "live_effects/parameter/originalpath.h"
 
-namespace Inkscape {
+namespace Linea {
 namespace LivePathEffect {
 
 class LPEFillBetweenStrokes : public Effect {
@@ -41,6 +41,6 @@ private:
 };
 
 }; // namespace LivePathEffect
-}; // namespace Inkscape
+}; // namespace Linea
 
 #endif

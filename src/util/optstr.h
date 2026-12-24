@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UTIL_OPTSTR_H
-#define INKSCAPE_UTIL_OPTSTR_H
+#ifndef LINEA_UTIL_OPTSTR_H
+#define LINEA_UTIL_OPTSTR_H
 /*
  * Author: PBS <pbs3141@gmail.com>
  * Copyright (C) 2022 Authors
@@ -10,7 +10,7 @@
 #include <optional>
 #include <string>
 
-namespace Inkscape {
+namespace Linea {
 namespace Util {
 
 inline bool equal(const std::optional<std::string>& a, const char* b) {
@@ -32,6 +32,6 @@ inline bool assign(std::optional<std::string>& a, const char* b) {
 }
 
 } // namespace Util
-} // namespace Inkscape
+} // namespace Linea
 
-#endif // INKSCAPE_UTIL_OPTSTR_H
+#endif // LINEA_UTIL_OPTSTR_H

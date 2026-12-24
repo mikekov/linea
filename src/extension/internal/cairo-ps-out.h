@@ -19,24 +19,24 @@
 
 #include "extension/implementation/implementation.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
-class CairoPsOutput : public Inkscape::Extension::Implementation::Implementation {
+class CairoPsOutput : public Linea::Extension::Implementation::Implementation {
 public:
-    bool check(Inkscape::Extension::Extension* module) override;
-    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
+    bool check(Linea::Extension::Extension* module) override;
+    void save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* filename) override;
     static void init();
-    bool textToPath(Inkscape::Extension::Print* ext) override;
+    bool textToPath(Linea::Extension::Print* ext) override;
 };
 
-class CairoEpsOutput : public Inkscape::Extension::Implementation::Implementation {
+class CairoEpsOutput : public Linea::Extension::Implementation::Implementation {
 public:
-    bool check(Inkscape::Extension::Extension* module) override;
-    void save(Inkscape::Extension::Output* mod, SPDocument* doc, const gchar* uri) override;
+    bool check(Linea::Extension::Extension* module) override;
+    void save(Linea::Extension::Output* mod, SPDocument* doc, const gchar* uri) override;
     static void init();
-    bool textToPath(Inkscape::Extension::Print* ext) override;
+    bool textToPath(Linea::Extension::Print* ext) override;
 };
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal
 
 #endif /* !EXTENSION_INTERNAL_CAIRO_PS_OUT_H */

@@ -52,13 +52,13 @@
 #include "util/numeric/precision.h"
 #include "util/units.h"
 
-using Inkscape::DocumentUndo;
-using Inkscape::Util::UnitTable;
+using Linea::DocumentUndo;
+using Linea::Util::UnitTable;
 
 SPNamedView::SPNamedView()
     : SPObjectGroup()
     , snap_manager(this, get_snapping_preferences())
-    , _viewport{new Inkscape::CanvasPage()} {
+    , _viewport{new Linea::CanvasPage()} {
     connector_spacing = defaultConnSpacing;
 
     _viewport->hide();
@@ -66,7 +66,7 @@ SPNamedView::SPNamedView()
 
 SPNamedView::~SPNamedView() {}
 
-void SPNamedView::build(SPDocument* document, Inkscape::XML::Node* repr) {
+void SPNamedView::build(SPDocument* document, Linea::XML::Node* repr) {
     SPObjectGroup::build(document, repr);
 
     readAttr(SPAttr::INKSCAPE_DOCUMENT_UNITS);
@@ -146,24 +146,24 @@ void SPNamedView::set_clip_to_page(SPDesktop* desktop, bool enable) {
     }
 }
 
-static const auto default_desk_color = Inkscape::Colors::Color::rgb(0xe1e1e1);
-static const auto default_guide_color = Inkscape::Colors::Color::rgb(0x6aabcb);
-static const auto default_guide_hi_color = Inkscape::Colors::Color::rgb(0xfd7e14);
+static const auto default_desk_color = Linea::Colors::Color::rgb(0xe1e1e1);
+static const auto default_guide_color = Linea::Colors::Color::rgb(0x6aabcb);
+static const auto default_guide_hi_color = Linea::Colors::Color::rgb(0xfd7e14);
 
-Inkscape::Colors::Color SPNamedView::getDeskColor() const {
+Linea::Colors::Color SPNamedView::getDeskColor() const {
     auto bgn = document->getPageManager().getBackgroundColor();
     auto color = _desk_color.value_or(default_desk_color);
     color.setOpacity(bgn.hasOpacity() ? bgn.getOpacity() : 1.0);
     return color;
 }
 
-Inkscape::Colors::Color SPNamedView::getGuideColor() const {
+Linea::Colors::Color SPNamedView::getGuideColor() const {
     auto copy = _guide_color.value_or(default_guide_color);
     copy.addOpacity(_guide_opacity);
     return copy;
 }
 
-Inkscape::Colors::Color SPNamedView::getGuideHiColor() const {
+Linea::Colors::Color SPNamedView::getGuideHiColor() const {
     auto copy = _guide_hi_color.value_or(default_guide_hi_color);
     copy.addOpacity(_guide_hi_opacity);
     return copy;
@@ -257,7 +257,7 @@ void SPNamedView::update(SPCtx* ctx, guint flags) {
     }
 }
 
-const Inkscape::Util::Unit* sp_parse_document_units(const char* value) {
+const Linea::Util::Unit* sp_parse_document_units(const char* value) {
     /* The default display unit if the document doesn't override this: e.g. for files saved as
      * `plain SVG', or non-inkscape files, or files created by an inkscape 0.40 &
      * earlier.
@@ -270,7 +270,7 @@ const Inkscape::Util::Unit* sp_parse_document_units(const char* value) {
     auto new_unit = unit_table.getUnit("px");
 
     if (value) {
-        const Inkscape::Util::Unit* const req_unit = unit_table.getUnit(value);
+        const Linea::Util::Unit* const req_unit = unit_table.getUnit(value);
         if (!unit_table.hasUnit(value)) {
             g_warning("Unrecognized unit `%s'", value);
             /* fixme: Document errors should be reported in the status bar or
@@ -329,7 +329,7 @@ void SPNamedView::set(SPAttr key, const gchar* value) {
             snap_manager.snapprefs.setDistributionTolerance(value ? g_ascii_strtod(value, nullptr) : 5);
             break;
         case SPAttr::GUIDECOLOR:
-            _guide_color = Inkscape::Colors::Color::parse(value);
+            _guide_color = Linea::Colors::Color::parse(value);
             update_guides();
             break;
         case SPAttr::GUIDEOPACITY:
@@ -337,7 +337,7 @@ void SPNamedView::set(SPAttr key, const gchar* value) {
             update_guides();
             break;
         case SPAttr::GUIDEHICOLOR:
-            _guide_hi_color = Inkscape::Colors::Color::parse(value);
+            _guide_hi_color = Linea::Colors::Color::parse(value);
             update_guides();
             break;
         case SPAttr::GUIDEHIOPACITY:
@@ -350,7 +350,7 @@ void SPNamedView::set(SPAttr key, const gchar* value) {
                                                                 : CanvasTheme::Light;
             break;
         case SPAttr::INKSCAPE_DESK_COLOR:
-            _desk_color = Inkscape::Colors::Color::parse(value);
+            _desk_color = Linea::Colors::Color::parse(value);
             break;
         case SPAttr::INKSCAPE_DESK_CHECKERBOARD:
             // desk_checkerboard.readOrUnset(value);
@@ -400,10 +400,10 @@ void SPNamedView::set(SPAttr key, const gchar* value) {
         /*
         case SPAttr::UNITS: {
             // Only used in "Custom size" section of Document Properties dialog
-                Inkscape::Util::Unit const *new_unit = nullptr;
+                Linea::Util::Unit const *new_unit = nullptr;
 
                 if (value) {
-                    Inkscape::Util::Unit const *const req_unit = unit_table.getUnit(value);
+                    Linea::Util::Unit const *const req_unit = unit_table.getUnit(value);
                     if ( !unit_table.hasUnit(value) ) {
                         g_warning("Unrecognized unit `%s'", value);
                         / * fixme: Document errors should be reported in the status bar or
@@ -455,7 +455,7 @@ void SPNamedView::updateViewPort() {
     }
 }
 
-void SPNamedView::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* ref) {
+void SPNamedView::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
     SPObjectGroup::child_added(child, ref);
 
     SPObject* no = document->getObjectByRepr(child);
@@ -490,7 +490,7 @@ void SPNamedView::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* r
     }
 }
 
-void SPNamedView::remove_child(Inkscape::XML::Node* child) {
+void SPNamedView::remove_child(Linea::XML::Node* child) {
     if (!strcmp(child->name(), "inkscape:grid")) {
         for (auto it = grids.begin(); it != grids.end(); ++it) {
             auto grid = *it;
@@ -516,12 +516,12 @@ void SPNamedView::remove_child(Inkscape::XML::Node* child) {
     SPObjectGroup::remove_child(child);
 }
 
-void SPNamedView::order_changed(Inkscape::XML::Node* child, Inkscape::XML::Node* old_repr,
-                                Inkscape::XML::Node* new_repr) {
+void SPNamedView::order_changed(Linea::XML::Node* child, Linea::XML::Node* old_repr,
+                                Linea::XML::Node* new_repr) {
     SPObjectGroup::order_changed(child, old_repr, new_repr);
 }
 
-Inkscape::XML::Node* SPNamedView::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
+Linea::XML::Node* SPNamedView::write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_EXT) && repr != this->getRepr()) {
         if (repr) {
             repr->mergeFrom(this->getRepr(), "id");
@@ -564,7 +564,7 @@ void SPNamedView::show(SPDesktop* desktop) {
  */
 void sp_namedview_window_from_document(SPDesktop* desktop) {
     SPNamedView* nv = desktop->getNamedView();
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int window_geometry = prefs->getInt("/options/savewindowgeometry/value", PREFS_WINDOW_GEOMETRY_NONE);
     int default_size = prefs->getInt("/options/defaultwindowsize/value", PREFS_WINDOW_SIZE_NATURAL);
     bool new_document = (nv->window_width <= 0) || (nv->window_height <= 0);
@@ -687,11 +687,11 @@ void sp_namedview_update_layers_from_document(SPDesktop* desktop) {
 }
 
 void sp_namedview_document_from_window(SPDesktop* desktop) {
-    Inkscape::Preferences* prefs = Inkscape::Preferences::get();
+    Linea::Preferences* prefs = Linea::Preferences::get();
     int window_geometry = prefs->getInt("/options/savewindowgeometry/value", PREFS_WINDOW_GEOMETRY_NONE);
     bool save_geometry_in_file = window_geometry == PREFS_WINDOW_GEOMETRY_FILE;
     bool save_viewport_in_file = prefs->getBool("/options/savedocviewport/value", true);
-    Inkscape::XML::Node* view = desktop->getNamedView()->getRepr();
+    Linea::XML::Node* view = desktop->getNamedView()->getRepr();
 
     // saving window geometry is not undoable
     DocumentUndo::ScopedInsensitive _no_undo(desktop->getDocument());
@@ -746,7 +746,7 @@ void SPNamedView::setDefaultAttribute(std::string attribute, std::string prefere
     if (!getAttribute(attribute.c_str())) {
         std::string value = "";
         if (!preference.empty()) {
-            value = Inkscape::Preferences::get()->getString(preference);
+            value = Linea::Preferences::get()->getString(preference);
         }
         if (value.empty() && !fallback.empty()) {
             value = fallback;
@@ -891,7 +891,7 @@ void SPNamedView::updateGuides() {
  * Returns namedview's default unit.
  * If no default unit is set, "px" is returned
  */
-const Inkscape::Util::Unit* SPNamedView::getDisplayUnit() const {
+const Linea::Util::Unit* SPNamedView::getDisplayUnit() const {
     return display_units ? display_units : UnitTable::get().getUnit("px");
 }
 
@@ -902,7 +902,7 @@ void SPNamedView::setDisplayUnit(std::string unit) {
     setDisplayUnit(UnitTable::get().getUnit(unit));
 }
 
-void SPNamedView::setDisplayUnit(const Inkscape::Util::Unit* unit) {
+void SPNamedView::setDisplayUnit(const Linea::Util::Unit* unit) {
     // If this is unset, it will be returned as px by getDisplayUnit
     display_units = unit;
     getRepr()->setAttributeOrRemoveIfEmpty("inkscape:document-units", unit ? unit->abbr.c_str() : nullptr);
@@ -941,15 +941,15 @@ void SPNamedView::scrollAllDesktops(double dx, double dy) {
     }
 }
 
-void SPNamedView::change_color(SPAttr color_key, const Inkscape::Colors::Color& color) {
+void SPNamedView::change_color(SPAttr color_key, const Linea::Colors::Color& color) {
     // save color with opacity; separate opacity field is not used
     getRepr()->setAttribute(sp_attribute_name(color_key), color.toString(true));
 }
 
-void SPNamedView::change_color(SPAttr color_key, SPAttr opacity_key, const Inkscape::Colors::Color& color) {
+void SPNamedView::change_color(SPAttr color_key, SPAttr opacity_key, const Linea::Colors::Color& color) {
     if (color.hasOpacity()) {
         getRepr()->setAttributeCssDouble(sp_attribute_name(opacity_key), color.getOpacity(),
-                                         Inkscape::Util::get_opacity_default_precision());
+                                         Linea::Util::get_opacity_default_precision());
     }
     getRepr()->setAttribute(sp_attribute_name(color_key), color.toString(false));
 }

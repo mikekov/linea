@@ -23,7 +23,7 @@ class SPDocument;
 
 // Stock objects kept in documents with controlled life time
 class StockPaintDocuments
-    : public Inkscape::Util::EnableSingleton<StockPaintDocuments, Inkscape::Util::Depends<FontFactory>> {
+    : public Linea::Util::EnableSingleton<StockPaintDocuments, Linea::Util::Depends<FontFactory>> {
 public:
     std::vector<SPDocument*> get_paint_documents(const std::function<bool(SPDocument*)>& filter);
 

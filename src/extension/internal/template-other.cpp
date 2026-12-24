@@ -17,19 +17,19 @@
 #include "extension/system.h"
 #include "extension/template.h"
 
-namespace Inkscape::Extension::Internal {
+namespace Linea::Extension::Internal {
 
 /**
  * Return the width and height of the new page, the default is a fixed orientation.
  */
-Geom::Point TemplateOther::get_template_size(Inkscape::Extension::Template* tmod) const {
+Geom::Point TemplateOther::get_template_size(Linea::Extension::Template* tmod) const {
     auto size = tmod->get_param_float("size");
     return Geom::Point(size, size);
 }
 
 void TemplateOther::init() {
     // clang-format off
-    Inkscape::Extension::build_from_mem(
+    Linea::Extension::build_from_mem(
         "<inkscape-extension xmlns=\"" INKSCAPE_EXTENSION_URI "\">"
             "<id>org.inkscape.template.other</id>"
             "<name>" N_("Other Sizes") "</name>"
@@ -52,4 +52,4 @@ void TemplateOther::init() {
     // clang-format on
 }
 
-} // namespace Inkscape::Extension::Internal
+} // namespace Linea::Extension::Internal

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-#ifndef INKSCAPE_UI_TOOLS_SPRAY_TOOl_H
-#define INKSCAPE_UI_TOOLS_SPRAY_TOOl_H
+#ifndef LINEA_UI_TOOLS_SPRAY_TOOl_H
+#define LINEA_UI_TOOLS_SPRAY_TOOl_H
 
 /*
  * Spray Tool
@@ -27,7 +27,7 @@
 #include "object/object-set.h"
 #include "ui/tools/tool-base.h"
 
-namespace Inkscape {
+namespace Linea {
 class CanvasItemBpath;
 }
 
@@ -35,7 +35,7 @@ class CanvasItemBpath;
 #define TC_MAX_PRESSURE 1.0
 #define TC_DEFAULT_PRESSURE 0.35
 
-namespace Inkscape::UI::Tools {
+namespace Linea::UI::Tools {
 
 enum {
     SPRAY_MODE_COPY,
@@ -122,6 +122,6 @@ private:
     ObjectSet object_set;
 };
 
-} // namespace Inkscape::UI::Tools
+} // namespace Linea::UI::Tools
 
-#endif // INKSCAPE_UI_TOOLS_SPRAY_TOOl_H
+#endif // LINEA_UI_TOOLS_SPRAY_TOOl_H
