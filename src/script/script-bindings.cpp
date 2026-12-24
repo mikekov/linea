@@ -137,7 +137,7 @@ void push_style(lua_State* state, LineaApplication* app, SPDocument* document, S
 void set_style_property(SPObject* object, const char* property, lua_State* state, int value_index) {
     auto css = sp_repr_css_attr_new();
     if (auto style = object->getAttribute("style")) {
-        sp_repr_css_attr_add_from_string(css, style);
+        sp_repr_css_attr_add_from_string(css, style.data());
     }
     switch (lua_type(state, value_index)) {
         case LUA_TSTRING:
@@ -206,7 +206,7 @@ int object_id_get(lua_State* state, SPObject* item) {
 int object_label_get(lua_State* state, SPObject* item) {
     auto value = item->getAttribute("inkscape:label");
     if (value) {
-        lua_pushstring(state, value);
+        lua_pushstring(state, value.data());
     } else {
         lua_pushnil(state);
     }
@@ -806,7 +806,7 @@ int append_path_command(lua_State* state, const char* command, int argument_coun
         return luaL_error(state, "%s expects %d numeric arguments", command, argument_count);
     }
 
-    const std::string existing = path_object->getAttribute("d") ? path_object->getAttribute("d") : "";
+    const std::string existing = path_object->getAttribute("d").c_str();
     Inkscape::CSSOStringStream path_data;
     path_data << existing;
     if (!existing.empty()) {
@@ -842,7 +842,7 @@ int object_get_attribute(lua_State* state) {
     auto name = luaL_checkstring(state, 2);
     auto value = item->getAttribute(name);
     if (value) {
-        lua_pushstring(state, value);
+        lua_pushstring(state, value.data());
     } else {
         lua_pushnil(state);
     }

@@ -278,7 +278,7 @@ std::vector<SPObject*> BooleanBuilder::shape_commit(bool all, bool replace) {
             std::string href_id = std::string("#") + item->getId();
 
             if (is<SPUse>(item)) {
-                href_id = item->getAttribute("xlink:href");
+                href_id = item->getAttribute("xlink:href").str();
                 clone_tr = i2anc_affine(item, parent);
                 // Remove the original clone's transform from the new clip object
                 repr->setAttribute("transform", sp_svg_transform_write(clone_tr.inverse()));

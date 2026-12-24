@@ -64,7 +64,7 @@ LPECloneOriginal::LPECloneOriginal(LivePathEffectObject* lpeobject)
                        "comma-separated list (for example: 'fill, filter, opacity')."),
                      "css_properties", &wr, this, "") {
     // 0.92 compatibility
-    const gchar* linkedpath = getLPEObj()->getAttribute("linkedpath");
+    const gchar* linkedpath = getLPEObj()->getAttribute("linkedpath").data();
     if (linkedpath && strcmp(linkedpath, "") != 0) {
         getLPEObj()->setAttribute("linkeditem", linkedpath);
         getLPEObj()->removeAttribute("linkedpath");
@@ -75,7 +75,7 @@ LPECloneOriginal::LPECloneOriginal(LivePathEffectObject* lpeobject)
     sync = false;
     linked = "";
     if (getLPEObj()->getAttribute("linkeditem")) {
-        linked = getLPEObj()->getAttribute("linkeditem");
+        linked = getLPEObj()->getAttribute("linkeditem").data();
     }
     registerParameter(&linkeditem);
     registerParameter(&method);
@@ -217,9 +217,9 @@ void LPECloneOriginal::cloneAttributes(SPObject* origin, SPObject* dest, const g
     g_strfreev(attarray);
 
     SPCSSAttr* css_origin = sp_repr_css_attr_new();
-    sp_repr_css_attr_add_from_string(css_origin, origin->getAttribute("style"));
+    sp_repr_css_attr_add_from_string(css_origin, origin->getAttribute("style").data());
     SPCSSAttr* css_dest = sp_repr_css_attr_new();
-    sp_repr_css_attr_add_from_string(css_dest, dest->getAttribute("style"));
+    sp_repr_css_attr_add_from_string(css_dest, dest->getAttribute("style").data());
     if (init) {
         css_dest = css_origin;
     }
@@ -284,7 +284,7 @@ void LPECloneOriginal::doBeforeEffect(const SPLPEItem* lpeitem) {
         auto* dest = sp_lpe_item;
         auto* dest_path = cast<SPPath>(sp_lpe_item);
         auto* dest_shape = cast<SPShape>(sp_lpe_item);
-        const gchar* id = getLPEObj()->getAttribute("linkeditem");
+        const gchar* id = getLPEObj()->getAttribute("linkeditem").data();
         init = init || linked == "" || g_strcmp0(id, linked.c_str()) != 0;
         /* if (sp_lpe_item->getRepr()->attribute("style")) {
             init = false;
@@ -329,7 +329,7 @@ bool LPECloneOriginal::getHolderRemove() {
     std::vector<SPLPEItem*> lpeitems = getCurrrentLPEItems();
     if (!holderRemove && lpeitems.size() == 1 && !keep_paths && !on_remove_all) {
         if (lpeitems[0] && lpeitems[0]->getAttribute("class")) {
-            Glib::ustring fromclone = sp_lpe_item->getAttribute("class");
+            Glib::ustring fromclone = sp_lpe_item->getAttribute("class").c_str();
             size_t pos = fromclone.find("fromclone");
             if (pos != Glib::ustring::npos && !lpeitems[0]->document->isSeeking()) {
                 if (linkeditem.lperef->getObject() && SP_ACTIVE_DESKTOP) {
@@ -346,10 +346,10 @@ void LPECloneOriginal::doOnRemove(const SPLPEItem* lpeitem) {
     // this leave a empty path item but keep clone
     if (holderRemove && lpeitem) {
         if (lpeitem->getAttribute("class")) {
-            Glib::ustring fromclone = lpeitem->getAttribute("class");
+            Glib::ustring fromclone = lpeitem->getAttribute("class").c_str();
             size_t pos = fromclone.find("fromclone");
             if (pos != Glib::ustring::npos && !lpeitem->document->isSeeking()) {
-                auto transform_copy = Util::to_opt(sp_lpe_item->getAttribute("transform"));
+                auto transform_copy = Util::to_opt(sp_lpe_item->getAttribute("transform").data());
                 if (SPObject* owner = linkeditem.lperef->getObject()) {
                     auto oset = ObjectSet(lpeitem->document);
                     oset.add(owner);

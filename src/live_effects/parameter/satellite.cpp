@@ -65,7 +65,7 @@ bool SatelliteParam::param_readSVGValue(const char* strvalue) {
             if (old_ref) {
                 SPObject* tmpsuccessor = old_ref->_tmpsuccessor;
                 // cast to effect is not possible now
-                if (!g_strcmp0("clone_original", param_effect->getLPEObj()->getAttribute("effect"))) {
+                if (!g_strcmp0("clone_original", param_effect->getLPEObj()->getAttribute("effect").data())) {
                     id_tmp = strvalue;
                 }
                 if (tmpsuccessor && tmpsuccessor->getId()) {

@@ -251,7 +251,7 @@ void LPECopyRotate::cloneStyle(SPObject* orig, SPObject* dest) {
         if (iter->style_src != SPStyleSrc::UNSET) {
             auto key = iter->id();
             if (key != SPAttr::FONT && key != SPAttr::D && key != SPAttr::MARKER) {
-                const gchar* attr = orig->getAttribute(iter->name().c_str());
+                const gchar* attr = orig->getAttribute(iter->name().c_str()).data();
                 if (attr) {
                     dest->setAttribute(iter->name(), attr);
                 }
@@ -304,8 +304,8 @@ void LPECopyRotate::cloneD(SPObject* orig, SPObject* dest) {
         if (const auto* c = shape->curve()) {
             auto str = sp_svg_write_path(*c);
             if (shape && !path) {
-                const char* id = dest->getAttribute("id");
-                const char* style = dest->getAttribute("style");
+                const char* id = dest->getAttribute("id").data();
+                const char* style = dest->getAttribute("style").data();
                 Inkscape::XML::Document* xml_doc = dest->document->getReprDoc();
                 Inkscape::XML::Node* dest_node = xml_doc->createElement("svg:path");
                 dest_node->setAttribute("id", id);

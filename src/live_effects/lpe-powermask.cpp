@@ -182,7 +182,7 @@ void LPEPowerMask::handle_inverse_filter(const Glib::ustring& filter_uri) const 
         // Parse existing style attribute into CSS object
         const auto new_css = sp_repr_css_attr_new();
         if (const auto style_attr = mask_child->getAttribute("style")) {
-            sp_repr_css_attr_add_from_string(new_css, style_attr);
+            sp_repr_css_attr_add_from_string(new_css, style_attr.data());
         }
 
         // Check for either empty filter or the inversion filter we defined earlier

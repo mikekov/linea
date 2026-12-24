@@ -768,7 +768,7 @@ void SPNamedView::activateGuides(void* desktop, bool active) {
 }
 
 const gchar* SPNamedView::getName() const {
-    return getAttribute("id");
+    return getAttribute("id").data();
 }
 
 const std::vector<SPDesktop*> SPNamedView::getViewList() const {

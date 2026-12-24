@@ -540,7 +540,7 @@ void SPGradient::child_added(Inkscape::XML::Node* child, Inkscape::XML::Node* re
     if (ochild && is<SPStop>(ochild)) {
         this->has_stops = TRUE;
         if (this->getStopCount() > 1) {
-            const gchar* attr = this->getAttribute("inkscape:swatch");
+            const gchar* attr = this->getAttribute("inkscape:swatch").data();
             if (attr && strcmp(attr, "gradient")) {
                 this->setAttribute("inkscape:swatch", "gradient");
             }
@@ -583,7 +583,7 @@ void SPGradient::remove_child(Inkscape::XML::Node* child) {
     }
 
     if (this->getStopCount() <= 1) {
-        const gchar* attr = this->getAttribute("inkscape:swatch");
+        const gchar* attr = this->getAttribute("inkscape:swatch").data();
 
         if (attr && strcmp(attr, "solid")) {
             this->setAttribute("inkscape:swatch", "solid");

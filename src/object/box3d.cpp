@@ -1212,10 +1212,10 @@ SPGroup* SPBox3D::convert_to_group() {
     int pos = this->getPosition();
 
     // remember important attributes
-    const gchar* id = this->getAttribute("id");
-    const gchar* style = this->getAttribute("style");
-    const gchar* mask = this->getAttribute("mask");
-    const gchar* clip_path = this->getAttribute("clip-path");
+    const gchar* id = this->getAttribute("id").data();
+    const gchar* style = this->getAttribute("style").data();
+    const gchar* mask = this->getAttribute("mask").data();
+    const gchar* clip_path = this->getAttribute("clip-path").data();
 
     // create a new group and add the sides (converted to ordinary paths) as its children
     Inkscape::XML::Node* grepr = xml_doc->createElement("svg:g");

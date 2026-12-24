@@ -43,8 +43,8 @@ static Condition _condition_handlers[] = {
 bool sp_item_evaluate(const SPItem* item) {
     bool needDisplay = true;
     for (unsigned int i = 0; needDisplay && (i < sizeof(_condition_handlers) / sizeof(_condition_handlers[0])); i++) {
-        const gchar* value = item->getAttribute(_condition_handlers[i].attribute);
-        if (value && !_condition_handlers[i].evaluator(item, value)) {
+        auto value = item->getAttribute(_condition_handlers[i].attribute);
+        if (value && !_condition_handlers[i].evaluator(item, value.data())) {
             needDisplay = false;
         }
     }

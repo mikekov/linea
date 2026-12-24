@@ -1079,7 +1079,7 @@ void SPObject::set(SPAttr key, const gchar* value) {
             if (key == SPAttr::XML_LANG && !lang_attr_value && !is<SPGlyph>(this)) {
                 // Use `lang` only if `xml:lang` is not set.
                 // Also SVG 1.1 <glyph> has a different spec for the `lang` attribute that should not be used.
-                lang_attr_value = getAttribute("lang");
+                lang_attr_value = getAttribute("lang").data();
             }
             _lang_attribute = lang_attr_value ? std::make_optional(lang_attr_value) : std::nullopt;
             // To do: sanity check
@@ -1266,7 +1266,7 @@ void SPObject::setTmpSuccessor(SPObject* tmpsuccessor) {
     sp_object_ref(tmpsuccessor, nullptr);
     _tmpsuccessor = tmpsuccessor;
     if (repr) {
-        const char* linked_fill_id = getAttribute("inkscape:linked-fill");
+        const char* linked_fill_id = getAttribute("inkscape:linked-fill").data();
         if (linked_fill_id && document) {
             SPObject* lfill = document->getObjectById(linked_fill_id);
             if (lfill && lfill->_tmpsuccessor) {
@@ -1293,7 +1293,7 @@ void SPObject::fixTmpSuccessors() {
         obj.fixTmpSuccessors();
     }
     if (_tmpsuccessor) {
-        const char* linked_fill_id = getAttribute("inkscape:linked-fill");
+        const char* linked_fill_id = getAttribute("inkscape:linked-fill").data();
         if (linked_fill_id && document) {
             SPObject* lfill = document->getObjectById(linked_fill_id);
             if (lfill && lfill->_tmpsuccessor) {
@@ -1559,12 +1559,12 @@ const gchar* SPObject::getTagName() const {
     return getRepr()->name();
 }
 
-const gchar* SPObject::getAttribute(const gchar* key) const {
+Linea::Util::NullableString SPObject::getAttribute(const gchar* key) const {
     g_assert(this->repr != nullptr);
 
     /// \todo fixme: Exception if object is NULL? */
     // XML Tree being used here.
-    return (const gchar*)getRepr()->attribute(key).data();
+    return getRepr()->attribute(key);
 }
 
 void SPObject::setAttribute(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value) {

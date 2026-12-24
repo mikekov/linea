@@ -907,7 +907,7 @@ void SPGroup::scaleChildItemsRec(const Geom::Scale& sc, const Geom::Point& p, bo
                                        (item->getAttribute("inkscape:connection-start") == nullptr ||
                                         item->getAttribute("inkscape:connection-end") == nullptr)) {
                                 // Remove and store connector type for transform if disconnected
-                                conn_type = item->getAttribute("inkscape:connector-type");
+                                conn_type = item->getAttribute("inkscape:connector-type").data();
                                 item->removeAttribute("inkscape:connector-type");
                             }
                         }

@@ -17,6 +17,10 @@
 
 #include "share.h"
 
+namespace Linea::Util {
+class NullableString;
+}
+
 namespace Inkscape {
 namespace Util {
 
@@ -38,6 +42,8 @@ public:
         : const_char_ptr(str.c_str()) {};
     const_char_ptr(const ptr_shared& shared)
         : const_char_ptr(static_cast<const char*>(shared)) {};
+    // Defined inline in util/nullable-string.h, where the type is complete.
+    const_char_ptr(const Linea::Util::NullableString& str) noexcept;
 
     const char* data() const noexcept { return m_data; }
 

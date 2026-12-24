@@ -75,7 +75,7 @@ const char* style_from_use_element(const char* id, SPDocument* document) {
             if (auto href = Inkscape::getHrefAttribute(*use->getRepr()).second) {
                 if (ident == href) {
                     // style = use->getRepr()->attribute("style").data();
-                    style = use->getAttribute("style");
+                    style = use->getAttribute("style").data();
                     return true;
                 }
             }

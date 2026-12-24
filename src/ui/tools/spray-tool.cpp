@@ -483,11 +483,11 @@ static bool fit_item(SPDesktop* desktop, Inkscape::ObjectSet* set, SPItem* item,
             if (!item_selected->getAttribute("inkscape:spray-origin")) {
                 spray_origin = g_strdup_printf("#%s", item_selected->getId());
             } else {
-                spray_origin = item_selected->getAttribute("inkscape:spray-origin");
+                spray_origin = item_selected->getAttribute("inkscape:spray-origin").data();
             }
             if (strcmp(item_down_sharp, spray_origin) == 0 ||
                 (item_down->getAttribute("inkscape:spray-origin") &&
-                 strcmp(item_down->getAttribute("inkscape:spray-origin"), spray_origin) == 0)) {
+                 strcmp(item_down->getAttribute("inkscape:spray-origin").data(), spray_origin) == 0)) {
                 if (mode == SPRAY_MODE_ERASER) {
                     if (strcmp(item_down_sharp, spray_origin) != 0 && !set->includes(item_down)) {
                         item_down->deleteObject();
@@ -731,7 +731,7 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
                 if (!item->getAttribute("inkscape:spray-origin")) {
                     spray_origin = g_strdup_printf("#%s", item->getId());
                 } else {
-                    spray_origin = item->getAttribute("inkscape:spray-origin");
+                    spray_origin = item->getAttribute("inkscape:spray-origin").data();
                 }
                 Geom::Point center = item->getCenter(false);
                 Geom::Point move =

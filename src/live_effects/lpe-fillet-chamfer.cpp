@@ -62,7 +62,7 @@ LPEFilletChamfer::LPEFilletChamfer(LivePathEffectObject* lpeobject)
                         this, true)
     , _pathvector_nodesatellites(nullptr) {
     // fix legacy < 1.2:
-    const char* satellites_param = getLPEObj()->getAttribute("satellites_param");
+    const char* satellites_param = getLPEObj()->getAttribute("satellites_param").data();
     if (satellites_param) {
         getLPEObj()->setAttribute("nodesatellites_param", satellites_param);
     };

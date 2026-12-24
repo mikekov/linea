@@ -99,7 +99,7 @@ void PointWidget::updateEditor() {
     }
     const auto value = _object->getAttribute(attributeName().toUtf8().constData());
     _updating = true;
-    _editor->setText(value ? QString::fromUtf8(value) : QString());
+    _editor->setText(value ? QString::fromUtf8(value.data()) : QString());
     _updating = false;
 
     const auto path = dynamic_cast<SPPath*>(_object);

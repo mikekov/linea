@@ -84,7 +84,7 @@ SPMarker* findMarker(SPDocument* document, const std::string& markerId) {
 
 std::string getAttrib(SPMarker* marker, const char* attrib) {
     auto value = marker->getAttribute(attrib);
-    return value ? value : "";
+    return value.str();
 }
 
 double getAttribNum(SPMarker* marker, const char* attrib, double defaultValue = 0) {

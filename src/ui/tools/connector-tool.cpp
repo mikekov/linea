@@ -290,7 +290,7 @@ bool ConnectorTool::_ptHandleTest(Geom::Point& p, gchar** href, gchar** subhref)
         if (this->active_handle->sub_owner) {
             auto id = this->active_handle->sub_owner->getAttribute("id");
             if (id) {
-                *subhref = g_strdup_printf("#%s", id);
+                *subhref = g_strdup_printf("#%s", id.data());
             }
         } else {
             *subhref = nullptr;

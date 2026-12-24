@@ -265,7 +265,7 @@ gchar* SPUse::description() const {
             } else if (child->getAttribute("id")) {
                 return g_strdup_printf(
                     _("called %s"),
-                    Glib::Markup::escape_text(Glib::ustring(g_dpgettext2(nullptr, "Symbol", child->getAttribute("id"))))
+                    Glib::Markup::escape_text(Glib::ustring(g_dpgettext2(nullptr, "Symbol", child->getAttribute("id").c_str())))
                         .c_str());
             } else {
                 return g_strdup_printf(_("called %s"), _("Unnamed Symbol"));

@@ -511,9 +511,9 @@ Geom::Affine SPGenericEllipse::applyTransformPlan(const ItemTransformPlan& plan)
     bool should_scale_stroke = plan.options.scale_stroke;
 
     // Adjust stroke width
-    if (should_scale_stroke && (!g_strcmp0(getAttribute("sodipodi:arc-type"), "slice") ||
-                                !g_strcmp0(getAttribute("sodipodi:arc-type"), "chord") ||
-                                !g_strcmp0(getAttribute("sodipodi:arc-type"), "arc"))) {
+    auto arc_type = getAttribute("sodipodi:arc-type");
+    if (should_scale_stroke &&
+        (arc_type == "slice" || arc_type == "chord" || arc_type == "arc")) {
         const double expansion = transform.descrim();
         adjust_stroke_width_recursive(expansion);
     }

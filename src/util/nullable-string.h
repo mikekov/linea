@@ -64,10 +64,9 @@ public:
     }
 
     /** The string as a string_view; empty view if absent. */
-    std::string_view value() const noexcept {
+    std::string_view view() const noexcept {
         return _data ? std::string_view(_data) : std::string_view();
     }
-    operator std::string_view() const noexcept { return value(); }
 
     /** Owning copy; empty string if absent. */
     std::string str() const { return c_str(); }
@@ -111,14 +110,14 @@ public:
     // vs string_view/std::string: an absent string is never equal,
     // even to an empty view.
     friend bool operator == (const NullableString& a, std::string_view b) noexcept {
-        return a._data != nullptr && a.value() == b;
+        return a._data != nullptr && a.view() == b;
     }
     friend std::strong_ordering
     operator <=> (const NullableString& a, std::string_view b) noexcept {
         if (a._data == nullptr) {
             return std::strong_ordering::less;
         }
-        return a.value() <=> b;
+        return a.view() <=> b;
     }
     friend bool operator == (const NullableString& a, const std::string& b) noexcept {
         return a == std::string_view(b);
@@ -143,5 +142,12 @@ private:
 };
 
 } // namespace Linea::Util
+
+namespace Inkscape::Util {
+
+inline const_char_ptr::const_char_ptr(const Linea::Util::NullableString& str) noexcept
+    : const_char_ptr(str.data()) {}
+
+} // namespace Inkscape::Util
 
 #endif // SEEN_LINEA_UTIL_NULLABLE_STRING_H

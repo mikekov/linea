@@ -59,8 +59,7 @@ using Inkscape::DocumentUndo;
 int sp_file_convert_dpi_method_commandline = -1; // Unset
 
 bool is_line(SPObject* i) {
-    if (!(i->getAttribute("sodipodi:role"))) return false;
-    return !strcmp(i->getAttribute("sodipodi:role"), "line");
+    return i->getAttribute("sodipodi:role") == "line";
 }
 
 void fix_blank_line(SPObject* o) {
@@ -214,7 +213,7 @@ void _fix_pre_v1_empty_lines(SPObject* o) {
         if (!is<SPTSpan>(ci)) continue;
         if (!is_line(ci)) continue;
         if (!ci->childList(false).empty()) {
-            if (begin) cur_y = ci->getAttribute("y") ? ci->getAttribute("y") : cur_y;
+            if (begin) cur_y = ci->getAttribute("y").value_or(cur_y.c_str());
             begin = false;
         } else {
             ci->removeAttribute("style");
@@ -571,10 +570,10 @@ void sp_file_convert_dpi(SPDocument* doc) {
                 if (persp3d) {
                     std::vector<Glib::ustring> tokens;
 
-                    const gchar* vp_x = persp3d->getAttribute("inkscape:vp_x");
-                    const gchar* vp_y = persp3d->getAttribute("inkscape:vp_y");
-                    const gchar* vp_z = persp3d->getAttribute("inkscape:vp_z");
-                    const gchar* vp_o = persp3d->getAttribute("inkscape:persp3d-origin");
+                    const gchar* vp_x = persp3d->getAttribute("inkscape:vp_x").data();
+                    const gchar* vp_y = persp3d->getAttribute("inkscape:vp_y").data();
+                    const gchar* vp_z = persp3d->getAttribute("inkscape:vp_z").data();
+                    const gchar* vp_o = persp3d->getAttribute("inkscape:persp3d-origin").data();
                     // std::cout << "Found Persp3d: "
                     //           << " vp_x: " << vp_x
                     //           << " vp_y: " << vp_y
@@ -606,43 +605,43 @@ void sp_file_convert_dpi(SPDocument* doc) {
 void fix_feComposite(SPObject* i) {
     if (!is<SPFeComposite>(i)) return;
     auto oper = i->getAttribute("operator");
-    if (!g_strcmp0(oper, "clear")) {
+    if (!g_strcmp0(oper.data(), "clear")) {
         i->setAttribute("operator", "arithmetic");
         i->setAttribute("k1", "0");
         i->setAttribute("k2", "0");
         i->setAttribute("k3", "0");
         i->setAttribute("k4", "0");
-    } else if (!g_strcmp0(oper, "copy")) {
+    } else if (!g_strcmp0(oper.data(), "copy")) {
         i->setAttribute("operator", "arithmetic");
         i->setAttribute("k1", "0");
         i->setAttribute("k2", "1");
         i->setAttribute("k3", "0");
         i->setAttribute("k4", "0");
-    } else if (!g_strcmp0(oper, "destination")) {
+    } else if (!g_strcmp0(oper.data(), "destination")) {
         i->setAttribute("operator", "arithmetic");
         i->setAttribute("k1", "0");
         i->setAttribute("k2", "0");
         i->setAttribute("k3", "1");
         i->setAttribute("k4", "0");
-    } else if (!g_strcmp0(oper, "destination-over")) {
+    } else if (!g_strcmp0(oper.data(), "destination-over")) {
         auto in1 = i->getAttribute("in");
         auto in2 = i->getAttribute("in2");
         i->setAttribute("in", in2);
         i->setAttribute("in2", in1);
         i->setAttribute("operator", "over");
-    } else if (!g_strcmp0(oper, "destination-in")) {
+    } else if (!g_strcmp0(oper.data(), "destination-in")) {
         auto in1 = i->getAttribute("in");
         auto in2 = i->getAttribute("in2");
         i->setAttribute("in", in2);
         i->setAttribute("in2", in1);
         i->setAttribute("operator", "in");
-    } else if (!g_strcmp0(oper, "destination-out")) {
+    } else if (!g_strcmp0(oper.data(), "destination-out")) {
         auto in1 = i->getAttribute("in");
         auto in2 = i->getAttribute("in2");
         i->setAttribute("in", in2);
         i->setAttribute("in2", in1);
         i->setAttribute("operator", "out");
-    } else if (!g_strcmp0(oper, "destination-atop")) {
+    } else if (!g_strcmp0(oper.data(), "destination-atop")) {
         auto in1 = i->getAttribute("in");
         auto in2 = i->getAttribute("in2");
         i->setAttribute("in", in2);
@@ -662,11 +661,11 @@ void sp_file_fix_feComposite(SPObject* o) {
 void sp_file_fix_hotspot(SPRoot* o) {
     if (auto x = o->getAttribute("inkscape:hotspot-x")) {
         o->removeAttribute("inkscape:hotspot-x");
-        o->setAttribute("x", "-" + std::string(x));
+        o->setAttribute("x", "-" + x.str());
     }
     if (auto y = o->getAttribute("inkscape:hotspot-y")) {
         o->removeAttribute("inkscape:hotspot-y");
-        o->setAttribute("y", "-" + std::string(y));
+        o->setAttribute("y", "-" + y.str());
     }
 }
 

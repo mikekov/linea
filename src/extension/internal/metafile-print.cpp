@@ -249,7 +249,7 @@ void PrintMetafile::brush_classify(SPObject* parent, int depth, const Inkscape::
     if (is<SPPattern>(parent)) {
         for (auto pat_i = cast_unsafe<SPPattern>(parent); pat_i; pat_i = pat_i->ref.getObject()) {
             char temp[32]; // large enough
-            strncpy(temp, pat_i->getAttribute("id"),
+            strncpy(temp, pat_i->getAttribute("id").c_str(),
                     sizeof(temp) - 1); // Some names may be longer than [EW]MFhatch#_######
             temp[sizeof(temp) - 1] = '\0';
             hatch_classify(temp, hatchType, hatchColor, bkColor);

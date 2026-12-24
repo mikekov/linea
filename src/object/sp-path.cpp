@@ -161,12 +161,12 @@ void SPPath::build(SPDocument* document, Inkscape::XML::Node* repr) {
     this->readAttr(SPAttr::D);
 
     /* d is a required attribute */
-    const char* d = this->getAttribute("d");
+    const char* d = this->getAttribute("d").data();
 
     if (d == nullptr) {
         // First see if calculating the path effect will generate "d":
         this->update_patheffect(true);
-        d = this->getAttribute("d");
+        d = this->getAttribute("d").data();
 
         // I guess that didn't work, now we have nothing useful to write ("")
         if (d == nullptr) {

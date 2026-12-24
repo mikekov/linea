@@ -1311,7 +1311,7 @@ static void _getObjectsByClassRecursive(const Glib::ustring& klass, SPObject* pa
     if (!parent) return;
 
     if (const auto temp = parent->getAttribute("class")) {
-        std::istringstream classes(temp);
+        std::istringstream classes(temp.c_str());
         Glib::ustring token;
         while (classes >> token) {
             // we can have multiple class

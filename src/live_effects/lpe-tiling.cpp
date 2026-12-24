@@ -545,8 +545,8 @@ void LPETiling::cloneD(SPObject* orig, SPObject* dest) {
         if (const auto* c = shape->curve()) {
             auto str = sp_svg_write_path(*c);
             if (shape && !path) {
-                const char* id = dest->getAttribute("id");
-                const char* style = dest->getAttribute("style");
+                const char* id = dest->getAttribute("id").data();
+                const char* style = dest->getAttribute("style").data();
                 Inkscape::XML::Document* xml_doc = dest->document->getReprDoc();
                 Inkscape::XML::Node* dest_node = xml_doc->createElement("svg:path");
                 dest_node->setAttribute("id", id);
@@ -908,7 +908,7 @@ void LPETiling::setGapYMode(bool random) {
 
 void LPETiling::doOnApply(const SPLPEItem* lpeitem) {
     if (lpeitem->getAttribute("transform")) {
-        transformorigin.param_setValue(lpeitem->getAttribute("transform"), true);
+        transformorigin.param_setValue(lpeitem->getAttribute("transform").c_str(), true);
     } else {
         transformorigin.param_setValue("", true);
     }
@@ -1314,7 +1314,7 @@ void LPETiling::doOnVisibilityToggled(const SPLPEItem* lpeitem) {
     auto transformorigin_str = lpeitem->getAttribute("transform");
     Geom::Affine ontoggle = Geom::identity();
     if (transformorigin_str) {
-        sp_svg_transform_read(transformorigin_str, &ontoggle);
+        sp_svg_transform_read(transformorigin_str.data(), &ontoggle);
     }
     ontoggle = ontoggle;
     if (is_visible) {

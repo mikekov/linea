@@ -182,7 +182,7 @@ CursorRenderResult render_svg_cursor(double scale, const CursorInputParams& in) 
         auto objects = root->document->getObjectsByClass(shadow);
         for (auto&& el : objects) {
             if (auto val = el->getAttribute("class")) {
-                Glib::ustring cls = val;
+                Glib::ustring cls = val.c_str();
                 auto pos = cls.find(shadow);
                 if (pos != Glib::ustring::npos) {
                     cls.erase(pos, shadow.length());

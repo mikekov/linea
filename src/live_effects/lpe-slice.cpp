@@ -292,10 +292,10 @@ void LPESlice::doAfterEffect(const SPLPEItem* lpeitem, Geom::PathVector* curve) 
                     Geom::OptRect _gbbox = Geom::OptRect();
                     if (spgrp) {
                         if (spgrp->getAttribute("transform")) {
-                            transform = spgrp->getAttribute("transform");
+                            transform = spgrp->getAttribute("transform").data();
                         }
                         if (spgrp->getAttribute("inkscape:path-effect")) {
-                            patheffects = spgrp->getAttribute("inkscape:path-effect");
+                            patheffects = spgrp->getAttribute("inkscape:path-effect").data();
                         }
                         spgrp->setAttribute("transform", nullptr);
                         spgrp->setAttribute("inkscape:path-effect", nullptr);
@@ -796,7 +796,7 @@ void LPESlice::cloneStyle(SPObject* orig, SPObject* dest) {
         if (iter->style_src != SPStyleSrc::UNSET) {
             auto key = iter->id();
             if (key != SPAttr::FONT && key != SPAttr::D && key != SPAttr::MARKER) {
-                const gchar* attr = orig->getAttribute(iter->name().c_str());
+                const gchar* attr = orig->getAttribute(iter->name().c_str()).data();
                 if (attr) {
                     dest->setAttribute(iter->name(), attr);
                 }

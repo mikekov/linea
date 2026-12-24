@@ -19,6 +19,7 @@
 #include <glibmm/ustring.h>
 
 #include "util/const_char_ptr.h"
+#include "util/nullable-string.h"
 #include "xml/node-observer.h"
 /* SPObject flags */
 
@@ -773,7 +774,7 @@ public:
 
     unsigned getPosition();
 
-    const char* getAttribute(const char* name) const;
+    Linea::Util::NullableString getAttribute(const char* name) const;
 
     void appendChild(Inkscape::XML::Node* child);
 

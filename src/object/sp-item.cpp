@@ -1853,7 +1853,7 @@ static bool is_satellite_item(const SPItem& item) {
 
 bool SPItem::unoptimized() {
     if (auto path_effect = getAttribute("inkscape:path-effect")) {
-        assert(path_effect[0]);
+        assert(path_effect.has_content());
         return true;
     }
 

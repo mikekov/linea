@@ -539,8 +539,8 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
                 }
             } else if (path) {
                 if (old_clone->getAttribute("inkscape:connection-start") != nullptr) {
-                    const char* old_start = old_clone->getAttribute("inkscape:connection-start");
-                    const char* old_end = old_clone->getAttribute("inkscape:connection-end");
+                    const char* old_start = old_clone->getAttribute("inkscape:connection-start").data();
+                    const char* old_end = old_clone->getAttribute("inkscape:connection-end").data();
                     SPObject* new_clone = doc->getObjectById(new_ids[i]);
                     for (guint j = 0; j < old_ids.size(); j++) {
                         if (old_start == Glib::ustring("#") + old_ids[j]) {
@@ -2708,7 +2708,7 @@ void ObjectSet::removeLPESRecursive(bool keep_paths) {
         if (auto splpeitem = cast<SPLPEItem>(item)) {
             // Maybe the item is changed from SPShape to SPPath invalidating selection
             // fix issue Inkscape#2321
-            const char* id = splpeitem->getAttribute("id");
+            const char* id = splpeitem->getAttribute("id").data();
             SPDocument* document = splpeitem->document;
             splpeitem->removeAllPathEffects(keep_paths);
             auto upditem = cast<SPItem>(document->getObjectById(id));
@@ -3072,7 +3072,7 @@ void ObjectSet::toSymbol() {
         if (the_group) {
             single_group = true;
 
-            if (!sp_svg_transform_read(object->getAttribute("transform"), &transform)) transform = Geom::identity();
+            if (!sp_svg_transform_read(object->getAttribute("transform").data(), &transform)) transform = Geom::identity();
 
             if (transform.isTranslation()) {
                 // Create new list from group children.
@@ -3103,7 +3103,7 @@ void ObjectSet::toSymbol() {
     bool settitle = false;
     // For a single group, copy relevant attributes.
     if (single_group) {
-        Glib::ustring id = the_group->getAttribute("id");
+        Glib::ustring id = the_group->getAttribute("id").c_str();
         symbol_repr->setAttribute("style", the_group->getAttribute("style"));
         symbol_repr->setAttribute("class", the_group->getAttribute("class"));
         the_group->setAttribute("id", id + "_transform");

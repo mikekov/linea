@@ -466,7 +466,7 @@ bool SPShape::checkBrokenPathEffect() {
 
         if (this->getRepr()->attribute("d")) {
             // unconditionally read the curve from d, if any, to preserve appearance
-            setCurveInsync(sp_svg_read_pathv(getAttribute("d")));
+            setCurveInsync(sp_svg_read_pathv(getAttribute("d").data()));
             setCurveBeforeLPE(curve());
         }
 
@@ -488,7 +488,7 @@ bool SPShape::prepareShapeForLPE(Geom::PathVector&& c) {
 
     if (hasPathEffectOnClipOrMaskRecursive(this)) {
         if (!before && getRepr()->attribute("d")) {
-            setCurveInsync(sp_svg_read_pathv(getAttribute("d")));
+            setCurveInsync(sp_svg_read_pathv(getAttribute("d").data()));
         }
         setCurveBeforeLPE(std::move(c));
         return true;

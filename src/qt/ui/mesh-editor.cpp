@@ -213,7 +213,7 @@ void MeshEditor::rebuildMeshGrid(const std::vector<SPMeshGradient*>& list) {
     for (auto mesh : list) {
         auto id = get_id(mesh);
         auto labelstr = mesh->getAttribute("inkscape:label");
-        auto label = label_fmt(labelstr, id);
+        auto label = label_fmt(labelstr.data(), id);
 
         // Render mesh preview
         auto qimage = renderer.render(*mesh, width, height, device_scale, opt);

@@ -150,8 +150,8 @@ std::string sp_get_pattern_label(SPPaintServer* pattern) {
 
     Inkscape::XML::Node* repr = pattern->getRepr();
     if (auto label = pattern->getAttribute("inkscape:label")) {
-        if (*label) {
-            return std::string(gettext(label));
+        if (label.has_content()) {
+            return std::string(gettext(label.data()));
         }
     }
     const char* stock_id = _(repr->attribute("inkscape:stockid").data());

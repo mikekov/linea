@@ -274,7 +274,7 @@ static void item_to_paths_add_marker(SPItem* context, const SPMarker* marker, co
  * The return value is used externally to update a selection. It is nullptr if no change is made.
  */
 Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
-    const char* id = item->getAttribute("id");
+    const char* id = item->getAttribute("id").data();
     SPDocument* doc = item->document;
     bool flatten = false;
     // flatten all paths effects

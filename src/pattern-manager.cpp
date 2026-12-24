@@ -287,7 +287,7 @@ static std::shared_ptr<PatternItem> create_pattern_item(SPPattern* pattern, bool
     // uniform scaling?
     if (link_pattern->aspect_set) {
         auto preserve = link_pattern->getAttribute("preserveAspectRatio");
-        item->uniform_scale = preserve && strcmp(preserve, "none") != 0;
+        item->uniform_scale = preserve && strcmp(preserve.data(), "none") != 0;
     } else {
         item->uniform_scale = false;
     }

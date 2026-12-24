@@ -69,7 +69,7 @@ static SPObject* generate_linked_fill(SPShape* source) {
 static SPObject* get_linked_fill(SPObject* source) {
     SPDocument* doc = source->document;
 
-    const char* linked_fill_id = source->getAttribute("inkscape:linked-fill");
+    const char* linked_fill_id = source->getAttribute("inkscape:linked-fill").data();
     if (!linked_fill_id) {
         return nullptr;
     }

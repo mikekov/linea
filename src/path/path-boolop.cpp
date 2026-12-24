@@ -513,7 +513,7 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
         auto& operand = operands[i];
 
         // apply live path effects prior to performing boolean operation
-        const char* id = item->getAttribute("id");
+        const char* id = item->getAttribute("id").data();
         if (auto lpeitem = cast<SPLPEItem>(item)) {
             SPDocument* document = item->document;
             lpeitem->removeAllPathEffects(true);

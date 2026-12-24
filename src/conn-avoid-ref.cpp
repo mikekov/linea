@@ -93,11 +93,11 @@ void SPAvoidRef::handleSettingChange() {
         if (poly.size() > 0) {
             _transformed_connection = item->connectTransformed(sigc::ptr_fun(&avoid_item_move));
 
-            const char* id = item->getAttribute("id");
-            g_assert(id != nullptr);
+            auto id = item->getAttribute("id");
+            g_assert(id.has_value());
 
             // Get a unique ID for the item.
-            GQuark itemID = g_quark_from_string(id);
+            GQuark itemID = g_quark_from_string(id.c_str());
 
             shapeRef = new Avoid::ShapeRef(router, poly, itemID);
         }

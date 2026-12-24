@@ -165,7 +165,7 @@ void SPSymbol::unSymbol() {
 
     // Need to delete <symbol>; all <use> elements that referenced <symbol> should
     // auto-magically reference <g> (if <symbol> deleted after setting <g> 'id').
-    Glib::ustring id = getAttribute("id");
+    Glib::ustring id = getAttribute("id").c_str();
     group->setAttribute("id", id);
 
     deleteObject(true);

@@ -437,7 +437,7 @@ void set_export_bg_color(SPObject* object, const Inkscape::Colors::Color& color)
 
 Inkscape::Colors::Color get_export_bg_color(SPObject* object, const Inkscape::Colors::Color& default_color) {
     if (object) {
-        if (auto c = Inkscape::Colors::Color::parse(object->getAttribute("inkscape:export-bgcolor"))) {
+        if (auto c = Inkscape::Colors::Color::parse(object->getAttribute("inkscape:export-bgcolor").data())) {
             return *c;
         }
     }

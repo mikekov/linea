@@ -451,7 +451,7 @@ static void sp_lpe_item_create_original_path_recursive(SPLPEItem* lpeitem) {
         }
     } else if (auto path = cast<SPPath>(lpeitem)) {
         if (!path->getAttribute("inkscape:original-d")) {
-            if (const gchar* value = path->getAttribute("d")) {
+            if (const gchar* value = path->getAttribute("d").data()) {
                 path->setAttribute("inkscape:original-d", value);
             }
         }
@@ -501,7 +501,7 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
         for (auto iter : item_list) {
             if (auto subitem = cast<SPLPEItem>(iter)) {
                 if (auto shape = cast<SPShape>(iter)) {
-                    if (const gchar* value = shape->getAttribute("d")) {
+                    if (const gchar* value = shape->getAttribute("d").data()) {
                         shape->setCurve(sp_svg_read_pathv(value));
                     }
                 }
@@ -534,7 +534,7 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
         if (c_lpe) {
             d_str = sp_svg_write_path(*c_lpe);
         } else if (shape->getAttribute("d")) {
-            d_str = shape->getAttribute("d");
+            d_str = shape->getAttribute("d").data();
         } else {
             return lpeitem;
         }
@@ -1224,7 +1224,7 @@ void SPLPEItem::applyToClipPathOrMask(SPItem* clip_mask, SPItem* to, Inkscape::L
                     shape->setAttribute("d", str);
                 } else {
                     // LPE was unsuccessful or doeffect stack return null.. Read the old 'd'-attribute.
-                    if (const gchar* value = shape->getAttribute("d")) {
+                    if (const gchar* value = shape->getAttribute("d").data()) {
                         shape->setCurve(sp_svg_read_pathv(value));
                     }
                 }

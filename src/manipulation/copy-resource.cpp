@@ -26,7 +26,7 @@ void copy_style_links(const SPObject* source, SPDocument* src_document, SPDocume
     sp_repr_css_attr_unref(css);
 
     if (auto clip = source->getAttribute("clip-path")) {
-        if (auto clip_path = try_extract_uri(clip)) {
+        if (auto clip_path = try_extract_uri(clip.data())) {
             sp_copy_resource(src_document->getObjectByHref(*clip_path), dest_document);
         }
     }
@@ -59,8 +59,8 @@ SPObject* sp_copy_resource(const SPObject* source, SPDocument* dest_document) {
         if (!href) {
             href = xhref;
         }
-        if (!dest_document->getObjectByHref(href)) {
-            sp_copy_resource(src_doc->getObjectByHref(href), dest_document);
+        if (!dest_document->getObjectByHref(href.data())) {
+            sp_copy_resource(src_doc->getObjectByHref(href.data()), dest_document);
         }
     }
 

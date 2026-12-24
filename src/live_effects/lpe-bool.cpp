@@ -724,7 +724,7 @@ Inkscape::XML::Node* LPEBool::dupleNode(SPObject* origin, Glib::ustring element_
         if (iter->style_src != SPStyleSrc::UNSET) {
             auto key = iter->id();
             if (key != SPAttr::FONT && key != SPAttr::D && key != SPAttr::MARKER) {
-                const gchar* attr = origin->getAttribute(iter->name().c_str());
+                const gchar* attr = origin->getAttribute(iter->name().c_str()).data();
                 if (attr) {
                     dest->setAttribute(iter->name(), attr);
                 }
