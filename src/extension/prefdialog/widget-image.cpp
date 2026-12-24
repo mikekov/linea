@@ -56,8 +56,8 @@ WidgetImage::WidgetImage(Inkscape::XML::Node* xml, Inkscape::Extension::Extensio
     }
 
     // parse width/height attributes
-    const char* width = xml->attribute("width");
-    const char* height = xml->attribute("height");
+    const char* width = xml->attribute("width").data();
+    const char* height = xml->attribute("height").data();
     if (width && height) {
         _width = strtoul(width, nullptr, 0);
         _height = strtoul(height, nullptr, 0);

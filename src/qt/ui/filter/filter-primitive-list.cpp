@@ -178,7 +178,7 @@ QString FilterPrimitiveList::primitiveLabel(SPFilterPrimitive* primitive) const 
     if (!primitive || !primitive->getRepr()) return {};
     const auto id = FPConverter.get_id_from_key(primitive->getRepr()->name());
     auto label = QObject::tr(FPConverter.get_label(id).c_str());
-    if (auto primitiveId = primitive->getRepr()->attribute("id")) {
+    if (auto primitiveId = primitive->getRepr()->attribute("id").data()) {
         label += QStringLiteral(" (") + QString::fromUtf8(primitiveId) + QLatin1Char(')');
     }
     return label;
@@ -189,14 +189,14 @@ QString FilterPrimitiveList::inputName(SPFilterPrimitive* primitive, int input) 
         int index = 0;
         for (auto& child : primitive->children) {
             if (is<SPFeMergeNode>(&child) && index++ == input)
-                return QString::fromUtf8(cast<SPFeMergeNode>(&child)->getRepr()->attribute("in") ?: "");
+                return QString::fromUtf8(cast<SPFeMergeNode>(&child)->getRepr()->attribute("in").value_or(""));
         }
         return {};
     }
     if (input == 0)
-        return primitive && primitive->getRepr() ? QString::fromUtf8(primitive->getRepr()->attribute("in") ?: "")
+        return primitive && primitive->getRepr() ? QString::fromUtf8(primitive->getRepr()->attribute("in").value_or(""))
                                                  : QString();
-    return primitive && primitive->getRepr() ? QString::fromUtf8(primitive->getRepr()->attribute("in2") ?: "")
+    return primitive && primitive->getRepr() ? QString::fromUtf8(primitive->getRepr()->attribute("in2").value_or(""))
                                              : QString();
 }
 
@@ -518,7 +518,7 @@ void FilterPrimitiveList::keyPressEvent(QKeyEvent* event) {
 
 QString FilterPrimitiveList::targetResultName(const Row& target) {
     auto targetRepr = target.primitive->getRepr();
-    if (auto result = targetRepr->attribute("result")) {
+    if (auto result = targetRepr->attribute("result").data()) {
         return QString::fromUtf8(result);
     }
     if (!_filter) return {};

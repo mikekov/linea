@@ -265,7 +265,7 @@ ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Inkscape::XML::
     }
 
     // get string value of option
-    const char* value = xml->attribute("value");
+    const char* value = xml->attribute("value").data();
     if (value) {
         _value = value;
     } else {
@@ -282,7 +282,7 @@ ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Inkscape::XML::
         }
     }
 
-    _is_default = g_strcmp0(xml->attribute("default"), "true") == 0;
+    _is_default = xml->attribute("default") == "true";
 }
 
 } // namespace Inkscape::Extension

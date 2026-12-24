@@ -443,7 +443,7 @@ SPObject* sp_tref_convert_to_tspan(SPObject* obj) {
             tref->deleteObject(false);
 
             // Give the copy our old id and let go of our old repr.
-            new_tspan_repr->setAttribute("id", tref_repr->attribute("id"));
+            new_tspan_repr->setAttribute("id", tref_repr->attribute("id").data());
             Inkscape::GC::release(tref_repr);
 
             // Establish the succession and let go of our object.

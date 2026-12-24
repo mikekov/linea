@@ -61,7 +61,7 @@ TEST(XmlTest, nodeiter)
     auto path = std::list<std::string>{"svg:g", "svg:path"};
     auto found = testdoc->root()->findChildPath(path);
     ASSERT_NE(found, nullptr);
-    ASSERT_STREQ(found->attribute("id"), "b");
+    ASSERT_STREQ(found->attribute("id").data(), "b");
 
     // no such second element
     path = {"svg:g", "svg:g"};
@@ -82,7 +82,7 @@ TEST(XmlQuoteTest, nodeiter)
     Inkscape::Preferences::get()->setBool("/options/svgoutput/inlineattrs", false);
 
     auto testdoc = std::shared_ptr<Inkscape::XML::Document>(sp_repr_read_buf("<svg attr='&lt;foo&#10;bar\n&quot;amp&amp;&gt;'>\nTEXT\n&#10;NODE\n<g><![CDATA[TEST&#10;CDATA]]></g></svg>", SP_SVG_NS_URI));
-    ASSERT_STREQ(testdoc->root()->attribute("attr"), "<foo\nbar \"amp&>");
+    ASSERT_STREQ(testdoc->root()->attribute("attr").data(), "<foo\nbar \"amp&>");
 
     for (auto &child : *testdoc->root()) {
         ASSERT_STREQ(child.content(), "\nTEXT\n\nNODE\n");

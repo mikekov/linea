@@ -71,7 +71,7 @@ LPECopyRotate::LPECopyRotate(LivePathEffectObject* lpeobject)
     show_orig_path = true;
     _provides_knotholder_entities = true;
     // 0.92 compatibility
-    if (this->getRepr()->attribute("fuse_paths") && strcmp(this->getRepr()->attribute("fuse_paths"), "true") == 0) {
+    if (this->getRepr()->attribute("fuse_paths") == "true") {
         this->getRepr()->removeAttribute("fuse_paths");
         this->getRepr()->setAttribute("method", "kaleidoskope");
         this->getRepr()->setAttribute("mirror_copies", "true");
@@ -333,11 +333,11 @@ Inkscape::XML::Node* LPECopyRotate::createPathBase(SPObject* elemref) {
     auto group = cast<SPGroup>(elemref);
     if (group) {
         Inkscape::XML::Node* container = xml_doc->createElement("svg:g");
-        container->setAttribute("transform", prev->attribute("transform"));
-        container->setAttribute("mask", prev->attribute("mask"));
-        container->setAttribute("clip-path", prev->attribute("clip-path"));
-        container->setAttribute("class", prev->attribute("class"));
-        container->setAttribute("style", prev->attribute("style"));
+        container->setAttribute("transform", prev->attribute("transform").data());
+        container->setAttribute("mask", prev->attribute("mask").data());
+        container->setAttribute("clip-path", prev->attribute("clip-path").data());
+        container->setAttribute("class", prev->attribute("class").data());
+        container->setAttribute("style", prev->attribute("style").data());
         const std::vector<SPItem*> item_list = group->item_list();
         Inkscape::XML::Node* previous = nullptr;
         for (auto sub_item : item_list) {
@@ -349,11 +349,11 @@ Inkscape::XML::Node* LPECopyRotate::createPathBase(SPObject* elemref) {
         return container;
     }
     Inkscape::XML::Node* resultnode = xml_doc->createElement("svg:path");
-    resultnode->setAttribute("transform", prev->attribute("transform"));
-    resultnode->setAttribute("style", prev->attribute("style"));
-    resultnode->setAttribute("mask", prev->attribute("mask"));
-    resultnode->setAttribute("clip-path", prev->attribute("clip-path"));
-    resultnode->setAttribute("class", prev->attribute("class"));
+    resultnode->setAttribute("transform", prev->attribute("transform").data());
+    resultnode->setAttribute("style", prev->attribute("style").data());
+    resultnode->setAttribute("mask", prev->attribute("mask").data());
+    resultnode->setAttribute("clip-path", prev->attribute("clip-path").data());
+    resultnode->setAttribute("class", prev->attribute("class").data());
     return resultnode;
 }
 

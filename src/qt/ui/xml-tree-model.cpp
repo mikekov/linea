@@ -491,11 +491,11 @@ QVariant XmlTreeModel::data(const QModelIndex& index, int role) const {
             formatter.openTag(name);
 
             // Add id and label attributes
-            if (auto* id = node->attribute("id")) {
+            if (auto* id = node->attribute("id").data()) {
                 plainText += " id=\"" + QString::fromUtf8(id) + "\"";
                 formatter.addAttribute("id", QString::fromUtf8(id));
             }
-            if (auto* label = node->attribute("inkscape:label")) {
+            if (auto* label = node->attribute("inkscape:label").data()) {
                 plainText += " inkscape:label=\"" + QString::fromUtf8(label) + "\"";
                 formatter.addAttribute("inkscape:label", QString::fromUtf8(label));
             }

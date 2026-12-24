@@ -325,7 +325,7 @@ void RectKnotHolderEntityRX::knot_click(unsigned int state) {
         rect->getRepr()->removeAttribute("ry");
     } else if (state & INK_CONTROL_MASK) {
         /* Ctrl-click sets the vertical rounding to be the same as the horizontal */
-        rect->getRepr()->setAttribute("ry", rect->getRepr()->attribute("rx"));
+        rect->getRepr()->setAttribute("ry", rect->getRepr()->attribute("rx").data());
     }
 }
 
@@ -377,7 +377,7 @@ void RectKnotHolderEntityRY::knot_click(unsigned int state) {
         rect->getRepr()->removeAttribute("ry");
     } else if (state & INK_CONTROL_MASK) {
         /* Ctrl-click sets the vertical rounding to be the same as the horizontal */
-        rect->getRepr()->setAttribute("rx", rect->getRepr()->attribute("ry"));
+        rect->getRepr()->setAttribute("rx", rect->getRepr()->attribute("ry").data());
     }
 }
 

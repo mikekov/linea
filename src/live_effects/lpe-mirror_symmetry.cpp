@@ -395,10 +395,10 @@ Inkscape::XML::Node* LPEMirrorSymmetry::createPathBase(SPObject* elemref) {
     auto group = cast<SPGroup>(elemref);
     if (group) {
         Inkscape::XML::Node* container = xml_doc->createElement("svg:g");
-        container->setAttribute("transform", prev->attribute("transform"));
-        container->setAttribute("mask", prev->attribute("mask"));
-        container->setAttribute("clip-path", prev->attribute("clip-path"));
-        container->setAttribute("class", prev->attribute("class"));
+        container->setAttribute("transform", prev->attribute("transform").data());
+        container->setAttribute("mask", prev->attribute("mask").data());
+        container->setAttribute("clip-path", prev->attribute("clip-path").data());
+        container->setAttribute("class", prev->attribute("class").data());
         const std::vector<SPItem*> item_list = group->item_list();
         Inkscape::XML::Node* previous = nullptr;
         for (auto sub_item : item_list) {
@@ -409,10 +409,10 @@ Inkscape::XML::Node* LPEMirrorSymmetry::createPathBase(SPObject* elemref) {
         return container;
     }
     Inkscape::XML::Node* resultnode = xml_doc->createElement("svg:path");
-    resultnode->setAttribute("transform", prev->attribute("transform"));
-    resultnode->setAttribute("mask", prev->attribute("mask"));
-    resultnode->setAttribute("clip-path", prev->attribute("clip-path"));
-    resultnode->setAttribute("class", prev->attribute("class"));
+    resultnode->setAttribute("transform", prev->attribute("transform").data());
+    resultnode->setAttribute("mask", prev->attribute("mask").data());
+    resultnode->setAttribute("clip-path", prev->attribute("clip-path").data());
+    resultnode->setAttribute("class", prev->attribute("class").data());
     return resultnode;
 }
 

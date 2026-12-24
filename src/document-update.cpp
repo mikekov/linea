@@ -700,9 +700,9 @@ void sp_file_fix_page_elements(std::unique_ptr<SPDocument>& doc) {
                 page->setAttributeRect("viewBox", rect);
                 page->copyAttribute("id", child, true);
                 page->copyAttribute("inkscape:label", child, true);
-                page->setAttributeOrRemoveIfEmpty("inkscape:margin", child->attribute("margin"));
-                page->setAttributeOrRemoveIfEmpty("inkscape:bleed", child->attribute("bleed"));
-                page->setAttributeOrRemoveIfEmpty("inkscape:page-size", child->attribute("page-size"));
+                page->setAttributeOrRemoveIfEmpty("inkscape:margin", child->attribute("margin").data());
+                page->setAttributeOrRemoveIfEmpty("inkscape:bleed", child->attribute("bleed").data());
+                page->setAttributeOrRemoveIfEmpty("inkscape:page-size", child->attribute("page-size").data());
                 to_delete.push_back(child);
                 to_add.push_back(page);
                 done = true;

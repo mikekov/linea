@@ -112,7 +112,7 @@ Paint xml_to_paint(const XML::Document* xml, SPDocument* doc) {
             return NoColor();
         }
         if (auto color_xml = get_node(paint, "color")) {
-            auto space_name = color_xml->attribute("space");
+            auto space_name = color_xml->attribute("space").data();
 
             if (!space_name) {
                 throw ColorError("Invalid color data, no space specified.");
@@ -122,7 +122,7 @@ Paint xml_to_paint(const XML::Document* xml, SPDocument* doc) {
 
             if (!space && doc) space = doc->getDocumentCMS().getSpace(space_name);
 
-            if (auto icc_id = color_xml->attribute("icc")) {
+            if (auto icc_id = color_xml->attribute("icc").data()) {
                 // Make a temporary space for the icc information, if possible
                 if (!space)
                     if (auto profile = CMS::System::get().getProfile(icc_id)) {
@@ -153,7 +153,7 @@ Paint xml_to_paint(const XML::Document* xml, SPDocument* doc) {
             if (color_xml->attribute("opacity")) {
                 color.setOpacity(color_xml->getAttributeDouble("opacity"));
             }
-            if (auto name = color_xml->attribute("name")) {
+            if (auto name = color_xml->attribute("name").data()) {
                 color.setName(name);
             }
             return color;

@@ -156,7 +156,7 @@ protected:
 
 public:
     void readAttribute(Inkscape::XML::Node* repr) {
-        readIfUnset(repr->attribute(name().c_str()), SPStyleSrc::ATTRIBUTE);
+        readIfUnset(repr->attribute(name().c_str()).data(), SPStyleSrc::ATTRIBUTE);
     }
 
     virtual const Glib::ustring getValue() const = 0;

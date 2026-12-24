@@ -254,26 +254,26 @@ static SPGradient* sp_gradient_fork_private_if_necessary(SPGradient* gr, SPGradi
         // copy all the attributes to it
         Inkscape::XML::Node* repr_new = gr_new->getRepr();
         Inkscape::XML::Node* repr = gr->getRepr();
-        repr_new->setAttribute("gradientUnits", repr->attribute("gradientUnits"));
-        repr_new->setAttribute("gradientTransform", repr->attribute("gradientTransform"));
+        repr_new->setAttribute("gradientUnits", repr->attribute("gradientUnits").data());
+        repr_new->setAttribute("gradientTransform", repr->attribute("gradientTransform").data());
         if (is<SPRadialGradient>(gr)) {
-            repr_new->setAttribute("cx", repr->attribute("cx"));
-            repr_new->setAttribute("cy", repr->attribute("cy"));
-            repr_new->setAttribute("fx", repr->attribute("fx"));
-            repr_new->setAttribute("fy", repr->attribute("fy"));
-            repr_new->setAttribute("r", repr->attribute("r"));
-            repr_new->setAttribute("fr", repr->attribute("fr"));
-            repr_new->setAttribute("spreadMethod", repr->attribute("spreadMethod"));
+            repr_new->setAttribute("cx", repr->attribute("cx").data());
+            repr_new->setAttribute("cy", repr->attribute("cy").data());
+            repr_new->setAttribute("fx", repr->attribute("fx").data());
+            repr_new->setAttribute("fy", repr->attribute("fy").data());
+            repr_new->setAttribute("r", repr->attribute("r").data());
+            repr_new->setAttribute("fr", repr->attribute("fr").data());
+            repr_new->setAttribute("spreadMethod", repr->attribute("spreadMethod").data());
         } else if (is<SPLinearGradient>(gr)) {
-            repr_new->setAttribute("x1", repr->attribute("x1"));
-            repr_new->setAttribute("y1", repr->attribute("y1"));
-            repr_new->setAttribute("x2", repr->attribute("x2"));
-            repr_new->setAttribute("y2", repr->attribute("y2"));
-            repr_new->setAttribute("spreadMethod", repr->attribute("spreadMethod"));
+            repr_new->setAttribute("x1", repr->attribute("x1").data());
+            repr_new->setAttribute("y1", repr->attribute("y1").data());
+            repr_new->setAttribute("x2", repr->attribute("x2").data());
+            repr_new->setAttribute("y2", repr->attribute("y2").data());
+            repr_new->setAttribute("spreadMethod", repr->attribute("spreadMethod").data());
         } else { // Mesh
-            repr_new->setAttribute("x", repr->attribute("x"));
-            repr_new->setAttribute("y", repr->attribute("y"));
-            repr_new->setAttribute("type", repr->attribute("type"));
+            repr_new->setAttribute("x", repr->attribute("x").data());
+            repr_new->setAttribute("y", repr->attribute("y").data());
+            repr_new->setAttribute("type", repr->attribute("type").data());
 
             // We probably want a completely separate mesh gradient so
             // copy the children and unset the link to the shared.

@@ -103,7 +103,7 @@ void sp_attribute_clean_element(Node* repr, unsigned int flags) {
     g_return_if_fail(repr->type() == Inkscape::XML::NodeType::ELEMENT_NODE);
 
     Glib::ustring element = repr->name();
-    Glib::ustring id = (repr->attribute("id") == nullptr ? "" : repr->attribute("id"));
+    Glib::ustring id = repr->attribute("id").c_str();
 
     // Clean style: this attribute is unique in that normally we want to change it and not simply
     // delete it.
@@ -179,7 +179,7 @@ void sp_attribute_clean_style(Node* repr, SPCSSAttr* css, unsigned int flags) {
     g_return_if_fail(css != nullptr);
 
     Glib::ustring element = repr->name();
-    Glib::ustring id = (repr->attribute("id") == nullptr ? "" : repr->attribute("id"));
+    Glib::ustring id = repr->attribute("id").c_str();
 
     // Find parent's style, including properties that are inherited.
     // Note, a node may not have a parent if it has not yet been added to tree.

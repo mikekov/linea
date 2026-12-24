@@ -137,7 +137,7 @@ unsigned int PrintEmf::begin(Inkscape::Extension::Print* mod, SPDocument* doc) {
 
     Inkscape::XML::Node* nv = doc->getReprNamedView();
     if (nv) {
-        const char* p1 = nv->attribute("pagecolor");
+        const char* p1 = nv->attribute("pagecolor").data();
         char* p2;
         uint32_t lc = strtoul(&p1[1], &p2, 16); // it looks like "#ABC123"
         if (*p2) {

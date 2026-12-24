@@ -576,7 +576,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
         if (fill) {
             // Copy the style, to preserve context-fill cascade
             if (context) {
-                item->setAttribute("style", fill->attribute("style"));
+                item->setAttribute("style", fill->attribute("style").data());
             }
             Inkscape::GC::release(fill);
         }
@@ -595,7 +595,7 @@ Inkscape::XML::Node* item_to_paths(SPItem* item, bool legacy, SPItem* context) {
         parent->removeChild(g_repr);
         Inkscape::GC::release(g_repr);
     }
-    out->setAttribute("transform", item->getRepr()->attribute("transform"));
+    out->setAttribute("transform", item->getRepr()->attribute("transform").data());
 
     // We're replacing item, delete it.
     item->deleteObject(false);

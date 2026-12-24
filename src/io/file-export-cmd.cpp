@@ -456,7 +456,7 @@ Inkscape::Colors::Color InkFileExportCmd::get_bgcolor(SPDocument* doc) {
         // read from namedview
         Inkscape::XML::Node* nv = doc->getReprNamedView();
         if (nv && nv->attribute("pagecolor")) {
-            if (auto c = Inkscape::Color::parse(nv->attribute("pagecolor"))) {
+            if (auto c = Inkscape::Color::parse(nv->attribute("pagecolor").data())) {
                 bgcolor = *c;
             }
         }
@@ -556,7 +556,7 @@ int InkFileExportCmd::do_export_png(SPDocument* doc, const std::string& export_f
         // Find file name and dpi from hints.
         if (export_use_hints) {
             // Retrieve export filename hint.
-            const gchar* fn_hint = object->getRepr()->attribute("inkscape:export-filename");
+            const gchar* fn_hint = object->getRepr()->attribute("inkscape:export-filename").data();
             if (fn_hint) {
                 filename_out = fn_hint;
                 filename_from_hint = true;
@@ -568,7 +568,7 @@ int InkFileExportCmd::do_export_png(SPDocument* doc, const std::string& export_f
             }
 
             // Retrieve export dpi hint. Only xdpi as ydpi is always the same now.
-            const gchar* dpi_hint = object->getRepr()->attribute("inkscape:export-xdpi");
+            const gchar* dpi_hint = object->getRepr()->attribute("inkscape:export-xdpi").data();
             if (dpi_hint) {
                 if (export_dpi || export_width || export_height) {
                     std::cerr << "InkFileExport::do_export_png: "

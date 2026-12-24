@@ -130,9 +130,9 @@ void ObjectSet::combine(bool skip_undo, bool silent) {
             first = item;
             parent = first->getRepr()->parent();
             position = first->getRepr()->position();
-            transform = first->getRepr()->attribute("transform");
+            transform = first->getRepr()->attribute("transform").data();
             // FIXME: merge styles of combined objects instead of using the first one's style
-            path_effect = first->getRepr()->attribute("inkscape:path-effect");
+            path_effect = first->getRepr()->attribute("inkscape:path-effect").data();
             // c->transform(item->transform);
             curve = std::move(c);
         } else {
@@ -223,13 +223,13 @@ void ObjectSet::breakApart(bool skip_undo, bool overlapping, bool silent) {
 
         Inkscape::XML::Node* parent = item->getRepr()->parent();
         gint pos = item->getRepr()->position();
-        const char* id = item->getRepr()->attribute("id");
+        const char* id = item->getRepr()->attribute("id").data();
         const auto fill_rule = item->style->fill_rule.computed;
 
         // XML Tree being used directly here while it shouldn't be...
-        gchar* style = g_strdup(item->getRepr()->attribute("style"));
+        gchar* style = g_strdup(item->getRepr()->attribute("style").data());
         // XML Tree being used directly here while it shouldn't be...
-        gchar* path_effect = g_strdup(item->getRepr()->attribute("inkscape:path-effect"));
+        gchar* path_effect = g_strdup(item->getRepr()->attribute("inkscape:path-effect").data());
         Geom::Affine transform = path->transform;
         // it's going to resurrect as one of the pieces, so we delete without advertisement
         SPDocument* document = item->document;
@@ -383,7 +383,7 @@ bool sp_item_list_to_curves(const std::vector<SPItem*>& items, std::vector<SPIte
             continue;
         }
         // remember id
-        const char* id = item->getRepr()->attribute("id");
+        const char* id = item->getRepr()->attribute("id").data();
 
         auto lpeitem = cast<SPLPEItem>(item);
         if (lpeitem && lpeitem->hasPathEffect()) {
@@ -442,7 +442,7 @@ bool sp_item_list_to_curves(const std::vector<SPItem*>& items, std::vector<SPIte
         // remember parent
         Inkscape::XML::Node* parent = item->getRepr()->parent();
         // remember class
-        const char* class_attr = item->getRepr()->attribute("class");
+        const char* class_attr = item->getRepr()->attribute("class").data();
 
         // It's going to resurrect, so we delete without notifying listeners.
         item->deleteObject(false);
@@ -598,7 +598,7 @@ Inkscape::XML::Node* sp_text_to_curve_repr(SPItem* item) {
 
     Inkscape::copy_object_properties(result, item->getRepr());
     result->setAttributeOrRemoveIfEmpty("style", css);
-    result->setAttributeOrRemoveIfEmpty("transform", item->getRepr()->attribute("transform"));
+    result->setAttributeOrRemoveIfEmpty("transform", item->getRepr()->attribute("transform").data());
 
     if (!original_text.empty()) {
         result->setAttribute("aria-label", original_text);
@@ -634,7 +634,7 @@ Inkscape::XML::Node* sp_selected_item_to_curved_repr(SPItem* item, guint32 /*tex
     Inkscape::copy_object_properties(repr, item->getRepr());
 
     /* Transformation */
-    repr->setAttribute("transform", item->getRepr()->attribute("transform"));
+    repr->setAttribute("transform", item->getRepr()->attribute("transform").data());
 
     /* Style */
     Glib::ustring style_str =
@@ -677,7 +677,7 @@ void ObjectSet::pathReverse() {
         }
 
         // reverse nodetypes order (Bug #179866)
-        gchar* nodetypes = g_strdup(path->getRepr()->attribute("sodipodi:nodetypes"));
+        gchar* nodetypes = g_strdup(path->getRepr()->attribute("sodipodi:nodetypes").data());
         if (nodetypes) {
             path->setAttribute("sodipodi:nodetypes", g_strreverse(nodetypes));
             g_free(nodetypes);
@@ -737,7 +737,7 @@ static void ink_copy_generic_attributes( //
     };
 
     for (auto* key : keys) {
-        auto* value = src->attribute(key);
+        auto* value = src->attribute(key).data();
         if (value) {
             dest->setAttribute(key, value);
         }

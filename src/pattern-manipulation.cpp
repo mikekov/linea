@@ -154,8 +154,8 @@ std::string sp_get_pattern_label(SPPaintServer* pattern) {
             return std::string(gettext(label));
         }
     }
-    const char* stock_id = _(repr->attribute("inkscape:stockid"));
-    const char* pat_id = stock_id ? stock_id : _(repr->attribute("id"));
+    const char* stock_id = _(repr->attribute("inkscape:stockid").data());
+    const char* pat_id = stock_id ? stock_id : _(repr->attribute("id").data());
     return std::string(pat_id ? pat_id : "");
 }
 
@@ -207,7 +207,7 @@ SPPattern* sp_item_apply_pattern(SPItem* item, SPPattern* pattern, FillOrStroke 
         sp_pattern_set_gap(link_pattern, gap);
     }
 
-    auto url = Glib::ustring::compose("url(#%1)", root_pattern->getRepr()->attribute("id"));
+    auto url = Glib::ustring::compose("url(#%1)", root_pattern->getRepr()->attribute("id").c_str());
 
     SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_set_property(css, kind == FILL ? "fill" : "stroke", url.c_str());
@@ -307,7 +307,7 @@ SPHatch* sp_item_apply_hatch(SPItem* item, SPHatch* hatch, FillOrStroke kind, st
         //  link_hatch->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
     }
 
-    auto url = Glib::ustring::compose("url(#%1)", hatch->getRepr()->attribute("id"));
+    auto url = Glib::ustring::compose("url(#%1)", hatch->getRepr()->attribute("id").c_str());
 
     SPCSSAttr* css = sp_repr_css_attr_new();
     sp_repr_css_set_property(css, kind == FILL ? "fill" : "stroke", url.c_str());

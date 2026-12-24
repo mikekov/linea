@@ -149,7 +149,7 @@ static void rebase_image_href(Inkscape::XML::Node* ir, const std::string& old_ba
 
     // if path doesn't exist, use sodipodi:absref
     if (!g_file_test(filename.c_str(), G_FILE_TEST_EXISTS)) {
-        auto spabsref = ir->attribute("sodipodi:absref");
+        auto spabsref = ir->attribute("sodipodi:absref").data();
         if (spabsref && g_file_test(spabsref, G_FILE_TEST_EXISTS)) {
             url = URI::from_native_filename(spabsref);
         }

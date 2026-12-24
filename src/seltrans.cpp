@@ -604,9 +604,9 @@ void Inkscape::SelTrans::stamp(bool clone) {
                 copy_repr->setAttribute("y", "0");
                 copy_repr->setAttribute("xlink:href", std::string("#") + original_item->getId());
                 copy_repr->setAttribute("inkscape:transform-center-x",
-                                        original_repr->attribute("inkscape:transform-center-x"));
+                                        original_repr->attribute("inkscape:transform-center-x").data());
                 copy_repr->setAttribute("inkscape:transform-center-y",
-                                        original_repr->attribute("inkscape:transform-center-y"));
+                                        original_repr->attribute("inkscape:transform-center-y").data());
             } else {
                 copy_repr = original_repr->duplicate(parent->document());
             }

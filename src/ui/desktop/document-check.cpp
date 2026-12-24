@@ -72,7 +72,7 @@ bool document_check_for_data_loss(SPDesktop* desktop) {
 
     // Check for data loss due to saving in lossy format.
     bool allow_data_loss = false;
-    while (document->getReprRoot()->attribute("inkscape:dataloss") != nullptr && allow_data_loss == false) {
+    while (document->getReprRoot()->attribute("inkscape:dataloss") && allow_data_loss == false) {
         QString docName = QString::fromUtf8(document->getDocumentName() ? document->getDocumentName() : _("Unnamed"));
         QString message = QString::fromUtf8(_("The file \"%1\" was saved with a format that may cause data loss!\n\n"
                                               "Do you want to save this file as Inkscape SVG?"))

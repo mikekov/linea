@@ -79,7 +79,7 @@ bool InxWidget::is_valid_widget_name(const char* name) {
 InxWidget::InxWidget(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* ext)
     : _extension(ext) {
     // translatable (optional)
-    const char* translatable = in_repr->attribute("translatable");
+    const char* translatable = in_repr->attribute("translatable").data();
     if (translatable) {
         if (!strcmp(translatable, "yes")) {
             _translatable = YES;
@@ -92,16 +92,16 @@ InxWidget::InxWidget(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extensio
     }
 
     // context (optional)
-    const char* context = in_repr->attribute("context");
+    const char* context = in_repr->attribute("context").data();
     if (!context) {
-        context = in_repr->attribute("msgctxt"); // backwards-compatibility with previous name
+        context = in_repr->attribute("msgctxt").data(); // backwards-compatibility with previous name
     }
     if (context) {
         _context = g_strdup(context);
     }
 
     // gui-hidden (optional)
-    const char* gui_hidden = in_repr->attribute("gui-hidden");
+    const char* gui_hidden = in_repr->attribute("gui-hidden").data();
     if (gui_hidden != nullptr) {
         if (strcmp(gui_hidden, "true") == 0) {
             _gui_hidden = true;
@@ -110,13 +110,13 @@ InxWidget::InxWidget(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extensio
     }
 
     // indent (optional)
-    const char* indent = in_repr->attribute("indent");
+    const char* indent = in_repr->attribute("indent").data();
     if (indent != nullptr) {
         _indent = strtol(indent, nullptr, 0);
     }
 
     // appearance (optional, does not apply to all parameters)
-    const char* appearance = in_repr->attribute("appearance");
+    const char* appearance = in_repr->attribute("appearance").data();
     if (appearance) {
         _appearance = g_strdup(appearance);
     }

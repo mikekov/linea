@@ -30,7 +30,7 @@ void Node::setAttribute(Util::const_char_ptr key, Util::const_char_ptr value) {
 
 bool Node::copyAttribute(Util::const_char_ptr key, const Node* source_node, bool remove_if_empty) {
     if (source_node) {
-        if (const auto value = source_node->attribute(key.data())) {
+        if (const auto value = source_node->attribute(key.data()).data()) {
             if (*value || !remove_if_empty) {
                 setAttribute(key, value);
             }
@@ -47,7 +47,7 @@ bool Node::copyAttribute(Util::const_char_ptr key, const Node* source_node, bool
 }
 
 bool Node::getAttributeBoolean(Util::const_char_ptr key, bool default_value) const {
-    auto v = this->attribute(key.data());
+    auto v = this->attribute(key.data()).data();
     if (v == nullptr) {
         return default_value;
     }
@@ -56,7 +56,7 @@ bool Node::getAttributeBoolean(Util::const_char_ptr key, bool default_value) con
 }
 
 int Node::getAttributeInt(Util::const_char_ptr key, int default_value) const {
-    auto v = this->attribute(key.data());
+    auto v = this->attribute(key.data()).data();
     if (v == nullptr) {
         return default_value;
     }
@@ -64,7 +64,7 @@ int Node::getAttributeInt(Util::const_char_ptr key, int default_value) const {
 }
 
 double Node::getAttributeDouble(Util::const_char_ptr key, double default_value) const {
-    auto v = this->attribute(key.data());
+    auto v = this->attribute(key.data()).data();
     if (v == nullptr) {
         return default_value;
     }
@@ -139,7 +139,7 @@ bool Node::setAttributeRect(Util::const_char_ptr key, const Geom::Rect& val) {
 }
 
 Geom::Point Node::getAttributePoint(Util::const_char_ptr key, Geom::Point default_value) const {
-    auto v = this->attribute(key.data());
+    auto v = this->attribute(key.data()).data();
     if (v == nullptr) {
         return default_value;
     }

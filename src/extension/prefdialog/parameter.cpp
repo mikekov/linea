@@ -57,7 +57,7 @@ InxParameter* InxParameter::make(Inkscape::XML::Node* in_repr, Inkscape::Extensi
     InxParameter* param = nullptr;
 
     try {
-        const char* type = in_repr->attribute("type");
+        const char* type = in_repr->attribute("type").data();
         if (!type) {
             // we can't create a parameter without type
             g_warning("Parameter without type in extension '%s'.", in_ext->get_id());
@@ -196,7 +196,7 @@ void InxParameter::set_color(const Inkscape::Colors::Color& in) {
 InxParameter::InxParameter(Inkscape::XML::Node* in_repr, Inkscape::Extension::Extension* ext)
     : InxWidget(in_repr, ext) {
     // name (mandatory for all parameters)
-    const char* name = in_repr->attribute("name");
+    const char* name = in_repr->attribute("name").data();
     if (name) {
         _name = g_strstrip(g_strdup(name));
     }
@@ -206,9 +206,9 @@ InxParameter::InxParameter(Inkscape::XML::Node* in_repr, Inkscape::Extension::Ex
     }
 
     // gui-text
-    const char* gui_text = in_repr->attribute("gui-text");
+    const char* gui_text = in_repr->attribute("gui-text").data();
     if (!gui_text) {
-        gui_text = in_repr->attribute("_gui-text"); // backwards-compatibility with underscored variants
+        gui_text = in_repr->attribute("_gui-text").data(); // backwards-compatibility with underscored variants
     }
     if (gui_text) {
         if (_translatable != NO) { // translate unless explicitly marked untranslatable
@@ -223,9 +223,9 @@ InxParameter::InxParameter(Inkscape::XML::Node* in_repr, Inkscape::Extension::Ex
     }
 
     // gui-description (optional)
-    const char* gui_description = in_repr->attribute("gui-description");
+    const char* gui_description = in_repr->attribute("gui-description").data();
     if (!gui_description) {
-        gui_description = in_repr->attribute("_gui-description"); // backwards-compatibility with underscored variants
+        gui_description = in_repr->attribute("_gui-description").data(); // backwards-compatibility with underscored variants
     }
     if (gui_description) {
         if (_translatable != NO) { // translate unless explicitly marked untranslatable

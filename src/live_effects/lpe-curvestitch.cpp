@@ -174,7 +174,7 @@ void LPECurveStitch::resetDefaults(const SPItem* item) {
 
     // calculate bounding box:  (isn't there a simpler way?)
     Piecewise<D2<SBasis>> pwd2;
-    Geom::PathVector temppath = sp_svg_read_pathv(item->getRepr()->attribute("inkscape:original-d"));
+    Geom::PathVector temppath = sp_svg_read_pathv(item->getRepr()->attribute("inkscape:original-d").data());
     for (const auto& i : temppath) {
         pwd2.concat(i.toPwSb());
     }

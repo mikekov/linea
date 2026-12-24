@@ -649,7 +649,7 @@ void apply_text_css(SPItem* text_item, Inkscape::UI::Tools::TextTool* tool, SPCS
 
 // --- Unit helpers for font-size / line-height ---
 
-bool is_relative_unit(const Util::Unit* unit) {
+bool is_relative_unit(const Inkscape::Util::Unit* unit) {
     return unit->abbr == "" || unit->abbr == "lines" || unit->abbr == "em" || unit->abbr == "ex" || unit->abbr == "%";
 }
 
@@ -658,7 +658,7 @@ bool is_relative_unit(int css_unit) {
            css_unit == SP_CSS_UNIT_PERCENT;
 }
 
-int unit_to_css_unit(const Util::Unit* unit) {
+int unit_to_css_unit(const Inkscape::Util::Unit* unit) {
     if (unit->abbr == "" || unit->abbr == "lines") return SP_CSS_UNIT_NONE;
     SPILength temp;
     CSSOStringStream s;
@@ -667,7 +667,7 @@ int unit_to_css_unit(const Util::Unit* unit) {
     return temp.unit;
 }
 
-double convert_lineheight_between_units(double value, int old_unit, const Util::Unit* new_unit, double avg_font_size) {
+double convert_lineheight_between_units(double value, int old_unit, const Inkscape::Util::Unit* new_unit, double avg_font_size) {
     const auto& abbr = new_unit->abbr;
 
     const bool new_is_lines = (abbr == "" || abbr == "lines" || abbr == "em");
@@ -690,7 +690,7 @@ double convert_lineheight_between_units(double value, int old_unit, const Util::
         // absolute → relative
         int ou = old_unit;
         if (ou == SP_CSS_UNIT_NONE) ou = SP_CSS_UNIT_EM;
-        value = Util::Quantity::convert(value, sp_style_get_css_unit_string(ou), "px");
+        value = Inkscape::Util::Quantity::convert(value, sp_style_get_css_unit_string(ou), "px");
         if (avg_font_size > 0) value /= avg_font_size;
         if (abbr == "%")
             value *= 100;
@@ -703,22 +703,22 @@ double convert_lineheight_between_units(double value, int old_unit, const Util::
         else if (old_unit == SP_CSS_UNIT_EX)
             value /= 2.0;
         value *= avg_font_size;
-        value = Util::Quantity::convert(value, "px", new_unit);
+        value = Inkscape::Util::Quantity::convert(value, "px", new_unit);
     } else {
         // absolute → absolute
-        value = Util::Quantity::convert(value, sp_style_get_css_unit_string(old_unit), new_unit);
+        value = Inkscape::Util::Quantity::convert(value, sp_style_get_css_unit_string(old_unit), new_unit);
     }
     return value;
 }
 
-std::string format_line_height_css(double value, const Util::Unit* unit) {
+std::string format_line_height_css(double value, const Inkscape::Util::Unit* unit) {
     CSSOStringStream osfs;
     if (unit->abbr == "" || unit->abbr == "lines") {
         osfs << value;
     } else if (is_relative_unit(unit)) {
         osfs << value << unit->abbr;
     } else {
-        osfs << Util::Quantity::convert(value, unit, "px") << "px";
+        osfs << Inkscape::Util::Quantity::convert(value, unit, "px") << "px";
     }
     return osfs.str();
 }

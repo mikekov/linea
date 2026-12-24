@@ -34,12 +34,12 @@ ParamInt::ParamInt(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext
     _value = prefs->getInt(pref_name(), _value);
 
     // parse and apply limits
-    const char* min = xml->attribute("min");
+    const char* min = xml->attribute("min").data();
     if (min) {
         _min = std::strtol(min, nullptr, 0);
     }
 
-    const char* max = xml->attribute("max");
+    const char* max = xml->attribute("max").data();
     if (max) {
         _max = std::strtol(max, nullptr, 0);
     }

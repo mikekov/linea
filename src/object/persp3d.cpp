@@ -516,7 +516,7 @@ void Persp3D::print_all_selected() {
     for (auto& sel_persp : sel_persps) {
         auto persp = sel_persp;
         auto persp_impl = persp->perspective_impl.get();
-        g_print("  %s (%d):  ", persp->getRepr()->attribute("id"), persp->perspective_impl->my_counter);
+        g_print("  %s (%d):  ", persp->getRepr()->attribute("id").data(), persp->perspective_impl->my_counter);
         for (auto& boxe : persp_impl->boxes) {
             g_print("%d ", boxe->my_counter);
         }
@@ -526,5 +526,5 @@ void Persp3D::print_all_selected() {
 }
 
 void print_current_persp3d(gchar* func_name, Persp3D* persp) {
-    g_print("%s: current_persp3d is now %s\n", func_name, persp ? persp->getRepr()->attribute("id") : "NULL");
+    g_print("%s: current_persp3d is now %s\n", func_name, persp ? persp->getRepr()->attribute("id").data() : "NULL");
 }

@@ -453,14 +453,14 @@ void FilterEditor::refreshFilterOptionsPopup() {
     }
     auto repr = _selectedFilter->getRepr();
     auto read = [repr](const char* name, double fallback) {
-        auto value = repr->attribute(name);
+        auto value = repr->attribute(name).data();
         if (!value) return fallback;
         bool valid = false;
         auto number = QString::fromUtf8(value).toDouble(&valid);
         return valid ? number : fallback;
     };
     const bool automatic = repr->attribute("inkscape:auto-region") &&
-                           std::strcmp(repr->attribute("inkscape:auto-region"), "false") != 0;
+                           repr->attribute("inkscape:auto-region") != "false";
     QSignalBlocker blockAuto(_filterAutoRegion);
     QSignalBlocker blockX(_filterX);
     QSignalBlocker blockY(_filterY);

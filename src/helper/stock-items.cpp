@@ -198,15 +198,13 @@ SPObject* get_stock_item(SPDocument* current_doc, const gchar* urn, bool stock, 
         SPObject* object = nullptr;
         if (!strcmp(base, "marker") && !stock) {
             for (auto& child : defs->children) {
-                if (child.getRepr()->attribute("inkscape:stockid") &&
-                    !strcmp(name_p, child.getRepr()->attribute("inkscape:stockid")) && is<SPMarker>(&child)) {
+                if (child.getRepr()->attribute("inkscape:stockid") == name_p && is<SPMarker>(&child)) {
                     object = &child;
                 }
             }
         } else if (!strcmp(base, "pattern") && !stock) {
             for (auto& child : defs->children) {
-                if (child.getRepr()->attribute("inkscape:stockid") &&
-                    !strcmp(name_p, child.getRepr()->attribute("inkscape:stockid")) &&
+                if (child.getRepr()->attribute("inkscape:stockid") == name_p &&
                     (is<SPPattern>(&child) || is<SPHatch>(&child))) // allow hatches too
                 {
                     object = &child;
@@ -214,8 +212,7 @@ SPObject* get_stock_item(SPDocument* current_doc, const gchar* urn, bool stock, 
             }
         } else if (!strcmp(base, "gradient") && !stock) {
             for (auto& child : defs->children) {
-                if (child.getRepr()->attribute("inkscape:stockid") &&
-                    !strcmp(name_p, child.getRepr()->attribute("inkscape:stockid")) && is<SPGradient>(&child)) {
+                if (child.getRepr()->attribute("inkscape:stockid") == name_p && is<SPGradient>(&child)) {
                     object = &child;
                 }
             }

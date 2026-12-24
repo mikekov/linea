@@ -399,7 +399,7 @@ static void do_trace(const BitmapCoordsInfo& bci, unsigned char* trace_px, SPDes
             // premultiply the item transform by the accumulated parent transform in the paste layer
             Geom::Affine local(layer->i2doc_affine());
             if (!local.isIdentity()) {
-                const gchar* t_str = pathRepr->attribute("transform");
+                const gchar* t_str = pathRepr->attribute("transform").data();
                 Geom::Affine item_t(Geom::identity());
                 if (t_str) sp_svg_transform_read(t_str, &item_t);
                 item_t *= local.inverse();

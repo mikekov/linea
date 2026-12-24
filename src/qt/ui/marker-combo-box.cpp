@@ -431,12 +431,12 @@ std::vector<MarkerComboBox::MarkerItem> MarkerComboBox::loadMarkerItems(SPDocume
     std::vector<MarkerItem> items;
     for (auto m : getMarkerList(source)) {
         auto repr = m->getRepr();
-        const char* markid = repr->attribute("inkscape:stockid");
-        if (!markid) markid = repr->attribute("id");
+        const char* markid = repr->attribute("inkscape:stockid").data();
+        if (!markid) markid = repr->attribute("id").data();
 
         MarkerItem item;
         item.source = source;
-        if (auto id = repr->attribute("id")) {
+        if (auto id = repr->attribute("id").data()) {
             item.id = id;
         }
         item.label = markid ? markid : "";
@@ -677,7 +677,7 @@ std::pair<std::string, std::string> MarkerComboBox::getActiveMarkerUri() {
     if (!mark) return {};
 
     auto repr = mark->getRepr();
-    auto id = repr->attribute("id");
+    auto id = repr->attribute("id").data();
     if (!id) return {};
 
     std::string markerId = id;

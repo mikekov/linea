@@ -593,7 +593,7 @@ void SPStyle::read(SPObject* object, Inkscape::XML::Node* repr) {
 
     /* 1. Style attribute */
     // std::cout << " MERGING STYLE ATTRIBUTE" << std::endl;
-    const gchar* val = repr->attribute("style");
+    const gchar* val = repr->attribute("style").data();
     if (val != nullptr && *val) {
         _mergeString(val);
     }

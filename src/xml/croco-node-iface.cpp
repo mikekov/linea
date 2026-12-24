@@ -49,7 +49,7 @@ static CRXMLNodePtr get_prev(CRXMLNodePtr cn) {
 }
 
 static char* get_attr(CRXMLNodePtr n, const char* a) {
-    return g_strdup(static_cast<const Node*>(n)->attribute(a));
+    return g_strdup(static_cast<const Node*>(n)->attribute(a).data());
 }
 
 static const char* get_local_name(CRXMLNodePtr n) {

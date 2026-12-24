@@ -508,7 +508,7 @@ const gchar* RDFImpl::getReprText(const Inkscape::XML::Node* repr, struct rdf_wo
             return temp->content();
 
         case RDF_RESOURCE:
-            return repr->attribute("rdf:resource");
+            return repr->attribute("rdf:resource").data();
 
         case RDF_XML:
             return "xml goes here";
@@ -941,7 +941,7 @@ static bool rdf_match_license(const Inkscape::XML::Node* repr, struct rdf_licens
     bool* matched = (bool*)calloc(count, sizeof(bool));
 
     for (const Inkscape::XML::Node* current = repr->firstChild(); current; current = current->next()) {
-        const gchar* attr = current->attribute("rdf:resource");
+        const gchar* attr = current->attribute("rdf:resource").data();
         if (attr == nullptr) continue;
 
 #ifdef DEBUG_MATCH

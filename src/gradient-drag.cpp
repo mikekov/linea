@@ -186,7 +186,7 @@ bool GrDrag::styleSet(const SPCSSAttr* css, bool switch_style) {
     }
 
     // Do not allow the stroke setter to be confused by the gradient selector
-    if (css->attribute("stroke") && !css->attribute("color") && !css->attribute("fill")) {
+    if (css->attribute("stroke") && css->attribute("color").missing() && css->attribute("fill").missing()) {
         return false;
     }
 
@@ -197,23 +197,23 @@ bool GrDrag::styleSet(const SPCSSAttr* css, bool switch_style) {
 
     // any of color properties, in order of increasing priority:
     if (css->attribute("flood-color")) {
-        sp_repr_css_set_property(stop, "stop-color", css->attribute("flood-color"));
+        sp_repr_css_set_property(stop, "stop-color", css->attribute("flood-color").data());
     }
 
     if (css->attribute("lighting-color")) {
-        sp_repr_css_set_property(stop, "stop-color", css->attribute("lighting-color"));
+        sp_repr_css_set_property(stop, "stop-color", css->attribute("lighting-color").data());
     }
 
     if (css->attribute("color")) {
-        sp_repr_css_set_property(stop, "stop-color", css->attribute("color"));
+        sp_repr_css_set_property(stop, "stop-color", css->attribute("color").data());
     }
 
-    if (css->attribute("fill") && strcmp(css->attribute("fill"), "none")) {
-        sp_repr_css_set_property(stop, "stop-color", css->attribute("fill"));
+    if (css->attribute("fill") && css->attribute("fill") != "none") {
+        sp_repr_css_set_property(stop, "stop-color", css->attribute("fill").data());
     }
 
     if (css->attribute("stop-color")) {
-        sp_repr_css_set_property(stop, "stop-color", css->attribute("stop-color"));
+        sp_repr_css_set_property(stop, "stop-color", css->attribute("stop-color").data());
     }
 
     // Make sure the style is allowed for gradient stops.
@@ -226,20 +226,20 @@ bool GrDrag::styleSet(const SPCSSAttr* css, bool switch_style) {
     }
 
     if (css->attribute("stop-opacity")) { // direct setting of stop-opacity has priority
-        sp_repr_css_set_property(stop, "stop-opacity", css->attribute("stop-opacity"));
+        sp_repr_css_set_property(stop, "stop-opacity", css->attribute("stop-opacity").data());
     } else { // multiply all opacity properties:
         gdouble accumulated = 1.0;
-        accumulated *= sp_svg_read_percentage(css->attribute("flood-opacity"), 1.0);
-        accumulated *= sp_svg_read_percentage(css->attribute("opacity"), 1.0);
-        accumulated *= sp_svg_read_percentage(css->attribute("stroke-opacity"), 1.0);
-        accumulated *= sp_svg_read_percentage(css->attribute("fill-opacity"), 1.0);
+        accumulated *= sp_svg_read_percentage(css->attribute("flood-opacity").data(), 1.0);
+        accumulated *= sp_svg_read_percentage(css->attribute("opacity").data(), 1.0);
+        accumulated *= sp_svg_read_percentage(css->attribute("stroke-opacity").data(), 1.0);
+        accumulated *= sp_svg_read_percentage(css->attribute("fill-opacity").data(), 1.0);
 
         Inkscape::CSSOStringStream os;
         os << accumulated;
         sp_repr_css_set_property(stop, "stop-opacity", os.str().c_str());
 
-        if ((css->attribute("fill") && !css->attribute("stroke") && !strcmp(css->attribute("fill"), "none")) ||
-            (css->attribute("stroke") && !css->attribute("fill") && !strcmp(css->attribute("stroke"), "none"))) {
+        if ((css->attribute("fill") && css->attribute("stroke").missing() && css->attribute("fill") == "none") ||
+            (css->attribute("stroke") && css->attribute("fill").missing() && css->attribute("stroke") == "none")) {
             sp_repr_css_set_property(stop, "stop-opacity", "0"); // if a single fill/stroke property is set to none,
                                                                  // don't change color, set opacity to 0
         }

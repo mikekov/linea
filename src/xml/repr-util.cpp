@@ -327,7 +327,7 @@ bool sp_repr_compare_position_bool(const Inkscape::XML::Node* first, const Inksc
 Inkscape::XML::Node* sp_repr_lookup_child(Inkscape::XML::Node* repr, const gchar* key, const gchar* value) {
     g_return_val_if_fail(repr != nullptr, NULL);
     for (Inkscape::XML::Node* child = repr->firstChild(); child; child = child->next()) {
-        const gchar* child_value = child->attribute(key);
+        const gchar* child_value = child->attribute(key).data();
         if ((child_value == value) || (value && child_value && !strcmp(child_value, value))) {
             return child;
         }
@@ -342,7 +342,7 @@ const Inkscape::XML::Node* sp_repr_lookup_descendant(const Inkscape::XML::Node* 
                                                      const gchar* value) {
     const Inkscape::XML::Node* found = nullptr;
     g_return_val_if_fail(repr != nullptr, NULL);
-    const gchar* repr_value = repr->attribute(key);
+    const gchar* repr_value = repr->attribute(key).data();
     if ((repr_value == value) || (repr_value && value && strcmp(repr_value, value) == 0)) {
         found = repr;
     } else {

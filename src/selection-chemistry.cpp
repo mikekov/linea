@@ -298,7 +298,7 @@ static std::vector<Inkscape::XML::Node*> sp_selection_paste_impl(SPDocument* doc
         // premultiply the item transform by the accumulated parent transform in the paste layer
         const auto local = parentItem->i2doc_affine();
         if (!local.isIdentity()) {
-            const char* t_str = copy->attribute("transform");
+            const char* t_str = copy->attribute("transform").data();
             Geom::Affine item_t;
             if (t_str) {
                 sp_svg_transform_read(t_str, &item_t);
@@ -307,7 +307,7 @@ static std::vector<Inkscape::XML::Node*> sp_selection_paste_impl(SPDocument* doc
             // (we're dealing with unattached repr, so we write to its attr instead of using sp_item_set_transform)
             copy->setAttributeOrRemoveIfEmpty("transform", sp_svg_transform_write(item_t));
             if (copy->attribute("inkscape:original-d")) {
-                copy->setAttribute("d", copy->attribute("inkscape:original-d"));
+                copy->setAttribute("d", copy->attribute("inkscape:original-d").data());
             }
         }
 
@@ -754,7 +754,7 @@ Inkscape::XML::Node* ObjectSet::group(bool is_anchor) {
             // At this point, current may already have no item, due to its being a clone whose original is already moved
             // away So we copy it artificially calculating the transform from its repr->attr("transform") and the parent
             // transform
-            const gchar* t_str = current->attribute("transform");
+            const gchar* t_str = current->attribute("transform").data();
             Geom::Affine item_t(Geom::identity());
             if (t_str) sp_svg_transform_read(t_str, &item_t);
             auto parent_item = cast<SPItem>(doc->getObjectByRepr(current->parent()));
@@ -2451,12 +2451,12 @@ void ObjectSet::clone(bool skip_undo) {
         Inkscape::XML::Node* clone = xml_doc->createElement("svg:use");
         clone->setAttribute("x", "0");
         clone->setAttribute("y", "0");
-        gchar* href_str = g_strdup_printf("#%s", sel_repr->attribute("id"));
+        gchar* href_str = g_strdup_printf("#%s", sel_repr->attribute("id").data());
         clone->setAttribute("xlink:href", href_str);
         g_free(href_str);
 
-        clone->setAttribute("inkscape:transform-center-x", sel_repr->attribute("inkscape:transform-center-x"));
-        clone->setAttribute("inkscape:transform-center-y", sel_repr->attribute("inkscape:transform-center-y"));
+        clone->setAttribute("inkscape:transform-center-x", sel_repr->attribute("inkscape:transform-center-x").data());
+        clone->setAttribute("inkscape:transform-center-y", sel_repr->attribute("inkscape:transform-center-y").data());
 
         // add the new clone to the top of the original's parent
         parent->appendChild(clone);
@@ -2849,7 +2849,7 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
         const gchar* allow_transforms_str = allow_transforms ? "true" : "false";
         lpe_repr->setAttribute("allow_transforms", allow_transforms_str);
         document()->getDefs()->getRepr()->addChild(lpe_repr, nullptr); // adds to <defs> and assigns the 'id' attribute
-        std::string lpe_id_href = std::string("#") + lpe_repr->attribute("id");
+        std::string lpe_id_href = std::string("#") + lpe_repr->attribute("id").c_str();
         Inkscape::GC::release(lpe_repr);
         Inkscape::XML::Node* clone = nullptr;
         auto firstgroup = cast<SPGroup>(firstItem);
@@ -2881,7 +2881,7 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
             // select the new object:
             set(clone);
             Inkscape::GC::release(clone);
-            SPObject* clone_obj = document()->getObjectById(clone->attribute("id"));
+            SPObject* clone_obj = document()->getObjectById(clone->attribute("id").data());
             auto clone_lpeitem = cast<SPLPEItem>(clone_obj);
             if (clone_lpeitem) {
                 if (sync && !multiple) {
@@ -3150,7 +3150,7 @@ void ObjectSet::toSymbol() {
     // Create <use> pointing to new symbol (to replace the moved objects).
     Inkscape::XML::Node* clone = xml_doc->createElement("svg:use");
 
-    clone->setAttribute("xlink:href", Glib::ustring("#") + symbol_repr->attribute("id"));
+    clone->setAttribute("xlink:href", Glib::ustring("#") + symbol_repr->attribute("id").c_str());
 
     the_parent_repr->appendChild(clone);
 
@@ -3507,7 +3507,7 @@ void ObjectSet::setClipGroup() {
             // At this point, current may already have no item, due to its being a clone whose original is already moved
             // away So we copy it artificially calculating the transform from its repr->attr("transform") and the parent
             // transform
-            const gchar* t_str = current->attribute("transform");
+            const gchar* t_str = current->attribute("transform").data();
             Geom::Affine item_t(Geom::identity());
             if (t_str) sp_svg_transform_read(t_str, &item_t);
             item_t *= cast<SPItem>(doc->getObjectByRepr(current->parent()))->i2doc_affine();
@@ -3545,10 +3545,10 @@ void ObjectSet::setClipGroup() {
     Inkscape::XML::Node* clone = xml_doc->createElement("svg:use");
     clone->setAttribute("x", "0");
     clone->setAttribute("y", "0");
-    clone->setAttribute("xlink:href", g_strdup_printf("#%s", inner->attribute("id")));
+    clone->setAttribute("xlink:href", g_strdup_printf("#%s", inner->attribute("id").data()));
 
-    clone->setAttribute("inkscape:transform-center-x", inner->attribute("inkscape:transform-center-x"));
-    clone->setAttribute("inkscape:transform-center-y", inner->attribute("inkscape:transform-center-y"));
+    clone->setAttribute("inkscape:transform-center-x", inner->attribute("inkscape:transform-center-x").data());
+    clone->setAttribute("inkscape:transform-center-y", inner->attribute("inkscape:transform-center-y").data());
 
     std::vector<Inkscape::XML::Node*> templist;
     templist.push_back(clone);
@@ -3834,11 +3834,11 @@ void ObjectSet::unsetMask(const bool apply_clip_path, const bool delete_helper_g
             // Collect all clipped paths and masks within a single group
             Inkscape::XML::Node* copy = child.getRepr()->duplicate(xml_doc);
             if (copy->attribute("inkscape:original-d") && copy->attribute("inkscape:path-effect")) {
-                copy->setAttribute("d", copy->attribute("inkscape:original-d"));
+                copy->setAttribute("d", copy->attribute("inkscape:original-d").data());
             } else if (copy->attribute("inkscape:original-d")) {
-                copy->setAttribute("d", copy->attribute("inkscape:original-d"));
+                copy->setAttribute("d", copy->attribute("inkscape:original-d").data());
                 copy->removeAttribute("inkscape:original-d");
-            } else if (!copy->attribute("inkscape:path-effect") && !is<SPPath>(&child)) {
+            } else if (copy->attribute("inkscape:path-effect").missing() && !is<SPPath>(&child)) {
                 copy->removeAttribute("d");
                 copy->removeAttribute("inkscape:original-d");
             }
@@ -3933,7 +3933,7 @@ void ObjectSet::swapFillStroke() {
             if (server) {
                 Inkscape::XML::Node* srepr = server->getRepr();
                 _paintserver_id += "url(#";
-                _paintserver_id += srepr->attribute("id");
+                _paintserver_id += srepr->attribute("id").c_str();
                 _paintserver_id += ")";
                 sp_repr_css_set_property(css, "stroke", _paintserver_id.c_str());
             }
@@ -3954,7 +3954,7 @@ void ObjectSet::swapFillStroke() {
             if (server) {
                 Inkscape::XML::Node* srepr = server->getRepr();
                 _paintserver_id += "url(#";
-                _paintserver_id += srepr->attribute("id");
+                _paintserver_id += srepr->attribute("id").c_str();
                 _paintserver_id += ")";
                 sp_repr_css_set_property(css, "fill", _paintserver_id.c_str());
             }

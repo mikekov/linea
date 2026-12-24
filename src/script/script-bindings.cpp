@@ -616,7 +616,7 @@ int document_create(lua_State* state) {
         }
         lua_pop(state, 1);
     }
-    if (!repr->attribute("id")) {
+    if (repr->attribute("id").missing()) {
         auto id = generate_similar_unique_id(handle->document, Glib::ustring(local_tag));
         repr->setAttribute("id", id.c_str());
     }

@@ -568,7 +568,7 @@ static void sp_repr_save_writer(Document* doc, Inkscape::IO::Writer* out, const 
     /* fixme: do this The Right Way */
     out->writeString("<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"no\"?>\n");
 
-    const gchar* str = static_cast<Node*>(doc)->attribute("doctype");
+    const gchar* str = static_cast<Node*>(doc)->attribute("doctype").data();
     if (str) {
         out->writeString(str);
     }
@@ -928,7 +928,7 @@ void sp_repr_write_stream_element(Node* repr, Writer& out, gint indent_level, bo
         add_whitespace = false;
     } else {
         // Suppress formatting whitespace for xml:space="preserve"
-        const gchar* xml_space_attr = repr->attribute("xml:space");
+        const gchar* xml_space_attr = repr->attribute("xml:space").data();
         if (g_strcmp0(xml_space_attr, "preserve") == 0) {
             add_whitespace = false;
         } else if (g_strcmp0(xml_space_attr, "default") == 0) {

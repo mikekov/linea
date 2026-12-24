@@ -237,10 +237,10 @@ void SPImage::update(SPCtx* ctx, unsigned int flags) {
             Inkscape::Pixbuf* pb = nullptr;
             double svgdpi = 96;
             if (getRepr()->attribute("inkscape:svg-dpi")) {
-                svgdpi = g_ascii_strtod(getRepr()->attribute("inkscape:svg-dpi"), nullptr);
+                svgdpi = g_ascii_strtod(getRepr()->attribute("inkscape:svg-dpi").c_str(), nullptr);
             }
             dpi = svgdpi;
-            pb = readImage(Inkscape::getHrefAttribute(*getRepr()).second, getRepr()->attribute("sodipodi:absref"),
+            pb = readImage(Inkscape::getHrefAttribute(*getRepr()).second, getRepr()->attribute("sodipodi:absref").data(),
                            document->getDocumentBase(), svgdpi);
             if (!pb) {
                 missing = true;
@@ -383,7 +383,7 @@ Inkscape::XML::Node* SPImage::write(Inkscape::XML::Document* xml_doc, Inkscape::
     if (this->height._set) {
         repr->setAttributeSvgDouble("height", this->height.computed);
     }
-    repr->setAttribute("inkscape:svg-dpi", this->getRepr()->attribute("inkscape:svg-dpi"));
+    repr->setAttribute("inkscape:svg-dpi", this->getRepr()->attribute("inkscape:svg-dpi").data());
 
     this->write_preserveAspectRatio(repr);
 
@@ -460,10 +460,10 @@ gchar* SPImage::description() const {
         Inkscape::Pixbuf* pb = nullptr;
         double svgdpi = 96;
         if (this->getRepr()->attribute("inkscape:svg-dpi")) {
-            svgdpi = g_ascii_strtod(this->getRepr()->attribute("inkscape:svg-dpi"), nullptr);
+            svgdpi = g_ascii_strtod(this->getRepr()->attribute("inkscape:svg-dpi").c_str(), nullptr);
         }
         pb = readImage(Inkscape::getHrefAttribute(*this->getRepr()).second,
-                       this->getRepr()->attribute("sodipodi:absref"), this->document->getDocumentBase(), svgdpi);
+                       this->getRepr()->attribute("sodipodi:absref").data(), this->document->getDocumentBase(), svgdpi);
 
         if (pb) {
             ret = g_strdup_printf(_("%d &#215; %d: %s"), pb->width(), pb->height(), href_desc);

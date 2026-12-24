@@ -55,7 +55,7 @@ void MatrixEditorWidget::rebuild() {
         return;
     }
 
-    const auto raw = _primitive->getRepr()->attribute(_attribute.toUtf8().constData());
+    const auto raw = _primitive->getRepr()->attribute(_attribute.toUtf8().constData()).data();
     const auto parts =
         QString::fromUtf8(raw ?: "").split(QRegularExpression(QStringLiteral("[\\s,]+")), Qt::SkipEmptyParts);
     const int count = _rows * _columns;

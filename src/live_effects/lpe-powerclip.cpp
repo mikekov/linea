@@ -146,7 +146,7 @@ void LPEPowerClip::add() {
         auto childitems = clip_path->childList(true);
         auto childitem = cast<SPLPEItem>(childitems.empty() ? nullptr : childitems.back());
         if (childitem) {
-            if (const gchar* powerclip = childitem->getRepr()->attribute("class")) {
+            if (const gchar* powerclip = childitem->getRepr()->attribute("class").data()) {
                 if (!strcmp(powerclip, "powerclip")) {
                     Glib::ustring newclip = Glib::ustring("clipath_") + getId();
                     Glib::ustring uri = Glib::ustring("url(#") + newclip + Glib::ustring(")");

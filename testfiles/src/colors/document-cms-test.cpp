@@ -300,14 +300,14 @@ TEST_F(ColorDocumentCMSObjsTest, getDocumentColorSpace)
     EXPECT_EQ(tr.getDocumentColorSpace()->getName(), "cmyk-acm");
 
     tr.setDocumentColorSpace(tr.getSpaceByName("grb"));
-    EXPECT_EQ(std::string(doc->getReprRoot()->attribute("style")), "color-interpolation:grb");
+    EXPECT_EQ(std::string(doc->getReprRoot()->attribute("style").c_str()), "color-interpolation:grb");
     EXPECT_EQ(tr.getDocumentColorSpace()->getName(), "grb");
 
     // No change in icc profile list
     EXPECT_EQ(doc->getResourceList("iccprofile").size(), available);
 
     tr.setDocumentColorSpace({});
-    EXPECT_FALSE(doc->getReprRoot()->attribute("style"));
+    EXPECT_FALSE(doc->getReprRoot()->attribute("style").has_value());
     EXPECT_EQ(tr.getDocumentColorSpace()->getName(), "RGB");
 }
 
@@ -363,13 +363,13 @@ TEST_F(ColorDocumentCMSDefsTest, getDocumentColorSpace)
     EXPECT_EQ(space->getName(), "RGB");
 
     tr.setDocumentColorSpace(Colors::Manager::get().find("linearRGB"));
-    EXPECT_EQ(std::string(doc->getReprRoot()->attribute("style")), "color-interpolation:linearRGB");
+    EXPECT_EQ(std::string(doc->getReprRoot()->attribute("style").c_str()), "color-interpolation:linearRGB");
     EXPECT_EQ(tr.getDocumentColorSpace()->getName(), "linearRGB");
 
     // TODO: Ensure linearRGB WAS NOT installed as an icc profile here
 
     tr.setDocumentColorSpace(Colors::Manager::get().find("HSL"));
-    EXPECT_EQ(std::string(doc->getReprRoot()->attribute("style")), "color-interpolation:hsl");
+    EXPECT_EQ(std::string(doc->getReprRoot()->attribute("style").c_str()), "color-interpolation:hsl");
     EXPECT_EQ(tr.getDocumentColorSpace()->getName(), "HSL");
 
     // TODO: Ensure HSL WAS NOT installed as an icc profile here

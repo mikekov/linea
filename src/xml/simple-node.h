@@ -71,7 +71,7 @@ public:
     unsigned position() const override;
     void setPosition(int pos) override;
 
-    const char* attribute(const char* key) const override;
+    Linea::Util::NullableString attribute(const char* key) const override;
     bool matchAttributeName(const char* partial_name) const override;
 
     const char* content() const override;

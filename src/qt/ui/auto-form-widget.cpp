@@ -315,7 +315,6 @@ void AutoFormWidget::setValues(const AutoForm::FieldValues& values) {
                 auto v = std::get_if<bool>(&values[i]);
                 if (!v) break;
                 if (auto checkbox = dynamic_cast<QCheckBox*>(control)) {
-    printf("custom color %d\n", *v);
                     checkbox->setChecked(*v);
                 }
                 break;

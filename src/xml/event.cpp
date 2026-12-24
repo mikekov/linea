@@ -399,7 +399,7 @@ public:
         char buffer[40];
         result.append("#");
         if (node.attribute("id")) {
-            result.append(node.attribute("id"));
+            result.append(node.attribute("id").data());
         }
         result.append("<");
         result.append(type_name);

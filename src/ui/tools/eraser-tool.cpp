@@ -737,7 +737,7 @@ bool EraserTool::_booleanErase(EraseTarget target, bool store_survivors) {
     XML::Document* xml_doc = _desktop->doc()->getReprDoc();
     XML::Node* duplicate_stroke = repr->duplicate(xml_doc);
     repr->parent()->appendChild(duplicate_stroke);
-    Glib::ustring duplicate_id = duplicate_stroke->attribute("id");
+    Glib::ustring duplicate_id = duplicate_stroke->attribute("id").c_str();
     GC::release(duplicate_stroke); // parent takes over
     ObjectSet operands(_desktop);
     operands.set(duplicate_stroke);

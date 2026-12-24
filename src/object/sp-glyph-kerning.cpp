@@ -142,7 +142,7 @@ void SPGlyphKerning::update(SPCtx* ctx, guint flags) {
     SPObject::update(ctx, flags);
 }
 
-#define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key));
+#define COPY_ATTR(rd, rs, key) (rd)->setAttribute((key), rs->attribute(key).data());
 
 Inkscape::XML::Node* SPGlyphKerning::write(Inkscape::XML::Document* xml_doc, Inkscape::XML::Node* repr, guint flags) {
     if ((flags & SP_OBJECT_WRITE_BUILD) && !repr) {

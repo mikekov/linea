@@ -513,7 +513,7 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
         if (repr->attribute("inkscape:original-d") && !lpeitem->hasPathEffectRecursive() &&
             (!is_clip_mask || (is_clip_mask && force))) {
             if (!keep_paths) {
-                repr->setAttribute("d", repr->attribute("inkscape:original-d"));
+                repr->setAttribute("d", repr->attribute("inkscape:original-d").data());
             }
             repr->removeAttribute("inkscape:original-d");
             path->setCurveBeforeLPE(nullptr);
@@ -543,28 +543,28 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
                 repr->removeAttribute("d");
                 shape->setCurveBeforeLPE(nullptr);
             } else {
-                const char* id = repr->attribute("id");
-                const char* style = repr->attribute("style");
+                const char* id = repr->attribute("id").data();
+                const char* style = repr->attribute("style").data();
                 // remember the position of the item
                 gint pos = shape->getRepr()->position();
                 // remember parent
                 Inkscape::XML::Node* parent = shape->getRepr()->parent();
                 // remember class
-                const char* class_attr = shape->getRepr()->attribute("class");
+                const char* class_attr = shape->getRepr()->attribute("class").data();
                 // remember title
                 gchar* title = shape->title();
                 // remember description
                 gchar* desc = shape->desc();
                 // remember transformation
-                const gchar* transform_str = shape->getRepr()->attribute("transform");
+                const gchar* transform_str = shape->getRepr()->attribute("transform").data();
                 // Mask
-                const gchar* mask_str = (gchar*)shape->getRepr()->attribute("mask");
+                const gchar* mask_str = (gchar*)shape->getRepr()->attribute("mask").data();
                 // Clip path
-                const gchar* clip_str = (gchar*)shape->getRepr()->attribute("clip-path");
+                const gchar* clip_str = (gchar*)shape->getRepr()->attribute("clip-path").data();
 
                 /* Rotation center */
-                const gchar* transform_center_x = shape->getRepr()->attribute("inkscape:transform-center-x");
-                const gchar* transform_center_y = shape->getRepr()->attribute("inkscape:transform-center-y");
+                const gchar* transform_center_x = shape->getRepr()->attribute("inkscape:transform-center-x").data();
+                const gchar* transform_center_y = shape->getRepr()->attribute("inkscape:transform-center-y").data();
 
                 // It's going to resurrect, so we delete without notifying listeners.
                 SPDocument* doc = shape->document;
@@ -665,7 +665,7 @@ void SPLPEItem::addPathEffect(std::string value, bool reset) {
 }
 
 void SPLPEItem::addPathEffect(LivePathEffectObject* new_lpeobj) {
-    const gchar* repr_id = new_lpeobj->getRepr()->attribute("id");
+    const gchar* repr_id = new_lpeobj->getRepr()->attribute("id").data();
     gchar* hrefstr = g_strdup_printf("#%s", repr_id);
     this->addPathEffect(hrefstr, false);
     g_free(hrefstr);
@@ -1558,7 +1558,7 @@ void SPLPEItem::replacePathEffects(const std::vector<const LivePathEffectObject*
         const auto found_it = std::find(old_lpeobjs.cbegin(), old_lpeobjs.cend(), current_lpeobj);
         if (found_it != old_lpeobjs.cend()) {
             const auto found_index = std::distance(old_lpeobjs.cbegin(), found_it);
-            const gchar* repr_id = new_lpeobjs[found_index]->getRepr()->attribute("id");
+            const gchar* repr_id = new_lpeobjs[found_index]->getRepr()->attribute("id").data();
             gchar* hrefstr = g_strdup_printf("#%s", repr_id);
             hreflist.emplace_back(hrefstr);
             g_free(hrefstr);

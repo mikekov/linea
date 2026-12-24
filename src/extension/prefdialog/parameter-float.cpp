@@ -35,12 +35,12 @@ ParamFloat::ParamFloat(Inkscape::XML::Node* xml, Inkscape::Extension::Extension*
     _value = prefs->getDouble(pref_name(), _value);
 
     // parse and apply limits
-    const char* min = xml->attribute("min");
+    const char* min = xml->attribute("min").data();
     if (min) {
         _min = g_ascii_strtod(min, nullptr);
     }
 
-    const char* max = xml->attribute("max");
+    const char* max = xml->attribute("max").data();
     if (max) {
         _max = g_ascii_strtod(max, nullptr);
     }
@@ -54,7 +54,7 @@ ParamFloat::ParamFloat(Inkscape::XML::Node* xml, Inkscape::Extension::Extension*
     }
 
     // parse precision
-    const char* precision = xml->attribute("precision");
+    const char* precision = xml->attribute("precision").data();
     if (precision != nullptr) {
         _precision = strtol(precision, nullptr, 0);
     }

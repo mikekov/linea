@@ -57,14 +57,14 @@ Dependency::Dependency(Inkscape::XML::Node* in_repr, const Extension* extension,
     , _type(default_type) {
     Inkscape::GC::anchor(_repr);
 
-    if (const gchar* location = _repr->attribute("location")) {
+    if (const gchar* location = _repr->attribute("location").data()) {
         for (int i = 0; i < LOCATION_CNT && location != nullptr; i++) {
             if (!strcmp(location, _location_str[i])) {
                 _location = (location_t)i;
                 break;
             }
         }
-    } else if (const gchar* location = _repr->attribute("reldir")) { // backwards-compatibility
+    } else if (const gchar* location = _repr->attribute("reldir").data()) { // backwards-compatibility
         for (int i = 0; i < LOCATION_CNT && location != nullptr; i++) {
             if (!strcmp(location, _location_str[i])) {
                 _location = (location_t)i;
@@ -73,7 +73,7 @@ Dependency::Dependency(Inkscape::XML::Node* in_repr, const Extension* extension,
         }
     }
 
-    const gchar* type = _repr->attribute("type");
+    const gchar* type = _repr->attribute("type").data();
     for (int i = 0; i < TYPE_CNT && type != nullptr; i++) {
         if (!strcmp(type, _type_str[i])) {
             _type = (type_t)i;
@@ -83,8 +83,8 @@ Dependency::Dependency(Inkscape::XML::Node* in_repr, const Extension* extension,
 
     _string = _repr->firstChild()->content();
 
-    _description = _repr->attribute("description");
-    if (_description == nullptr) _description = _repr->attribute("_description");
+    _description = _repr->attribute("description").data();
+    if (_description == nullptr) _description = _repr->attribute("_description").data();
 
     return;
 }

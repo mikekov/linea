@@ -191,7 +191,7 @@ const char* SPMask::create(std::vector<Inkscape::XML::Node*>& reprs, SPDocument*
     repr->setAttribute("maskUnits", "userSpaceOnUse");
 
     defsrepr->appendChild(repr);
-    const char* mask_id = repr->attribute("id");
+    const char* mask_id = repr->attribute("id").data();
     auto mask_object = document->getObjectById(mask_id);
 
     for (auto node : reprs) {
@@ -267,11 +267,11 @@ bool SPMaskReference::_acceptObject(SPObject* obj) const {
     const char* obj_id = "";
     if (owner_repr) {
         owner_name = owner_repr->name();
-        owner_mask = owner_repr->attribute("mask");
+        owner_mask = owner_repr->attribute("mask").data();
     }
     if (obj_repr) {
         obj_name = obj_repr->name();
-        obj_id = obj_repr->attribute("id");
+        obj_id = obj_repr->attribute("id").data();
     }
     std::cerr << "WARNING: Ignoring recursive mask reference "
               << "<" << (owner_name ? owner_name : "(null)") << " mask=\"" << (owner_mask ? owner_mask : "(null)")

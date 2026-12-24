@@ -151,26 +151,26 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
     for (auto p = repr->firstChild(); p; p = p->next()) {
         const char* name = p->name();
         if (strcmp(name, "svg:feGaussianBlur") == 0) {
-            if (auto v = p->attribute("stdDeviation")) {
+            if (auto v = p->attribute("stdDeviation").data()) {
                 params.blur = g_ascii_strtod(v, nullptr) * expansion;
             }
         } else if (strcmp(name, "svg:feOffset") == 0) {
-            if (auto v = p->attribute("dx")) {
+            if (auto v = p->attribute("dx").data()) {
                 params.offset.first = g_ascii_strtod(v, nullptr) * expansion;
             }
-            if (auto v = p->attribute("dy")) {
+            if (auto v = p->attribute("dy").data()) {
                 params.offset.second = g_ascii_strtod(v, nullptr) * expansion;
             }
         } else if (strcmp(name, "svg:feFlood") == 0) {
-            if (auto v = p->attribute("result")) {
+            if (auto v = p->attribute("result").data()) {
                 flood_result = v;
             }
-            if (auto v = p->attribute("flood-color")) {
+            if (auto v = p->attribute("flood-color").data()) {
                 if (auto color = Inkscape::Colors::Color::parse(v)) {
                     params.color = *color;
                 }
             }
-            if (auto v = p->attribute("flood-opacity")) {
+            if (auto v = p->attribute("flood-opacity").data()) {
                 params.color.setOpacity(g_ascii_strtod(v, nullptr));
             }
         } else if (strcmp(name, "svg:feComposite") == 0) {
@@ -182,8 +182,8 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
     // composite wiring, mirroring the option mapping in
     // ColorizableDropShadow::get_filter_text().
     if (composites.size() == 2) {
-        const char* comp2op = composites[1]->attribute("operator");
-        const char* comp2in2 = composites[1]->attribute("in2");
+        const char* comp2op = composites[1]->attribute("operator").data();
+        const char* comp2in2 = composites[1]->attribute("in2").data();
         if (comp2op && comp2in2) {
             if (strcmp(comp2op, "over") == 0) {
                 params.type = "outer";
@@ -201,11 +201,11 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
         // comp2's input order instead — see
         // ColorizableDropShadow::get_filter_text().
         if (params.type == "innercut") {
-            const char* comp2in1 = composites[1]->attribute("in");
+            const char* comp2in1 = composites[1]->attribute("in").data();
             if (comp2in1 && strcmp(comp2in1, "SourceGraphic") == 0) {
                 params.customColor = false;
             }
-        } else if (const char* comp1in1 = composites[0]->attribute("in")) {
+        } else if (const char* comp1in1 = composites[0]->attribute("in").data()) {
             if (strcmp(comp1in1, flood_result) != 0) {
                 params.customColor = false;
             }
@@ -433,7 +433,7 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
                 }
             }
             if (info.label.empty()) {
-                if (auto label = filter->getRepr()->attribute("inkscape:label")) {
+                if (auto label = filter->getRepr()->attribute("inkscape:label").data()) {
                     info.label = label;
                 } else {
                     info.label = uid;
@@ -469,7 +469,7 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
         }
     } else if (primitives > 1) {
         info.label = _("Compound filter");
-    } else if (auto label = repr->attribute("inkscape:label")) {
+    } else if (auto label = repr->attribute("inkscape:label").data()) {
         info.label = label;
     } else {
         info.label = _("Filter");

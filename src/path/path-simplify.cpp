@@ -47,7 +47,7 @@ int path_simplify(SPItem* item, float threshold, bool justCoalesce, double size)
 
     std::string orig_path_str;
     if (path->getRepr()->attribute("d")) {
-        orig_path_str = path->getRepr()->attribute("d");
+        orig_path_str = path->getRepr()->attribute("d").data();
     }
 
     int nodes_before_simplify = path->nodesInPath();
@@ -97,7 +97,7 @@ int path_simplify(SPItem* item, float threshold, bool justCoalesce, double size)
 
     // SPLivarot: End  -------------------
 
-    const char* patheffect = item->getRepr()->attribute("inkscape:path-effect");
+    const char* patheffect = item->getRepr()->attribute("inkscape:path-effect").data();
     if (patheffect) {
         item->setAttribute("inkscape:original-d", simplified_path_str.c_str());
     } else {

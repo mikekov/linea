@@ -251,7 +251,7 @@ static void dropDefaultsDuplicates(Inkscape::XML::Node* defaults, Inkscape::XML:
     // comparable with the defaults.
     for (XML::Node* child = loaded->lastChild(); child;) {
         XML::Node* prev = child->prev();
-        if (const gchar* id = child->attribute("id")) {
+        if (const gchar* id = child->attribute("id").data()) {
             if (XML::Node* match = sp_repr_lookup_child(defaults, "id", id)) {
                 dropDefaultsDuplicates(match, child);
             }
@@ -383,10 +383,10 @@ std::vector<Glib::ustring> Preferences::getAllDirs(const Glib::ustring& path) {
     Inkscape::XML::Node* node = _getNode(path, false);
     if (node) {
         for (Inkscape::XML::NodeSiblingIterator i = node->firstChild(); i; ++i) {
-            if (i->attribute("id") == nullptr) {
+            if (i->attribute("id").missing()) {
                 continue;
             }
-            temp.push_back(path + '/' + i->attribute("id"));
+            temp.push_back(path + '/' + i->attribute("id").c_str());
         }
     }
     return temp;
@@ -398,7 +398,7 @@ std::vector<Glib::ustring> Preferences::getAllDirs(const Glib::ustring& path) {
  */
 bool Preferences::isDir(const Glib::ustring& path) {
     Inkscape::XML::Node* node = _getNode(path, false);
-    return node && node->attribute("id") != nullptr;
+    return node && node->attribute("id").has_value();
 }
 
 // getter methods
@@ -567,7 +567,7 @@ void Preferences::remove(const Glib::ustring& pref_path) {
                     return;
                 }
                 for (child = node->firstChild(); child; child = child->next()) {
-                    if (!strcmp(splits[part_i], child->attribute("id"))) {
+                    if (child->attribute("id") == splits[part_i]) {
                         break;
                     }
                 }
@@ -616,7 +616,7 @@ void Preferences::PrefNodeObserver::notifyAttributeChanged(XML::Node& node, GQua
             // we terminate when we hit the observer's attachment node, because the path to this node
             // is already stored in notify_path
             for (XML::NodeParentIterator n = &node; static_cast<XML::Node*>(n) != d->_node; ++n) {
-                path_fragments.push_back(n->attribute("id"));
+                path_fragments.push_back(n->attribute("id").c_str());
             }
             // assemble the elements into a path
             for (std::vector<const gchar*>::reverse_iterator i = path_fragments.rbegin(); i != path_fragments.rend();
@@ -655,7 +655,7 @@ XML::Node* Preferences::_findObserverNode(const Glib::ustring& pref_path, Glib::
         // If there is a node with id corresponding to the attr key,
         // this means that the last part of the path is actually a key (folder).
         // Change values accordingly.
-        if (attr_key == child->attribute("id")) {
+        if (child->attribute("id") == attr_key) {
             node = child;
             attr_key = "";
             node_key = pref_path;
@@ -739,10 +739,10 @@ Inkscape::XML::Node* Preferences::_getNode(const Glib::ustring& pref_key, bool c
             }
 
             for (child = node->firstChild(); child; child = child->next()) {
-                if (child->attribute("id") == nullptr) {
+                if (child->attribute("id").missing()) {
                     continue;
                 }
-                if (!strcmp(splits[part_i], child->attribute("id"))) {
+                if (child->attribute("id") == splits[part_i]) {
                     break;
                 }
             }
@@ -790,7 +790,7 @@ std::optional<Glib::ustring> Preferences::_getRawValue(const Glib::ustring& path
     if (node == nullptr) {
         return std::nullopt;
     }
-    const gchar* attr = node->attribute(attr_key.c_str());
+    const gchar* attr = node->attribute(attr_key.c_str()).data();
     if (attr == nullptr) {
         return std::nullopt;
     }

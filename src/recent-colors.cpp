@@ -37,7 +37,7 @@ RecentColors::RecentColors(SPDocument& document)
     if (!namedview) {
         return;
     }
-    const auto attr = namedview->attribute(recent_colors_attr);
+    const auto attr = namedview->attribute(recent_colors_attr).data();
     if (!attr) {
         return;
     }

@@ -1387,7 +1387,7 @@ void PathManipulator::_createControlPointsFromGeometry() {
     // TODO move this into SPPath - do not manipulate directly
 
     // XML Tree being used here directly while it shouldn't be.
-    const gchar* nts_raw = _path ? _path->getRepr()->attribute(_nodetypesKey().data()) : nullptr;
+    const gchar* nts_raw = _path ? _path->getRepr()->attribute(_nodetypesKey().data()).data() : nullptr;
     /* Calculate the needed length of the nodetype string.
      * For closed paths, the entry is duplicated for the starting node,
      * so we can just use the count of segments including the closing one

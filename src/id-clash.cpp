@@ -102,7 +102,7 @@ static void fix_ref(const IdReference& idref, SPObject* to_obj, const char* old_
         case REF_HREF: {
             if (idref.repr->attribute(idref.attr)) {
                 gchar* new_uri = g_strdup_printf("#%s", to_obj->getId());
-                Glib::ustring value = idref.repr->attribute(idref.attr);
+                Glib::ustring value = idref.repr->attribute(idref.attr).c_str();
                 // look to values stores as separated id references like inkscape::path-effect or LPE satellites param
                 Glib::ustring old = "#";
                 old += old_id;
@@ -194,7 +194,7 @@ static void _find_references_helper(SPObject* elem, Inkscape::XML::Node* repr_el
                         p->paramType() == Inkscape::LivePathEffect::PATH_ARRAY ||
                         p->paramType() == Inkscape::LivePathEffect::ORIGINAL_PATH ||
                         p->paramType() == Inkscape::LivePathEffect::ORIGINAL_SATELLITE) {
-                        const gchar* val = repr_elem->attribute(p->param_key.c_str());
+                        const gchar* val = repr_elem->attribute(p->param_key.c_str()).data();
                         if (val) {
                             gchar** strarray = g_strsplit(val, "|", 0);
                             if (strarray) {
@@ -259,7 +259,7 @@ static void _find_references_helper(SPObject* elem, Inkscape::XML::Node* repr_el
             if (!g_strcmp0(attr, "inkscape:linked-fill")) {
                 attfixed += "#";
             }
-            attfixed += repr_elem->attribute(attr);
+            attfixed += repr_elem->attribute(attr).c_str();
         }
         const gchar* val = attfixed.c_str();
         if (!attfixed.empty() && attfixed[0] == '#') {
@@ -281,7 +281,7 @@ static void _find_references_helper(SPObject* elem, Inkscape::XML::Node* repr_el
 
     /* check for other url(#...) references */
     for (auto attr : other_url_properties) {
-        const gchar* value = repr_elem->attribute(attr);
+        const gchar* value = repr_elem->attribute(attr).data();
         if (value) {
             auto uri = extract_uri(value);
             if (uri[0] == '#') {

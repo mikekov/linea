@@ -434,7 +434,7 @@ static bool sp_tweak_dilate_recursive(Inkscape::Selection* selection, SPItem* it
                 // remember parent
                 parent = item->getRepr()->parent();
                 // remember id
-                id = item->getRepr()->attribute("id");
+                id = item->getRepr()->attribute("id").data();
             }
 
             // skip those paths whose bboxes are entirely out of reach with our radius

@@ -449,17 +449,17 @@ SPHatch* SPHatch::clone_if_necessary(SPItem* item, const char* property) {
 
         Inkscape::XML::Node* repr = xml_doc->createElement("svg:hatch");
         repr->setAttribute("inkscape:collect", "always");
-        Glib::ustring parent_ref = Glib::ustring::compose("#%1", getRepr()->attribute("id"));
+        Glib::ustring parent_ref = Glib::ustring::compose("#%1", getRepr()->attribute("id").c_str());
         Inkscape::setHrefAttribute(*repr, parent_ref);
 
         defsrepr->addChild(repr, nullptr);
-        const char* child_id = repr->attribute("id");
+        const char* child_id = repr->attribute("id").data();
         SPObject* child = document->getObjectById(child_id);
         g_assert(is<SPHatch>(child));
 
         hatch = cast<SPHatch>(child);
 
-        Glib::ustring href = Glib::ustring::compose("url(#%1)", hatch->getRepr()->attribute("id"));
+        Glib::ustring href = Glib::ustring::compose("url(#%1)", hatch->getRepr()->attribute("id").c_str());
 
         SPCSSAttr* css = sp_repr_css_attr_new();
         sp_repr_css_set_property(css, property, href.c_str());

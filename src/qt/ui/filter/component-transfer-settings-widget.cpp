@@ -177,7 +177,7 @@ void ComponentTransferSettingsWidget::load() {
         updateSensitivity();
         return;
     }
-    const auto type = node->getRepr()->attribute("type");
+    const auto type = node->getRepr()->attribute("type").data();
     int typeIndex = _typeCombo->findData(
         static_cast<int>(ComponentTransferTypeConverter.get_id_from_key(type ? type : "identity")));
     if (typeIndex < 0)
@@ -187,7 +187,7 @@ void ComponentTransferSettingsWidget::load() {
         _typeCombo->setCurrentIndex(typeIndex);
     }
     auto number = [node](const char* name, double fallback) {
-        const auto value = node->getRepr()->attribute(name);
+        const auto value = node->getRepr()->attribute(name).data();
         if (!value) return fallback;
         bool ok = false;
         const auto result = QString::fromUtf8(value).toDouble(&ok);
@@ -198,7 +198,7 @@ void ComponentTransferSettingsWidget::load() {
     _amplitude->setValue(number("amplitude", 1));
     _exponent->setValue(number("exponent", 1));
     _offset->setValue(number("offset", 0));
-    _tableValues->setText(QString::fromUtf8(node->getRepr()->attribute("tableValues") ?: ""));
+    _tableValues->setText(QString::fromUtf8(node->getRepr()->attribute("tableValues").value_or("")));
     updateSensitivity();
 }
 

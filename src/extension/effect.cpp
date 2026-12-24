@@ -68,19 +68,18 @@ Effect::Effect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation
             // look for "effect"
             if (strcmp(child->name(), INKSCAPE_EXTENSION_NS "effect")) continue;
 
-            if (child->attribute("needs-document") && !strcmp(child->attribute("needs-document"), "false")) {
+            if (child->attribute("needs-document") == "false") {
                 no_doc = true;
             }
-            if (child->attribute("needs-live-preview") && !strcmp(child->attribute("needs-live-preview"), "false")) {
+            if (child->attribute("needs-live-preview") == "false") {
                 no_live_preview = true;
             }
-            if (child->attribute("implements-custom-gui") &&
-                !strcmp(child->attribute("implements-custom-gui"), "true")) {
+            if (child->attribute("implements-custom-gui") == "true") {
                 _workingDialog = false;
-                if (!(child->attribute("show-stderr") && !strcmp(child->attribute("show-stderr"), "true"))) {
+                if (!(child->attribute("show-stderr") == "true")) {
                     ignore_stderr = true;
                 }
-                if (child->attribute("pipe-diffs") && !strcmp(child->attribute("pipe-diffs"), "true")) {
+                if (child->attribute("pipe-diffs") == "true") {
                     pipe_diffs = true;
                 }
             }
@@ -88,7 +87,7 @@ Effect::Effect(Inkscape::XML::Node* in_repr, ImplementationHolder implementation
                  effect_child = effect_child->next()) {
                 if (!strcmp(effect_child->name(), INKSCAPE_EXTENSION_NS "effects-menu")) {
                     _local_effects_menu = effect_child->firstChild();
-                    if (effect_child->attribute("hidden") && !strcmp(effect_child->attribute("hidden"), "true")) {
+                    if (effect_child->attribute("hidden") == "true") {
                         _hidden_from_menu = true;
                     }
                 }
@@ -146,9 +145,9 @@ void Effect::get_menu(Inkscape::XML::Node* pattern, std::list<Glib::ustring>& su
 
     Glib::ustring merge_name;
 
-    const gchar* menu_name = pattern->attribute("name");
+    const gchar* menu_name = pattern->attribute("name").data();
     if (!menu_name) {
-        menu_name = pattern->attribute("_name");
+        menu_name = pattern->attribute("_name").data();
     }
     if (!menu_name) {
         return;

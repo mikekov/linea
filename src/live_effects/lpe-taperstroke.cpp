@@ -109,20 +109,20 @@ LPETaperStroke::LPETaperStroke(LivePathEffectObject* lpeobject)
     show_orig_path = true;
     _provides_knotholder_entities = true;
     // backward compat
-    auto ss = this->getRepr()->attribute("start_shape");
-    auto se = this->getRepr()->attribute("end_shape");
+    auto ss = this->getRepr()->attribute("start_shape").data();
+    auto se = this->getRepr()->attribute("end_shape").data();
     if (!ss || !g_strcmp0(ss, "")) {
         this->getRepr()->setAttribute("start_shape", "center");
         if (ss) {
             g_warning("Your taper stroke is not set correctly in LPE id: %s, defaulting to center mode",
-                      this->getRepr()->attribute("id"));
+                      this->getRepr()->attribute("id").data());
         }
     };
     if (!se || !g_strcmp0(se, "")) {
         this->getRepr()->setAttribute("end_shape", "center");
         if (se) {
             g_warning("Your taper stroke is not set correctly in LPE id: %s, defaulting to center mode",
-                      this->getRepr()->attribute("id"));
+                      this->getRepr()->attribute("id").data());
         }
     };
     attach_start.param_set_digits(3);

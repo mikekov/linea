@@ -784,10 +784,10 @@ void SPObject::build(SPDocument* document, Inkscape::XML::Node* repr) {
     object->readAttr(SPAttr::INKSCAPE_LABEL);
     object->readAttr(SPAttr::INKSCAPE_COLLECT);
 
-    if (object->cloned && (repr->attribute("id"))) // The cases where this happens are when the "original" has no id.
+    if (object->cloned && (repr->attribute("id").data())) // The cases where this happens are when the "original" has no id.
                                                    // This happens if it is a SPString (a TextNode, e.g. in a <title>),
                                                    // or when importing stuff externally modified to have no id.
-        object->clone_original = document->getObjectById(repr->attribute("id"));
+        object->clone_original = document->getObjectById(repr->attribute("id").data());
 
     for (Inkscape::XML::Node* rchild = repr->firstChild(); rchild != nullptr; rchild = rchild->next()) {
         const std::string typeString = NodeTraits::get_type_string(*rchild);
@@ -841,7 +841,7 @@ void SPObject::invoke_build(SPDocument* document, Inkscape::XML::Node* repr, uns
 
         if (Inkscape::XML::id_permitted(this->repr)) {
             /* If we are not cloned, and not seeking, force unique id */
-            const gchar* id = this->repr->attribute("id");
+            const gchar* id = this->repr->attribute("id").data();
             if (!document->isSeeking()) {
                 auto realid = generate_unique_id(id);
                 this->document->bindObjectToId(realid.c_str(), this);
@@ -1116,7 +1116,7 @@ void SPObject::readAttr(SPAttr keyid) {
     assert(key != nullptr);
     assert(getRepr() != nullptr);
 
-    const char* value = getRepr()->attribute(key);
+    const char* value = getRepr()->attribute(key).data();
 
     setKeyValue(keyid, value);
 }
@@ -1130,7 +1130,7 @@ void SPObject::readAttr(const gchar* key) {
     auto keyid = sp_attribute_lookup(key);
     if (keyid != SPAttr::INVALID) {
         /* Retrieve the 'key' attribute from the object's XML representation */
-        const gchar* value = getRepr()->attribute(key);
+        const gchar* value = getRepr()->attribute(key).data();
 
         setKeyValue(keyid, value);
     }
@@ -1206,7 +1206,7 @@ Inkscape::XML::Node* SPObject::write(Inkscape::XML::Document* doc, Inkscape::XML
             for (auto* prop : properties) {
                 if (prop->shall_write(SP_STYLE_FLAG_IFSET | SP_STYLE_FLAG_IFSRC, SPStyleSrc::ATTRIBUTE)) {
                     // WARNING: We don't know for sure if the css names are the same as the attribute names
-                    auto val = repr->attribute(prop->name().c_str());
+                    auto val = repr->attribute(prop->name().c_str()).data();
                     auto new_val = prop->getValue();
                     if (new_val.empty() && !val || new_val != val) {
                         repr->setAttributeOrRemoveIfEmpty(prop->name(), new_val);
@@ -1241,7 +1241,7 @@ Inkscape::XML::Node* SPObject::write(Inkscape::XML::Document* doc, Inkscape::XML
              * Must also consider what to do with property attributes for
              * the element; see below.
              */
-            const char* style_str = repr->attribute("style");
+            const char* style_str = repr->attribute("style").data();
             if (!style_str) {
                 style_str = "NULL";
             }
@@ -1564,7 +1564,7 @@ const gchar* SPObject::getAttribute(const gchar* key) const {
 
     /// \todo fixme: Exception if object is NULL? */
     // XML Tree being used here.
-    return (const gchar*)getRepr()->attribute(key);
+    return (const gchar*)getRepr()->attribute(key).data();
 }
 
 void SPObject::setAttribute(Inkscape::Util::const_char_ptr key, Inkscape::Util::const_char_ptr value) {
@@ -1761,7 +1761,7 @@ Glib::ustring SPObject::textualContent() const {
 }
 
 Glib::ustring SPObject::getExportFilename() const {
-    if (auto filename = repr->attribute("inkscape:export-filename")) {
+    if (auto filename = repr->attribute("inkscape:export-filename").data()) {
         return Glib::ustring(filename);
     }
     return "";

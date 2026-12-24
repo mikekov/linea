@@ -313,7 +313,7 @@ static SPFilter* new_filter_blend_gaussian_blur(SPDocument* document, const char
 
         // Enable background image buffer for document
         Inkscape::XML::Node* root = b_repr->root();
-        if (!root->attribute("enable-background")) {
+        if (root->attribute("enable-background").missing()) {
             root->setAttribute("enable-background", "new");
         }
 

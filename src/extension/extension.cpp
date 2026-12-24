@@ -74,7 +74,7 @@ Extension::Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implemen
 
     // get name of the translation catalog ("gettext textdomain") that the extension wants to use for translations
     // and lookup the locale directory for it
-    const char* translationdomain = repr->attribute("translationdomain");
+    const char* translationdomain = repr->attribute("translationdomain").data();
     if (translationdomain) {
         _translationdomain = translationdomain;
     } else {
@@ -129,7 +129,7 @@ Extension::Extension(Inkscape::XML::Node* in_repr, ImplementationHolder implemen
             for (auto child = child_repr->firstChild(); child != nullptr; child = child->next()) {
                 if (child->type() == Inkscape::XML::NodeType::ELEMENT_NODE) { // skip non-element nodes (see LP
                                                                               // #1372200)
-                    const char* interpreted = child->attribute("interpreter");
+                    const char* interpreted = child->attribute("interpreter").data();
                     Dependency::type_t type = interpreted ? Dependency::TYPE_FILE : Dependency::TYPE_EXECUTABLE;
                     _deps.push_back(std::make_unique<Dependency>(child, this, type));
                     break;

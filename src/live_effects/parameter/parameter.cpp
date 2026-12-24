@@ -76,7 +76,7 @@ EffectType Parameter::effectType() const {
 void Parameter::read_from_SVG() {
     if (!param_persistent) return;
 
-    if (const auto val = param_effect->getRepr()->attribute(param_key.c_str())) {
+    if (const auto val = param_effect->getRepr()->attribute(param_key.c_str()).data()) {
         param_readSVGValue(val);
     }
 }

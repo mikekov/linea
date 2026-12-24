@@ -603,7 +603,7 @@ void SPDocument::import(SPDocument& input_doc, Inkscape::XML::Node* parent, Inks
     std::vector<Inkscape::XML::Node*> pasted_objects_not;
     if (auto clipboard = sp_repr_lookup_name(root, "inkscape:clipboard", 1)) {
         for (Inkscape::XML::Node* obj = clipboard->firstChild(); obj; obj = obj->next()) {
-            if (output_doc.getObjectById(obj->attribute("id"))) continue;
+            if (output_doc.getObjectById(obj->attribute("id").data())) continue;
             Inkscape::XML::Node* obj_copy = obj->duplicate(output_doc.getReprDoc());
             place_to_add->appendChild(obj_copy);
             Inkscape::GC::release(obj_copy);
@@ -2080,7 +2080,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
         /* If this  clipboard has been pasted into one document, and is now being pasted into another,
         or pasted again into the same, it will already have been processed.  If we detect that then
         skip the rest of this pass. */
-        Glib::ustring defid = def->attribute("id");
+        Glib::ustring defid = def->attribute("id").c_str();
         if (defid.find(DuplicateDefString) != Glib::ustring::npos) break;
 
         SPObject* src = source->getObjectByRepr(def);
@@ -2125,7 +2125,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
     /* Second pass: remove duplicates in clipboard of earlier definitions in clipboard */
     for (Inkscape::XML::Node* def = defs->firstChild(); def; def = def->next()) {
         if (def->type() != Inkscape::XML::NodeType::ELEMENT_NODE) continue;
-        Glib::ustring defid = def->attribute("id");
+        Glib::ustring defid = def->attribute("id").c_str();
         if (defid.find(DuplicateDefString) != Glib::ustring::npos) continue; // this one already handled
         SPObject* src = source->getObjectByRepr(def);
         auto s_lpeobj = cast<LivePathEffectObject>(src);
@@ -2170,7 +2170,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
         if (def->type() != Inkscape::XML::NodeType::ELEMENT_NODE) continue;
 
         /* Ignore duplicate defs marked in the first pass */
-        Glib::ustring defid = def->attribute("id");
+        Glib::ustring defid = def->attribute("id").c_str();
         if (defid.find(DuplicateDefString) != Glib::ustring::npos) continue;
 
         bool duplicate = false;
@@ -2180,7 +2180,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
         // The tag "_inkscape_duplicate" is added to "id" by ClipboardManagerImpl::copySymbol().
         // We assume that symbols are in defs section (not required by SVG spec).
         if (src && is<SPSymbol>(src)) {
-            Glib::ustring id = src->getRepr()->attribute("id");
+            Glib::ustring id = src->getRepr()->attribute("id").c_str();
             size_t pos = id.find("_inkscape_duplicate");
             if (pos != Glib::ustring::npos) {
                 // This is our symbol, now get rid of tag
@@ -2189,7 +2189,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Inkscape::XML::Node* defs, 
                 // Check that it really is a duplicate
                 for (auto& trg : getDefs()->children) {
                     if (is<SPSymbol>(&trg) && src != &trg) {
-                        Glib::ustring id2 = trg.getRepr()->attribute("id");
+                        Glib::ustring id2 = trg.getRepr()->attribute("id").c_str();
 
                         if (!id.compare(id2)) {
                             duplicate = true;

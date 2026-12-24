@@ -48,9 +48,9 @@ ParamString::ParamString(Inkscape::XML::Node* xml, Inkscape::Extension::Extensio
     }
 
     // max-length
-    const char* max_length = xml->attribute("max-length");
+    const char* max_length = xml->attribute("max-length").data();
     if (!max_length) {
-        max_length = xml->attribute("max_length"); // backwards-compatibility with old name (underscore)
+        max_length = xml->attribute("max_length").data(); // backwards-compatibility with old name (underscore)
     }
     if (max_length) {
         _max_length = strtoul(max_length, nullptr, 0);

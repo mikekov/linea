@@ -700,7 +700,7 @@ Glib::ustring SPFilter::get_new_result_name() const {
     for (const auto& primitive_obj : children) {
         if (is<SPFilterPrimitive>(&primitive_obj)) {
             auto repr = primitive_obj.getRepr();
-            auto result = repr->attribute("result");
+            auto result = repr->attribute("result").data();
             if (result) {
                 int index;
                 if (std::sscanf(result, "result%5d", &index) == 1) {

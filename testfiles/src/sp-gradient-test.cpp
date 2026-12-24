@@ -67,7 +67,7 @@ TEST_F(SPGradientTest, Write) {
     Node *repr = xml_doc->createElement("svg:radialGradient");
     gr->updateRepr(xml_doc, repr, SP_OBJECT_WRITE_ALL);
 
-    gchar const *tr = repr->attribute("gradientTransform");
+    gchar const *tr = repr->attribute("gradientTransform").data();
     Geom::Affine svd;
     bool const valid = sp_svg_transform_read(tr, &svd);
 

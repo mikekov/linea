@@ -142,7 +142,7 @@ static void sp_repr_css_add_components(SPCSSAttr* css, const Node* repr, const g
     g_assert(repr != nullptr);
     g_assert(attr != nullptr);
 
-    const char* data = repr->attribute(attr);
+    const char* data = repr->attribute(attr).data();
     sp_repr_css_attr_add_from_string(css, data);
 }
 
@@ -154,7 +154,7 @@ const char* sp_repr_css_property(SPCSSAttr* css, const gchar* name, const gchar*
     g_assert(css != nullptr);
     g_assert(name != nullptr);
 
-    const char* attr = ((Node*)css)->attribute(name);
+    const char* attr = ((Node*)css)->attribute(name).data();
     return (attr == nullptr ? defval : attr);
 }
 
@@ -166,7 +166,7 @@ Glib::ustring sp_repr_css_property(SPCSSAttr* css, const Glib::ustring& name, co
     g_assert(css != nullptr);
 
     Glib::ustring retval = defval;
-    const char* attr = ((Node*)css)->attribute(name.c_str());
+    const char* attr = ((Node*)css)->attribute(name.c_str()).data();
     if (attr) {
         retval = attr;
     }
@@ -181,7 +181,7 @@ bool sp_repr_css_property_is_unset(SPCSSAttr* css, const gchar* name) {
     g_assert(css != nullptr);
     g_assert(name != nullptr);
 
-    const char* attr = ((Node*)css)->attribute(name);
+    const char* attr = ((Node*)css)->attribute(name).data();
     return (attr && !strcmp(attr, "inkscape:unset"));
 }
 

@@ -216,7 +216,7 @@ void SvgBuilder::cropPage(const Geom::Rect& bbox) {
     // add to the clip history
     _clip_history->setClip(Geom::PathVector(box), FillRule::fill_nonZero);
     auto clip_path = _createClip(sp_svg_write_path(box), false);
-    gchar* urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id"));
+    gchar* urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id").data());
     _container->setAttribute("clip-path", urltext);
     g_free(urltext);
 }
@@ -360,7 +360,7 @@ void SvgBuilder::_addToContainer(Inkscape::XML::Node* node, bool release) {
 void SvgBuilder::_setClipPath(Inkscape::XML::Node* node) {
     if (_clip_history->hasClipPath() || _clip_text) {
         if (auto clip_path = _getClip(node)) {
-            gchar* urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id"));
+            gchar* urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id").data());
             node->setAttribute("clip-path", urltext);
             g_free(urltext);
         }
@@ -678,7 +678,7 @@ bool SvgBuilder::shouldMergePath(bool is_fill, const std::string& path) {
     auto prev = _container->lastChild();
     if (!prev || prev->attribute("mask")) return false;
 
-    auto prev_d = prev->attribute("d");
+    auto prev_d = prev->attribute("d").data();
     if (!prev_d) return false;
 
     if (path != prev_d && path != std::string(prev_d) + " Z") return false;
@@ -826,7 +826,7 @@ Inkscape::XML::Node* SvgBuilder::_getClip(const Inkscape::XML::Node* node) {
 
     // node_tr includes _page_affine
     Geom::Affine node_tr = Geom::identity();
-    if (auto attr = node->attribute("transform")) {
+    if (auto attr = node->attribute("transform").data()) {
         sp_svg_transform_read(attr, &node_tr);
     }
 
@@ -835,7 +835,7 @@ Inkscape::XML::Node* SvgBuilder::_getClip(const Inkscape::XML::Node* node) {
 
         // clip transform should now be baked into the path
         // auto text_tr = Geom::identity();
-        // if (auto attr = clip_node->attribute("transform")) {
+        // if (auto attr = clip_node->attribute("transform").data()) {
         //     sp_svg_transform_read(attr, &text_tr);
         //     clip_node->removeAttribute("transform");
         // }
@@ -862,7 +862,7 @@ Geom::PathVector SvgBuilder::_checkClip(const Inkscape::XML::Node* node, const G
     Geom::PathVector current_clip;
     if (node->attribute("clip-path")) {
         // If the node already has a clip path, compound it
-        if (auto clip_txt = try_extract_uri(node->attribute("clip_path"))) {
+        if (auto clip_txt = try_extract_uri(node->attribute("clip_path").data())) {
             current_clip = sp_svg_read_pathv(clip_txt.value().c_str());
         }
     }
@@ -886,7 +886,7 @@ Geom::PathVector SvgBuilder::_checkClip(const Inkscape::XML::Node* node, const G
     }
 
     // Calculate bounding boxes for both the node and the clip path
-    Geom::PathVector node_vec = sp_svg_read_pathv(node->attribute("d"));
+    Geom::PathVector node_vec = sp_svg_read_pathv(node->attribute("d").data());
 
     if (node_vec.empty()) {
         // Non-path node (text, image, etc)
@@ -920,9 +920,9 @@ Inkscape::XML::Node* SvgBuilder::_createClip(const std::string& d, bool even_odd
     if (_prev_clip) {
         // Check if the previous clipping path would be identical to the new one.
         auto prev_path = _prev_clip->firstChild();
-        auto prev_d = prev_path->attribute("d");
+        auto prev_d = prev_path->attribute("d").data();
         auto prev_even_odd =
-            prev_path->attribute("clip-rule") ? std::string(prev_path->attribute("clip-rule")) == "evenodd" : false;
+            prev_path->attribute("clip-rule") ? std::string(prev_path->attribute("clip-rule").c_str()) == "evenodd" : false;
 
         // Don't create an identical new clipping path
         if (prev_d == d && prev_even_odd == even_odd) {
@@ -1135,7 +1135,7 @@ gchar* SvgBuilder::_createTilingPattern(GfxTilingPattern* tiling_pattern, GfxSta
 
     // Append the pattern to defs
     _doc->getDefs()->getRepr()->appendChild(pattern_node);
-    gchar* id = g_strdup(pattern_node->attribute("id"));
+    gchar* id = g_strdup(pattern_node->attribute("id").data());
     Inkscape::GC::release(pattern_node);
 
     return id;
@@ -1200,7 +1200,7 @@ gchar* SvgBuilder::_createGradient(GfxState* state, GfxShading* shading, const G
     }
 
     _doc->getDefs()->getRepr()->appendChild(gradient);
-    gchar* id = g_strdup(gradient->attribute("id"));
+    gchar* id = g_strdup(gradient->attribute("id").data());
     Inkscape::GC::release(gradient);
 
     return id;
@@ -2264,7 +2264,7 @@ void SvgBuilder::addImageMask(GfxState* state, Stream* str, int width, int heigh
             mask_image_node->removeAttribute("transform");
             mask_node->appendChild(mask_image_node);
             Inkscape::GC::release(mask_image_node);
-            gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
+            gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id").data());
             rect->setAttribute("mask", mask_url);
             g_free(mask_url);
         }
@@ -2287,7 +2287,7 @@ void SvgBuilder::addMaskedImage(GfxState* state, Stream* str, int width, int hei
         Geom::Affine mask_transform((double)width, 0.0, 0.0, (double)height, 0.0, 0.0);
         mask_node->setAttributeOrRemoveIfEmpty("maskTransform", sp_svg_transform_write(mask_transform));
         // Set mask and add image
-        gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
+        gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id").data());
         image_node->setAttribute("mask", mask_url);
         g_free(mask_url);
         _setBlendMode(image_node, state);
@@ -2315,7 +2315,7 @@ void SvgBuilder::addSoftMaskedImage(GfxState* state, Stream* str, int width, int
         mask_image_node->removeAttribute("transform");
         mask_node->appendChild(mask_image_node);
         // Set mask and add image
-        gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id"));
+        gchar* mask_url = g_strdup_printf("url(#%s)", mask_node->attribute("id").data());
         image_node->setAttribute("mask", mask_url);
         g_free(mask_url);
         _addToContainer(image_node);
@@ -2335,7 +2335,7 @@ void SvgBuilder::addSoftMaskedImage(GfxState* state, Stream* str, int width, int
  */
 Inkscape::XML::Node* SvgBuilder::_getGradientNode(Inkscape::XML::Node* node, bool is_fill) {
     auto css = sp_repr_css_attr(node, "style");
-    if (auto id = try_extract_uri_id(css->attribute(is_fill ? "fill" : "stroke"))) {
+    if (auto id = try_extract_uri_id(css->attribute(is_fill ? "fill" : "stroke").data())) {
         if (auto obj = _doc->getObjectById(*id)) {
             return obj->getRepr();
         }
@@ -2344,7 +2344,7 @@ Inkscape::XML::Node* SvgBuilder::_getGradientNode(Inkscape::XML::Node* node, boo
 }
 
 bool SvgBuilder::_attrEqual(Inkscape::XML::Node* a, Inkscape::XML::Node* b, const char* attr) {
-    return (!a->attribute(attr) && !b->attribute(attr)) || std::string(a->attribute(attr)) == b->attribute(attr);
+    return a->attribute(attr) == b->attribute(attr);
 }
 
 /**
@@ -2365,7 +2365,7 @@ void SvgBuilder::applyOptionalMask(Inkscape::XML::Node* mask, Inkscape::XML::Nod
             for (auto source_st = source_gr->firstChild(); source_st != nullptr; source_st = source_st->next()) {
                 auto source_css = sp_repr_css_attr(source_st, "style");
                 white_mask = white_mask or source_css->getAttributeDouble("stop-opacity") != 1.0;
-                if (std::string(source_css->attribute("stop-color")) != "#ffffff") {
+                if (std::string(source_css->attribute("stop-color").c_str()) != "#ffffff") {
                     white_mask = false;
                     break;
                 }
@@ -2377,7 +2377,7 @@ void SvgBuilder::applyOptionalMask(Inkscape::XML::Node* mask, Inkscape::XML::Nod
                 for (auto source_st = source_gr->firstChild(); source_st != nullptr; source_st = source_st->next()) {
                     auto target_css = sp_repr_css_attr(target_st, "style");
                     auto source_css = sp_repr_css_attr(source_st, "style");
-                    sp_repr_css_set_property(target_css, "stop-opacity", source_css->attribute("stop-opacity"));
+                    sp_repr_css_set_property(target_css, "stop-opacity", source_css->attribute("stop-opacity").data());
                     sp_repr_css_change(target_st, target_css, "style");
                     target_st = target_st->next();
                 }
@@ -2388,7 +2388,7 @@ void SvgBuilder::applyOptionalMask(Inkscape::XML::Node* mask, Inkscape::XML::Nod
             }
         }
     }
-    gchar* mask_url = g_strdup_printf("url(#%s)", mask->attribute("id"));
+    gchar* mask_url = g_strdup_printf("url(#%s)", mask->attribute("id").data());
     target->setAttribute("mask", mask_url);
     g_free(mask_url);
 }
@@ -2450,14 +2450,14 @@ void SvgBuilder::popGroup(GfxState* state) {
             // compound the transforms
             Geom::Affine grp_tr;
             Geom::Affine child_tr;
-            sp_svg_transform_read(child->attribute("transform"), &child_tr);
-            if (sp_svg_transform_read(parent->attribute("transform"), &grp_tr)) {
+            sp_svg_transform_read(child->attribute("transform").data(), &child_tr);
+            if (sp_svg_transform_read(parent->attribute("transform").data(), &grp_tr)) {
                 child_tr *= grp_tr;
                 child->setAttribute("transform", sp_svg_transform_write(child_tr));
             }
 
             // if the parent has a mask, apply it to the child
-            if (auto mask_id = try_extract_uri_id(parent->attribute("mask"))) {
+            if (auto mask_id = try_extract_uri_id(parent->attribute("mask").data())) {
                 if (auto obj = _doc->getObjectById(*mask_id)) {
                     auto mask_node = obj->getRepr();
                     applyOptionalMask(obj->getRepr(), child);
@@ -2465,7 +2465,7 @@ void SvgBuilder::popGroup(GfxState* state) {
                     if (child_tr != Geom::identity()) {
                         for (auto m_child = mask_node->firstChild(); m_child != nullptr; m_child = m_child->next()) {
                             Geom::Affine mask_tr;
-                            sp_svg_transform_read(m_child->attribute("transform"), &mask_tr);
+                            sp_svg_transform_read(m_child->attribute("transform").data(), &mask_tr);
                             mask_tr *= child_tr.inverse();
                             m_child->setAttribute("transform", sp_svg_transform_write(mask_tr));
                         }
@@ -2473,7 +2473,7 @@ void SvgBuilder::popGroup(GfxState* state) {
                 }
             }
             // this really shouldn't happen, as we haven't set the clip path on the parent yet
-            if (auto clip = parent->attribute("clip-path")) {
+            if (auto clip = parent->attribute("clip-path").data()) {
                 if (child->attribute("clip-path")) {
                     g_warning("Discarding group clipping path");
                 } else {

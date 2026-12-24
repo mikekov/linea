@@ -777,10 +777,10 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
                     // Ad the clone to the list of the parent's children
                     parent->appendChild(clone);
                     // Generates the link between parent and child attributes
-                    if (!clone->attribute("inkscape:spray-origin")) {
+                    if (clone->attribute("inkscape:spray-origin").missing()) {
                         clone->setAttribute("inkscape:spray-origin", spray_origin);
                     }
-                    gchar* href_str = g_strdup_printf("#%s", old_repr->attribute("id"));
+                    gchar* href_str = g_strdup_printf("#%s", old_repr->attribute("id").data());
                     clone->setAttribute("xlink:href", href_str);
                     g_free(href_str);
 
@@ -788,7 +788,7 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
                     item_copied = cast<SPItem>(clone_object);
                 } else {
                     Inkscape::XML::Node* copy = old_repr->duplicate(xml_doc);
-                    if (!copy->attribute("inkscape:spray-origin")) {
+                    if (copy->attribute("inkscape:spray-origin").missing()) {
                         copy->setAttribute("inkscape:spray-origin", spray_origin);
                     }
                     parent->appendChild(copy);
@@ -830,10 +830,10 @@ static bool sp_spray_recursive(SPDesktop* desktop, Inkscape::ObjectSet* set, SPI
                     // Duplicates the parent item
                     Inkscape::XML::Node* copy = old_repr->duplicate(xml_doc);
                     const gchar* spray_origin;
-                    if (!copy->attribute("inkscape:spray-origin")) {
-                        spray_origin = g_strdup_printf("#%s", old_repr->attribute("id"));
+                    if (copy->attribute("inkscape:spray-origin").missing()) {
+                        spray_origin = g_strdup_printf("#%s", old_repr->attribute("id").data());
                     } else {
-                        spray_origin = copy->attribute("inkscape:spray-origin");
+                        spray_origin = copy->attribute("inkscape:spray-origin").data();
                     }
                     parent->appendChild(copy);
                     SPObject* new_obj = doc->getObjectByRepr(copy);

@@ -355,13 +355,13 @@ ObjectNodeWatcher* ObjectNodeWatcher::findChild(Inkscape::XML::Node* node) const
 
 void ObjectNodeWatcher::rebuildChildren() {
     // qDebug() << "[rebuildChildren] node:" << _node->name()
-    //          << "id:" << (_node->attribute("id") ? _node->attribute("id") : "(none)")
+    //          << "id:" << (_node->attribute("id") ? _node->attribute("id").data() : "(none)")
     //          << "item:" << _item;
     for (auto child = _node->firstChild(); child; child = child->next()) {
         if (_childWatchers.count(child)) continue;
         auto childItem = _item->findChild(child);
         // qDebug() << "  child repr:" << child->name()
-        //          << "id:" << (child->attribute("id") ? child->attribute("id") : "(none)")
+        //          << "id:" << (child->attribute("id") ? child->attribute("id").data() : "(none)")
         //          << "childItem:" << childItem;
         if (!childItem) continue;
         _childWatchers[child] = std::make_unique<ObjectNodeWatcher>(_model, childItem);

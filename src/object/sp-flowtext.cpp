@@ -481,7 +481,7 @@ Inkscape::XML::Node* SPFlowtext::getAsText() {
     Inkscape::XML::Document* xml_doc = this->document->getReprDoc();
     Inkscape::XML::Node* repr = xml_doc->createElement("svg:text");
     repr->setAttribute("xml:space", "preserve");
-    repr->setAttribute("style", this->getRepr()->attribute("style"));
+    repr->setAttribute("style", this->getRepr()->attribute("style").data());
     Geom::Point anchor_point = this->layout.characterAnchorPoint(this->layout.begin());
     repr->setAttributeSvgDouble("x", anchor_point[Geom::X]);
     repr->setAttributeSvgDouble("y", anchor_point[Geom::Y]);

@@ -121,7 +121,7 @@ static void remove_marker_auto_start_reverse(Inkscape::XML::Node* repr, Inkscape
         Inkscape::XML::Node* marker = sp_repr_lookup_child(defs, "id", marker_name.c_str());
         if (marker) {
             // Does marker use "auto-start-reverse"?
-            if (strncmp(marker->attribute("orient"), "auto-start-reverse", 17) == 0) {
+            if (strncmp(marker->attribute("orient").c_str(), "auto-start-reverse", 17) == 0) {
                 // See if a reversed marker already exists.
                 auto marker_name_reversed = marker_name + "_reversed";
                 Inkscape::XML::Node* marker_reversed = sp_repr_lookup_child(defs, "id", marker_name_reversed.c_str());
@@ -140,8 +140,8 @@ static void remove_marker_auto_start_reverse(Inkscape::XML::Node* repr, Inkscape
                     marker_reversed->setAttribute("orient", "auto");
 
                     // Find transform
-                    const char* refX = marker_reversed->attribute("refX");
-                    const char* refY = marker_reversed->attribute("refY");
+                    const char* refX = marker_reversed->attribute("refX").data();
+                    const char* refY = marker_reversed->attribute("refY").data();
                     std::string transform = "rotate(180";
                     if (refX) {
                         transform += ",";
@@ -199,7 +199,7 @@ static void remove_marker_auto_start_reverse(Inkscape::XML::Node* repr, Inkscape
 void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node* defs, Glib::ustring property) {
     // Value of 'marker', 'marker-start', ... property.
     std::string value("url(#");
-    value += repr->attribute("id");
+    value += repr->attribute("id").c_str();
     value += ")";
 
     // Generate a list of elements that reference this marker.
@@ -212,7 +212,7 @@ void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node*
         Glib::ustring stroke = sp_repr_css_property(css, "stroke", "");
 
         // Name of new marker./
-        Glib::ustring marker_fixed_id = repr->attribute("id");
+        Glib::ustring marker_fixed_id = repr->attribute("id").c_str();
         if (!fill.empty()) {
             marker_fixed_id += "_F" + fill;
         }
@@ -281,7 +281,7 @@ void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node*
     }
 
     if (strncmp("svg:marker", repr->name(), 10) == 0) {
-        if (!repr->attribute("id")) {
+        if (repr->attribute("id").missing()) {
             std::cerr << "remove_marker_context_paint: <marker> without 'id'!" << std::endl;
 
         } else {
@@ -321,7 +321,7 @@ void remove_marker_context_paint(Inkscape::XML::Node* repr, Inkscape::XML::Node*
 void insert_text_fallback(Inkscape::XML::Node* repr, const SPDocument* doc, Inkscape::XML::Node* defs) {
     if (repr) {
         if (strncmp("svg:text", repr->name(), 8) == 0) {
-            auto id = repr->attribute("id");
+            auto id = repr->attribute("id").data();
             // std::cout << "insert_text_fallback: found text!  id: " << (id?id:"null") << std::endl;
 
             // We need to get original SPText object to access layout.
@@ -650,7 +650,7 @@ void insert_path_data(SPItem* item) {
  * Makes paths more predictable for better processing
  */
 void normalize_all_paths(Inkscape::XML::Node* node) {
-    if (auto attr = node->attribute("d")) {
+    if (auto attr = node->attribute("d").data()) {
         node->setAttribute("d", sp_svg_write_path(sp_svg_read_pathv(attr), true));
     }
     for (auto child = node->firstChild(); child; child = child->next()) {

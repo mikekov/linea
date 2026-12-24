@@ -108,26 +108,26 @@ TEST_F(ObjectColorProfileTest, attributesWrite)
     auto *cp1 = cast<ColorProfile>(doc->getObjectById("cp1"));
     ASSERT_NE(cp1, nullptr);
     cp1->updateRepr(SP_OBJECT_WRITE_ALL);
-    EXPECT_STREQ(cp1->getRepr()->attribute("name"), "grb");
-    EXPECT_STREQ(cp1->getRepr()->attribute("local"), "f9eda5a42a222a28f0adb82a938eeb0e");
-    EXPECT_STREQ(cp1->getRepr()->attribute("xlink:href"), nullptr);
-    EXPECT_STREQ(cp1->getRepr()->attribute("rendering-intent"), nullptr);
+    EXPECT_STREQ(cp1->getRepr()->attribute("name").data(), "grb");
+    EXPECT_STREQ(cp1->getRepr()->attribute("local").data(), "f9eda5a42a222a28f0adb82a938eeb0e");
+    EXPECT_STREQ(cp1->getRepr()->attribute("xlink:href").data(), nullptr);
+    EXPECT_STREQ(cp1->getRepr()->attribute("rendering-intent").data(), nullptr);
 
     auto *cp2 = cast<ColorProfile>(doc->getObjectById("cp2"));
     ASSERT_NE(cp2, nullptr);
     cp2->updateRepr(SP_OBJECT_WRITE_ALL);
-    EXPECT_STREQ(cp2->getRepr()->attribute("name"), "cmyk-rcm");
-    EXPECT_STREQ(cp2->getRepr()->attribute("local"), nullptr);
-    EXPECT_STREQ(cp2->getRepr()->attribute("xlink:href"), "default_cmyk.icc");
-    EXPECT_STREQ(cp2->getRepr()->attribute("rendering-intent"), "relative-colorimetric");
+    EXPECT_STREQ(cp2->getRepr()->attribute("name").data(), "cmyk-rcm");
+    EXPECT_STREQ(cp2->getRepr()->attribute("local").data(), nullptr);
+    EXPECT_STREQ(cp2->getRepr()->attribute("xlink:href").data(), "default_cmyk.icc");
+    EXPECT_STREQ(cp2->getRepr()->attribute("rendering-intent").data(), "relative-colorimetric");
 
     auto *cp3 = cast<ColorProfile>(doc->getObjectById("cp3"));
     ASSERT_NE(cp3, nullptr);
     cp3->updateRepr(SP_OBJECT_WRITE_ALL);
-    EXPECT_STREQ(cp3->getRepr()->attribute("name"), "cmyk-acm");
-    EXPECT_STREQ(cp3->getRepr()->attribute("local"), nullptr);
-    EXPECT_STREQ(cp3->getRepr()->attribute("xlink:href"), "default_cmyk.icc");
-    EXPECT_STREQ(cp3->getRepr()->attribute("rendering-intent"), "absolute-colorimetric");
+    EXPECT_STREQ(cp3->getRepr()->attribute("name").data(), "cmyk-acm");
+    EXPECT_STREQ(cp3->getRepr()->attribute("local").data(), nullptr);
+    EXPECT_STREQ(cp3->getRepr()->attribute("xlink:href").data(), "default_cmyk.icc");
+    EXPECT_STREQ(cp3->getRepr()->attribute("rendering-intent").data(), "absolute-colorimetric");
 }
 
 TEST_F(ObjectColorProfileTest, createFromProfileAttributes)
@@ -144,10 +144,10 @@ TEST_F(ObjectColorProfileTest, createFromProfileAttributes)
     EXPECT_EQ(newCp->getUri(), URI::from_native_filename(cmyk_profile.c_str()));
     EXPECT_EQ(newCp->getRenderingIntent(), RenderingIntent::AUTO);
 
-    EXPECT_STREQ(newCp->getRepr()->attribute("name"), "new-cmyk");
-    EXPECT_STREQ(newCp->getRepr()->attribute("local"), nullptr);
-    EXPECT_STREQ(newCp->getRepr()->attribute("xlink:href"), "default_cmyk.icc");
-    EXPECT_STREQ(newCp->getRepr()->attribute("rendering-intent"), "auto");
+    EXPECT_STREQ(newCp->getRepr()->attribute("name").data(), "new-cmyk");
+    EXPECT_STREQ(newCp->getRepr()->attribute("local").data(), nullptr);
+    EXPECT_STREQ(newCp->getRepr()->attribute("xlink:href").data(), "default_cmyk.icc");
+    EXPECT_STREQ(newCp->getRepr()->attribute("rendering-intent").data(), "auto");
 }
 
 } // namespace

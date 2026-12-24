@@ -201,7 +201,7 @@ void save(Extension* key, SPDocument* doc, const gchar* filename, bool check_ove
     gchar* saved_dataloss = nullptr;
     bool saved_modified = doc->isModifiedSinceSave();
     saved_output_extension = g_strdup(get_file_save_extension(save_method).c_str());
-    saved_dataloss = g_strdup(repr->attribute("inkscape:dataloss"));
+    saved_dataloss = g_strdup(repr->attribute("inkscape:dataloss").data());
     if (official) {
         // The document is changing name/uri.
         doc->changeFilenameAndHrefs(filename);

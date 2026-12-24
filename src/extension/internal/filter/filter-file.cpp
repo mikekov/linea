@@ -90,10 +90,10 @@ void mywriter::put(char ch) {
 }
 
 void Filter::filters_load_node(Inkscape::XML::Node* node, gchar* menuname) {
-    const gchar* label = node->attribute("inkscape:label");
-    const gchar* menu = node->attribute("inkscape:menu");
-    const gchar* menu_tooltip = node->attribute("inkscape:menu-tooltip");
-    const gchar* id = node->attribute("id");
+    const gchar* label = node->attribute("inkscape:label").data();
+    const gchar* menu = node->attribute("inkscape:menu").data();
+    const gchar* menu_tooltip = node->attribute("inkscape:menu-tooltip").data();
+    const gchar* id = node->attribute("id").data();
 
     if (label == nullptr) {
         label = id;

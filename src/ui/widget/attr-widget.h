@@ -132,7 +132,7 @@ protected:
     const gchar* attribute_value(SPObject* o) const {
         auto name = get_attribute_name();
         if (name && o) {
-            const gchar* val = o->getRepr()->attribute(name);
+            const gchar* val = o->getRepr()->attribute(name).data();
             return val;
         }
         return nullptr;

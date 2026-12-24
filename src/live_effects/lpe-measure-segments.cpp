@@ -1284,7 +1284,7 @@ void LPEMeasureSegments::processObjects(LPEAction lpe_action) {
 
                 case LPE_VISIBILITY:
                     css = sp_repr_css_attr_new();
-                    sp_repr_css_attr_add_from_string(css, elemref->getRepr()->attribute("style"));
+                    sp_repr_css_attr_add_from_string(css, elemref->getRepr()->attribute("style").data());
                     if (!this->isVisible() /* && std::strcmp(elemref->getId(),sp_lpe_item->getId()) != 0*/) {
                         css->setAttribute("display", "none");
                     } else {

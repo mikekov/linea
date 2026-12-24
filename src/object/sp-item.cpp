@@ -1511,7 +1511,7 @@ void SPItem::adjust_stroke(gdouble ex) {
  */
 Geom::Affine sp_item_transform_repr(SPItem* item) {
     Geom::Affine t_old(Geom::identity());
-    const gchar* t_attr = item->getRepr()->attribute("transform");
+    const gchar* t_attr = item->getRepr()->attribute("transform").data();
     if (t_attr) {
         Geom::Affine t;
         if (sp_svg_transform_read(t_attr, &t)) {

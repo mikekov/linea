@@ -163,7 +163,7 @@ inline bool sp_repr_is_def(const Inkscape::XML::Node* node) {
 }
 
 inline bool sp_repr_is_layer(const Inkscape::XML::Node* node) {
-    return g_strcmp0("layer", node->attribute("inkscape:groupmode")) == 0;
+    return node->attribute("inkscape:groupmode") == "layer";
 }
 
 /**

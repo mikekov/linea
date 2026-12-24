@@ -131,7 +131,7 @@ void text_put_on_path(SPDesktop* desktop) {
     // create textPath and put it into the text
     Inkscape::XML::Node* textpath = xml_doc->createElement("svg:textPath");
     // reference the shape
-    gchar* href_str = g_strdup_printf("#%s", shape->getRepr()->attribute("id"));
+    gchar* href_str = g_strdup_printf("#%s", shape->getRepr()->attribute("id").data());
     textpath->setAttribute("xlink:href", href_str);
     g_free(href_str);
     if (text_alignment == Inkscape::Text::Layout::RIGHT) {
@@ -197,7 +197,7 @@ static void text_remove_all_kerns_recursively(SPObject* o) {
     o->removeAttribute("rotate");
 
     // if x contains a list, leave only the first value
-    const gchar* x = o->getRepr()->attribute("x");
+    const gchar* x = o->getRepr()->attribute("x").data();
     if (x) {
         gchar** xa_space = g_strsplit(x, " ", 0);
         gchar** xa_comma = g_strsplit(x, ",", 0);
@@ -334,7 +334,7 @@ void text_flow_into_shape(SPDesktop* desktop) {
 
         Inkscape::XML::Node* root_repr = xml_doc->createElement("svg:flowRoot");
         root_repr->setAttribute("xml:space", "preserve"); // we preserve spaces in the text objects we create
-        root_repr->setAttribute("style", text->getRepr()->attribute("style")); // fixme: transfer style attrs too
+        root_repr->setAttribute("style", text->getRepr()->attribute("style").data()); // fixme: transfer style attrs too
         shape->parent->getRepr()->appendChild(root_repr);
         SPObject* root_object = doc->getObjectByRepr(root_repr);
         g_return_if_fail(is<SPFlowtext>(root_object));
@@ -351,7 +351,7 @@ void text_flow_into_shape(SPDesktop* desktop) {
                 Inkscape::XML::Node* clone = xml_doc->createElement("svg:use");
                 clone->setAttribute("x", "0");
                 clone->setAttribute("y", "0");
-                gchar* href_str = g_strdup_printf("#%s", item->getRepr()->attribute("id"));
+                gchar* href_str = g_strdup_printf("#%s", item->getRepr()->attribute("id").data());
                 clone->setAttribute("xlink:href", href_str);
                 g_free(href_str);
 
@@ -435,7 +435,7 @@ void text_unflow(SPDesktop* desktop) {
             rtext->setAttribute("xml:space", "preserve"); // we preserve spaces in the text objects we create
 
             /* Set style */
-            rtext->setAttribute("style", flowtext->getRepr()->attribute("style")); // fixme: transfer style attrs too;
+            rtext->setAttribute("style", flowtext->getRepr()->attribute("style").data()); // fixme: transfer style attrs too;
                                                                                    // and from descendants
 
             Geom::OptRect bbox = flowtext->geometricBounds(flowtext->i2doc_affine());

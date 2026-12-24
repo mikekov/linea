@@ -1166,7 +1166,7 @@ void Effect::createAndApply(const char* name, SPDocument* doc, SPItem* item) {
     repr->setAttribute("effect", name);
 
     doc->getDefs()->getRepr()->addChild(repr, nullptr); // adds to <defs> and assigns the 'id' attribute
-    const gchar* repr_id = repr->attribute("id");
+    const gchar* repr_id = repr->attribute("id").data();
     Inkscape::GC::release(repr);
 
     gchar* href = g_strdup_printf("#%s", repr_id);
@@ -1393,7 +1393,7 @@ void Effect::doOnBeforeCommit() {
 
                     case LPE_VISIBILITY:
                         css = sp_repr_css_attr_new();
-                        sp_repr_css_attr_add_from_string(css, elemref->getRepr()->attribute("style"));
+                        sp_repr_css_attr_add_from_string(css, elemref->getRepr()->attribute("style").data());
                         if (!isVisible() /* && std::strcmp(elemref->getId(),sp_lpe_item->getId()) != 0*/) {
                             css->setAttribute("display", "none");
                         } else {
@@ -1662,7 +1662,7 @@ void Effect::readallParameters(const Inkscape::XML::Node* repr) {
     while (it != param_vector.end()) {
         Parameter* param = *it;
         const gchar* key = param->param_key.c_str();
-        const gchar* value = repr->attribute(key);
+        const gchar* value = repr->attribute(key).data();
         if (value) {
             bool accepted = param->param_readSVGValue(value);
             if (!accepted) {

@@ -53,7 +53,7 @@ text_refs_t text_categorize_refs(SPDocument* doc, InIter begin, InIter end, text
             }
 
             auto crnt_obj = doc->getObjectByRepr(crnt);
-            assert(crnt_obj == doc->getObjectById(crnt->attribute("id")));
+            assert(crnt_obj == doc->getObjectById(crnt->attribute("id").data()));
             {
                 const auto& inside_ids = crnt_obj->style->shape_inside.hrefs;
                 std::for_each(inside_ids.begin(), inside_ids.end(), idVisitor);
@@ -75,7 +75,7 @@ text_refs_t text_categorize_refs(SPDocument* doc, InIter begin, InIter end, text
     // therefore discovering the internal ids.
     for (auto it = begin; it != end; ++it) {
         sp_repr_visit_descendants(text_obj_or_node_to_node(*it), [which, &res, &int_ext](Inkscape::XML::Node* crnt) {
-            auto id = crnt->attribute("id");
+            auto id = crnt->attribute("id").data();
             auto find_iter = id ? int_ext.find(id) : int_ext.end();
             if (find_iter != int_ext.end()) {
                 if (which & TEXT_REF_INTERNAL) {
@@ -113,8 +113,8 @@ void text_relink_refs(const text_refs_t& refs, InIterOrig origBegin, InIterOrig 
     for (auto itOrig = origBegin, itCopy = copyBegin; itOrig != origEnd; ++itOrig, ++itCopy) {
         sp_repr_visit_descendants(text_obj_or_node_to_node(*itOrig), text_obj_or_node_to_node(*itCopy),
                                   [&all_refs, &old_to_new](Inkscape::XML::Node* a, Inkscape::XML::Node* b) {
-                                      if (a->attribute("id") && all_refs.find(a->attribute("id")) != all_refs.end()) {
-                                          old_to_new[a->attribute("id")] = b->attribute("id");
+                                      if (a->attribute("id") && all_refs.find(a->attribute("id").data()) != all_refs.end()) {
+                                          old_to_new[a->attribute("id").data()] = b->attribute("id").data();
                                           return false;
                                       }
                                       return true;

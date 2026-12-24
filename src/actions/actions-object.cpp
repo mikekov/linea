@@ -109,7 +109,7 @@ void object_get_attribute(const QString& value, Inkscape::Selection* selection) 
 
     for (auto obj : selection->objects()) {
         Inkscape::XML::Node* repr = obj->getRepr();
-        auto val = repr->attribute(attribute.c_str());
+        auto val = repr->attribute(attribute.c_str()).data();
         show_output(val ? Glib::strescape(val) : "", false);
     }
 }

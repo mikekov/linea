@@ -788,7 +788,7 @@ void LPEBool::fractureit(SPObject* operandit, Geom::PathVector unionpv) {
             Inkscape::GC::release(dest);
             if (division_other_id.empty()) {
                 division_other->reorder(divisionitem, divisionit);
-                division_other_id = Glib::ustring(dest->attribute("id"));
+                division_other_id = Glib::ustring(dest->attribute("id").c_str());
             }
             auto operandit_pathv = sp_pathvector_boolop(unionpv, curve, bool_op_diff, fill_a, fill_b);
             Inkscape::XML::Node* dest2 = dupleNode(operandit_shape, "svg:path");

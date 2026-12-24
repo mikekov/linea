@@ -281,7 +281,7 @@ const char* SPClipPath::create(std::vector<Inkscape::XML::Node*>& reprs, SPDocum
     repr->setAttribute("clipPathUnits", "userSpaceOnUse");
 
     defsrepr->appendChild(repr);
-    auto id = repr->attribute("id");
+    auto id = repr->attribute("id").data();
     auto clip_path_object = document->getObjectById(id);
 
     for (auto node : reprs) {
@@ -312,11 +312,11 @@ bool SPClipPathReference::_acceptObject(SPObject* obj) const {
     const char* obj_id = "";
     if (owner_repr) {
         owner_name = owner_repr->name();
-        owner_clippath = owner_repr->attribute("clippath");
+        owner_clippath = owner_repr->attribute("clippath").data();
     }
     if (obj_repr) {
         obj_name = obj_repr->name();
-        obj_id = obj_repr->attribute("id");
+        obj_id = obj_repr->attribute("id").data();
     }
     std::cerr << "WARNING: Ignoring recursive clippath reference "
               << "<" << (owner_name ? owner_name : "(null)") << " clippath=\""

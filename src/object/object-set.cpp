@@ -53,7 +53,7 @@ bool ObjectSet::add(SPObject* object, bool nosignal) {
 void ObjectSet::add(XML::Node* repr) {
     if (document() && repr) {
         SPObject* obj = document()->getObjectByRepr(repr);
-        assert(obj == document()->getObjectById(repr->attribute("id")));
+        assert(obj == document()->getObjectById(repr->attribute("id").data()));
         add(obj);
     }
 }
@@ -312,7 +312,7 @@ void ObjectSet::set(SPObject* object, bool persist_selection_context) {
 void ObjectSet::set(XML::Node* repr) {
     if (document() && repr) {
         SPObject* obj = document()->getObjectByRepr(repr);
-        assert(obj == document()->getObjectById(repr->attribute("id")));
+        assert(obj == document()->getObjectById(repr->attribute("id").data()));
         set(obj);
     }
 }
@@ -324,9 +324,9 @@ void ObjectSet::setReprList(const std::vector<XML::Node*>& list) {
 #if 0
         // This can fail when pasting a clone into a new document
         SPObject *obj = document()->getObjectByRepr(*iter);
-        assert(obj == document()->getObjectById((*iter)->attribute("id")));
+        assert(obj == document()->getObjectById((*iter)->attribute("id").data()));
 #else
-        SPObject* obj = document()->getObjectById((*iter)->attribute("id"));
+        SPObject* obj = document()->getObjectById((*iter)->attribute("id").data());
 #endif
         if (obj) {
             add(obj, true);

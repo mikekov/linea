@@ -172,7 +172,7 @@ void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool 
         if (!updating) {
             Inkscape::copy_object_properties(repr, item->getRepr());
         } else {
-            const gchar* style = item->getRepr()->attribute("style");
+            const gchar* style = item->getRepr()->attribute("style").data();
             repr->setAttribute("style", style);
         }
 
@@ -184,7 +184,7 @@ void sp_selected_path_create_offset_object(SPDesktop* desktop, int expand, bool 
         if (updating) {
             // XML Tree being used directly here while it shouldn't be
             item->doWriteTransform(transform);
-            const char* id = item->getRepr()->attribute("id");
+            const char* id = item->getRepr()->attribute("id").data();
             const char* uri = g_strdup_printf("#%s", id);
             repr->setAttribute("xlink:href", uri);
             g_free((void*)uri);

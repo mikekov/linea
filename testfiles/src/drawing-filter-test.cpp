@@ -267,8 +267,8 @@ TEST(DrawingFilterTest, AddPrimitiveInitializesFloodPaint)
     auto primitive = filter_add_primitive(filter, Filters::NR_FILTER_FLOOD);
     ASSERT_TRUE(primitive);
     ASSERT_TRUE(primitive->getRepr());
-    EXPECT_STREQ(primitive->getRepr()->attribute("flood-color"), "#000000");
-    EXPECT_STREQ(primitive->getRepr()->attribute("flood-opacity"), "1");
+    EXPECT_STREQ(primitive->getRepr()->attribute("flood-color").data(), "#000000");
+    EXPECT_STREQ(primitive->getRepr()->attribute("flood-opacity").data(), "1");
 }
 
 // A style-level check that the filter property parses as a two-entry list,
@@ -353,7 +353,7 @@ TEST(DrawingFilterTest, BuiltinBlurFilterIsTagged)
     auto filter = new_filter_simple_from_item(d.doc.get(), item, "normal", 2.0);
     ASSERT_TRUE(filter);
     EXPECT_EQ(filter->filter_uid, builtin_filter_uid(Filters::NR_FILTER_GAUSSIANBLUR));
-    EXPECT_STREQ(filter->getRepr()->attribute("inkscape:uid"), blur_uid);
+    EXPECT_STREQ(filter->getRepr()->attribute("inkscape:uid").data(), blur_uid);
 
     auto blur = new_filter_gaussian_blur(d.doc.get(), 2.0, 1.0);
     ASSERT_TRUE(blur);
@@ -363,7 +363,7 @@ TEST(DrawingFilterTest, BuiltinBlurFilterIsTagged)
     auto soften = cast<SPFilter>(d.doc->getObjectById("soften"));
     ASSERT_TRUE(soften);
     EXPECT_TRUE(soften->filter_uid.empty());
-    EXPECT_EQ(soften->getRepr()->attribute("inkscape:uid"), nullptr);
+    EXPECT_EQ(soften->getRepr()->attribute("inkscape:uid").data(), nullptr);
 }
 
 // get_filter_display_info classifies each filter in the list independently:
@@ -428,7 +428,7 @@ TEST(DrawingFilterTest, PerFilterBlurEditTargetsThatFilter)
     auto std_dev_of = [](SPFilter* filter) {
         for (auto p = filter->getRepr()->firstChild(); p; p = p->next()) {
             if (std::strcmp("svg:feGaussianBlur", p->name()) == 0) {
-                return std::atof(p->attribute("stdDeviation") ? p->attribute("stdDeviation") : "0");
+                return std::atof(p->attribute("stdDeviation") ? p->attribute("stdDeviation").c_str() : "0");
             }
         }
         return -1.0;
@@ -463,7 +463,7 @@ TEST(DrawingFilterTest, BlurEditLeavesCompoundFilterUntouched)
     for (auto p = mixed->getRepr()->firstChild(); p; p = p->next()) {
         ++primitives;
         if (std::strcmp("svg:feGaussianBlur", p->name()) == 0) {
-            stddev = std::atof(p->attribute("stdDeviation"));
+            stddev = std::atof(p->attribute("stdDeviation").c_str());
         }
     }
     EXPECT_EQ(primitives, 2);
@@ -538,8 +538,8 @@ TEST(DrawingFilterTest, InnerShadowRendersInside)
     // What the shape update path writes into the repr: the region must keep
     // margins around the shape, not collapse to its bounds.
     filter->update_filter_region(item);
-    const double rx = std::atof(filter->getRepr()->attribute("x"));
-    const double rw = std::atof(filter->getRepr()->attribute("width"));
+    const double rx = std::atof(filter->getRepr()->attribute("x").c_str());
+    const double rw = std::atof(filter->getRepr()->attribute("width").c_str());
     EXPECT_LT(rx, -0.02) << "filter region lost its left margin";
     EXPECT_GT(rw, 1.05) << "filter region collapsed to the shape width";
 

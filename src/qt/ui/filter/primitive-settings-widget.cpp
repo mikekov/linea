@@ -209,7 +209,7 @@ QString labelFor(const QString& attribute) {
 QString defaultValueFor(const QString& element, const QString& attribute, Inkscape::XML::Node* repr) {
     if (element == QStringLiteral("feConvolveMatrix") &&
         (attribute == QStringLiteral("targetX") || attribute == QStringLiteral("targetY"))) {
-        const auto order = QString::fromUtf8(repr ? repr->attribute("order") ?: "" : "");
+        const auto order = QString::fromUtf8(repr ? repr->attribute("order").value_or("") : "");
         const auto parts = order.split(QLatin1Char(' '), Qt::SkipEmptyParts);
         const double orderX = parts.isEmpty() ? 3 : parts.constFirst().toDouble();
         const double orderY = parts.size() > 1 ? parts.at(1).toDouble() : orderX;
@@ -337,7 +337,7 @@ void PrimitiveSettingsWidget::addSettings() {
     for (const auto& spec : settings) {
         const auto attribute = QString::fromLatin1(spec.name);
         const auto value =
-            QString::fromUtf8(_primitive->getRepr()->attribute(spec.name) ?: "");
+            QString::fromUtf8(_primitive->getRepr()->attribute(spec.name).value_or(""));
         const auto initialValue =
             value.isEmpty() ? defaultValueFor(element, attribute, _primitive->getRepr()) : value;
         QWidget* editor = nullptr;
@@ -373,7 +373,7 @@ void PrimitiveSettingsWidget::addSettings() {
             std::array<SpinScale*, 4> edits{};
             bool active = false;
             for (int index = 0; index < 4; ++index) {
-                const auto raw = _primitive->getRepr()->attribute(names[index]);
+                const auto raw = _primitive->getRepr()->attribute(names[index]).data();
                 if (raw) active = true;
                 auto edit = new SpinScale(container);
                 edit->numberEdit()->setLabel(QString::fromLatin1(labels[index]));
@@ -441,7 +441,7 @@ void PrimitiveSettingsWidget::addSettings() {
                 auto node = selection->xmlNodes().front();
                 if (!node || !node->matchAttributeName("id")) return;
                 const auto value =
-                    QStringLiteral("#") + QString::fromUtf8(node->attribute("id"));
+                    QStringLiteral("#") + QString::fromUtf8(node->attribute("id").c_str());
                 edit->setText(value);
                 setAttribute(QStringLiteral("xlink:href"), value);
             });
@@ -609,7 +609,7 @@ void PrimitiveSettingsWidget::addSettings() {
             shortcut->setSingleStep(1.0);
             bool valid = false;
             const auto shortcutValue =
-                QString::fromUtf8(_primitive->getRepr()->attribute("values") ?: "0")
+                QString::fromUtf8(_primitive->getRepr()->attribute("values").value_or("0"))
                     .toDouble(&valid);
             shortcut->setValue(valid ? shortcutValue : 0.0);
             shortcut->setToolTip(tr("Value used by the selected color-matrix shortcut mode."));
@@ -633,7 +633,7 @@ void PrimitiveSettingsWidget::addSettings() {
         int columns = 3;
         int rows = 3;
         const auto order =
-            QString::fromUtf8(_primitive->getRepr()->attribute("order") ?: "3 3")
+            QString::fromUtf8(_primitive->getRepr()->attribute("order").value_or("3 3"))
                 .split(QRegularExpression(QStringLiteral("[\\s,]+")), Qt::SkipEmptyParts);
         if (!order.isEmpty()) columns = std::max(1, order.at(0).toInt());
         if (order.size() > 1) rows = std::max(1, order.at(1).toInt());

@@ -18,11 +18,11 @@ namespace Inkscape {
  * @return The observed key and its value
  */
 std::pair<const char*, const char*> getHrefAttribute(const XML::Node& node) {
-    if (auto value = node.attribute("href")) {
+    if (auto value = node.attribute("href").data()) {
         return {"href", value};
     }
 
-    if (auto value = node.attribute("xlink:href")) {
+    if (auto value = node.attribute("xlink:href").data()) {
         return {"xlink:href", value};
     }
 

@@ -269,7 +269,7 @@ void Selection::rotateAnchored(double angle_degrees, double zoom) {
 SPObject* Selection::_objectForXMLNode(Inkscape::XML::Node* repr) const {
     g_return_val_if_fail(repr != nullptr, NULL);
     auto object = _document->getObjectByRepr(repr);
-    assert(object == _document->getObjectById(repr->attribute("id")));
+    assert(object == _document->getObjectById(repr->attribute("id").data()));
     return object;
 }
 

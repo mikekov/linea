@@ -192,7 +192,7 @@ bool Script::load(Inkscape::Extension::Extension* module) {
         if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "script")) {
             for (child_repr = child_repr->firstChild(); child_repr != nullptr; child_repr = child_repr->next()) {
                 if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "command")) {
-                    const gchar* interpretstr = child_repr->attribute("interpreter");
+                    const gchar* interpretstr = child_repr->attribute("interpreter").data();
                     if (interpretstr != nullptr) {
                         std::string interpString = resolveInterpreterExecutable(interpretstr);
                         if (interpString.empty()) {
@@ -1002,7 +1002,7 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event* ee) {
             if (auto eadd = dynamic_cast<XML::EventAdd*>(e)) {
                 event_node->setAttribute("type", "add");
                 if (eadd->ref) {
-                    event_node->setAttribute("after", eadd->ref->attribute("id"));
+                    event_node->setAttribute("after", eadd->ref->attribute("id").data());
                 }
                 if (eadd->child) {
                     Inkscape::XML::Node* new_child = eadd->child->duplicate(doc);
@@ -1011,23 +1011,23 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event* ee) {
                     Inkscape::GC::release(new_child);
                 }
                 if (eadd->repr) {
-                    event_node->setAttribute("parent", eadd->repr->attribute("id"));
+                    event_node->setAttribute("parent", eadd->repr->attribute("id").data());
                 }
             } else if (auto edel = dynamic_cast<XML::EventDel*>(e)) {
                 event_node->setAttribute("type", "delete");
                 if (edel->repr && edel->repr->attribute("id")) {
-                    event_node->setAttribute("parent", edel->repr->attribute("id"));
+                    event_node->setAttribute("parent", edel->repr->attribute("id").data());
                 }
                 if (edel->ref) {
-                    event_node->setAttribute("after", edel->ref->attribute("id"));
+                    event_node->setAttribute("after", edel->ref->attribute("id").data());
                 }
                 if (edel->child) {
-                    event_node->setAttribute("child", edel->child->attribute("id"));
+                    event_node->setAttribute("child", edel->child->attribute("id").data());
                 }
             } else if (auto echga = dynamic_cast<XML::EventChgAttr*>(e)) {
                 event_node->setAttribute("type", "attribute_change");
                 if (echga->repr && e->repr->attribute("id")) {
-                    event_node->setAttribute("element-id", echga->repr->attribute("id"));
+                    event_node->setAttribute("element-id", echga->repr->attribute("id").data());
                 }
                 event_node->setAttribute("attribute-name", g_quark_to_string(echga->key));
                 event_node->setAttribute("old-value", &*(echga->oldval));
@@ -1035,26 +1035,26 @@ void Script::PreviewObserver::notifyUndoCommitEvent(Event* ee) {
             } else if (auto echgc = dynamic_cast<XML::EventChgContent*>(e)) {
                 event_node->setAttribute("type", "content_change");
                 if (e->repr && e->repr->attribute("id")) {
-                    event_node->setAttribute("element-id", e->repr->attribute("id"));
+                    event_node->setAttribute("element-id", e->repr->attribute("id").data());
                 }
                 event_node->setAttribute("old-content", &*(echgc->oldval));
                 event_node->setAttribute("new-content", &*(echgc->newval));
             } else if (auto echgo = dynamic_cast<XML::EventChgOrder*>(e)) {
                 event_node->setAttribute("type", "order_change");
                 if (echgo->repr && echgo->repr->attribute("id")) {
-                    event_node->setAttribute("element-id", e->repr->attribute("id"));
+                    event_node->setAttribute("element-id", e->repr->attribute("id").data());
                 }
-                event_node->setAttribute("child", echgo->child->attribute("id"));
+                event_node->setAttribute("child", echgo->child->attribute("id").data());
                 if (echgo->oldref) {
-                    event_node->setAttribute("old-ref", echgo->oldref->attribute("id"));
+                    event_node->setAttribute("old-ref", echgo->oldref->attribute("id").data());
                 }
                 if (echgo->newref) {
-                    event_node->setAttribute("new-ref", echgo->newref->attribute("id"));
+                    event_node->setAttribute("new-ref", echgo->newref->attribute("id").data());
                 }
             } else if (auto echgn = dynamic_cast<XML::EventChgElementName*>(e)) {
                 event_node->setAttribute("type", "element_name_change");
                 if (echgn->repr && echgn->repr->attribute("id")) {
-                    event_node->setAttribute("element-id", e->repr->attribute("id"));
+                    event_node->setAttribute("element-id", e->repr->attribute("id").data());
                 }
                 event_node->setAttribute("old-name", g_quark_to_string(echgn->old_name));
                 event_node->setAttribute("new-name", g_quark_to_string(echgn->new_name));

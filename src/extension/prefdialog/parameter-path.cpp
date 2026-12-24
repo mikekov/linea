@@ -49,7 +49,7 @@ ParamPath::ParamPath(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* e
     }
 
     // parse selection mode
-    const char* mode = xml->attribute("mode");
+    const char* mode = xml->attribute("mode").data();
     if (mode) {
         if (!strcmp(mode, "file")) {
             _mode = Mode::file;
@@ -72,7 +72,7 @@ ParamPath::ParamPath(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* e
     }
 
     // parse filetypes
-    const char* filetypes = xml->attribute("filetypes");
+    const char* filetypes = xml->attribute("filetypes").data();
     if (filetypes) {
         _filetypes = Glib::Regex::split_simple(",", filetypes);
     }

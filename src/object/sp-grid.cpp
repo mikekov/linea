@@ -317,7 +317,7 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
     };
 
     for (auto& iter : legacyattrs) {
-        if (auto attr = repr->attribute(iter.first)) {
+        if (auto attr = repr->attribute(iter.first).data()) {
             _legacy = true;
             iter.second = attr;
         }
@@ -359,14 +359,14 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
         // fix v1.2 grids without spacing, units, origin defined
         auto fix = [&](SPAttr attr, const char* value) {
             auto key = sp_attribute_name(attr);
-            if (!repr->attribute(key)) {
+            if (repr->attribute(key).missing()) {
                 repr->setAttribute(key, value);
                 set(attr, value);
             }
         };
         auto fix_double = [&](SPAttr attr, double value) {
             auto key = sp_attribute_name(attr);
-            if (!repr->attribute(key)) {
+            if (repr->attribute(key).missing()) {
                 // TODO: fix locale-dependent fmt
                 auto str = std::to_string(value);
                 repr->setAttribute(key, str.c_str());
@@ -386,7 +386,7 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Inkscape::XML::Node* repr) {
             fix_double(SPAttr::SPACINGX, 40.0);
         }
 
-        GridType type = readGridType(repr->attribute("type")).value_or(GridType::RECTANGULAR);
+        GridType type = readGridType(repr->attribute("type").data()).value_or(GridType::RECTANGULAR);
         switch (type) {
             case GridType::RECTANGULAR:
                 fix_double(SPAttr::SPACINGX, default_spacing[Geom::X]);

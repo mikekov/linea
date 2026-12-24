@@ -40,7 +40,7 @@ std::shared_ptr<std::string> stringify_node(const Node& node) {
     gchar* string;
     switch (node.type()) {
         case NodeType::ELEMENT_NODE: {
-            const char* id = node.attribute("id");
+            const char* id = node.attribute("id").data();
             if (id) {
                 string = g_strdup_printf("element(%p)=%s(#%s)", &node, node.name(), id);
             } else {
@@ -203,14 +203,14 @@ const gchar* SimpleNode::content() const {
     return this->_content;
 }
 
-const gchar* SimpleNode::attribute(const gchar* name) const {
-    g_return_val_if_fail(name != nullptr, NULL);
+Linea::Util::NullableString SimpleNode::attribute(const gchar* name) const {
+    g_return_val_if_fail(name != nullptr, nullptr);
 
     const GQuark key = g_quark_from_string(name);
 
     for (const auto& iter : _attributes) {
         if (iter.key == key) {
-            return iter.value;
+            return static_cast<const char*>(iter.value);
         }
     }
 
@@ -300,7 +300,7 @@ void SimpleNode::setAttributeImpl(const gchar* name, const gchar* value) {
     if (value != nullptr && element.raw().starts_with("svg:")) {
         Inkscape::Preferences* prefs = Inkscape::Preferences::get();
         if (prefs->getBool("/options/svgoutput/check_on_editing")) {
-            const gchar* id_char = attribute("id");
+            const gchar* id_char = attribute("id").data();
             Glib::ustring id = (id_char == nullptr ? "" : id_char);
             unsigned int flags = sp_attribute_clean_get_prefs();
             bool attr_warn = flags & SP_ATTRCLEAN_ATTR_WARN;
@@ -562,7 +562,7 @@ void SimpleNode::recursivePrintTree(unsigned level) {
     for (unsigned i = 0; i < level; ++i) {
         std::cout << "  ";
     }
-    const char* id = attribute("id");
+    const char* id = attribute("id").data();
     if (id) {
         std::cout << id << std::endl;
     } else {
@@ -596,7 +596,7 @@ Node* SimpleNode::root() {
 void SimpleNode::cleanOriginal(Node* source, const gchar* key) {
     std::vector<Node*> to_delete;
     for (Node* child = this->firstChild(); child != nullptr; child = child->next()) {
-        const gchar* id = child->attribute(key);
+        const gchar* id = child->attribute(key).data();
         if (id) {
             Node* match = sp_repr_lookup_child(source, key, id);
             if (match) {
@@ -681,7 +681,7 @@ void SimpleNode::mergeFrom(const Node* source, const gchar* key, bool replace_mi
     }
 
     for (const Node* child = source->firstChild(); child != nullptr; child = child->next()) {
-        const auto id = child->attribute(key);
+        const auto id = child->attribute(key).data();
         if (id) {
             Node* match = sp_repr_lookup_child(this, key, id);
             if (match && (!replace_mismatched || match->equal(child, false))) {

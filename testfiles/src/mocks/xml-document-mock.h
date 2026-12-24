@@ -37,7 +37,7 @@ struct Document
     unsigned position() const override { return Mock::Node::position(); }
     unsigned childCount() const override { return Mock::Node::childCount(); }
     char const *content() const override { return Mock::Node::content(); }
-    char const *attribute(char const *key) const override { return Mock::Node::attribute(key); }
+    Linea::Util::NullableString attribute(char const *key) const override { return Mock::Node::attribute(key); }
     AttributeVector const &attributeList() const override { return Mock::Node::attributeList(); }
     bool matchAttributeName(char const *partial_name) const override
     {

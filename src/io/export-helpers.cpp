@@ -521,7 +521,7 @@ std::vector<std::string> exportSelection(SPDesktop* desktop, const std::vector<E
     // page color from the named view; export-bgcolor attribute may override it
     Inkscape::Colors::Color bgcolor(Inkscape::Colors::Space::Type::RGB, {0, 0, 0, 0});
     if (auto nv = doc->getReprNamedView()) {
-        if (auto c = Inkscape::Colors::Color::parse(nv->attribute("pagecolor"))) {
+        if (auto c = Inkscape::Colors::Color::parse(nv->attribute("pagecolor").data())) {
             bgcolor = *c;
         }
     }

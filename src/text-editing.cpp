@@ -647,9 +647,9 @@ static SPObject* delete_line_break(const SPObject* root, SPObject* item, bool* n
     XML::Document* xml_doc = item->getRepr()->document();
     XML::Node* new_span_repr = xml_doc->createElement(span_name_for_text_object(root));
 
-    new_span_repr->setAttributeOrRemoveIfEmpty("dx", this_repr->attribute("dx"));
-    new_span_repr->setAttributeOrRemoveIfEmpty("dy", this_repr->attribute("dy"));
-    new_span_repr->setAttributeOrRemoveIfEmpty("rotate", this_repr->attribute("rotate"));
+    new_span_repr->setAttributeOrRemoveIfEmpty("dx", this_repr->attribute("dx").data());
+    new_span_repr->setAttributeOrRemoveIfEmpty("dy", this_repr->attribute("dy").data());
+    new_span_repr->setAttributeOrRemoveIfEmpty("rotate", this_repr->attribute("rotate").data());
 
     SPObject* following_item = item;
     while (following_item->getNext() == nullptr) {
@@ -684,8 +684,8 @@ static SPObject* delete_line_break(const SPObject* root, SPObject* item, bool* n
     SPCSSAttr* this_node_attrs_inherited = sp_repr_css_attr_inherited(this_repr, "style");
     for (const auto& attr : dest_node_attrs->attributeList()) {
         const gchar* key = g_quark_to_string(attr.key);
-        const gchar* this_attr = this_node_attrs_inherited->attribute(key);
-        if ((this_attr == nullptr || strcmp(attr.value, this_attr)) && this_node_attrs->attribute(key) == nullptr)
+        const gchar* this_attr = this_node_attrs_inherited->attribute(key).data();
+        if ((this_attr == nullptr || strcmp(attr.value, this_attr)) && this_node_attrs->attribute(key).missing())
             this_node_attrs->setAttribute(key, this_attr);
     }
     sp_repr_css_attr_unref(this_node_attrs_inherited);
@@ -771,7 +771,7 @@ bool sp_te_delete(SPItem* item, Text::Layout::iterator start, Text::Layout::iter
     SPObject* common_ancestor = get_common_ancestor(item, start_item, end_item);
 
     bool has_text_decoration = false;
-    const gchar* root_style = (item)->getRepr()->attribute("style");
+    const gchar* root_style = (item)->getRepr()->attribute("style").data();
     if (root_style && strstr(root_style, "text-decoration")) has_text_decoration = true;
 
     if (start_item == end_item) {
@@ -1352,7 +1352,7 @@ underneath the existing styles (ie ignoring already set properties). */
 static void overwrite_style_with_string(SPObject* item, const gchar* style_string) {
     SPStyle style(item->document);
     style.mergeString(style_string);
-    const gchar* item_style_string = item->getRepr()->attribute("style");
+    const gchar* item_style_string = item->getRepr()->attribute("style").data();
     if (item_style_string && *item_style_string) {
         style.mergeString(item_style_string);
     }
@@ -1383,7 +1383,7 @@ static bool objects_have_equal_style(const SPObject* parent, const SPObject* chi
     Glib::ustring child_style_construction;
     while (child != parent) {
         // FIXME: this assumes that child's style is only in style= whereas it can also be in css attributes!
-        const char* style_text = child->getRepr()->attribute("style");
+        const char* style_text = child->getRepr()->attribute("style").data();
         if (style_text && *style_text) {
             child_style_construction.insert(0, style_text);
             child_style_construction.insert(0, 1, ';');
@@ -1406,11 +1406,11 @@ forwards and backwards to make sure we don't miss any attributes that are
 in one but not the other. */
 static bool css_attrs_are_equal(const SPCSSAttr* first, const SPCSSAttr* second) {
     for (const auto& attr : first->attributeList()) {
-        const gchar* other_attr = second->attribute(g_quark_to_string(attr.key));
+        const gchar* other_attr = second->attribute(g_quark_to_string(attr.key)).data();
         if (other_attr == nullptr || strcmp(attr.value, other_attr)) return false;
     }
     for (const auto& attr : second->attributeList()) {
-        const gchar* other_attr = first->attribute(g_quark_to_string(attr.key));
+        const gchar* other_attr = first->attribute(g_quark_to_string(attr.key)).data();
         if (other_attr == nullptr || strcmp(attr.value, other_attr)) return false;
     }
     return true;
@@ -1650,8 +1650,8 @@ static bool tidy_operator_repeated_spans(SPObject** item, bool /*has_text_decora
     if (first_repr->type() != XML::NodeType::ELEMENT_NODE) return false;
     if (strcmp(first_repr->name(), second_repr->name()) != 0) return false;
     if (is_line_break_object(second)) return false;
-    const gchar* first_style = first_repr->attribute("style");
-    const gchar* second_style = second_repr->attribute("style");
+    const gchar* first_style = first_repr->attribute("style").data();
+    const gchar* second_style = second_repr->attribute("style").data();
     if (!((first_style == nullptr && second_style == nullptr) ||
           (first_style != nullptr && second_style != nullptr && !strcmp(first_style, second_style))))
         return false;
@@ -1693,7 +1693,7 @@ static bool tidy_operator_excessive_nesting(SPObject** item, bool /*has_text_dec
     if (attrs && attrs->anyAttributesSet()) {
         return false;
     }
-    const gchar* child_style = (*item)->firstChild()->getRepr()->attribute("style");
+    const gchar* child_style = (*item)->firstChild()->getRepr()->attribute("style").data();
     if (child_style && *child_style) {
         overwrite_style_with_string(*item, child_style);
     }
@@ -1772,11 +1772,11 @@ static bool redundant_semi_nesting_processor(SPObject** item, SPObject* child, b
 
     SPCSSAttr* css_child_and_item = sp_repr_css_attr_new();
     SPCSSAttr* css_child_only = sp_repr_css_attr_new();
-    const gchar* item_style = (*item)->getRepr()->attribute("style");
+    const gchar* item_style = (*item)->getRepr()->attribute("style").data();
     if (item_style && *item_style) {
         sp_repr_css_attr_add_from_string(css_child_and_item, item_style);
     }
-    const gchar* child_style = child->getRepr()->attribute("style");
+    const gchar* child_style = child->getRepr()->attribute("style").data();
     if (child_style && *child_style) {
         sp_repr_css_attr_add_from_string(css_child_and_item, child_style);
         sp_repr_css_attr_add_from_string(css_child_only, child_style);
@@ -1794,7 +1794,7 @@ static bool redundant_semi_nesting_processor(SPObject** item, SPObject* child, b
     } else {
         (*item)->parent->getRepr()->addChild(new_span, (*item)->getRepr());
     }
-    new_span->setAttribute("style", child->getRepr()->attribute("style"));
+    new_span->setAttribute("style", child->getRepr()->attribute("style").data());
     move_child_nodes(child->getRepr(), new_span);
     Inkscape::GC::release(new_span);
     child->deleteObject();
@@ -1924,7 +1924,7 @@ general cases of the earlier operators, and hence the special-case-only
 versions can be removed. I haven't analysed my work in detail to figure
 out if this is so. */
 static bool tidy_xml_tree_recursively(SPObject* root, bool has_text_decoration) {
-    const gchar* root_style = (root)->getRepr()->attribute("style");
+    const gchar* root_style = (root)->getRepr()->attribute("style").data();
     if (root_style && strstr(root_style, "text-decoration")) has_text_decoration = true;
     static constexpr bool (*const tidy_operators[])(SPObject**, bool) = {
         tidy_operator_empty_spans,       tidy_operator_inexplicable_spans,       tidy_operator_repeated_spans,
@@ -2035,7 +2035,7 @@ void sp_te_apply_style(SPItem* text, Text::Layout::iterator start, Text::Layout:
     everything to a single level of nesting and drop all pretense of
     roundtrippability. */
     bool has_text_decoration = false;
-    const gchar* root_style = (text)->getRepr()->attribute("style");
+    const gchar* root_style = (text)->getRepr()->attribute("style").data();
     if (root_style && strstr(root_style, "text-decoration")) has_text_decoration = true;
     while (tidy_xml_tree_recursively(common_ancestor, has_text_decoration)) {
     };

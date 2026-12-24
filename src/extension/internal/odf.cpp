@@ -795,7 +795,7 @@ int SingularValueDecomposition::rank() {
  */
 static Glib::ustring getAttribute(Inkscape::XML::Node* node, const char* attrName) {
     Glib::ustring val;
-    const char* valstr = node->attribute(attrName);
+    const char* valstr = node->attribute(attrName).data();
     if (valstr) val = valstr;
     return val;
 }

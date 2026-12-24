@@ -38,7 +38,7 @@ std::string get_id(const SPObject* obj) {
     if (auto id = obj->getId()) {
         return id;
     }
-    if (auto repr_id = obj->getRepr()->attribute("id")) {
+    if (auto repr_id = obj->getRepr()->attribute("id").data()) {
         return repr_id;
     }
     g_error("Object doesn't have any sort of id.");

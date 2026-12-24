@@ -158,13 +158,13 @@ TEST_F(ObjectColorSetFixture, SetSelectedNewColors)
 
     set.convertToRecoloredColors();
     EXPECT_EQ(vector[0]->style->fill.getColor().toRGBA(), Colors::Color(Colors::Space::Type::CMYK, {0.1, 0.8, 0.0, 0.0}).toRGBA());
-    char const *style1 = nodes[0]->attribute("style");
+    char const *style1 = nodes[0]->attribute("style").data();
     EXPECT_NE(strstr(style1, "fill:device-cmyk(0.1 0.8 0 0)"), nullptr);
 
     // test reseting just object color without reseting it in the map for livepreview purposes 
     set.revertToOriginalColors(false);
     EXPECT_EQ(vector[0]->style->fill.getColor().toRGBA(), Colors::Color(0xffff00ff).toRGBA());
-    char const *style2 = nodes[0]->attribute("style");
+    char const *style2 = nodes[0]->attribute("style").data();
     EXPECT_NE(strstr(style2, "fill:#ffff00ff"), nullptr);
     auto map1 = set.getSelectedColorsMap();
     auto value1 = map1[Colors::Color(0xffff00ff).toRGBA()].second.value().new_color.toRGBA();
@@ -188,8 +188,8 @@ TEST_F(ObjectColorSetFixture, ChangeObjectsColors)
     EXPECT_EQ(vector[0]->style->fill.getColor().toRGBA(), Colors::Color(0x7e1a9cff).toRGBA());
     EXPECT_EQ(vector[1]->style->stroke.getColor().toRGBA(), Colors::Color(0x7e1a9cff).toRGBA());
 
-    char const *style1 = nodes[0]->attribute("style");
-    char const *style2 = nodes[1]->attribute("style");
+    char const *style1 = nodes[0]->attribute("style").data();
+    char const *style2 = nodes[1]->attribute("style").data();
     EXPECT_NE(strstr(style1, "fill:#7e1a9cff"), nullptr);
     EXPECT_NE(strstr(style2, "stroke:#7e1a9cff"), nullptr);
 }

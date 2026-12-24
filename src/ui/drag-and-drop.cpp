@@ -296,7 +296,7 @@ bool on_drop(const Glib::ValueBase& value, double x, double y, SPDesktopWidget* 
         }
 
         const auto root = newdoc->root();
-        const auto style = root->attribute("style");
+        const auto style = root->attribute("style").data();
 
         const auto xml_doc = doc->getReprDoc();
         const auto newgroup = xml_doc->createElement("svg:g");

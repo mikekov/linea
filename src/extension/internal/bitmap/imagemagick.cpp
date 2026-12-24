@@ -63,7 +63,7 @@ ImageMagickDocCache::ImageMagickDocCache(SPDesktop* desktop)
         }
         const char* xlink = Inkscape::getHrefAttribute(*node).second;
         images.push_back({.node = node, .image = std::make_unique<Magick::Image>(), .original = xlink, .item = item});
-        readImage(xlink, node->attribute("id"), *images.back().image);
+        readImage(xlink, node->attribute("id").data(), *images.back().image);
     }
 }
 

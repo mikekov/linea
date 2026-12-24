@@ -114,7 +114,7 @@ void SPOffset::build(SPDocument* document, Inkscape::XML::Node* repr) {
     } else {
         // XML Tree being used directly here (as object->getRepr)
         // in all the below lines in the block while it shouldn't be.
-        const gchar* oldA = this->getRepr()->attribute("sodipodi:radius");
+        const gchar* oldA = this->getRepr()->attribute("sodipodi:radius").data();
         this->setAttribute("inkscape:radius", oldA);
         this->removeAttribute("sodipodi:radius");
 
@@ -124,7 +124,7 @@ void SPOffset::build(SPDocument* document, Inkscape::XML::Node* repr) {
     if (this->getRepr()->attribute("inkscape:original")) {
         this->readAttr(SPAttr::INKSCAPE_ORIGINAL);
     } else {
-        const gchar* oldA = this->getRepr()->attribute("sodipodi:original");
+        const gchar* oldA = this->getRepr()->attribute("sodipodi:original").data();
         this->setAttribute("inkscape:original", oldA);
         this->removeAttribute("sodipodi:original");
 
@@ -134,7 +134,7 @@ void SPOffset::build(SPDocument* document, Inkscape::XML::Node* repr) {
     if (this->getRepr()->attribute("xlink:href")) {
         this->readAttr(SPAttr::XLINK_HREF);
     } else {
-        const gchar* oldA = this->getRepr()->attribute("inkscape:href");
+        const gchar* oldA = this->getRepr()->attribute("inkscape:href").data();
 
         if (oldA) {
             size_t lA = strlen(oldA);
@@ -344,7 +344,7 @@ void SPOffset::set_shape() {
         // no one will notice. it's also useless to compute the offset with a 0 radius
 
         // XML Tree being used directly here while it shouldn't be.
-        const char* res_d = this->getRepr()->attribute("inkscape:original");
+        const char* res_d = this->getRepr()->attribute("inkscape:original").data();
 
         if (res_d) {
             setCurveInsync(sp_svg_read_pathv(res_d));
@@ -1039,7 +1039,7 @@ static void refresh_offset_source(SPOffset* offset) {
     orig->LoadPathVector(curve);
 
     if (!item->transform.isIdentity()) {
-        const gchar* t_attr = item->getRepr()->attribute("transform");
+        const gchar* t_attr = item->getRepr()->attribute("transform").data();
 
         if (t_attr) {
             Geom::Affine t;

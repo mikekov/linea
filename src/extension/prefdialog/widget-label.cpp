@@ -40,7 +40,7 @@ WidgetLabel::WidgetLabel(Inkscape::XML::Node* xml, Inkscape::Extension::Extensio
 
     // do replacements in the source string to account for the attribute xml:space="preserve"
     // (those should match replacements potentially performed by xgettext to allow for proper translation)
-    if (g_strcmp0(xml->attribute("xml:space"), "preserve") == 0) {
+    if (xml->attribute("xml:space") == "preserve") {
         // xgettext copies the source string verbatim in this case, so no changes needed
     } else {
         // remove all whitespace from start/end of string and replace intermediate whitespace with a single space

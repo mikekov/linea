@@ -386,7 +386,7 @@ void ClipboardManagerImpl::copySymbol(Inkscape::XML::Node* symbol, const gchar* 
         symbol_name += ":";
         symbol_name = sanitize_id(symbol_name);
     }
-    symbol_name += repr->attribute("id");
+    symbol_name += repr->attribute("id").c_str();
     symbol_name += "_inkscape_duplicate";
     repr->setAttribute("id", symbol_name);
     _defs->appendChild(repr);
@@ -412,9 +412,9 @@ void ClipboardManagerImpl::copySymbol(Inkscape::XML::Node* symbol, const gchar* 
          * use element will have 100% document width and height!
          */
         {
-            auto widthAttr = symbol->attribute("width");
-            auto heightAttr = symbol->attribute("height");
-            auto viewBoxAttr = symbol->attribute("viewBox");
+            auto widthAttr = symbol->attribute("width").data();
+            auto heightAttr = symbol->attribute("height").data();
+            auto viewBoxAttr = symbol->attribute("viewBox").data();
             if (viewBoxAttr && !(heightAttr || widthAttr)) {
                 SPViewBox vb;
                 vb.set_viewBox(viewBoxAttr);
@@ -711,7 +711,7 @@ Glib::ustring ClipboardManagerImpl::getFirstObjectID() {
     }
 
     if (child) {
-        const char* id = child->attribute("id");
+        const char* id = child->attribute("id").data();
         if (id) {
             return id;
         }
@@ -883,12 +883,12 @@ bool ClipboardManagerImpl::pastePathEffect(ObjectSet* set) {
         Inkscape::XML::Node* root = tempdoc->getReprRoot();
         Inkscape::XML::Node* clipnode = sp_repr_lookup_name(root, "inkscape:clipboard", 1);
         if (clipnode) {
-            const char* effectstack = clipnode->attribute("inkscape:path-effect");
+            const char* effectstack = clipnode->attribute("inkscape:path-effect").data();
             if (effectstack) {
                 set->document()->importDefs(tempdoc.get());
 
                 // importing defs can adjust node names, so grab the current names again
-                effectstack = clipnode->attribute("inkscape:path-effect");
+                effectstack = clipnode->attribute("inkscape:path-effect").data();
 
                 // make sure all selected items are converted to paths first (i.e. rectangles)
                 set->toLPEItems();
@@ -932,7 +932,7 @@ Glib::ustring ClipboardManagerImpl::getPathParameter(SPDesktop* desktop) {
     // Adjust any copied path into the target document transform.
     auto tr_p = item->i2doc_affine();
     auto tr_s = doc->getDocumentScale().inverse();
-    auto pathv = sp_svg_read_pathv(repr->attribute("d"));
+    auto pathv = sp_svg_read_pathv(repr->attribute("d").data());
     return sp_svg_write_path(pathv * tr_s * tr_p);
 }
 
@@ -977,7 +977,7 @@ Glib::ustring ClipboardManagerImpl::getShapeOrTextObjectId(SPDesktop* desktop) {
         return "";
     }
 
-    auto svgd = repr->attribute("id");
+    auto svgd = repr->attribute("id").data();
     return svgd ? svgd : "";
 }
 
@@ -1023,7 +1023,7 @@ std::vector<Glib::ustring> ClipboardManagerImpl::getElementsOfType(SPDesktop* de
 
     std::vector<Glib::ustring> result;
     for (auto node : reprs) {
-        result.emplace_back(node->attribute("id"));
+        result.emplace_back(node->attribute("id").c_str());
     }
 
     if (result.empty()) {
@@ -1142,7 +1142,7 @@ void ClipboardManagerImpl::_copySelection(ObjectSet* selection) {
         }
 
         // copy path effect from the first path
-        if (const gchar* effect = item->getRepr()->attribute("inkscape:path-effect")) {
+        if (const gchar* effect = item->getRepr()->attribute("inkscape:path-effect").data()) {
             _clipnode->setAttribute("inkscape:path-effect", effect);
         }
     }
@@ -1434,7 +1434,7 @@ Inkscape::XML::Node* ClipboardManagerImpl::_copyNode(Inkscape::XML::Node* node, 
 Inkscape::XML::Node* ClipboardManagerImpl::_copyIgnoreDup(Inkscape::XML::Node* node,
                                                           Inkscape::XML::Document* target_doc,
                                                           Inkscape::XML::Node* parent) {
-    if (sp_repr_lookup_child(_root, "id", node->attribute("id"))) {
+    if (sp_repr_lookup_child(_root, "id", node->attribute("id").data())) {
         // node already copied
         return nullptr;
     }

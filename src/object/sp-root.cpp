@@ -62,7 +62,7 @@ void SPRoot::unset_x_and_y() {
 
 void SPRoot::build(SPDocument* document, Inkscape::XML::Node* repr) {
     // XML Tree being used directly here while it shouldn't be.
-    if (!this->getRepr()->attribute("version")) {
+    if (this->getRepr()->attribute("version").missing()) {
         repr->setAttribute("version", SVG_VERSION);
     }
 
@@ -302,7 +302,7 @@ Inkscape::XML::Node* SPRoot::write(Inkscape::XML::Document* xml_doc, Inkscape::X
         repr = xml_doc->createElement("svg:svg");
     }
 
-    if (!repr->attribute("version")) {
+    if (repr->attribute("version").missing()) {
         repr->setAttribute("version", svg_version.str());
     }
 

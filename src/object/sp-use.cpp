@@ -783,7 +783,7 @@ SPItem* SPUse::unlink() {
     this->deleteObject(false);
 
     // Give the copy our old id and let go of our old repr.
-    copy->setAttribute("id", repr->attribute("id"));
+    copy->setAttribute("id", repr->attribute("id").data());
     Inkscape::GC::release(repr);
 
     // Remove tiled clone attrs.

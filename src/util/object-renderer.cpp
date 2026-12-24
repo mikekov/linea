@@ -74,7 +74,7 @@ const char* style_from_use_element(const char* id, SPDocument* document) {
         if (auto use = cast<SPUse>(&obj)) {
             if (auto href = Inkscape::getHrefAttribute(*use->getRepr()).second) {
                 if (ident == href) {
-                    // style = use->getRepr()->attribute("style");
+                    // style = use->getRepr()->attribute("style").data();
                     style = use->getAttribute("style");
                     return true;
                 }
@@ -105,7 +105,7 @@ Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double
     repr->setAttribute("id", "the_symbol");
 
     // First look for the default style stored in <symbol>
-    auto style = repr->attribute("inkscape:symbol-style");
+    auto style = repr->attribute("inkscape:symbol-style").data();
     if (!style) {
         // If no default style in <symbol>, look in documents.
 
@@ -119,7 +119,7 @@ Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double
             auto id = symbol.getId();
             style = style_from_use_element(id, symbol.document);
         } else {
-            style = symbol.document->getReprRoot()->attribute("style");
+            style = symbol.document->getReprRoot()->attribute("style").data();
         }
     }
 

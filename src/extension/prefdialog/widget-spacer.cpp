@@ -23,7 +23,7 @@ namespace Inkscape::Extension {
 WidgetSpacer::WidgetSpacer(Inkscape::XML::Node* xml, Inkscape::Extension::Extension* ext)
     : InxWidget(xml, ext) {
     // get size
-    const char* size = xml->attribute("size");
+    const char* size = xml->attribute("size").data();
     if (size) {
         _size = strtol(size, nullptr, 0);
         if (_size == 0) {

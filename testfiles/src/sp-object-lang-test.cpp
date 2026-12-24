@@ -679,33 +679,33 @@ TEST_F(SPObjectLangTest, SPObjectUpdateReprLangOutput)
 {
     // Test updating the object repr:
 
-    EXPECT_STREQ(tspan11->getRepr()->attribute("xml:lang"), "zh-Hant-TW");
-    EXPECT_STREQ(tspan11->getRepr()->attribute("lang"), nullptr);
+    EXPECT_STREQ(tspan11->getRepr()->attribute("xml:lang").data(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getRepr()->attribute("lang").data(), nullptr);
 
     tspan11->setLanguage("en");
     tspan11->updateRepr();
-    EXPECT_STREQ(tspan11->getRepr()->attribute("xml:lang"), "en");
-    EXPECT_STREQ(tspan11->getRepr()->attribute("lang"), nullptr);
+    EXPECT_STREQ(tspan11->getRepr()->attribute("xml:lang").data(), "en");
+    EXPECT_STREQ(tspan11->getRepr()->attribute("lang").data(), nullptr);
 
     // -
 
-    EXPECT_STREQ(tspan12->getRepr()->attribute("xml:lang"), nullptr);
-    EXPECT_STREQ(tspan12->getRepr()->attribute("lang"), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getRepr()->attribute("xml:lang").data(), nullptr);
+    EXPECT_STREQ(tspan12->getRepr()->attribute("lang").data(), "zh-Hant-HK");
 
     tspan12->setLanguage("en");
     tspan12->updateRepr();
-    EXPECT_STREQ(tspan12->getRepr()->attribute("xml:lang"), "en");
-    EXPECT_STREQ(tspan12->getRepr()->attribute("lang"), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getRepr()->attribute("xml:lang").data(), "en");
+    EXPECT_STREQ(tspan12->getRepr()->attribute("lang").data(), "zh-Hant-HK");
 
     // -
 
-    EXPECT_STREQ(tspan13->getRepr()->attribute("xml:lang"), "zh-Hans");
-    EXPECT_STREQ(tspan13->getRepr()->attribute("lang"), "zh-Hant");
+    EXPECT_STREQ(tspan13->getRepr()->attribute("xml:lang").data(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getRepr()->attribute("lang").data(), "zh-Hant");
 
     tspan13->setLanguage(std::nullopt);
     tspan13->updateRepr();
-    EXPECT_STREQ(tspan13->getRepr()->attribute("xml:lang"), nullptr);
-    EXPECT_STREQ(tspan13->getRepr()->attribute("lang"), nullptr);
+    EXPECT_STREQ(tspan13->getRepr()->attribute("xml:lang").data(), nullptr);
+    EXPECT_STREQ(tspan13->getRepr()->attribute("lang").data(), nullptr);
 }
 
 TEST_F(SPObjectLangTest, SPGlyph)
@@ -726,8 +726,8 @@ TEST_F(SPObjectLangTest, SPGlyph)
 
     glyph->setLanguage(std::nullopt);
     glyph->updateRepr();
-    EXPECT_STREQ(repr->attribute("xml:lang"), nullptr);
-    EXPECT_STREQ(repr->attribute("lang"), "en,zh");
+    EXPECT_STREQ(repr->attribute("xml:lang").data(), nullptr);
+    EXPECT_STREQ(repr->attribute("lang").data(), "en,zh");
 
     repr->setAttribute("lang", "zh,en");
     EXPECT_STREQ(glyph->lang, "zh,en");

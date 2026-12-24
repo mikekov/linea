@@ -124,7 +124,7 @@ void object_align(const QString& value, Inkscape::Selection* selection) {
             auto lpeitem = cast<SPLPEItem>(item);
             if (lpeitem) {
                 for (auto lpe : lpeitem->getPathEffectsOfType(Inkscape::LivePathEffect::EffectType::BOOL_OP)) {
-                    if (!g_strcmp0(lpe->getRepr()->attribute("is_visible"), "true")) {
+                    if (lpe->getRepr()->attribute("is_visible") == "true") {
                         lpe->getRepr()->setAttribute("is_visible", "false");
                         bools.emplace_back(lpe);
                         item->document->ensureUpToDate();

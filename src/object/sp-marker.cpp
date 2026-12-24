@@ -504,14 +504,14 @@ const gchar* generate_marker(std::vector<Inkscape::XML::Node*>& reprs, Geom::Rec
     repr->setAttribute("orient", "auto");
 
     defsrepr->appendChild(repr);
-    const gchar* mark_id = repr->attribute("id");
+    const gchar* mark_id = repr->attribute("id").data();
     SPObject* mark_object = document->getObjectById(mark_id);
 
     for (auto node : reprs) {
         auto copy = cast<SPItem>(mark_object->appendChildRepr(node));
 
         Geom::Affine dup_transform;
-        if (!sp_svg_transform_read(node->attribute("transform"), &dup_transform)) dup_transform = Geom::identity();
+        if (!sp_svg_transform_read(node->attribute("transform").data(), &dup_transform)) dup_transform = Geom::identity();
         dup_transform *= move;
 
         copy->doWriteTransform(dup_transform);
@@ -529,7 +529,7 @@ SPObject* sp_marker_fork_if_necessary(SPObject* marker) {
     Inkscape::Preferences* prefs = Inkscape::Preferences::get();
     gboolean colorStock = prefs->getBool("/options/markers/colorStockMarkers", true);
     gboolean colorCustom = prefs->getBool("/options/markers/colorCustomMarkers", false);
-    const gchar* stock = marker->getRepr()->attribute("inkscape:isstock");
+    const gchar* stock = marker->getRepr()->attribute("inkscape:isstock").data();
     gboolean isStock = (!stock || !strcmp(stock, "true"));
 
     if (isStock ? !colorStock : !colorCustom) {
@@ -542,8 +542,8 @@ SPObject* sp_marker_fork_if_necessary(SPObject* marker) {
     marker->removeAttribute("inkscape:collect");
     Inkscape::XML::Node* mark_repr = marker->getRepr()->duplicate(xml_doc);
     doc->getDefs()->getRepr()->appendChild(mark_repr);
-    if (!mark_repr->attribute("inkscape:stockid")) {
-        mark_repr->setAttribute("inkscape:stockid", mark_repr->attribute("id"));
+    if (mark_repr->attribute("inkscape:stockid").missing()) {
+        mark_repr->setAttribute("inkscape:stockid", mark_repr->attribute("id").data());
     }
     marker->setAttribute("inkscape:collect", "always");
 

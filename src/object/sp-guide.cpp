@@ -165,7 +165,7 @@ void SPGuide::set(SPAttr key, const gchar* value) {
                     this->point_on_line = Geom::Point(newx, newy);
                 } else if (success == 1) {
                     // before 0.46 style guideline definition.
-                    const gchar* attr = this->getRepr()->attribute("orientation");
+                    const gchar* attr = this->getRepr()->attribute("orientation").data();
                     if (attr && !strcmp(attr, "horizontal")) {
                         this->point_on_line = Geom::Point(0, newx);
                     } else {

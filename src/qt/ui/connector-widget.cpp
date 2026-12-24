@@ -156,7 +156,7 @@ void ConnectorWidget::spacingChanged(double spacing) {
     if (!Inkscape::DocumentUndo::getUndoSensitive(doc)) return;
 
     auto repr = _desktop->getNamedView()->getRepr();
-    if (!repr->attribute("inkscape:connector-spacing") && spacing == defaultConnSpacing) return;
+    if (repr->attribute("inkscape:connector-spacing").missing() && spacing == defaultConnSpacing) return;
 
     _updating = true;
     repr->setAttributeCssDouble("inkscape:connector-spacing", spacing);

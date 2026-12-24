@@ -433,14 +433,14 @@ SPPattern* SPPattern::_chain() const {
 
     Inkscape::XML::Node* repr = xml_doc->createElement("svg:pattern");
     repr->setAttribute("inkscape:collect", "always");
-    Glib::ustring parent_ref = Glib::ustring::compose("#%1", getRepr()->attribute("id"));
+    Glib::ustring parent_ref = Glib::ustring::compose("#%1", getRepr()->attribute("id").c_str());
     Inkscape::setHrefAttribute(*repr, parent_ref);
     // this attribute is used to express uniform pattern scaling in pattern editor, so keep it
-    repr->setAttribute("preserveAspectRatio", getRepr()->attribute("preserveAspectRatio"));
+    repr->setAttribute("preserveAspectRatio", getRepr()->attribute("preserveAspectRatio").data());
 
     defsrepr->appendChild(repr);
     SPObject* child = document->getObjectByRepr(repr);
-    assert(child == document->getObjectById(repr->attribute("id")));
+    assert(child == document->getObjectById(repr->attribute("id").data()));
     g_assert(is<SPPattern>(child));
 
     return cast<SPPattern>(child);
@@ -450,7 +450,7 @@ SPPattern* SPPattern::clone_if_necessary(SPItem* item, const gchar* property) {
     SPPattern* pattern = this;
     if (pattern->href.empty() || pattern->hrefcount > _countHrefs(item)) {
         pattern = _chain();
-        Glib::ustring href = Glib::ustring::compose("url(#%1)", pattern->getRepr()->attribute("id"));
+        Glib::ustring href = Glib::ustring::compose("url(#%1)", pattern->getRepr()->attribute("id").c_str());
 
         SPCSSAttr* css = sp_repr_css_attr_new();
         sp_repr_css_set_property(css, property, href.c_str());
@@ -499,15 +499,15 @@ const char* SPPattern::produce(const std::vector<Inkscape::XML::Node*>& reprs, c
     // by default use uniform scaling
     repr->setAttribute("preserveAspectRatio", "xMidYMid");
     defsrepr->appendChild(repr);
-    const gchar* pd = repr->attribute("id");
+    const gchar* pd = repr->attribute("id").data();
     SPObject* pat_object = document->getObjectById(pd);
     bool can_colorize = false;
 
     for (auto node : reprs) {
         auto copy = cast<SPItem>(pat_object->appendChildRepr(node));
 
-        if (!repr->attribute("inkscape:label") && node->attribute("inkscape:label")) {
-            repr->setAttribute("inkscape:label", node->attribute("inkscape:label"));
+        if (repr->attribute("inkscape:label").missing() && node->attribute("inkscape:label")) {
+            repr->setAttribute("inkscape:label", node->attribute("inkscape:label").data());
         }
 
         // if some elements have undefined color or solid black, then their fill color is customizable
@@ -525,7 +525,7 @@ const char* SPPattern::produce(const std::vector<Inkscape::XML::Node*>& reprs, c
         }
 
         Geom::Affine dup_transform;
-        if (!sp_svg_transform_read(node->attribute("transform"), &dup_transform)) dup_transform = Geom::identity();
+        if (!sp_svg_transform_read(node->attribute("transform").data(), &dup_transform)) dup_transform = Geom::identity();
         dup_transform *= move;
 
         copy->doWriteTransform(dup_transform, nullptr, false);

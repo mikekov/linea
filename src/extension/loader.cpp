@@ -69,7 +69,7 @@ Implementation::Implementation* Loader::load_implementation(Inkscape::XML::Docum
             // Found a plugin to load
             if (!strcmp(chname, "plugin")) {
                 // The name of the plugin is actually the library file we want to load
-                if (const gchar* name = child_repr->attribute("name")) {
+                if (const gchar* name = child_repr->attribute("name").data()) {
                     GModule* module = nullptr;
                     _getImplementation GetImplementation = nullptr;
                     _getInkscapeVersion GetInkscapeVersion = nullptr;

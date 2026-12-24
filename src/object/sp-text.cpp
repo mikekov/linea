@@ -1307,13 +1307,13 @@ SPText* create_text_on_path(SPGroup* parent, SPCSSAttr* css, SPShape* path, doub
 // Not used.
 // void TextTagAttributes::readFrom(Inkscape::XML::Node const *node)
 // {
-//     readSingleAttribute(SPAttr::X, node->attribute("x"));
-//     readSingleAttribute(SPAttr::Y, node->attribute("y"));
-//     readSingleAttribute(SPAttr::DX, node->attribute("dx"));
-//     readSingleAttribute(SPAttr::DY, node->attribute("dy"));
-//     readSingleAttribute(SPAttr::ROTATE, node->attribute("rotate"));
-//     readSingleAttribute(SPAttr::TEXTLENGTH, node->attribute("textLength"));
-//     readSingleAttribute(SPAttr::LENGTHADJUST, node->attribute("lengthAdjust"));
+//     readSingleAttribute(SPAttr::X, node->attribute("x").data());
+//     readSingleAttribute(SPAttr::Y, node->attribute("y").data());
+//     readSingleAttribute(SPAttr::DX, node->attribute("dx").data());
+//     readSingleAttribute(SPAttr::DY, node->attribute("dy").data());
+//     readSingleAttribute(SPAttr::ROTATE, node->attribute("rotate").data());
+//     readSingleAttribute(SPAttr::TEXTLENGTH, node->attribute("textLength").data());
+//     readSingleAttribute(SPAttr::LENGTHADJUST, node->attribute("lengthAdjust").data());
 // }
 
 bool TextTagAttributes::readSingleAttribute(SPAttr key, const gchar* value, const SPStyle* style,

@@ -301,7 +301,7 @@ std::string NodeTraits::get_type_string(const Inkscape::XML::Node& node) {
         case Inkscape::XML::NodeType::TEXT_NODE:
             return "string";
         case Inkscape::XML::NodeType::ELEMENT_NODE:
-            if (auto sptype = node.attribute("sodipodi:type")) {
+            if (auto sptype = node.attribute("sodipodi:type").data()) {
                 return sptype;
             }
             return node.name();

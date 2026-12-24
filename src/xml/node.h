@@ -20,6 +20,7 @@
 #include "inkgc/gc-alloc.h"
 #include "node-iterators.h"
 #include "util/const_char_ptr.h"
+#include "util/nullable-string.h"
 
 class SVGLength;
 
@@ -135,15 +136,16 @@ public:
     /**
      * @brief Get the string representation of a node's attribute
      *
-     * If there is no attribute with the given name, the method will return NULL.
-     * All strings returned by this method are owned by the node and may not be freed.
-     * The returned pointer will become invalid when the attribute changes. If you need
-     * to store the return value, use g_strdup(). To parse the string, use methods
+     * If there is no attribute with the given name, the returned NullableString
+     * is absent (has_value() == false); an empty attribute is present but empty.
+     * The returned string is owned by the node and may not be freed; it will
+     * become invalid when the attribute changes. If you need to store the
+     * return value, use g_strdup(). To parse the string, use methods
      * in repr.h
      *
      * @param key The name of the node's attribute
      */
-    virtual const char* attribute(const char* key) const = 0;
+    virtual Linea::Util::NullableString attribute(const char* key) const = 0;
 
     /**
      * @brief Get a list of the node's attributes

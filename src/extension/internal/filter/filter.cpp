@@ -74,14 +74,14 @@ void merge_filters(Inkscape::XML::Node* to, Inkscape::XML::Node* from, Inkscape:
         const gchar* attr = g_quark_to_string(iter.key);
 
         if (!strcmp(attr, "id")) continue; // nope, don't copy that one!
-        to->setAttribute(attr, from->attribute(attr));
+        to->setAttribute(attr, from->attribute(attr).data());
 
         if (!strcmp(attr, "in") || !strcmp(attr, "in2") || !strcmp(attr, "in3")) {
-            if (srcGraphic != nullptr && !strcmp(from->attribute(attr), "SourceGraphic")) {
+            if (srcGraphic != nullptr && from->attribute(attr) == "SourceGraphic") {
                 to->setAttribute(attr, srcGraphic);
             }
 
-            if (srcGraphicAlpha != nullptr && !strcmp(from->attribute(attr), "SourceAlpha")) {
+            if (srcGraphicAlpha != nullptr && from->attribute(attr) == "SourceAlpha") {
                 to->setAttribute(attr, srcGraphicAlpha);
             }
         }
@@ -97,7 +97,7 @@ void merge_filters(Inkscape::XML::Node* to, Inkscape::XML::Node* from, Inkscape:
         merge_filters(to_child, from_child, doc, srcGraphic, srcGraphicAlpha);
 
         if (from_child == from->firstChild() && !strcmp("filter", from->name()) && srcGraphic != nullptr &&
-            to_child->attribute("in") == nullptr) {
+            to_child->attribute("in").missing()) {
             to_child->setAttribute("in", srcGraphic);
         }
         Inkscape::GC::release(to_child);
@@ -122,7 +122,7 @@ void create_and_apply_filter(SPItem* item, Inkscape::XML::Document* filterdoc, c
     document->resources_changed_signals[g_quark_from_string("filter")].emit();
 
     Glib::ustring url = "url(#";
-    url += newfilterroot->attribute("id");
+    url += newfilterroot->attribute("id").c_str();
     url += ")";
     Inkscape::GC::release(newfilterroot);
 
@@ -186,7 +186,7 @@ void Filter::effect(Inkscape::Extension::Effect* module, ExecutionEnv* /*executi
             gchar* lfilter = g_strndup(filter + 5, strlen(filter) - 6);
             Inkscape::XML::Node* filternode = nullptr;
             for (Inkscape::XML::Node* child = defsrepr->firstChild(); child != nullptr; child = child->next()) {
-                const char* child_id = child->attribute("id");
+                const char* child_id = child->attribute("id").data();
                 if (child_id != nullptr && !strcmp(lfilter, child_id)) {
                     filternode = child;
                     break;

@@ -411,7 +411,7 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item,
                         Inkscape::XML::Node* path =
                             sp_repr_lookup_name(pasted_clipboard_root, "svg:path", -1); // unlimited search depth
                         if (path != nullptr) {
-                            const gchar* svgd = path->attribute("d");
+                            const gchar* svgd = path->attribute("d").data();
                             dc->selection->remove(pasted_clipboard);
                             previous_shape_pathv = sp_svg_read_pathv(svgd);
                             previous_shape_pathv *= pasted_clipboard->transform;
@@ -432,7 +432,7 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item,
                 break;
             }
             case BEND_CLIPBOARD: {
-                const gchar* svgd = orig_item->getRepr()->attribute("d");
+                const gchar* svgd = orig_item->getRepr()->attribute("d").data();
                 if (bend_item && (is<SPShape>(bend_item) || is<SPGroup>(bend_item))) {
                     // If item is a SPRect, convert it to path first:
                     if (is<SPRect>(bend_item)) {
@@ -469,7 +469,7 @@ static void spdc_check_for_and_apply_waiting_LPE(FreehandBase* dc, SPItem* item,
                     }
                 } else {
                     if (bend_item != nullptr && bend_item->getRepr() != nullptr) {
-                        const gchar* svgd = orig_item->getRepr()->attribute("d");
+                        const gchar* svgd = orig_item->getRepr()->attribute("d").data();
                         dc->selection->add(bend_item);
                         dc->selection->duplicate();
                         dc->selection->remove(bend_item);
@@ -867,7 +867,7 @@ void spdc_create_single_dot(ToolBase* tool, const Geom::Point& pt, const char* p
 
     // find out stroke width (TODO: is there an easier way??)
     double stroke_width = 3.0;
-    const gchar* style_str = repr->attribute("style");
+    const gchar* style_str = repr->attribute("style").data();
     if (style_str) {
         SPStyle style(desktop->doc());
         style.mergeString(style_str);

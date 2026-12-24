@@ -384,7 +384,7 @@ SymbolsWidget::SymbolsWidget(QWidget* parent)
             }
             auto bbox = Geom::Rect(-0.5 * symbol->dimensions, 0.5 * symbol->dimensions);
             auto sourceName = symbol->document->getDocumentFilename();
-            auto style = symbol->document->getReprRoot()->attribute("style");
+            auto style = symbol->document->getReprRoot()->attribute("style").data();
             Inkscape::UI::ClipboardManager::get()->copySymbol(symbol->object->getRepr(), style, symbol->document,
                                                               sourceName, bbox, false);
             return true;

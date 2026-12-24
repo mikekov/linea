@@ -30,7 +30,7 @@ PathEffect::~PathEffect() = default;
 void PathEffect::processPath(SPDocument* /*doc*/, Inkscape::XML::Node* /*path*/, Inkscape::XML::Node* /*def*/) {}
 
 void PathEffect::processPathEffects(SPDocument* doc, Inkscape::XML::Node* path) {
-    const gchar* patheffectlist = path->attribute("inkscape:path-effects");
+    const gchar* patheffectlist = path->attribute("inkscape:path-effects").data();
     if (patheffectlist == nullptr) return;
 
     gchar** patheffects = g_strsplit(patheffectlist, ";", 128);
@@ -47,7 +47,7 @@ void PathEffect::processPathEffects(SPDocument* doc, Inkscape::XML::Node* path) 
             continue;
         }
 
-        const gchar* ext_id = prefs->attribute("extension");
+        const gchar* ext_id = prefs->attribute("extension").data();
         if (ext_id == nullptr) {
             continue;
         }

@@ -138,7 +138,7 @@ void SPAttributeTable::change_object(SPObject* object) {
     }
 
     for (std::size_t i = 0; i < _attributes.size(); ++i) {
-        const auto val = object ? object->getRepr()->attribute(_attributes[i].c_str()) : nullptr;
+        const auto val = object ? object->getRepr()->attribute(_attributes[i].c_str()).data() : nullptr;
         _entries[i].set_text(val ? val : "");
     }
 
@@ -150,7 +150,7 @@ void SPAttributeTable::reread_properties() {
 
     blocked = true;
     for (std::size_t i = 0; i < _attributes.size(); ++i) {
-        const auto val = _object->getRepr()->attribute(_attributes[i].c_str());
+        const auto val = _object->getRepr()->attribute(_attributes[i].c_str()).data();
         _entries.at(i).set_text(val ? val : "");
     }
     blocked = false;
@@ -172,7 +172,7 @@ void SPAttributeTable::attribute_table_object_modified(SPObject* /*object*/, con
 
     for (std::size_t i = 0; i < _attributes.size(); ++i) {
         auto& e = _entries.at(i);
-        const auto val = _object->getRepr()->attribute(_attributes[i].c_str());
+        const auto val = _object->getRepr()->attribute(_attributes[i].c_str()).data();
         const auto new_text = Glib::ustring{val ? val : ""};
         if (e.get_text() != new_text) {
             // We are different
@@ -202,7 +202,7 @@ void SPAttributeTable::attribute_table_entry_changed(size_t index) {
     blocked = true;
     if (_object) {
         auto text = e.get_text();
-        auto attr = _object->getRepr()->attribute(_attributes[index].c_str());
+        auto attr = _object->getRepr()->attribute(_attributes[index].c_str()).data();
         if (!attr || text != attr) {
             _object->getRepr()->setAttribute(_attributes[index], text);
             if (_modified_tag) {

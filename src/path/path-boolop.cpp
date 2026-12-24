@@ -798,7 +798,7 @@ void Inkscape::ObjectSet::_pathBoolOp(BooleanOp bop) {
     }
 
     const auto source2doc_inverse = i2doc.inverse();
-    const char* const old_transform_attibute = repr_source->attribute("transform");
+    const char* const old_transform_attibute = repr_source->attribute("transform").data();
 
     // now that we have the result, add it on the canvas
     if (bop == bool_op_cut || bop == bool_op_slice) {

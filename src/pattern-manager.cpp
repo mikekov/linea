@@ -219,7 +219,7 @@ static std::shared_ptr<PatternItem> create_hatch_item(SPHatch* hatch, bool stock
 
     // get label and ID from root pattern
     XML::Node* repr = root_hatch->getRepr();
-    if (auto id = repr->attribute("id")) {
+    if (auto id = repr->attribute("id").data()) {
         item->id = id;
     }
     item->label = sp_get_pattern_label(root_hatch);
@@ -271,7 +271,7 @@ static std::shared_ptr<PatternItem> create_pattern_item(SPPattern* pattern, bool
 
     // get label and ID from root pattern
     Inkscape::XML::Node* repr = root_pattern->getRepr();
-    if (auto id = repr->attribute("id")) {
+    if (auto id = repr->attribute("id").data()) {
         item->id = id;
     }
     item->label = sp_get_pattern_label(root_pattern);
