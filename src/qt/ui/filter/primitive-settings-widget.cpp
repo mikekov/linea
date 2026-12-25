@@ -164,7 +164,8 @@ std::vector<AttributeSpec> settingsFor(const QString& element) {
         settings = {
             number("seed", -100000, 100000, 0, 1),
             number("numOctaves", 0, 32, 0, 1, "", false),
-            dualNumber("baseFrequency", 0, 1, 3, 0.001),
+            // there is no limit on baseFrequency
+            dualNumber("baseFrequency", 0, 100, 3, 0.001),
             choice("type", TurbulenceTypeConverter),
         };
     } else if (element == QStringLiteral("feDiffuseLighting")) {

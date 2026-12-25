@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Filter display info: classify the filter attached to an object for
- * presentation purposes (dedicated controls vs generic fallback).
+ * Drop shadow filter support: parameter extraction, editing, and the
+ * declarative UI plan for the dedicated controls.
  *
  * Copyright (C) 2026 Authors
  *
@@ -10,24 +10,16 @@
 
 #include "filter-shadow.h"
 
-#include <cmath>
 #include <cstring>
 #include <vector>
 #include <glibmm.h>
 
-#include "document.h"
-#include "extension/db.h"
-#include "extension/extension.h"
 #include "filter-chemistry.h"
-#include "filter-enums.h"
 #include "filter-utils.h"
-#include "object/filters/gaussian-blur.h"
-#include "object/sp-defs.h"
 #include "object/sp-filter.h"
 #include "object/sp-item.h"
 #include "preferences.h"
 #include "style.h"
-#include "util/cast.h"
 
 namespace Linea::FilterShadow {
 
@@ -45,76 +37,8 @@ namespace Linea::FilterShadow {
 static constexpr const char* DROP_SHADOW_STRUCTURE[] = {
     "svg:feFlood", "svg:feGaussianBlur", "svg:feOffset", "svg:feComposite", "svg:feComposite"};
 
-/**
- * Count how many times the filter is used by the styles of o and its
- * descendants
- */
-static guint count_filter_hrefs(SPObject* o, SPFilter* filter) {
-    if (!o) {
-        return 1;
-    }
-
-    guint i = 0;
-
-    SPStyle* style = o->style;
-    if (style && style->filter.set) {
-        for (auto f : style->filters()) {
-            if (f == filter) {
-                i++;
-            }
-        }
-    }
-
-    for (auto& child : o->children) {
-        i += count_filter_hrefs(&child, filter);
-    }
-
-    return i;
-}
-
-/**
- * If the item's filter is referenced by other objects as well, duplicate it
- * so that editing it does not affect those other objects. Returns the filter
- * the item actually ends up using (the original or the duplicate), or
- * nullptr if the item has no filter.
- */
-static SPFilter* ensure_unshared_filter(SPItem* item, SPFilter* filter) {
-    if (!filter) {
-        return nullptr;
-    }
-
-    // If there are more users for this filter, duplicate it
-    if (filter->hrefcount > count_filter_hrefs(item, filter)) {
-        Linea::XML::Document* xml_doc = item->document->getReprDoc();
-        Linea::XML::Node* repr = filter->getRepr()->duplicate(xml_doc);
-        SPDefs* defs = item->document->getDefs();
-        defs->appendChild(repr);
-
-        auto new_filter = cast<SPFilter>(item->document->getObjectByRepr(repr));
-        Linea::GC::release(repr);
-
-        // Re-point only this item's reference at the duplicate, keeping the
-        // rest of its filter list and other users of the filter intact.
-        replace_filter_url(item, filter, new_filter);
-        filter = new_filter;
-    }
-
-    return filter;
-}
-
-static bool filter_repr_is_drop_shadow(Linea::XML::Node* repr) {
-    if (!repr) return false;
-
-    size_t i = 0;
-    for (auto p = repr->firstChild(); p; p = p->next()) {
-        const char* name = p->name();
-        if (!name) continue;
-        if (i >= std::size(DROP_SHADOW_STRUCTURE) ||
-            strcmp(name, DROP_SHADOW_STRUCTURE[i]) != 0)
-            return false;
-        ++i;
-    }
-    return i == std::size(DROP_SHADOW_STRUCTURE);
+bool filter_repr_is_drop_shadow(Linea::XML::Node* repr) {
+    return filter_repr_matches(repr, DROP_SHADOW_STRUCTURE);
 }
 
 /**
@@ -137,7 +61,7 @@ static SPFilter* get_drop_shadow_filter(SPItem* item) {
     return structural;
 }
 
-static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter) {
+DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter) {
     double expansion = item->i2dt_affine().descrim();
     if (expansion == 0) {
         expansion = 1.0;
@@ -151,15 +75,17 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
     for (auto p = repr->firstChild(); p; p = p->next()) {
         const char* name = p->name();
         if (strcmp(name, "svg:feGaussianBlur") == 0) {
-            if (auto v = p->attribute("stdDeviation").data()) {
-                params.blur = g_ascii_strtod(v, nullptr) * expansion;
+            // stdDeviation is <number-optional-number>; reading the double
+            // yields the x deviation.
+            if (p->attribute("stdDeviation").data()) {
+                params.blur = p->getAttributeDouble("stdDeviation") * expansion;
             }
         } else if (strcmp(name, "svg:feOffset") == 0) {
-            if (auto v = p->attribute("dx").data()) {
-                params.offset.first = g_ascii_strtod(v, nullptr) * expansion;
+            if (p->attribute("dx").data()) {
+                params.offset.first = p->getAttributeDouble("dx") * expansion;
             }
-            if (auto v = p->attribute("dy").data()) {
-                params.offset.second = g_ascii_strtod(v, nullptr) * expansion;
+            if (p->attribute("dy").data()) {
+                params.offset.second = p->getAttributeDouble("dy") * expansion;
             }
         } else if (strcmp(name, "svg:feFlood") == 0) {
             if (auto v = p->attribute("result").data()) {
@@ -171,7 +97,7 @@ static DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter
                 }
             }
             if (auto v = p->attribute("flood-opacity").data()) {
-                params.color.setOpacity(g_ascii_strtod(v, nullptr));
+                params.color.setOpacity(p->getAttributeDouble("flood-opacity"));
             }
         } else if (strcmp(name, "svg:feComposite") == 0) {
             composites.push_back(p);
@@ -364,7 +290,7 @@ const AutoForm::FieldPlan<DropShadowParams>& drop_shadow_plan() {
          &DropShadowParams::offset},
         {{.id = "customColor",
           .label = _("Color"),
-          .tooltip = _("Use custom color"),
+          .tooltip = _("Use custom color or object's color"),
           .widget = W::CheckBox,
           .suffix = _("Custom")},
          &DropShadowParams::customColor},
@@ -375,107 +301,6 @@ const AutoForm::FieldPlan<DropShadowParams>& drop_shadow_plan() {
          &DropShadowParams::color},
     };
     return plan;
-}
-
-// Matches the BLUR_MULTIPLIER used by modify_filter_gaussian_blur_amount in
-// filter-chemistry.cpp.
-constexpr double BLUR_MULTIPLIER = 4.0;
-
-// Radius of the first gaussian blur primitive inside `filter`, in desktop
-// units (scaled by the item's transform expansion).
-static std::optional<double> blur_radius(SPItem* item, SPFilter* filter) {
-    for (auto& child : filter->children) {
-        if (auto blur = cast<SPGaussianBlur>(&child)) {
-            double radius =
-                blur->get_std_deviation().getNumber() * item->i2dt_affine().descrim();
-            if (!std::isnan(radius)) {
-                return radius;
-            }
-        }
-    }
-    return {};
-}
-
-// Blur strength as a percentage of the item's bounding-box perimeter, the
-// same scale modify_filter_gaussian_blur_amount writes.
-static double blur_percent(SPItem* item, SPFilter* filter) {
-    auto radius = blur_radius(item, filter);
-    auto bbox = item->desktopGeometricBounds();
-    if (!radius || !bbox) return 0.0;
-
-    double perimeter = bbox->dimensions()[Geom::X] + bbox->dimensions()[Geom::Y];
-    if (perimeter <= 0) return 0.0;
-
-    return std::sqrt(*radius * BLUR_MULTIPLIER / perimeter) * 100.0;
-}
-
-FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
-    FilterDisplayInfo info;
-    info.filter = filter;
-
-    const auto& uid = filter->filter_uid;
-    if (!uid.empty()) {
-        if (uid == builtin_filter_uid(Linea::Filters::NR_FILTER_GAUSSIANBLUR)) {
-            info.is_gaussian_blur = true;
-            info.blur_percent = blur_percent(item, filter);
-            info.label =
-                _(FPConverter.get_label(Linea::Filters::NR_FILTER_GAUSSIANBLUR).c_str());
-        } else if (uid == DROP_SHADOW_UID) {
-            info.is_drop_shadow = true;
-            info.drop_shadow = drop_shadow_params(item, filter);
-            info.label = _("Shadow");
-        } else {
-            // Another tagged effect: name it via the extension registry,
-            // falling back to its own label and then the raw uid.
-            if (auto ext = Linea::Extension::db.get(uid.c_str())) {
-                if (auto name = ext->get_name()) {
-                    info.label = name;
-                }
-            }
-            if (info.label.empty()) {
-                if (auto label = filter->getRepr()->attribute("inkscape:label").data()) {
-                    info.label = label;
-                } else {
-                    info.label = uid;
-                }
-            }
-        }
-        return info;
-    }
-
-    // Untagged filters are recognized structurally.
-    auto repr = filter->getRepr();
-    if (filter_repr_is_drop_shadow(repr)) {
-        info.is_drop_shadow = true;
-        info.drop_shadow = drop_shadow_params(item, filter);
-        info.label = _("Shadow");
-        return info;
-    }
-
-    size_t primitives = 0;
-    SPFilterPrimitive* only = nullptr;
-    for (auto& child : filter->children) {
-        if (auto p = cast<SPFilterPrimitive>(&child)) {
-            ++primitives;
-            only = p;
-        }
-    }
-    if (primitives == 1 && only && only->getRepr()) {
-        auto id = FPConverter.get_id_from_key(only->getRepr()->name());
-        info.label = _(FPConverter.get_label(id).c_str());
-        if (id == Linea::Filters::NR_FILTER_GAUSSIANBLUR) {
-            info.is_gaussian_blur = true;
-            info.blur_percent = blur_percent(item, filter);
-        }
-    } else if (primitives > 1) {
-        info.label = _("Compound filter");
-    } else if (auto label = repr->attribute("inkscape:label").data()) {
-        info.label = label;
-    } else {
-        info.label = _("Filter");
-    }
-
-    return info;
 }
 
 } // namespace Linea::FilterShadow

@@ -49,6 +49,10 @@ void remove_filter_url(SPItem* item, SPFilter* filter);
 void append_filter_url(SPItem* item, SPFilter* filter);
 // replace every reference to old_filter in the item's filter list with new_filter
 void replace_filter_url(SPItem* item, SPFilter* old_filter, SPFilter* new_filter);
+// if the item's filter is referenced by other objects as well, duplicate it so
+// that editing it does not affect those other objects; returns the filter the
+// item ends up using (the original or the duplicate), or nullptr if none
+SPFilter* ensure_unshared_filter(SPItem* item, SPFilter* filter);
 void remove_hidder_filter(SPObject* item);
 bool has_hidder_filter(const SPObject* item);
 bool remove_filter_gaussian_blur(SPObject* item);

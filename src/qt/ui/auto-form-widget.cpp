@@ -99,14 +99,18 @@ void AutoFormWidget::build() {
         _enabledOn.push_back(spec.enabledIf.id.empty() ? -1 : indexOf(spec.enabledIf.id));
         _visibleOn.push_back(spec.visibleIf.id.empty() ? -1 : indexOf(spec.visibleIf.id));
 
-        // Wide controls — number pairs, logarithmic scales and anything
-        // flagged Wide — always start on a fresh row and span both columns.
+        // Each field occupies a row pair: the label on the top row, the
+        // control below it — rows never mix labels with controls. Two
+        // non-wide fields share a pair; wide controls — number pairs, spin
+        // scales and anything flagged Wide — close the current pair and
+        // span both columns of a fresh one.
+        const auto hint = widget_for(spec);
         const bool wide = spec.layout == AutoForm::LayoutHint::Wide ||
                           spec.type == T::NumberPair ||
-                          (spec.type == T::Number && spec.logarithmic);
+                          hint == W::SpinScale;
         if (wide && col != LEFT_COL) {
             col = LEFT_COL;
-            ++row;
+            row += 2;
         }
 
         if (!spec.label.empty()) {
@@ -117,10 +121,9 @@ void AutoFormWidget::build() {
             // long label fades out instead of forcing the panel wide.
             label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
             label->setMinimumWidth(0);
-            grid->addWidget(label, row++, col, 1, wide ? FULL_SPAN : 1);
+            grid->addWidget(label, row, col, 1, wide ? FULL_SPAN : 1);
         }
 
-        const auto hint = widget_for(spec);
         QWidget* control = nullptr; // the value-bearing widget, stored in _controls
         QWidget* cell = nullptr;    // what the grid actually holds (container for checkboxes)
 
@@ -143,6 +146,8 @@ void AutoFormWidget::build() {
             control = pair;
         } else if (hint == W::SpinScale) {
             auto scale = new SpinScale(this);
+            // Factor first: the widget scales value/range/step through it.
+            scale->setFactor(spec.factor);
             scale->setRange(spec.min, spec.max);
             scale->setLogarithmic(spec.logarithmic);
             scale->setDecimals(spec.digits);
@@ -157,6 +162,8 @@ void AutoFormWidget::build() {
             control = scale;
         } else if (hint == W::NumberEdit && spec.type != T::Text) {
             auto spin = new NumberEdit(this);
+            // Factor first: the widget scales value/range/step through it.
+            spin->setFactor(spec.factor);
             spin->setRange(spec.min, spec.max);
             spin->setDecimals(spec.digits);
             spin->setKeptFractionDigits(spec.digits);
@@ -238,14 +245,12 @@ void AutoFormWidget::build() {
             if (!spec.tooltip.empty()) {
                 control->setToolTip(QString::fromUtf8(spec.tooltip));
             }
-            grid->addWidget(cell ? cell : control, row, col, 1, wide ? FULL_SPAN : 1);
-            if (wide) {
-                ++row;
-            } else if (col == LEFT_COL) {
-                col = RIGHT_COL;
-            } else {
+            grid->addWidget(cell ? cell : control, row + 1, col, 1, wide ? FULL_SPAN : 1);
+            if (wide || col == RIGHT_COL) {
                 col = LEFT_COL;
-                ++row;
+                row += 2;
+            } else {
+                col = RIGHT_COL;
             }
         }
         _controls.push_back(control);

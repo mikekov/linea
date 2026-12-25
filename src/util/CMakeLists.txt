@@ -5,6 +5,9 @@ target_sources(linea_base PRIVATE
     document-fonts.cpp
     drawing-utils.cpp
     expression-evaluator.cpp
+    filter-blur.cpp
+    filter-display-info.cpp
+    filter-grain.cpp
     filter-shadow.cpp
     filter-utils.cpp
     format_size.cpp
@@ -52,6 +55,9 @@ target_sources(linea_base PRIVATE
     element-edit.h
     enums.h
     expression-evaluator.h
+    filter-blur.h
+    filter-display-info.h
+    filter-grain.h
     filter-shadow.h
     filter-utils.h
     fixed_point.h

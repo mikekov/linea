@@ -85,6 +85,36 @@ std::map<SPFilter*, int> filter_usage_counts(SPDocument* document) {
     return counts;
 }
 
+/**
+ * If the item's filter is referenced by other objects as well, duplicate it
+ * so that editing it does not affect those other objects. Returns the filter
+ * the item actually ends up using (the original or the duplicate), or
+ * nullptr if the item has no filter.
+ */
+SPFilter* ensure_unshared_filter(SPItem* item, SPFilter* filter) {
+    if (!filter) {
+        return nullptr;
+    }
+
+    // If there are more users for this filter, duplicate it
+    if (filter->hrefcount > count_filter_hrefs(item, filter)) {
+        Linea::XML::Document* xml_doc = item->document->getReprDoc();
+        Linea::XML::Node* repr = filter->getRepr()->duplicate(xml_doc);
+        SPDefs* defs = item->document->getDefs();
+        defs->appendChild(repr);
+
+        SPFilter* old_filter = filter;
+        filter = cast<SPFilter>(item->document->getObjectByRepr(repr));
+        Linea::GC::release(repr);
+
+        // Re-point only this item's reference at the duplicate, keeping the
+        // rest of its filter list and other users of the filter intact.
+        replace_filter_url(item, old_filter, filter);
+    }
+
+    return filter;
+}
+
 std::string builtin_filter_uid(Linea::Filters::FilterPrimitiveType type) {
     // e.g. "org.linea.filter.builtin.feGaussianBlur"; parallel to the
     // "org.inkscape.effect.filter.*" ids extension effects are tagged with
@@ -367,19 +397,8 @@ static SPFilter* set_gaussian_blur_radius(SPDocument* document, SPItem* item, SP
     Linea::XML::Document* xml_doc = document->getReprDoc();
 
     // If there are more users for this filter, duplicate it
-    if (filter->hrefcount > count_filter_hrefs(item, filter)) {
-        Linea::XML::Node* repr = filter->getRepr()->duplicate(xml_doc);
-        SPDefs* defs = document->getDefs();
-        defs->appendChild(repr);
-
-        SPFilter* old_filter = filter;
-        filter = cast<SPFilter>(document->getObjectByRepr(repr));
-        Linea::GC::release(repr);
-
-        // Re-point this item's filter list at the duplicate only;
-        // other users of the shared filter are unaffected.
-        replace_filter_url(item, old_filter, filter);
-    }
+    filter = ensure_unshared_filter(item, filter);
+    if (!filter) return nullptr;
 
     // Determine the required standard deviation value
     Geom::Affine i2d(item->i2dt_affine());

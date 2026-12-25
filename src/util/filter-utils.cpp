@@ -9,6 +9,7 @@
 
 #include "filter-utils.h"
 
+#include <cstring>
 #include <sstream>
 #include <glibmm.h>
 #include <glibmm/i18n.h>
@@ -73,6 +74,26 @@ bool apply_filter_effect_to_selection(SPDesktop* desktop, const char* effect_id)
 
     DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Add filter"), INKSCAPE_ICON("dialog-filters"));
     return true;
+}
+
+/**
+ * Does the filter repr consist of exactly the given primitive tag sequence?
+ * Used to recognise well-known filters structurally rather than by their
+ * user-editable inkscape:label.
+ */
+bool filter_repr_matches(Linea::XML::Node* repr, std::span<const char* const> structure) {
+    if (!repr) return false;
+
+    size_t i = 0;
+    for (auto p = repr->firstChild(); p; p = p->next()) {
+        const char* name = p->name();
+        if (!name) continue;
+        if (i >= structure.size() || strcmp(name, structure[i]) != 0) {
+            return false;
+        }
+        ++i;
+    }
+    return i == structure.size();
 }
 
 } // namespace Linea

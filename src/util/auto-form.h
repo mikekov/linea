@@ -91,9 +91,12 @@ struct FieldSpec {
     WidgetHint widget = WidgetHint::Default;
     // layout hint for the field
     LayoutHint layout = LayoutHint::Default;
-    // min/max/step for number edit
+    // min/max/step for number edit (in native value units)
     double min = 0.0, max = 100.0, step = 1.0;
+    // precision for number edit (decimal fraction digits)
     int digits = 2;
+    // multiply value by this before displaying
+    double factor = 1.0;
     // inline prefixes inside the control: one for NumberEdit, two
     // (first/second) for NumberPair
     std::string_view prefix, prefix2;

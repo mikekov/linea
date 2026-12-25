@@ -9,6 +9,7 @@
  * Expanding a section shows that filter's controls:
  *  - Gaussian blur: a SpinScale to adjust the blur amount
  *  - Drop shadow: blur radius, offsets, shadow type and color controls
+ *  - Grain: noise type, frequency, octaves and strength controls
  *  - Other filters: a summary line and a button opening the filter editor
  */
 
@@ -47,7 +48,7 @@ namespace Linea::Props {
 class Binder;
 }
 
-#include "util/filter-shadow.h"
+#include "util/filter-display-info.h"
 
 namespace Ui {
 class FilterWidget;
@@ -56,7 +57,6 @@ class FilterWidget;
 namespace Linea::UI {
 
 class AutoFormWidget;
-class BlurParamsWidget;
 class Expander;
 class PopupMenu;
 
@@ -103,7 +103,7 @@ private:
     bool filterTreeItem(QTreeWidgetItem* item, const QString& text);
     SPFilter* resolveFilter(const std::string& filterId) const;
     void buildFilterParams(
-        const Linea::FilterShadow::FilterDisplayInfo& info, const std::string& filterId, QWidget* paramsArea);
+        const Linea::FilterDisplayInfo& info, const std::string& filterId, QWidget* paramsArea);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -147,11 +147,14 @@ private:
         /// render the expander disabled and open the filter editor on click.
         bool expandable = true;
         // Per-kind params widgets for value updates on refresh.
-        BlurParamsWidget* blurParams = nullptr;
+        AutoFormWidget* blurParams = nullptr;
         AutoFormWidget* shadowParams = nullptr;
-        // Latest drop shadow values — the form's control changes are folded
-        // in here via write_value before applying to the filter.
+        AutoFormWidget* grainParams = nullptr;
+        // Latest form values — the form's control changes are folded in here
+        // via write_value before applying to the filter.
+        Linea::FilterBlur::GaussianBlurParams blurValues;
         Linea::FilterShadow::DropShadowParams shadowValues;
+        Linea::FilterGrain::GrainParams grainValues;
     };
     std::vector<FilterRow> _rows;
 

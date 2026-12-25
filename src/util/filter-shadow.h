@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 /*
- * Filter display info: classify the filter attached to an object for
- * presentation purposes (dedicated controls vs generic fallback).
+ * Drop shadow filter support: parameter extraction, editing, and the
+ * declarative UI plan for the dedicated controls.
  *
  * Copyright (C) 2026 Authors
  *
@@ -24,6 +24,10 @@ class SPFilter;
 class SPItem;
 class SPObject;
 
+namespace Linea::XML {
+class Node;
+}
+
 namespace Linea::FilterShadow {
 
 /* Drop shadow
@@ -40,6 +44,12 @@ struct DropShadowParams {
     std::string type = "outer"; // outer | inner | outercut | innercut | shadow
     bool customColor = true;    // false = use the object's own color as the flood source
 };
+
+// does the filter repr consist of exactly the drop shadow primitive sequence?
+bool filter_repr_is_drop_shadow(Linea::XML::Node* repr);
+
+// decode a drop shadow filter's parameters
+DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter);
 
 // edit an existing Drop Shadow filter's parameters, duplicating the filter
 // first if it is shared with other items; when `target` is null the item's
@@ -61,17 +71,6 @@ const AutoForm::FieldPlan<DropShadowParams>& drop_shadow_plan();
 /// effect; also that effect's extension id.
 inline constexpr char DROP_SHADOW_UID[] = "org.inkscape.effect.filter.ColorDropShadow";
 
-/// Classification of a single filter element in an item's filter list, for
-/// display purposes (dedicated controls vs generic fallback).
-struct FilterDisplayInfo {
-    SPFilter* filter = nullptr;
-    bool is_gaussian_blur = false;
-    bool is_drop_shadow = false;
-    double blur_percent = 0.0;
-    DropShadowParams drop_shadow;
-    std::string label;
-};
-
 /// Drop shadow type option ids and their display labels, matching the
 /// optiongroup order in the Drop Shadow filter effect.
 inline constexpr std::array<std::pair<const char*, const char*>, 5> SHADOW_TYPES = {
@@ -79,11 +78,6 @@ inline constexpr std::array<std::pair<const char*, const char*>, 5> SHADOW_TYPES
     std::pair{"outercut", N_("Outer cutout")}, std::pair{"innercut", N_("Inner cutout")},
     std::pair{"shadow", N_("Shadow only")},
 };
-
-// classify one filter element for display; the filter's 'inkscape:uid' is
-// matched first and primitive structure is only inspected for untagged
-// filters
-FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter);
 
 } // namespace Linea::FilterShadow
 
