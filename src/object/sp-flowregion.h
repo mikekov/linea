@@ -29,8 +29,8 @@ public:
     void modified(guint flags) override;
     Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
 };
 
 class SPFlowregionExclude final : public SPItem {
@@ -45,8 +45,8 @@ public:
     void modified(guint flags) override;
     Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
     Shape* getComputed() { return _computed.get(); }
 
 private:

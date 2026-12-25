@@ -476,12 +476,12 @@ static bool fit_item(SPDesktop* desktop, Linea::ObjectSet* set, SPItem* item, Ge
         Geom::OptRect bbox_down = item_down->documentVisualBounds();
         double bbox_left = bbox_down->left();
         double bbox_top = bbox_down->top();
-        const gchar* item_down_sharp = g_strdup_printf("#%s", item_down->getId());
+        const gchar* item_down_sharp = g_strdup_printf("#%s", item_down->getId().c_str());
         items_down_erased.push_back(item_down);
         for (auto item_selected : set->items()) {
             const gchar* spray_origin;
             if (!item_selected->getAttribute("inkscape:spray-origin")) {
-                spray_origin = g_strdup_printf("#%s", item_selected->getId());
+                spray_origin = g_strdup_printf("#%s", item_selected->getId().c_str());
             } else {
                 spray_origin = item_selected->getAttribute("inkscape:spray-origin").data();
             }
@@ -729,7 +729,7 @@ static bool sp_spray_recursive(SPDesktop* desktop, Linea::ObjectSet* set, SPItem
                 SPDocument* doc = item->document;
                 const gchar* spray_origin;
                 if (!item->getAttribute("inkscape:spray-origin")) {
-                    spray_origin = g_strdup_printf("#%s", item->getId());
+                    spray_origin = g_strdup_printf("#%s", item->getId().c_str());
                 } else {
                     spray_origin = item->getAttribute("inkscape:spray-origin").data();
                 }

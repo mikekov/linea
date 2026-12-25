@@ -63,7 +63,7 @@ Linea::XML::Node* SPPolyLine::write(Linea::XML::Document* xml_doc, Linea::XML::N
     return repr;
 }
 
-const char* SPPolyLine::typeName() const {
+Linea::Util::NullableString SPPolyLine::typeName() const {
     return "path";
 }
 

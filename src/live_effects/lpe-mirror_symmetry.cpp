@@ -111,7 +111,7 @@ bool LPEMirrorSymmetry::doOnOpen(const SPLPEItem* lpeitem) {
     if (version < "1.2") {
         lpesatellites.clear();
         Glib::ustring id = Glib::ustring("mirror-");
-        id += getLPEObj()->getId();
+        id += getLPEObj()->getId().c_str();
         SPObject* elemref = getSPDoc()->getObjectById(id.c_str());
         if (elemref) {
             lpesatellites.link(elemref, 0);

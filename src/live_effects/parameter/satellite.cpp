@@ -52,7 +52,7 @@ std::vector<SPObject*> SatelliteParam::param_get_satellites() {
 
 bool SatelliteParam::param_readSVGValue(const char* strvalue) {
     if (strvalue && strvalue[0] == '#' && lperef->getObject() &&
-        std::strcmp(strvalue + 1, lperef->getObject()->getId()) == 0) {
+        lperef->getObject()->getId() == strvalue + 1) {
         return false;
     }
 
@@ -69,7 +69,7 @@ bool SatelliteParam::param_readSVGValue(const char* strvalue) {
                     id_tmp = strvalue;
                 }
                 if (tmpsuccessor && tmpsuccessor->getId()) {
-                    id_tmp = tmpsuccessor->getId();
+                    id_tmp = tmpsuccessor->getId().c_str();
                     id_tmp.insert(id_tmp.begin(), '#');
                     write = true;
                 }
@@ -256,7 +256,7 @@ QWidget* SatelliteParam::param_newWidget() {
     auto pickBtn = Linea::UI::create_object_picker_button(
         [this](SPObject* obj) {
             if (obj && obj->getId()) {
-                link(obj->getId());
+                link(obj->getId().c_str());
             }
         },
         "Pick item on canvas");

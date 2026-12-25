@@ -1137,9 +1137,9 @@ void Layout::Calculator::_buildPangoItemizationForPara(ParagraphInfo* para) cons
 
             // Set language
             SPObject* object = text_source->source;
-            const char* lang = object->getLanguage();
-            if (lang && lang[0] != '\0') {
-                PangoLanguage* language = pango_language_from_string(lang);
+            auto lang = object->getLanguage();
+            if (lang.has_content()) {
+                PangoLanguage* language = pango_language_from_string(lang.c_str());
                 PangoAttribute* attribute_language = pango_attr_language_new(language);
                 attribute_language->start_index = start_index;
                 attribute_language->end_index = end_index;

@@ -531,7 +531,7 @@ void SPPage::update(SPCtx* /*ctx*/, unsigned int /*flags*/) {
     if (document->getPageManager().showDefaultLabel()) {
         alt = g_strdup_printf("%d", getPagePosition());
     }
-    _canvas_item->update(getDesktopRect(), getDesktopMargin(), getDesktopBleed(), lbl ? lbl : alt, false,
+    _canvas_item->update(getDesktopRect(), getDesktopMargin(), getDesktopBleed(), lbl ? lbl.data() : alt, false,
                          document->yaxisdown());
     g_free(alt);
 }
@@ -567,21 +567,21 @@ std::string SPPage::getDefaultLabel() const {
 
 std::string SPPage::getLabel() const {
     auto ret = label();
-    if (!ret) {
+    if (!ret.has_value()) {
         return getDefaultLabel();
     }
-    return std::string(ret);
+    return ret.str();
 }
 
 std::string SPPage::getSizeLabel() const {
     return _size_label;
 }
 
-const char* SPPage::typeName() const {
+Linea::Util::NullableString SPPage::typeName() const {
     return "tool-pages";
 }
 
-const char* SPPage::displayName() const {
+Linea::Util::NullableString SPPage::displayName() const {
     return _("Page");
 }
 

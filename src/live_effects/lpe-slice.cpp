@@ -376,7 +376,7 @@ bool LPESlice::split(SPItem* item, Geom::PathVector* curve, std::vector<std::pai
         Glib::ustring elemref_id = Glib::ustring("slice-");
         elemref_id += Linea::ustring::format_classic(slicer[splitindex].second);
         elemref_id += "-";
-        Glib::ustring clean_id = item->getId();
+        Glib::ustring clean_id = item->getId().c_str();
         // First check is to allow effects on "satellites"
         auto lpeitem = cast<SPLPEItem>(item);
         if (!lpeitem) {
@@ -480,7 +480,7 @@ Linea::XML::Node* LPESlice::createPathBase(SPObject* elemref) {
 }
 
 void LPESlice::cloneD(SPObject* orig, SPObject* dest, bool is_original) {
-    if (!is_original && !g_strcmp0(sp_lpe_item->getId(), orig->getId())) {
+    if (!is_original && sp_lpe_item->getId() == orig->getId()) {
         is_original = true;
     }
     SPDocument* document = getSPDoc();
@@ -547,7 +547,7 @@ static FillRule GetFillTyp(SPItem* item) {
 bool LPESlice::splititem(SPItem* item, Geom::PathVector* curve, std::pair<Geom::Line, size_t> slicer, bool toggle,
                          bool is_original, Geom::Affine tpass, bool top) {
     bool splited = false;
-    if (!is_original && !g_strcmp0(sp_lpe_item->getId(), item->getId())) {
+    if (!is_original && sp_lpe_item->getId() == item->getId()) {
         is_original = true;
     }
     Geom::Line line_separation = slicer.first;

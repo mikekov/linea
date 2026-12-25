@@ -277,7 +277,7 @@ bool exportVector(Linea::Extension::Output* extension, SPDocument* copy_doc, con
     std::set<std::string> page_ids;
     for (auto page : pages) {
         if (auto _id = page->getId()) {
-            page_ids.insert(std::string(_id));
+            page_ids.insert(_id.str());
         }
         // If page then our item set is limited to the overlapping items
         auto page_items = page->getOverlappingItems(true, true);
@@ -306,7 +306,7 @@ bool exportVector(Linea::Extension::Output* extension, SPDocument* copy_doc, con
     for (auto& page : copy_pages) {
         if (page) {
             auto _id = page->getId();
-            if (_id && page_ids.find(_id) == page_ids.end()) {
+            if (_id.has_value() && page_ids.find(_id.str()) == page_ids.end()) {
                 pm.deletePage(page.get(), false);
             }
         }
@@ -318,12 +318,12 @@ bool exportVector(Linea::Extension::Output* extension, SPDocument* copy_doc, con
         Linea::ObjectSet object_set(copy_doc);
         for (auto& object : objects) {
             auto _id = object->getId();
-            if (!_id || (!obj_ids.empty() && obj_ids.find(_id) == obj_ids.end())) {
+            if (!_id.has_value() || (!obj_ids.empty() && obj_ids.find(_id.str()) == obj_ids.end())) {
                 // This item is off the page so can be ignored for export
                 continue;
             }
 
-            SPObject* obj = copy_doc->getObjectById(_id);
+            SPObject* obj = copy_doc->getObjectById(_id.c_str());
             if (!obj) {
                 Glib::ustring error =
                     Glib::ustring::compose(_("Could not export to filename <b>%1</b>. (missing object)\n"), safeFile);
@@ -367,7 +367,7 @@ bool exportVector(Linea::Extension::Output* extension, SPDocument* copy_doc, con
 std::string filePathFromObject(SPDocument* doc, SPObject* obj, const std::string& file_entry_text) {
     Glib::ustring id = _("bitmap");
     if (obj && obj->getId()) {
-        id = obj->getId();
+        id = obj->getId().c_str();
     }
     return prependDirectory(Glib::filename_from_utf8(id), file_entry_text, doc);
 }
@@ -502,8 +502,8 @@ std::vector<std::string> exportSelection(SPDesktop* desktop, const std::vector<E
     // into a "Selection" directory (unconflicted), one file per object
     std::vector<std::pair<Entry, std::string>> targets;
     auto name_of = [](const SPObject* object) {
-        const char* label = object->label();
-        return sanitizeFileName(label ? label : get_synthetic_object_name(object).toStdString());
+        auto label = object->label();
+        return sanitizeFileName(label ? label.data() : get_synthetic_object_name(object).toStdString());
     };
     if (entries.size() == 1) {
         targets.push_back({entries.front(), name_of(entries.front().object)});

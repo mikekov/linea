@@ -59,7 +59,7 @@ void add_new_layer(SPDesktop* desktop, LayerRelativePosition pos) {
     auto document = desktop->getDocument();
     auto current_layer = desktop->layerManager().currentLayer();
     auto new_layer = Linea::create_layer(document->getRoot(), current_layer, pos);
-    desktop->layerManager().renameLayer(new_layer, current_layer->label(), true);
+    desktop->layerManager().renameLayer(new_layer, current_layer->label().data(), true);
     desktop->getSelection()->clear();
     desktop->layerManager().setCurrentLayer(new_layer);
     Linea::DocumentUndo::done(document, RC_("Undo", "Add layer"), INKSCAPE_ICON("layer-new"));
@@ -293,7 +293,7 @@ void layer_top(SPDesktop* desktop) {
     layer->raiseToTop();
 
     if (layer->getNext() != old_pos) {
-        const char* message = g_strdup_printf(_("Raised layer <b>%s</b>."), layer->defaultLabel());
+        const char* message = g_strdup_printf(_("Raised layer <b>%s</b>."), layer->defaultLabel().c_str());
         Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to top"), INKSCAPE_ICON("layer-top"));
         desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);
         g_free((void*)message);
@@ -319,7 +319,7 @@ void layer_raise(SPDesktop* desktop) {
     layer->raiseOne();
 
     if (layer->getNext() != old_pos) {
-        const char* message = g_strdup_printf(_("Raised layer <b>%s</b>."), layer->defaultLabel());
+        const char* message = g_strdup_printf(_("Raised layer <b>%s</b>."), layer->defaultLabel().c_str());
         Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Raise layer"), INKSCAPE_ICON("layer-raise"));
         desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);
         g_free((void*)message);
@@ -343,7 +343,7 @@ void layer_lower(SPDesktop* desktop) {
     layer->lowerOne();
 
     if (layer->getNext() != old_pos) {
-        const char* message = g_strdup_printf(_("Lowered layer <b>%s</b>."), layer->defaultLabel());
+        const char* message = g_strdup_printf(_("Lowered layer <b>%s</b>."), layer->defaultLabel().c_str());
         Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Lower layer"), INKSCAPE_ICON("layer-lower"));
         desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);
         g_free((void*)message);
@@ -367,7 +367,7 @@ void layer_bottom(SPDesktop* desktop) {
     layer->lowerToBottom();
 
     if (layer->getNext() != old_pos) {
-        const char* message = g_strdup_printf(_("Lowered layer <b>%s</b>."), layer->defaultLabel());
+        const char* message = g_strdup_printf(_("Lowered layer <b>%s</b>."), layer->defaultLabel().c_str());
         Linea::DocumentUndo::done(desktop->getDocument(), RC_("Undo", "Layer to bottom"),
                                      INKSCAPE_ICON("layer-bottom"));
         desktop->messageStack()->flash(Linea::NORMAL_MESSAGE, message);

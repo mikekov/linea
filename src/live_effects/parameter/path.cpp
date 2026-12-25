@@ -140,7 +140,7 @@ bool PathParam::param_readSVGValue(const gchar* strvalue) {
                 SPObject* tmpsuccessor = old_ref->_tmpsuccessor;
                 // study add setListener() in LPE that generate items from 0
                 if (tmpsuccessor && tmpsuccessor->getId()) {
-                    id_tmp = tmpsuccessor->getId();
+                    id_tmp = tmpsuccessor->getId().c_str();
                     id_tmp.insert(id_tmp.begin(), '#');
                     write = true;
                 }
@@ -224,7 +224,7 @@ QWidget* PathParam::param_newWidget() {
         auto pickBtn = Linea::UI::create_object_picker_button(
             [this](SPObject* obj) {
                 if (obj && obj->getId()) {
-                    linkitem(obj->getId());
+                    linkitem(obj->getId().c_str());
                 }
             },
             "Pick path on canvas");

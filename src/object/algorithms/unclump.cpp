@@ -45,7 +45,7 @@ private:
 Center of bbox of item
 */
 Geom::Point Unclump::unclump_center(SPItem* item) {
-    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(item->getId());
+    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(item->getId().data());
     if (i != c_cache.end()) {
         return i->second;
     }
@@ -53,7 +53,7 @@ Geom::Point Unclump::unclump_center(SPItem* item) {
     Geom::OptRect r = item->desktopVisualBounds();
     if (r) {
         const Geom::Point c = r->midpoint();
-        c_cache[item->getId()] = c;
+        c_cache[item->getId().data()] = c;
         return c;
     } else {
         // FIXME
@@ -63,14 +63,14 @@ Geom::Point Unclump::unclump_center(SPItem* item) {
 
 Geom::Point Unclump::unclump_wh(SPItem* item) {
     Geom::Point wh;
-    std::map<const gchar*, Geom::Point>::iterator i = wh_cache.find(item->getId());
+    std::map<const gchar*, Geom::Point>::iterator i = wh_cache.find(item->getId().data());
     if (i != wh_cache.end()) {
         wh = i->second;
     } else {
         Geom::OptRect r = item->desktopVisualBounds();
         if (r) {
             wh = r->dimensions();
-            wh_cache[item->getId()] = wh;
+            wh_cache[item->getId().data()] = wh;
         } else {
             wh = Geom::Point(0, 0);
         }
@@ -279,7 +279,7 @@ void Unclump::push(SPItem* from, SPItem* what, double dist) {
 
     Geom::Affine move = Geom::Translate(by);
 
-    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(what->getId());
+    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(what->getId().data());
     if (i != c_cache.end()) {
         i->second *= move;
     }
@@ -301,7 +301,7 @@ void Unclump::pull(SPItem* to, SPItem* what, double dist) {
 
     Geom::Affine move = Geom::Translate(by);
 
-    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(what->getId());
+    std::map<const gchar*, Geom::Point>::iterator i = c_cache.find(what->getId().data());
     if (i != c_cache.end()) {
         i->second *= move;
     }

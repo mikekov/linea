@@ -174,7 +174,7 @@ void SPConnEndPair::getAttachedItems(SPItem* h2attItem[2]) const {
                 auto root = use->root();
                 bool found = false;
                 for (auto& child : root->children) {
-                    if (!g_strcmp0(child.getAttribute("id").data(), sub_obj->getId())) {
+                    if (child.getAttribute("id") == sub_obj->getId()) {
                         h2attItem[h] = (SPItem*)&child;
                         found = true;
                     }

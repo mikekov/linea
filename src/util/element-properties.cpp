@@ -52,10 +52,10 @@ void merge_item_properties(ElementState& props, SPItem* item) {
 
     // description/title
     {
-        const char* title = item->title();
-        const char* desc = item->desc();
-        props.title.merge(QString(title ? title : ""));
-        props.description.merge(QString(desc ? desc : ""));
+        auto title = item->title();
+        auto desc = item->desc();
+        props.title.merge(QString(title ? title->c_str() : ""));
+        props.description.merge(QString(desc ? desc->c_str() : ""));
     }
 
     props.locked.merge(!item->isSensitive());

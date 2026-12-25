@@ -203,7 +203,7 @@ bool PathArrayParam::param_readSVGValue(const char* const strvalue) {
                     SPObject* tmpsuccessor = old_ref->_tmpsuccessor;
                     Glib::ustring id = *substrarray;
                     if (tmpsuccessor && tmpsuccessor->getId()) {
-                        id = tmpsuccessor->getId();
+                        id = tmpsuccessor->getId().c_str();
                         id.insert(id.begin(), '#');
                         write = true;
                     }

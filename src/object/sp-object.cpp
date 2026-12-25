@@ -198,7 +198,7 @@ public:
 
 } // namespace
 
-const gchar* SPObject::getId() const {
+Linea::Util::NullableString SPObject::getId() const {
     return id;
 }
 
@@ -224,7 +224,7 @@ std::string SPObject::getUrl() const {
     return "";
 }
 
-const char* SPObject::getLanguage() const {
+Linea::Util::NullableString SPObject::getLanguage() const {
     if (_lang_attribute) {
         return _lang_attribute->c_str();
     }
@@ -415,25 +415,25 @@ std::vector<SPObject*> SPObject::ancestorList(bool root_to_tip) {
     return ancestors;
 }
 
-const gchar* SPObject::label() const {
+Linea::Util::NullableString SPObject::label() const {
     return _label;
 }
 
-const char* SPObject::typeName() const {
+Linea::Util::NullableString SPObject::typeName() const {
     return "object";
 }
 
-const char* SPObject::displayName() const {
+Linea::Util::NullableString SPObject::displayName() const {
     return _("Object");
 }
 
-const gchar* SPObject::defaultLabel() const {
+Linea::Util::NullableString SPObject::defaultLabel() const {
     if (_label) {
         return _label;
     } else {
         if (!_default_label) {
             if (getId()) {
-                _default_label = g_strdup_printf("#%s", getId());
+                _default_label = g_strdup_printf("#%s", id);
             } else if (getRepr()) {
                 _default_label = g_strdup_printf("<%s>", getRepr()->name().c_str());
             } else {
@@ -848,8 +848,8 @@ void SPObject::invoke_build(SPDocument* document, Linea::XML::Node* repr, unsign
                 SPObjectImpl::setId(this, realid.c_str());
 
                 /* Redefine ID, if required */
-                if (!id || std::strcmp(id, getId()) != 0) {
-                    this->repr->setAttribute("id", getId());
+                if (!id || std::strcmp(id, getId().c_str()) != 0) {
+                    this->repr->setAttribute("id", getId().data());
                 }
             } else if (id) {
                 // bind if id, but no conflict -- otherwise, we can expect
@@ -1020,13 +1020,13 @@ void SPObject::set(SPAttr key, const gchar* value) {
                 }
 
                 if (object->getId()) {
-                    document->bindObjectToId(object->getId(), nullptr);
+                    document->bindObjectToId(object->getId().c_str(), nullptr);
                     SPObjectImpl::setId(object, nullptr);
                 }
 
                 if (new_id) {
                     SPObjectImpl::setId(object, new_id);
-                    document->bindObjectToId(object->getId(), object);
+                    document->bindObjectToId(object->getId().c_str(), object);
                 }
 
                 g_free(object->_default_label);
@@ -1437,7 +1437,7 @@ void SPObject::updateDisplay(SPCtx* ctx, unsigned int flags) {
     assert(++(document->update_in_progress));
 
 #ifdef SP_OBJECT_DEBUG_CASCADE
-    g_print("Update %s:%s %x %x %x\n", g_type_name_from_instance((GTypeInstance*)this), getId(), flags, this->uflags,
+    g_print("Update %s:%s %x %x %x\n", g_type_name_from_instance((GTypeInstance*)this), getId().c_str(), flags, this->uflags,
             this->mflags);
 #endif
 
@@ -1529,7 +1529,7 @@ void SPObject::emitModified(unsigned int flags) {
 #endif
 
 #ifdef SP_OBJECT_DEBUG_CASCADE
-    g_print("Modified %s:%s %x %x %x\n", g_type_name_from_instance((GTypeInstance*)this), getId(), flags, this->uflags,
+    g_print("Modified %s:%s %x %x %x\n", g_type_name_from_instance((GTypeInstance*)this), getId().c_str(), flags, this->uflags,
             this->mflags);
 #endif
 
@@ -1642,7 +1642,7 @@ void SPObject::_requireSVGVersion(Linea::Version version) {
    be allowed with different localized strings.
 */
 
-gchar* SPObject::title() const {
+std::optional<Glib::ustring> SPObject::title() const {
     return getTitleOrDesc("svg:title");
 }
 
@@ -1650,7 +1650,7 @@ bool SPObject::setTitle(const gchar* title, bool verbatim) {
     return setTitleOrDesc(title, "svg:title", verbatim);
 }
 
-gchar* SPObject::desc() const {
+std::optional<Glib::ustring> SPObject::desc() const {
     return getTitleOrDesc("svg:desc");
 }
 
@@ -1658,16 +1658,11 @@ bool SPObject::setDesc(const gchar* desc, bool verbatim) {
     return setTitleOrDesc(desc, "svg:desc", verbatim);
 }
 
-char* SPObject::getTitleOrDesc(const gchar* svg_tagname) const {
-    char* result = nullptr;
-    SPObject* elem = findFirstChild(svg_tagname);
-    if (elem) {
-        // This string copy could be avoided by changing
-        // the return type of SPObject::getTitleOrDesc
-        // to std::unique_ptr<Glib::ustring>
-        result = g_strdup(elem->textualContent().c_str());
+std::optional<Glib::ustring> SPObject::getTitleOrDesc(const gchar* svg_tagname) const {
+    if (SPObject* elem = findFirstChild(svg_tagname)) {
+        return elem->textualContent();
     }
-    return result;
+    return std::nullopt;
 }
 
 bool SPObject::setTitleOrDesc(const gchar* value, const gchar* svg_tagname, bool verbatim) {
@@ -1688,13 +1683,9 @@ bool SPObject::setTitleOrDesc(const gchar* value, const gchar* svg_tagname, bool
         }
         // Don't stomp on mark-up if there is no real change.
         if (value) {
-            gchar* current_value = getTitleOrDesc(svg_tagname);
-            if (current_value) {
-                bool different = std::strcmp(current_value, value);
-                g_free(current_value);
-                if (!different) {
-                    return false;
-                }
+            auto current_value = getTitleOrDesc(svg_tagname);
+            if (current_value && *current_value == value) {
+                return false;
             }
         }
     }
@@ -1800,7 +1791,7 @@ void SPObject::recursivePrintTree(unsigned level) {
     for (unsigned i = 0; i < level; ++i) {
         std::cout << "  ";
     }
-    std::cout << (getId() ? getId() : "No object id") << " clone: " << std::boolalpha << (bool)cloned
+    std::cout << (getId() ? getId().data() : "No object id") << " clone: " << std::boolalpha << (bool)cloned
               << " hrefcount: " << hrefcount << std::endl;
     for (auto& child : children) {
         child.recursivePrintTree(level + 1);
@@ -1838,7 +1829,7 @@ void SPObject::objectTrace(const std::string& text, bool in, unsigned flags) {
 }
 
 std::ostream& operator << (std::ostream& out, const SPObject& o) {
-    out << (o.getId() ? o.getId() : "No ID") << " cloned: " << std::boolalpha << (bool)o.cloned
+    out << (o.getId() ? o.getId().data() : "No ID") << " cloned: " << std::boolalpha << (bool)o.cloned
         << " ref: " << o.refCount << " href: " << o.hrefcount << " total href: " << o._total_hrefcount;
     return out;
 }

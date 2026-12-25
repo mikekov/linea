@@ -41,8 +41,8 @@ public:
     void set(SPAttr key, const char* value) override;
     void update(SPCtx* ctx, unsigned int flags) override;
 
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
     char* description() const override;
     void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
                     const Linea::SnapPreferences* snapprefs) const override;

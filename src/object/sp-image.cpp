@@ -428,11 +428,11 @@ void SPImage::print(SPPrintContext* ctx) {
     }
 }
 
-const char* SPImage::typeName() const {
+Linea::Util::NullableString SPImage::typeName() const {
     return "image";
 }
 
-const char* SPImage::displayName() const {
+Linea::Util::NullableString SPImage::displayName() const {
     return _("Image");
 }
 

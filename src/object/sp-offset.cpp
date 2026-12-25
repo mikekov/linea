@@ -311,7 +311,7 @@ void SPOffset::update(SPCtx* ctx, guint flags) {
     SPShape::update(ctx, flags);
 }
 
-const char* SPOffset::displayName() const {
+Linea::Util::NullableString SPOffset::displayName() const {
     if (this->sourceHref) {
         return _("Linked Offset");
     } else {
@@ -319,7 +319,7 @@ const char* SPOffset::displayName() const {
     }
 }
 
-const char* SPOffset::typeName() const {
+Linea::Util::NullableString SPOffset::typeName() const {
     return "offset";
 }
 

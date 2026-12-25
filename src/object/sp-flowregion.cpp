@@ -155,11 +155,11 @@ Linea::XML::Node* SPFlowregion::write(Linea::XML::Document* xml_doc, Linea::XML:
     return repr;
 }
 
-const char* SPFlowregion::typeName() const {
+Linea::Util::NullableString SPFlowregion::typeName() const {
     return "text-flow";
 }
 
-const char* SPFlowregion::displayName() const {
+Linea::Util::NullableString SPFlowregion::displayName() const {
     // TRANSLATORS: "Flow region" is an area where text is allowed to flow
     return _("Flow Region");
 }
@@ -285,11 +285,11 @@ Linea::XML::Node* SPFlowregionExclude::write(Linea::XML::Document* xml_doc, Line
     return repr;
 }
 
-const char* SPFlowregionExclude::typeName() const {
+Linea::Util::NullableString SPFlowregionExclude::typeName() const {
     return "text-flow";
 }
 
-const char* SPFlowregionExclude::displayName() const {
+Linea::Util::NullableString SPFlowregionExclude::displayName() const {
     /* TRANSLATORS: A region "cut out of" a flow region; text is not allowed to flow inside the
      * flow excluded region.  flowRegionExclude in SVG 1.2: see
      * http://www.w3.org/TR/2004/WD-SVG12-20041027/flow.html#flowRegion-elem and

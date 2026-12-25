@@ -223,14 +223,14 @@ void FilterWidget::refreshFilters() {
         _pendingExpandCount.reset();
         auto last = filters.back();
         if (last && last->getId()) {
-            _expandedFilterId = last->getId();
+            _expandedFilterId = last->getId().str();
             _expandPanels = true;
         }
     }
 
     bool expandedExists =
         std::any_of(filters.begin(), filters.end(), [this](SPFilter* filter) {
-            return filter && filter->getId() && _expandedFilterId == filter->getId();
+            return filter && filter->getId() && _expandedFilterId == filter->getId().c_str();
         });
     if (!expandedExists) {
         // Expand the first expandable section unless the user collapsed
@@ -241,7 +241,7 @@ void FilterWidget::refreshFilters() {
                 if (!filter || !filter->getId()) continue;
                 auto info = get_filter_display_info(item, filter);
                 if (info.is_gaussian_blur || info.is_drop_shadow || info.is_grain) {
-                    _expandedFilterId = filter->getId();
+                    _expandedFilterId = filter->getId().str();
                     break;
                 }
             }
@@ -250,7 +250,7 @@ void FilterWidget::refreshFilters() {
 
     for (auto filter : filters) {
         if (!filter || !filter->getId()) continue;
-        const std::string filterId = filter->getId();
+        const std::string filterId = filter->getId().str();
         const auto info = get_filter_display_info(item, filter);
 
         auto rowIt = std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
@@ -550,7 +550,7 @@ void FilterWidget::applyFilterAndUndo(SPItem* spitem, std::function<void()> appl
             for (auto filter : filters)
                 last = filter;
             if (last && last->getId()) {
-                _expandedFilterId = last->getId();
+                _expandedFilterId = last->getId().str();
                 _expandPanels = true;
             }
         }

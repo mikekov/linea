@@ -38,7 +38,7 @@ LPEPowerMask::LPEPowerMask(LivePathEffectObject* lpeobject)
 LPEPowerMask::~LPEPowerMask() = default;
 
 Glib::ustring LPEPowerMask::getId() const {
-    return Glib::ustring("mask-powermask-") + getLPEObj()->getId();
+    return Glib::ustring("mask-powermask-") + getLPEObj()->getId().c_str();
 }
 
 void LPEPowerMask::doOnApply(const SPLPEItem* lpeitem) {

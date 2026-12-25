@@ -111,7 +111,7 @@ void push_selection(lua_State* state, LineaApplication* app, SPDesktop* desktop)
 
 void push_object(lua_State* state, LineaApplication* app, SPDocument* document, SPObject* object) {
     auto handle = static_cast<ObjectHandle*>(lua_newuserdatauv(state, sizeof(ObjectHandle), 0));
-    std::construct_at(handle, ObjectHandle{app, document, object->getId() ? object->getId() : ""});
+    std::construct_at(handle, ObjectHandle{app, document, object->getId().str()});
     luaL_setmetatable(state, object_metatable);
 }
 
@@ -130,7 +130,7 @@ SPObject* style_object(lua_State* state, int index) {
 
 void push_style(lua_State* state, LineaApplication* app, SPDocument* document, SPObject* object) {
     auto handle = static_cast<StyleHandle*>(lua_newuserdatauv(state, sizeof(StyleHandle), 0));
-    std::construct_at(handle, StyleHandle{app, document, object->getId() ? object->getId() : ""});
+    std::construct_at(handle, StyleHandle{app, document, object->getId().str()});
     luaL_setmetatable(state, style_metatable);
 }
 
@@ -196,7 +196,7 @@ int style_gc(lua_State* state) {
 int object_id_get(lua_State* state, SPObject* item) {
     auto value = item->getId();
     if (value) {
-        lua_pushstring(state, value);
+        lua_pushstring(state, value.data());
     } else {
         lua_pushnil(state);
     }
@@ -363,7 +363,7 @@ int selection_ids(lua_State* state) {
         if (!object->getId()) {
             continue;
         }
-        lua_pushstring(state, object->getId());
+        lua_pushstring(state, object->getId().data());
         lua_rawseti(state, -2, index++);
     }
     return 1;

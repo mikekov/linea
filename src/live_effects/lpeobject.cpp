@@ -111,9 +111,9 @@ Linea::XML::Node* LivePathEffectObject::write(Linea::XML::Document* xml_doc, Lin
 // effect, we use on clipboard to do not fork in same doc on pastepatheffect
 bool LivePathEffectObject::is_similar(LivePathEffectObject* that) {
     if (that) {
-        const char* thisid = this->getId();
-        const char* thatid = that->getId();
-        if (!thisid || !thatid || strcmp(thisid, thatid) != 0) {
+        auto thisid = this->getId();
+        auto thatid = that->getId();
+        if (thisid.missing() || thatid.missing() || thisid != thatid) {
             return false;
         }
         Linea::LivePathEffect::Effect* thislpe = this->get_lpe();

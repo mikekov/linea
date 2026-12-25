@@ -98,7 +98,7 @@ LPEBool::LPEBool(LivePathEffectObject* lpeobject)
     prev_affine = Geom::identity();
     operand = cast<SPItem>(operand_item.getObject());
     if (operand) {
-        operand_id = operand->getId();
+        operand_id = operand->getId().str();
     }
 }
 
@@ -374,13 +374,10 @@ void LPEBool::add_filter() {
         }
         bool hidden = false;
         for (auto filt : operand->style->filters()) {
-            if (!filt->getId()) {
-                continue;
-            }
-            if (strcmp(filt->getId(), "selectable_hidder_filter") == 0) {
+            if (filt->getId() == "selectable_hidder_filter") {
                 hidden = true;
-            } else {
-                filter.param_setValue(filt->getId(), true);
+            } else if (auto id = filt->getId()) {
+                filter.param_setValue(id.c_str(), true);
             }
         }
         if (!hidden) {
@@ -400,7 +397,7 @@ void LPEBool::remove_filter(SPObject* operand) {
         }
         bool hidden = false;
         for (auto filt : operand->style->filters()) {
-            if (filt->getId() && strcmp(filt->getId(), "selectable_hidder_filter") == 0) {
+            if (filt->getId() == "selectable_hidder_filter") {
                 hidden = true;
                 break;
             }
@@ -473,7 +470,7 @@ void LPEBool::doBeforeEffect(const SPLPEItem* lpeitem) {
         Linea::GC::release(primitive);
     } else {
         for (auto obj : elemref->childList(false)) {
-            if (obj && strcmp(obj->getId(), "boolops_hidder_primitive") != 0) {
+            if (obj && obj->getId() != "boolops_hidder_primitive") {
                 obj->deleteObject(true);
             }
         }
@@ -485,7 +482,7 @@ void LPEBool::doBeforeEffect(const SPLPEItem* lpeitem) {
     }
     auto current_operand = cast<SPItem>(operand_item.getObject());
     if (onremove && current_operand) {
-        operand_id = current_operand->getId();
+        operand_id = current_operand->getId().str();
         return;
     }
     operand = cast<SPItem>(getSPDoc()->getObjectById(operand_id));
@@ -500,7 +497,7 @@ void LPEBool::doBeforeEffect(const SPLPEItem* lpeitem) {
         operand_item.unlink();
     }
     if (current_operand && !operand) {
-        operand_id = current_operand->getId();
+        operand_id = current_operand->getId().str();
         sp_lpe_item_update_patheffect(sp_lpe_item, false, false, true);
         return;
     }
@@ -511,13 +508,13 @@ void LPEBool::doBeforeEffect(const SPLPEItem* lpeitem) {
     }
 
     if (current_operand) {
-        if (!(document->getObjectById(current_operand->getId()))) {
+        if (!(document->getObjectById(current_operand->getId().c_str()))) {
             operand_item.unlink();
             operand = nullptr;
             operand_id = "";
             current_operand = nullptr;
         } else {
-            operand_id = current_operand->getId();
+            operand_id = current_operand->getId().str();
         }
     }
     auto operandlpe = cast<SPLPEItem>(operand_item.getObject());
@@ -751,7 +748,7 @@ void LPEBool::fractureit(SPObject* operandit, Geom::PathVector unionpv) {
         if (!division_other) {
             division_other = cast<SPGroup>(sp_lpe_item->parent->appendChildRepr(dest));
             Linea::GC::release(dest);
-            division_other_id = division_other->getId();
+            division_other_id = division_other->getId().str();
             division_other->parent->reorder(division_other, divisionit);
         } else {
             division_other = cast<SPGroup>(division_other->appendChildRepr(dest));
@@ -821,7 +818,7 @@ void LPEBool::divisionit(SPObject* operand_a, SPObject* operand_b, Geom::PathVec
         if (!division) {
             division = cast<SPGroup>(sp_lpe_item->parent->appendChildRepr(dest));
             Linea::GC::release(dest);
-            division_id = division->getId();
+            division_id = division->getId().str();
             division->parent->reorder(division, sp_lpe_item);
         } else {
             division = cast<SPGroup>(division->appendChildRepr(dest));
@@ -847,7 +844,7 @@ void LPEBool::divisionit(SPObject* operand_a, SPObject* operand_b, Geom::PathVec
             auto item = cast<SPItem>(division->appendChildRepr(dest));
             Linea::GC::release(dest);
             if (item && division_id.empty()) {
-                division_id = item->getId();
+                division_id = item->getId().str();
             }
         }
     }

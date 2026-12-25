@@ -358,7 +358,7 @@ static void sp_anchor_render(const SPAnchor* a, CairoRenderContext* ctx, const S
                 // We wanted to use the syntax page=%d here to link to pages, but
                 // cairo has an odd bug that only allows linking to previous pages
                 // So we link everything with a dest link instead.
-                link = Glib::ustring::compose("dest='%1'", obj->getId());
+                link = Glib::ustring::compose("dest='%1'", obj->getId().c_str());
             }
         }
         // Write a box for this hyperlink so it's contained and positioned correctly.
@@ -507,7 +507,7 @@ static void sp_item_invoke_render(const SPItem* item, CairoRenderContext* ctx, c
     // Test to see if the objects would be invisible on this page and hide them if so.
     if (page && !origin && !page->itemOnPage(item, false, false)) return;
 
-    if (is_linked) ctx->destBegin(item->getId());
+    if (is_linked) ctx->destBegin(item->getId().data());
 
     if (auto root = cast<SPRoot>(item)) {
         TRACE(("root\n"));
@@ -663,7 +663,7 @@ bool CairoRenderer::renderPages(CairoRenderContext* ctx, SPDocument* doc, bool s
             return false;
         }
         // Create a page dest for any anchor tags that link to this page.
-        ctx->destBegin(page->getId());
+        ctx->destBegin(page->getId().data());
         ctx->destEnd();
 
         if (!ctx->finishPage()) {
@@ -696,7 +696,7 @@ bool CairoRenderer::renderPage(CairoRenderContext* ctx, SPDocument* doc, const S
 
     SPRoot* root = doc->getRoot();
     ctx->transform(root->transform);
-    ctx->nextPage(final_width, final_height, page->label());
+    ctx->nextPage(final_width, final_height, page->label().data());
 
     // Set up page transformation which pushes objects back into the 0,0 location
     ctx->transform(Geom::Translate(rect.corner(0)).inverse());

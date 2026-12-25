@@ -53,9 +53,9 @@ TEST(NullableStringTest, Accessors) {
     EXPECT_STREQ(empty.value_or("fallback"), "");
     EXPECT_STREQ(value.value_or("fallback"), "abc");
 
-    EXPECT_EQ(absent.value(), std::string_view());
-    EXPECT_EQ(empty.value(), std::string_view(""));
-    EXPECT_EQ(value.value(), std::string_view("abc"));
+    EXPECT_EQ(absent.view(), std::string_view());
+    EXPECT_EQ(empty.view(), std::string_view(""));
+    EXPECT_EQ(value.view(), std::string_view("abc"));
 
     EXPECT_EQ(absent.str(), "");
     EXPECT_EQ(value.str(), "abc");

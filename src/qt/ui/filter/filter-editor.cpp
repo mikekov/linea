@@ -68,8 +68,8 @@ namespace {
 
 QString filter_name(SPFilter* filter) {
     if (!filter) return {};
-    if (auto label = filter->label()) return QString::fromUtf8(label);
-    if (auto id = filter->getId()) return QString::fromUtf8(id);
+    if (auto label = filter->label()) return QString::fromUtf8(label.data());
+    if (auto id = filter->getId()) return QString::fromUtf8(id.data());
     return QObject::tr("filter");
 }
 

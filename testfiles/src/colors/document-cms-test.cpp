@@ -330,7 +330,7 @@ TEST_F(ColorDocumentCMSDefsTest, loadDocument)
 
     auto objects = tracker.getObjects();
     ASSERT_EQ(objects.size(), 1);
-    ASSERT_EQ(std::string(objects[0]->getId()), "artefact-cmyk");
+    ASSERT_EQ(objects[0]->getId().str(), "artefact-cmyk");
 
     auto stop = cast<SPStop>(doc->getObjectById("stop2212"));
     ASSERT_TRUE(stop);

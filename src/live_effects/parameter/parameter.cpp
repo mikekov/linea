@@ -171,8 +171,8 @@ void Parameter::update_satellites() {
                             if (iter && selection->includes(iter, true) && param_effect->getLPEObj()->getId() &&
                                 lpeitems[0]->getId()) {
                                 auto rootsatellites = cast<SPItem>(iter)->rootsatellites;
-                                Glib::ustring lpeid = Glib::ustring(param_effect->getLPEObj()->getId());
-                                Glib::ustring itemid = Glib::ustring(lpeitems[0]->getId());
+                                Glib::ustring lpeid = Glib::ustring(param_effect->getLPEObj()->getId().c_str());
+                                Glib::ustring itemid = Glib::ustring(lpeitems[0]->getId().c_str());
                                 std::pair<Glib::ustring, Glib::ustring> rootsatellite = std::make_pair(itemid, lpeid);
                                 if (!(std::find(rootsatellites.begin(), rootsatellites.end(), rootsatellite) !=
                                       rootsatellites.end())) {

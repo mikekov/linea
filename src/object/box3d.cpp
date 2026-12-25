@@ -204,7 +204,7 @@ Linea::XML::Node* SPBox3D::write(Linea::XML::Document* xml_doc, Linea::XML::Node
                 repr->setAttributeOrRemoveIfEmpty("inkscape:perspectiveID", uri_string);
             } else {
                 Glib::ustring href = "#";
-                href += doc->getCurrentPersp3D()->getId();
+                href += doc->getCurrentPersp3D()->getId().c_str();
                 repr->setAttribute("inkscape:perspectiveID", href);
             }
         }
@@ -1198,7 +1198,7 @@ void SPBox3D::switch_perspectives(Persp3D* old_persp, Persp3D* new_persp, bool r
     new_persp->add_box(this);
 
     Glib::ustring href = "#";
-    href += new_persp->getId();
+    href += new_persp->getId().c_str();
     this->setAttribute("inkscape:perspectiveID", href);
 }
 
@@ -1247,7 +1247,7 @@ SPGroup* SPBox3D::convert_to_group() {
     return group;
 }
 
-const char* SPBox3D::displayName() const {
+Linea::Util::NullableString SPBox3D::displayName() const {
     return _("3D Box");
 }
 

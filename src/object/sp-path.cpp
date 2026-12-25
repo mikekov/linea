@@ -40,11 +40,11 @@ gint SPPath::nodesInPath() const {
     return _curve ? node_count(*_curve) : 0;
 }
 
-const char* SPPath::typeName() const {
+Linea::Util::NullableString SPPath::typeName() const {
     return "path";
 }
 
-const char* SPPath::displayName() const {
+Linea::Util::NullableString SPPath::displayName() const {
     return _("Path");
 }
 

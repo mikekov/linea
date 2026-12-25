@@ -104,7 +104,7 @@ TEST_F(ObjectTest, Clones) {
     ASSERT_TRUE(parent);
 
     const size_t num_clones = 1000;
-    std::string href = std::string("#") + std::string(path->getId());
+    std::string href = std::string("#") + path->getId().str();
     std::vector<Node *> clones(num_clones, nullptr);
 
     // Create num_clones clones of this path and stick them in the document

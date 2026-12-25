@@ -185,7 +185,7 @@ void LPEPowerClip::add() {
 }
 
 Glib::ustring LPEPowerClip::getId() {
-    return Glib::ustring("lpe_") + Glib::ustring(getLPEObj()->getId());
+    return Glib::ustring("lpe_") + getLPEObj()->getId().c_str();
 }
 
 void LPEPowerClip::upd() {

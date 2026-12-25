@@ -1188,7 +1188,7 @@ DrawingItem* DrawingItem::pick(const Geom::Point& p, double delta, const Geom::O
 Glib::ustring DrawingItem::name() const {
     if (_item) {
         if (_item->getId())
-            return _item->getId();
+            return _item->getId().c_str();
         else
             return "No object id" + _class_name;
     } else {

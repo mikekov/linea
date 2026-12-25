@@ -134,11 +134,11 @@ Linea::XML::Node* SPAnchor::write(Linea::XML::Document* xml_doc, Linea::XML::Nod
     return repr;
 }
 
-const char* SPAnchor::typeName() const {
+Linea::Util::NullableString SPAnchor::typeName() const {
     return "link";
 }
 
-const char* SPAnchor::displayName() const {
+Linea::Util::NullableString SPAnchor::displayName() const {
     return C_("Hyperlink|Noun", "Link");
 }
 

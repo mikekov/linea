@@ -146,7 +146,7 @@ std::vector<SPObject*> SatelliteArrayParam::param_get_satellites() {
 void SatelliteArrayParam::link(SPObject* obj, size_t pos) {
     if (obj && obj->getId()) {
         Glib::ustring itemid = "#";
-        itemid += obj->getId();
+        itemid += obj->getId().c_str();
         auto satellitereference = std::make_shared<SatelliteReference>(param_effect->getLPEObj(), _visible);
         try {
             satellitereference->attach(Linea::URI(itemid.c_str()));

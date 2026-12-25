@@ -181,7 +181,7 @@ void sp_desktop_set_style(Linea::ObjectSet* set, SPDesktop* desktop, SPCSSAttr* 
                     }
                 }
             } else {
-                selected_item_types.emplace(obj->typeName());
+                selected_item_types.emplace(obj->typeName().data());
             }
         }
 
@@ -484,7 +484,7 @@ int objects_query_fillstroke(const std::vector<SPItem*>& objects, SPStyle* style
             }
             // Remove colors from this list somehow?
             if (auto id = obj->getId()) {
-                colors.set(id, copy);
+                colors.set(id.str(), copy);
             }
         }
 

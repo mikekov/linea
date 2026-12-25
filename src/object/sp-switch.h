@@ -41,8 +41,8 @@ public:
     void child_added(Linea::XML::Node* child, Linea::XML::Node* ref) override;
     void remove_child(Linea::XML::Node* child) override;
     void order_changed(Linea::XML::Node* child, Linea::XML::Node* old_ref, Linea::XML::Node* new_ref) override;
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
     gchar* description() const override;
 };
 

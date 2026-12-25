@@ -63,9 +63,9 @@ bool ObjectPickerTool::root_handler(const CanvasEvent& event) {
         [&](const MotionEvent& event) {
             auto cursor = event.pos;
             auto item = get_item_at(desktop, cursor);
-            show_text(cursor, item ? item->getId() : nullptr);
+            show_text(cursor, item ? item->getId().data() : nullptr);
             auto msg =
-                item ? Glib::ustring("Pick object <b>") + item->getId() + Glib::ustring("</b>") : "Pick objects.";
+                item ? Glib::ustring("Pick object <b>") + item->getId().c_str() + Glib::ustring("</b>") : "Pick objects.";
             _desktop->messageStack()->flash(INFORMATION_MESSAGE, msg);
         },
 
@@ -74,7 +74,7 @@ bool ObjectPickerTool::root_handler(const CanvasEvent& event) {
 
             auto cursor = event.pos;
             auto item = get_item_at(desktop, cursor);
-            show_text(cursor, item ? item->getId() : nullptr);
+            show_text(cursor, item ? item->getId().data() : nullptr);
             if (item) {
                 // object picked
                 if (!signal_object_picked.emit(item)) {

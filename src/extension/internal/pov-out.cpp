@@ -379,7 +379,7 @@ bool PovOutput::doTreeRecursive(SPDocument* doc, SPObject* obj) {
         safeprintf(buf, "id%d", idIndex++);
         id = buf;
     } else {
-        id = obj->getId();
+        id = obj->getId().c_str();
     }
 
     if (is<SPItem>(obj)) {

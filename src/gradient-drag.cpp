@@ -118,7 +118,7 @@ static int gr_drag_style_query(SPStyle* style, int property, gpointer data) {
                     ret = QUERY_STYLE_MULTIPLE_AVERAGED;
                 }
 
-                colors.set(draggable->item->getId(),
+                colors.set(draggable->item->getId().str(),
                            sp_item_gradient_stop_query_style(draggable->item, draggable->point_type, draggable->point_i,
                                                              draggable->fill_or_stroke));
             }
@@ -279,7 +279,7 @@ Linea::Colors::Color GrDrag::getColor() {
     Linea::Colors::ColorSet colors;
     for (auto d : selected) {                  // for all selected draggers
         for (auto draggable : d->draggables) { // for all draggables of dragger
-            colors.set(draggable->item->getId(),
+            colors.set(draggable->item->getId().str(),
                        sp_item_gradient_stop_query_style(draggable->item, draggable->point_type, draggable->point_i,
                                                          draggable->fill_or_stroke));
         }

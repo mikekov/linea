@@ -200,11 +200,11 @@ Geom::OptRect SPTRef::bbox(const Geom::Affine& transform, SPItem::BBoxType type)
                         sp_text_get_length_upto(this, nullptr) - 1);
 }
 
-const char* SPTRef::typeName() const {
+Linea::Util::NullableString SPTRef::typeName() const {
     return "text-data";
 }
 
-const char* SPTRef::displayName() const {
+Linea::Util::NullableString SPTRef::displayName() const {
     return _("Cloned Character Data");
 }
 

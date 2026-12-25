@@ -43,7 +43,7 @@ QWidget* OriginalPathParam::param_newWidget() {
     auto pickBtn = Linea::UI::create_object_picker_button(
         [this](SPObject* obj) {
             if (obj && obj->getId()) {
-                linkitem(obj->getId());
+                linkitem(obj->getId().c_str());
             }
         },
         "Pick path on canvas");

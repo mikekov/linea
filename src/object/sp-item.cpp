@@ -1185,7 +1185,7 @@ void SPItem::invoke_print(SPPrintContext* ctx) {
  *
  * @return The item's type name (default: 'item')
  */
-const char* SPItem::typeName() const {
+Linea::Util::NullableString SPItem::typeName() const {
     return "item";
 }
 
@@ -1194,7 +1194,7 @@ const char* SPItem::typeName() const {
  *
  * Translated string for UI display.
  */
-const char* SPItem::displayName() const {
+Linea::Util::NullableString SPItem::displayName() const {
     return _("Object");
 }
 
@@ -1203,7 +1203,7 @@ gchar* SPItem::description() const {
 }
 
 gchar* SPItem::detailedDescription() const {
-    gchar* s = g_strdup_printf("<b>%s</b> %s", this->displayName(), this->description());
+    gchar* s = g_strdup_printf("<b>%s</b> %s", this->displayName().c_str(), this->description());
 
     if (s && getClipObject()) {
         char* snew = g_strdup_printf(_("%s; <i>clipped</i>"), s);
@@ -1218,7 +1218,7 @@ gchar* SPItem::detailedDescription() const {
     }
 
     if (style && isFiltered()) {
-        const char* label = style->getFilter() ? style->getFilter()->label() : nullptr;
+        const char* label = style->getFilter() ? style->getFilter()->label().data() : nullptr;
         char* snew = nullptr;
 
         if (style->getFilterCount() > 1) {

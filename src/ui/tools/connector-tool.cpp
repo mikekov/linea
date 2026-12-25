@@ -286,7 +286,7 @@ void ConnectorTool::cc_clear_active_conn() {
 bool ConnectorTool::_ptHandleTest(Geom::Point& p, gchar** href, gchar** subhref) {
     if (this->active_handle && (this->knots.find(this->active_handle) != this->knots.end())) {
         p = this->active_handle->pos;
-        *href = g_strdup_printf("#%s", this->active_handle->owner->getId());
+        *href = g_strdup_printf("#%s", this->active_handle->owner->getId().c_str());
         if (this->active_handle->sub_owner) {
             auto id = this->active_handle->sub_owner->getAttribute("id");
             if (id) {

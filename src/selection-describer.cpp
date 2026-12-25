@@ -49,11 +49,11 @@ std::pair<std::string, int> collect_terms(const std::vector<SPItem*>& items) {
         }
 
         auto name = item->displayName();
-        if (!name || !*name) {
+        if (!name.has_content()) {
             continue;
         }
 
-        std::string term(name);
+        std::string term(name.str());
 
         if (seen.insert(term).second) {
             count++;
@@ -122,11 +122,11 @@ void SelectionDescriber::updateMessage(Linea::Selection* selection) {
         } else {
             const char* layer_label;
             bool is_label = false;
-            if (layer->label()) {
-                layer_label = layer->label();
+            if (auto label = layer->label()) {
+                layer_label = label.data();
                 is_label = true;
             } else {
-                layer_label = layer->defaultLabel();
+                layer_label = layer->defaultLabel().c_str();
             }
             char* quoted_layer_label = xml_quote_strdup(layer_label);
             if (is_label) {
@@ -142,10 +142,10 @@ void SelectionDescriber::updateMessage(Linea::Selection* selection) {
         if (!parent) { // fix selector * to "svg:svg"
             return;
         }
-        const gchar* parent_label = parent->getId();
+        auto parent_label = parent->getId();
         gchar* parent_name = nullptr;
-        if (parent_label) {
-            char* quoted_parent_label = xml_quote_strdup(parent_label);
+        if (parent_label.has_value()) {
+            char* quoted_parent_label = xml_quote_strdup(parent_label.data());
             parent_name = g_strdup_printf(_("<i>%s</i>"), quoted_parent_label);
             g_free(quoted_parent_label);
         }

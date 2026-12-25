@@ -275,11 +275,11 @@ void SPFlowtext::print(SPPrintContext* ctx) {
     this->layout.print(ctx, pbox, dbox, bbox, ctm);
 }
 
-const char* SPFlowtext::typeName() const {
+Linea::Util::NullableString SPFlowtext::typeName() const {
     return "text";
 }
 
-const char* SPFlowtext::displayName() const {
+Linea::Util::NullableString SPFlowtext::displayName() const {
     if (has_internal_frame()) {
         return _("Flowed Text");
     } else {

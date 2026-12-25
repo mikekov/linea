@@ -329,7 +329,7 @@ int PageManager::getPageIndex(const SPPage* page) const {
         if (it != _pages.end()) {
             return it - _pages.begin();
         }
-        g_warning("Can't get page index for %s", page->getId());
+        g_warning("Can't get page index for %s", page->getId().c_str());
     }
     return -1;
 }

@@ -57,8 +57,8 @@ public:
     Linea::XML::Node* write(Linea::XML::Document* doc, Linea::XML::Node* repr, guint flags) override;
 
     Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const override;
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
     char* description() const override;
 };
 

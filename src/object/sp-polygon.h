@@ -26,7 +26,7 @@ public:
     Linea::XML::Node* write(Linea::XML::Document* xml_doc, Linea::XML::Node* repr,
                                unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
-    const char* typeName() const override;
+    Linea::Util::NullableString typeName() const override;
     char* description() const override;
 };
 

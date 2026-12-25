@@ -115,7 +115,7 @@ void query_all_recurse(SPObject* o) {
         Glib::ustring out = "";
         if (area) {
             // clang-format off
-            out += Glib::ustring(item->getId()) + ",";
+            out += Glib::ustring(item->getId().c_str()) + ",";
             out += Linea::ustring::format_classic(area->min()[Geom::X]) + ",";
             out += Linea::ustring::format_classic(area->min()[Geom::Y]) + ",";
             out += Linea::ustring::format_classic(area->dimensions()[Geom::X]) + ",";
@@ -352,7 +352,7 @@ void query_all_recurse(SPObject* o) {
         Glib::ustring out = "";
         if (area) {
             // clang-format off
-            out += Glib::ustring(item->getId()) + ",";
+            out += Glib::ustring(item->getId().c_str()) + ",";
             out += Linea::ustring::format_classic(area->min()[Geom::X]) + ",";
             out += Linea::ustring::format_classic(area->min()[Geom::Y]) + ",";
             out += Linea::ustring::format_classic(area->dimensions()[Geom::X]) + ",";

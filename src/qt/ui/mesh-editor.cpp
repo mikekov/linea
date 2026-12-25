@@ -31,8 +31,7 @@ namespace {
 
 // Helper to get object ID
 auto get_id = [](const SPObject* object) {
-    auto id = object->getId();
-    return id ? id : "";
+    return object->getId().str();
 };
 
 // Helper to format label

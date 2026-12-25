@@ -54,19 +54,19 @@ void strip_ids_recursively(Linea::XML::Node* node) {
  * Return true if the given metadata belongs to a CorelDraw layer.
  */
 bool is_corel_layer_metadata(const SPMetadata& metadata) {
-    const char* id = metadata.getId();
-    return id &&                                  //
-           g_str_has_prefix(id, "CorelCorpID") && //
-           g_str_has_suffix(id, "Corel-Layer");
+    auto id = metadata.getId();
+    return id.has_value() &&                       //
+           g_str_has_prefix(id.c_str(), "CorelCorpID") && //
+           g_str_has_suffix(id.c_str(), "Corel-Layer");
 }
 
 /**
  * Get the label of a CorelDraw layer.
  */
 std::string corel_layer_get_label(const SPGroup& layer) {
-    const char* id = layer.getId();
-    if (id) {
-        return std::regex_replace(id, std::regex("_x0020_"), " ");
+    auto id = layer.getId();
+    if (id.has_value()) {
+        return std::regex_replace(id.str(), std::regex("_x0020_"), " ");
     }
     return "<unnamed-corel-layer>";
 }

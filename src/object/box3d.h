@@ -64,7 +64,7 @@ public:
     ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
     void convert_to_guides() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString displayName() const override;
     char* description() const override;
 
     void position_set();

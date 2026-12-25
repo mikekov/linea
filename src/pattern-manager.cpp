@@ -306,7 +306,7 @@ Cairo::RefPtr<Cairo::Surface> PatternManager::get_image_surface(SPPaintServer* p
 
     _preview_doc->setWidth(Linea::Util::Quantity(width, "px"));
     _preview_doc->setHeight(Linea::Util::Quantity(height, "px"));
-    return create_pattern_surface(*_preview_doc, pattern->getId(), *pattern->document, device_scale);
+    return create_pattern_surface(*_preview_doc, pattern->getId().data(), *pattern->document, device_scale);
 }
 
 QImage PatternManager::get_image(SPPaintServer* pattern, int width, int height, double device_scale) {
@@ -314,7 +314,7 @@ QImage PatternManager::get_image(SPPaintServer* pattern, int width, int height, 
 
     _preview_doc->setWidth(Linea::Util::Quantity(width, "px"));
     _preview_doc->setHeight(Linea::Util::Quantity(height, "px"));
-    return create_pattern_image(*_preview_doc, pattern->getId(), *pattern->document, device_scale);
+    return create_pattern_image(*_preview_doc, pattern->getId().data(), *pattern->document, device_scale);
 }
 
 QImage PatternManager::get_preview(SPPaintServer* pattern, int width, int height, unsigned int rgba_background,
@@ -324,7 +324,7 @@ QImage PatternManager::get_preview(SPPaintServer* pattern, int width, int height
     _big_preview_doc->setWidth(Linea::Util::Quantity(width, "px"));
     _big_preview_doc->setHeight(Linea::Util::Quantity(height, "px"));
 
-    return create_pattern_image(*_big_preview_doc, pattern->getId(), *pattern->document, device_scale, rgba_background);
+    return create_pattern_image(*_big_preview_doc, pattern->getId().data(), *pattern->document, device_scale, rgba_background);
 }
 
 std::shared_ptr<PatternItem> PatternManager::get_item(SPPaintServer* paint) {

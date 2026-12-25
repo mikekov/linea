@@ -365,11 +365,11 @@ void SPRoot::print(SPPrintContext* ctx) {
     ctx->release();
 }
 
-const char* SPRoot::typeName() const {
+Linea::Util::NullableString SPRoot::typeName() const {
     return "image";
 }
 
-const char* SPRoot::displayName() const {
+Linea::Util::NullableString SPRoot::displayName() const {
     return "SVG"; // Do not translate
 }
 

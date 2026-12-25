@@ -275,7 +275,7 @@ std::vector<SPObject*> BooleanBuilder::shape_commit(bool all, bool replace) {
             Geom::Affine clone_tr = Geom::identity();
             std::vector<Linea::XML::Node*> paths = {repr};
             std::string clip_id = SPClipPath::create(paths, doc);
-            std::string href_id = std::string("#") + item->getId();
+            std::string href_id = std::string("#") + item->getId().c_str();
 
             if (is<SPUse>(item)) {
                 href_id = item->getAttribute("xlink:href").str();

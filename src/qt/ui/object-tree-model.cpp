@@ -154,7 +154,7 @@ inline QIcon objectIcon(SPObject* obj) {
     const auto tag = item ? item->highlightColor() : std::nullopt;
     // Untinted items use the "-o" outline icon variants; tinted items use
     // the regular filled artwork so the tint reads as a solid color.
-    QIcon base = baseIconForType(obj->typeName(), !tag.has_value());
+    QIcon base = baseIconForType(obj->typeName().c_str(), !tag.has_value());
     const QColor tint = tag ? Linea::UI::toQColor(Linea::UI::highlightColor(*tag, Linea::UI::isDarkTheme())) : QColor();
     return composeOverlay(base, clipmask, iconOpacity, tint);
 }
@@ -883,7 +883,7 @@ bool ObjectTreeModel::passesFiltersRecursive(SPObject* object) const {
         // Build source string from what the tree actually displays
         QString source;
         if (auto label = object->label()) {
-            source = QString::fromUtf8(label);
+            source = QString::fromUtf8(label.data());
         } else {
             source = get_synthetic_object_name(object);
         }
@@ -1153,7 +1153,7 @@ QVariant ObjectTreeModel::data(const QModelIndex& index, int role) const {
         case PlainTextRole: {
             if (col != ColumnLabel) return {};
             // user-defined label takes priority
-            if (auto label = obj->label()) return QString::fromUtf8(label);
+            if (auto label = obj->label()) return QString::fromUtf8(label.data());
             return get_synthetic_object_name(obj);
         }
         case ObjectRole:

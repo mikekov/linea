@@ -374,13 +374,12 @@ QString ObjectTreeView::filterText() const {
 }
 
 void ObjectTreeView::setCurrentLayer(SPObject* layer) {
-    auto id = layer ? layer->getId() : nullptr;
-    _currentLayerId = id ? id : "";
+    _currentLayerId = layer ? layer->getId().str() : "";
     viewport()->update();
 }
 
 bool ObjectTreeView::isCurrentLayer(SPObject* obj) const {
-    return obj && !_currentLayerId.empty() && obj->getId() && _currentLayerId == obj->getId();
+    return obj && !_currentLayerId.empty() && _currentLayerId == obj->getId().c_str();
 }
 
 void ObjectTreeView::setHoveredObject(SPObject* object) {

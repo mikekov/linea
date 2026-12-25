@@ -83,7 +83,7 @@ public:
 ::testing::AssertionResult ObjectListEq(int i, std::vector<SPObject *> const& a, std::set<std::string> const& b) {
     std::set<std::string> a_ids;
     for (auto obj : a) {
-        a_ids.insert(obj->getId());
+        a_ids.insert(obj->getId().str());
     }
     return ObjectIdsEq(i, a_ids, b);
 }

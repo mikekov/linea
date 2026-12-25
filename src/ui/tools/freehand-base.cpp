@@ -149,7 +149,7 @@ void spdc_apply_style(SPObject* obj) {
             if (server) {
                 Glib::ustring str;
                 str += "url(#";
-                str += server->getId();
+                str += server->getId().c_str();
                 str += ")";
                 sp_repr_css_set_property(css, "fill", str.c_str());
             }

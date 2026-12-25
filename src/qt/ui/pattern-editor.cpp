@@ -501,8 +501,8 @@ void PatternEditor::setSelectedInternal(SPPaintServer* linkPaint, SPPaintServer*
     _ui->stockGallery->invalidate();
 
     if (rootPaint && rootPaint != linkPaint) {
-        _currentPattern.id = rootPaint->getId();
-        _currentPattern.linkId = linkPaint->getId();
+        _currentPattern.id = rootPaint->getId().str();
+        _currentPattern.linkId = linkPaint->getId().str();
         _currentPattern.offset = offset;
     } else {
         _currentPattern.id.clear();

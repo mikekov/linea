@@ -36,9 +36,9 @@ void buildLayerTreeRecursive(QTreeWidget* tree, QTreeWidgetItem* parentItem, SPO
 
         auto item = new QTreeWidgetItem(); // parentItem);
         auto label = child.label();
-        item->setText(0, QString::fromUtf8(label ? label : ""));
+        item->setText(0, QString::fromUtf8(label ? label.data() : ""));
         auto id = child.getId();
-        item->setData(0, IdRole, QString::fromUtf8(id ? id : ""));
+        item->setData(0, IdRole, QString::fromUtf8(id ? id.data() : ""));
         parentItem->insertChild(0, item);
 
         if (&child == currentLayer) {

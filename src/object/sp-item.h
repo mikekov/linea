@@ -458,8 +458,8 @@ public:
 
     virtual Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType type) const;
     virtual void print(SPPrintContext* ctx);
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
     virtual char* description() const;
     virtual Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags);
     virtual void hide(unsigned int key);

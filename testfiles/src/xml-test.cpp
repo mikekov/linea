@@ -26,7 +26,7 @@ TEST(XmlTest, nodeiter)
 
     auto count = 0;
     for (auto &child : *testdoc->root()) {
-        ASSERT_STREQ(child.name(), "svg:g");
+        ASSERT_STREQ(child.name().data(), "svg:g");
         count++;
     }
     ASSERT_EQ(count, 1);
@@ -37,7 +37,7 @@ TEST(XmlTest, nodeiter)
 
     count = 0;
     for (auto &child : *testdoc->root()) {
-        ASSERT_STREQ(child.name(), "svg:g");
+        ASSERT_STREQ(child.name().data(), "svg:g");
         count++;
     }
     ASSERT_EQ(count, 3);
@@ -85,7 +85,7 @@ TEST(XmlQuoteTest, nodeiter)
     ASSERT_STREQ(testdoc->root()->attribute("attr").data(), "<foo\nbar \"amp&>");
 
     for (auto &child : *testdoc->root()) {
-        ASSERT_STREQ(child.content(), "\nTEXT\n\nNODE\n");
+        ASSERT_STREQ(child.content().data(), "\nTEXT\n\nNODE\n");
         break;
     }
 

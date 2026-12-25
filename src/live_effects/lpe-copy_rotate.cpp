@@ -142,7 +142,7 @@ bool LPECopyRotate::doOnOpen(const SPLPEItem* lpeitem) {
             Glib::ustring id = "rotated-";
             id += std::to_string(i);
             id += "-";
-            id += getLPEObj()->getId();
+            id += getLPEObj()->getId().c_str();
             SPObject* elemref = getSPDoc()->getObjectById(id.c_str());
             if (elemref) {
                 lpesatellites.link(elemref, Glib::ustring::npos);

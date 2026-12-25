@@ -109,11 +109,11 @@ Linea::XML::Node* SPLine::write(Linea::XML::Document* xml_doc, Linea::XML::Node*
     return repr;
 }
 
-const char* SPLine::typeName() const {
+Linea::Util::NullableString SPLine::typeName() const {
     return "path";
 }
 
-const char* SPLine::displayName() const {
+Linea::Util::NullableString SPLine::displayName() const {
     return _("Line");
 }
 

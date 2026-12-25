@@ -56,8 +56,8 @@ public:
 
     Geom::OptRect bbox(const Geom::Affine& transform, SPItem::BBoxType bboxtype) const override;
     std::optional<Geom::PathVector> documentExactBounds() const override;
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
     char* description() const override;
     void print(SPPrintContext* ctx) override;
     Linea::DrawingItem* show(Linea::Drawing& drawing, unsigned int key, unsigned int flags) override;

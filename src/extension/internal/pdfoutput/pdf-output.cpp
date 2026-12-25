@@ -105,7 +105,7 @@ void PdfOutput::save(Linea::Extension::Output* mod, SPDocument* doc, const char*
         }
 
         if (auto label = svg_page->label()) {
-            pdf.set_label(page, label);
+            pdf.set_label(page, label.c_str());
         }
 
         if (drawing_id) {

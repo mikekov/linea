@@ -235,7 +235,7 @@ bool on_drop(const Glib::ValueBase& value, double x, double y, SPDesktopWidget* 
         } else {
             auto& color = std::get<Colors::Color>(paint);
             if (const auto grad = find_gradient(color)) {
-                colorspec = std::string{"url(#"} + grad->getId() + ")";
+                colorspec = std::string{"url(#"} + grad->getId().str() + ")";
             } else {
                 colorspec = color.toString();
             }

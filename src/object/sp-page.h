@@ -102,8 +102,8 @@ public:
     std::string getDefaultLabel() const;
     std::string getLabel() const;
     std::string getSizeLabel() const;
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
 
 protected:
     void build(SPDocument* doc, Linea::XML::Node* repr) override;

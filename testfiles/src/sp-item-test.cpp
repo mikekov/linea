@@ -154,7 +154,7 @@ TEST_F(SPItemTest, IndependentStrokeTransformMatchesResizedGeometry) {
         EXPECT_EQ(preview.render(Geom::Scale(2)), reference.render(Geom::Scale(2)));
         auto item = cast<SPItem>(preview.document->getObjectById("shape"));
         EXPECT_EQ(item->transform, Geom::identity());
-        EXPECT_STREQ(item->getAttribute("d"), "M20 20H60V60H20Z");
+        EXPECT_STREQ(item->getAttribute("d").data(), "M20 20H60V60H20Z");
     }
 }
 
@@ -689,10 +689,10 @@ TEST_F(TransformPlanTest, CreationFinalizationBakesStoredTransformAndWritesStrok
     EXPECT_TRUE(plan.embeds());
     item->doWriteTransform(plan);
     EXPECT_EQ(item->transform, Geom::identity());
-    EXPECT_STREQ(item->getAttribute("width"), "80");
+    EXPECT_STREQ(item->getAttribute("width").data(), "80");
     EXPECT_TRUE(item->style->stroke_width.set);
     ASSERT_NE(item->getAttribute("style"), nullptr);
-    EXPECT_NE(std::string(item->getAttribute("style")).find("stroke-width:"), std::string::npos);
+    EXPECT_NE(item->getAttribute("style").str().find("stroke-width:"), std::string::npos);
     EXPECT_NEAR(item->style->stroke_width.computed, std::sqrt(6), 1e-5);
 }
 
@@ -711,7 +711,7 @@ TEST_F(TransformPlanTest, TranslationDoesNotAbsorbExistingScaleOrChangeStroke) {
             item->set_item_transform(target);
             item->doWriteTransform(plan);
             EXPECT_TRUE(Geom::are_near(item->transform, target, 1e-9));
-            EXPECT_STREQ(item->getAttribute("width"), "40");
+            EXPECT_STREQ(item->getAttribute("width").data(), "40");
             EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
             ASSERT_EQ(item->style->stroke_dasharray.values.size(), 2u);
             EXPECT_DOUBLE_EQ(item->style->stroke_dasharray.values[0].computed, 8);
@@ -930,7 +930,7 @@ TEST_F(TransformPlanTest, TransformPanelMatrixPreservesExplicitReplacement) {
         document->ensureUpToDate();
         EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
         EXPECT_TRUE(Geom::are_near(item->transform, replace ? Geom::Affine(Geom::Scale(2)) : Geom::identity(), 1e-9));
-        EXPECT_STREQ(item->getAttribute("width"), replace ? "40" : "80");
+        EXPECT_STREQ(item->getAttribute("width").data(), replace ? "40" : "80");
     }
 }
 
@@ -1062,7 +1062,7 @@ TEST_F(TransformPlanTest, TranslationPreviewMatchesSelectionCommit) {
             drawing.document->ensureUpToDate();
             EXPECT_EQ(drawing.render(), preview);
             EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
-            EXPECT_STREQ(item->getAttribute("width"), "40");
+            EXPECT_STREQ(item->getAttribute("width").data(), "40");
         }
     }
 }
@@ -1075,7 +1075,7 @@ TEST_F(TransformPlanTest, TranslationOfSingularTransformDoesNotTouchStroke) {
     item->doWriteTransform(target);
     EXPECT_EQ(item->transform, target);
     EXPECT_DOUBLE_EQ(item->style->stroke_width.computed, 4);
-    EXPECT_STREQ(item->getAttribute("width"), "40");
+    EXPECT_STREQ(item->getAttribute("width").data(), "40");
 }
 
 TEST_F(TransformPlanTest, TranslationPreservesExistingStrokeFreeze) {
@@ -1095,7 +1095,7 @@ TEST_F(TransformPlanTest, ExplicitPlanCommitDoesNotReevaluateStrategy) {
     Preferences::get()->setBool("/options/preservetransform/value", true);
     item->doWriteTransform(plan, nullptr, false);
     EXPECT_EQ(item->transform, Geom::identity());
-    EXPECT_STREQ(item->getAttribute("width"), "20");
+    EXPECT_STREQ(item->getAttribute("width").data(), "20");
 }
 
 TEST_F(TransformPlanTest, ExplicitOptionsOverrideStoragePreferences) {

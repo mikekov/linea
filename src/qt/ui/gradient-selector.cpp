@@ -92,12 +92,10 @@ unsigned long gradientToHhssll(SPGradient* gr) {
 
 // Prepare label for gradient
 QString prepareLabel(SPObject* obj) {
-    const gchar* id = obj->label() ? obj->label() : obj->getId();
-    if (!id) {
-        id = obj->getRepr()->name().c_str();
-    }
+    auto id = obj->label() ? obj->label() : obj->getId();
+    const gchar* id_str = id ? id.data() : obj->getRepr()->name().c_str();
 
-    QString label = QString::fromUtf8(id);
+    QString label = QString::fromUtf8(id_str);
     if (label.length() > 14 && (label.startsWith("linearGradient") || label.startsWith("radialGradient"))) {
         return label.mid(14);
     }
@@ -609,7 +607,7 @@ void GradientSelector::onAddClicked() {
     if (gr) {
         gr->getRepr()->removeAttribute("inkscape:collect");
         repr = gr->getRepr()->duplicate(xmlDoc);
-        auto newId = generate_similar_unique_id(_doc, gr->getId());
+        auto newId = generate_similar_unique_id(_doc, gr->getId().c_str());
         gr->setAttribute("id", newId.c_str());
         _doc->getDefs()->getRepr()->appendChild(repr);
     } else {
@@ -645,7 +643,7 @@ void GradientSelector::onDeleteClicked() {
     auto gr = static_cast<SPGradient*>(item->data(Qt::UserRole).value<void*>());
 
     if (gr) {
-        std::string id = gr->getId();
+        std::string id = gr->getId().str();
         sp_gradient_unset_swatch(SP_ACTIVE_DESKTOP, id);
     }
 }

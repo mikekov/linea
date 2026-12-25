@@ -209,7 +209,7 @@ void SPPolygon::set(SPAttr key, const gchar* value) {
     }
 }
 
-const char* SPPolygon::typeName() const {
+Linea::Util::NullableString SPPolygon::typeName() const {
     return "path";
 }
 

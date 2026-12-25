@@ -137,7 +137,7 @@ Glib::ustring LayerManager::getNextLayerName(SPObject* obj, const gchar* label) 
     std::vector<SPObject*> layers = _document->getResourceList("layer");
     if (currentRoot()) {
         for (auto layer : layers) {
-            if (layer != obj) currentNames.insert(layer->label() ? Glib::ustring(layer->label()) : Glib::ustring());
+            if (layer != obj) currentNames.insert(Glib::ustring(layer->label().c_str()));
         }
     }
 

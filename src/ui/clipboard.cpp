@@ -397,7 +397,8 @@ void ClipboardManagerImpl::copySymbol(Linea::XML::Node* symbol, const gchar* sty
         // Convert scale from source to clipboard user units
         nsymbol->scaleChildItemsRec(scale, Geom::Point(0, 0), false, TransformOptions::fromPreferences());
         if (!nsymbol->title()) {
-            nsymbol->setTitle(nsymbol->label() ? nsymbol->label() : nsymbol->getId());
+            auto label = nsymbol->label();
+            nsymbol->setTitle(label ? label.data() : nsymbol->getId().data());
         }
         auto href = Glib::ustring("#") + symbol_name;
         size_t pos = href.find("_inkscape_duplicate");

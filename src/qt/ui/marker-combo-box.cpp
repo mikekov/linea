@@ -367,8 +367,7 @@ void MarkerComboBox::setDocument(SPDocument* doc) {
 }
 
 void MarkerComboBox::setCurrent(SPObject* marker) {
-    auto id = marker ? marker->getId() : nullptr;
-    _currentMarkerId = id ? id : "";
+    _currentMarkerId = marker ? marker->getId().str() : "";
 
     if (_popup->isVisible()) {
         if (!_isUpToDate) {
@@ -489,7 +488,7 @@ QImage MarkerComboBox::renderMarker(SPMarker* marker, int width, int height, dou
     QColor fg = isDarkTheme() ? Qt::white : Qt::black;
     // pixel_size is in logical pixels; create_marker_image multiplies by device_scale internally
     auto surface =
-        Linea::create_marker_image(_comboId, _sandbox.get(), fg, {width, height}, marker->getId(), marker->document,
+        Linea::create_marker_image(_comboId, _sandbox.get(), fg, {width, height}, marker->getId().data(), marker->document,
                                       drawing, checkerboard, true, scale, std::lround(dpr), false);
 
     _sandbox->getRoot()->invoke_hide(visionkey);

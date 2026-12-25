@@ -80,15 +80,15 @@ protected:
             doc_out->getRoot()->updateRepr(SP_OBJECT_CHILD_MODIFIED_FLAG);
         }
         for (auto obj_out : doc_out->getObjectsBySelector("*")) {
-            const gchar *id = obj_out->getId();
+            auto id = obj_out->getId();
             if (!id) {
                 continue;
             }
-            if (auto obj = doc->getObjectById(id)) {
+            if (auto obj = doc->getObjectById(id.c_str())) {
                 double precision = getPrecision(lpeitem, obj);
-                compareAttributes(obj->getRepr()->attributeList(), obj_out->getRepr()->attributeList(), precision, id);
+                compareAttributes(obj->getRepr()->attributeList(), obj_out->getRepr()->attributeList(), precision, id.data());
             } else {
-                FAIL() << "[FAILED  OBJECT NOT FOUND] " << id << std::endl; 
+                FAIL() << "[FAILED  OBJECT NOT FOUND] " << id.data() << std::endl;
             }
         }
         remove(svg_out.c_str());

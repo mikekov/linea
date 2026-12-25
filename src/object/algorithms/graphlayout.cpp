@@ -120,7 +120,7 @@ void graphlayout(const std::vector<SPItem*>& items) {
         if (item_box) {
             Geom::Point ll(item_box->min());
             Geom::Point ur(item_box->max());
-            nodelookup[item->getId()] = rs.size();
+            nodelookup[item->getId().str()] = rs.size();
             rs.push_back(new Rectangle(ll[0] - spacing, ur[0] + spacing, ll[1] - spacing, ur[1] + spacing));
         } else {
             // I'm not actually sure if it's possible for something with a
@@ -145,10 +145,10 @@ void graphlayout(const std::vector<SPItem*>& items) {
         path->connEndPair.getAttachedItems(attachedItems.data());
         if (attachedItems[0] == nullptr) continue;
         if (attachedItems[1] == nullptr) continue;
-        std::map<std::string, unsigned>::iterator i_iter = nodelookup.find(attachedItems[0]->getId());
+        std::map<std::string, unsigned>::iterator i_iter = nodelookup.find(attachedItems[0]->getId().str());
         if (i_iter == nodelookup.end()) continue;
         unsigned rect_index_first = i_iter->second;
-        i_iter = nodelookup.find(attachedItems[1]->getId());
+        i_iter = nodelookup.find(attachedItems[1]->getId().str());
         if (i_iter == nodelookup.end()) continue;
         unsigned rect_index_second = i_iter->second;
         es.emplace_back(rect_index_first, rect_index_second);
@@ -176,7 +176,7 @@ void graphlayout(const std::vector<SPItem*>& items) {
 
     for (SPItem* item : selected) {
         if (!isConnector(item)) {
-            std::map<std::string, unsigned>::iterator i = nodelookup.find(item->getId());
+            std::map<std::string, unsigned>::iterator i = nodelookup.find(item->getId().str());
             if (i != nodelookup.end()) {
                 Rectangle* r = rs[i->second];
                 Geom::OptRect item_box = item->desktopVisualBounds();

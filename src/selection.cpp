@@ -310,7 +310,7 @@ SelectionState Selection::getState() {
     // Get IDs of selected objects
     for (const auto* const item : items()) {
         if (auto id = item->getId()) {
-            state.selected_ids.emplace_back(id);
+            state.selected_ids.emplace_back(id.str());
         }
     }
 
@@ -350,7 +350,7 @@ SelectionState Selection::getState() {
                 }
 
                 if (auto id = subpathList.pm().item()->getId()) {
-                    state.selected_nodes.emplace_back(id, sp, nl);
+                    state.selected_nodes.emplace_back(id.str(), sp, nl);
                 }
             }
         }

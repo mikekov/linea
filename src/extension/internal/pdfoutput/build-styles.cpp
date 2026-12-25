@@ -176,7 +176,7 @@ std::string paint_to_cache_key(const SPIPaint& paint, std::optional<double> opac
         return paint.getColor().toString();
     }
     if (paint.isPaintserver()) {
-        return paint.href->getObject()->getId();
+        return paint.href->getObject()->getId().str();
     }
     return "";
 }

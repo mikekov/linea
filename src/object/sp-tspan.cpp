@@ -215,11 +215,11 @@ Linea::XML::Node* SPTSpan::write(Linea::XML::Document* xml_doc, Linea::XML::Node
     return repr;
 }
 
-const char* SPTSpan::typeName() const {
+Linea::Util::NullableString SPTSpan::typeName() const {
     return "text-data";
 }
 
-const char* SPTSpan::displayName() const {
+Linea::Util::NullableString SPTSpan::displayName() const {
     return _("Text Span");
 }
 

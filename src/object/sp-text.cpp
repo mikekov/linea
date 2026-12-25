@@ -304,12 +304,12 @@ void SPText::hide(unsigned key) {
     }
 }
 
-const char* SPText::typeName() const {
+Linea::Util::NullableString SPText::typeName() const {
     if (has_inline_size() || has_shape_inside()) return "text-flow";
     return "text";
 }
 
-const char* SPText::displayName() const {
+Linea::Util::NullableString SPText::displayName() const {
     if (has_inline_size()) {
         return _("Auto-wrapped text");
     } else if (has_shape_inside()) {
@@ -1268,7 +1268,7 @@ SPText* create_text_on_path(SPGroup* parent, SPCSSAttr* css, SPShape* path, doub
 
     // Create textPath object and link to path
     auto textpath_repr = xml_doc->createElement("svg:textPath");
-    Linea::setHrefAttribute(*textpath_repr, std::string("#") + path->getId());
+    Linea::setHrefAttribute(*textpath_repr, std::string("#") + path->getId().c_str());
     Linea::XML::Node* text_node = xml_doc->createTextNode("");
     textpath_repr->appendChild(text_node);
     text_repr->appendChild(textpath_repr);

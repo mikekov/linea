@@ -37,7 +37,7 @@ static SPObject* generate_linked_fill(SPShape* source) {
     gchar* effectTarget = nullptr;
     gchar* pathTarget = nullptr;
 
-    effectTarget = g_strdup_printf("#%s,0,1", source->getId());
+    effectTarget = g_strdup_printf("#%s,0,1", source->getId().c_str());
     effectRepr->setAttribute("effect", "fill_between_many");
     effectRepr->setAttribute("method", "bsplinespiro");
     effectRepr->setAttribute("autoreverse", "false");
@@ -49,7 +49,7 @@ static SPObject* generate_linked_fill(SPShape* source) {
 
     effectObj = doc->getObjectByRepr(effectRepr);
 
-    pathTarget = g_strdup_printf("#%s", effectObj->getId());
+    pathTarget = g_strdup_printf("#%s", effectObj->getId().c_str());
     pathRepr->setAttribute("inkscape:original-d", "M 0,0");
     pathRepr->setAttribute("inkscape:path-effect", pathTarget);
     pathRepr->setAttribute("d", "M 0,0");
@@ -58,7 +58,7 @@ static SPObject* generate_linked_fill(SPShape* source) {
     source->parent->addChild(pathRepr, prev ? prev->getRepr() : nullptr);
     Linea::GC::release(pathRepr);
     pathObj = doc->getObjectByRepr(pathRepr);
-    source->setAttribute("inkscape:linked-fill", pathObj->getId());
+    source->setAttribute("inkscape:linked-fill", pathObj->getId().data());
 
     g_free(effectTarget);
     g_free(pathTarget);
@@ -101,7 +101,7 @@ static void convert_fill_server(SPCSSAttr* css, SPObject* source) {
     if (server) {
         Glib::ustring str;
         str += "url(#";
-        str += server->getId();
+        str += server->getId().c_str();
         str += ")";
         sp_repr_css_set_property(css, "fill", str.c_str());
     }
@@ -113,7 +113,7 @@ static void convert_stroke_server(SPCSSAttr* css, SPObject* source) {
     if (server) {
         Glib::ustring str;
         str += "url(#";
-        str += server->getId();
+        str += server->getId().c_str();
         str += ")";
         sp_repr_css_set_property(css, "fill", str.c_str());
     }
@@ -125,7 +125,7 @@ static void revert_stroke_server(SPCSSAttr* css, SPObject* source) {
     if (server) {
         Glib::ustring str;
         str += "url(#";
-        str += server->getId();
+        str += server->getId().c_str();
         str += ")";
         sp_repr_css_set_property(css, "stroke", str.c_str());
     }

@@ -36,7 +36,7 @@ namespace Linea::Extension::Internal::PdfBuilder {
  */
 std::string get_id(const SPObject* obj) {
     if (auto id = obj->getId()) {
-        return id;
+        return id.str();
     }
     if (auto repr_id = obj->getRepr()->attribute("id").data()) {
         return repr_id;

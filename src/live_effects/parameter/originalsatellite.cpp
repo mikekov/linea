@@ -42,7 +42,7 @@ QWidget* OriginalSatelliteParam::param_newWidget() {
     auto pickButton = Linea::UI::create_object_picker_button(
         [this](SPObject* obj) {
             if (obj && obj->getId()) {
-                link(obj->getId());
+                link(obj->getId().c_str());
             }
         },
         "Pick item on canvas");

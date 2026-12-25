@@ -608,9 +608,9 @@ void GridWidget::update() {
     updateSubordinateWidgets(_grid->isEnabled());
 
     // ID label
-    auto id = _grid->getId() ? _grid->getId() : "-";
-    _ui->idLabel->setText(QString::fromUtf8(id));
-    _ui->idLabel->setToolTip(QString::fromUtf8(id));
+    auto id = _grid->getId();
+    _ui->idLabel->setText(QString::fromUtf8(id ? id.data() : "-"));
+    _ui->idLabel->setToolTip(QString::fromUtf8(id ? id.data() : "-"));
 }
 
 void GridWidget::updateSubordinateWidgets(bool enabled) {

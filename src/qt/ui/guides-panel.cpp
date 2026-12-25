@@ -48,7 +48,7 @@ void updateGuideWidget(GuideWidget* widget, SPGuide* guide) {
     if (!widget || !guide) return;
 
     widget->setGuide(guide);
-    widget->setGuideId(guide->getId() ? QString::fromUtf8(guide->getId()) : QString());
+    widget->setGuideId(guide->getId() ? QString::fromUtf8(guide->getId().data()) : QString());
     widget->setLabel(guide->getLabel() ? QString::fromUtf8(guide->getLabel()) : QString());
 
     auto color = Linea::Colors::Color::rgba(guide->getColor());

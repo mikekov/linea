@@ -377,8 +377,8 @@ TEST_F(ObjectSetTest, SetRemoving) {
     objectSet->add(C);
     EXPECT_EQ(2, objectSet->size());
     delete objectSet;
-    EXPECT_STREQ(nullptr, A->getId());
-    EXPECT_STREQ(nullptr, C->getId());
+    EXPECT_STREQ(nullptr, A->getId().data());
+    EXPECT_STREQ(nullptr, C->getId().data());
 }
 
 TEST_F(ObjectSetTest, Delete) {

@@ -380,7 +380,7 @@ Linea::XML::Node* SPGenericEllipse::write(Linea::XML::Document* xml_doc, Linea::
     return repr;
 }
 
-const char* SPGenericEllipse::typeName() const {
+Linea::Util::NullableString SPGenericEllipse::typeName() const {
     switch (type) {
         case SP_GENERIC_ELLIPSE_UNDEFINED:
         case SP_GENERIC_ELLIPSE_ARC:
@@ -392,7 +392,7 @@ const char* SPGenericEllipse::typeName() const {
     }
 }
 
-const char* SPGenericEllipse::displayName() const {
+Linea::Util::NullableString SPGenericEllipse::displayName() const {
     switch (type) {
         case SP_GENERIC_ELLIPSE_UNDEFINED:
         case SP_GENERIC_ELLIPSE_ARC:

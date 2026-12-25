@@ -302,10 +302,10 @@ void Script::resize_to_template(Linea::Extension::Template* tmod, SPDocument* do
     {
         std::string param = "--page=";
         if (page) {
-            param += page->getId();
+            param += page->getId().c_str();
         } else {
             // This means 'resize the svg document'
-            param += doc->getRoot()->getId();
+            param += doc->getRoot()->getId().c_str();
         }
         params.push_back(param);
     }

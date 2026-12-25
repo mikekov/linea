@@ -616,15 +616,15 @@ QString get_synthetic_object_name(const SPObject* object) {
 
     auto id = object->getId();
     if (auto item = cast<SPItem>(object)) {
-        auto name = QString::fromUtf8(item->displayName());
-        if (id) return name + " " + QString::fromUtf8(id);
+        auto name = QString::fromUtf8(item->displayName().c_str());
+        if (id) return name + " " + QString::fromUtf8(id.data());
         return name;
     }
     if (auto page = cast<SPPage>(object)) {
         return QString::fromStdString(page->getDefaultLabel());
     }
     if (id) {
-        return QStringLiteral("#") + QString::fromUtf8(id);
+        return QStringLiteral("#") + QString::fromUtf8(id.data());
     }
     if (auto repr = object->getRepr()) {
         return QStringLiteral("<") + QString::fromUtf8(repr->name().c_str()) + QStringLiteral(">");

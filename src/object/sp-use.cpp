@@ -239,7 +239,7 @@ void SPUse::print(SPPrintContext* ctx) {
     }
 }
 
-const char* SPUse::typeName() const {
+Linea::Util::NullableString SPUse::typeName() const {
     if (is<SPSymbol>(child)) {
         return "symbol";
     } else {
@@ -247,7 +247,7 @@ const char* SPUse::typeName() const {
     }
 }
 
-const char* SPUse::displayName() const {
+Linea::Util::NullableString SPUse::displayName() const {
     if (is<SPSymbol>(child)) {
         return _("Symbol");
     } else {
@@ -258,10 +258,10 @@ const char* SPUse::displayName() const {
 gchar* SPUse::description() const {
     if (child) {
         if (is<SPSymbol>(child)) {
-            if (child->title()) {
+            if (auto title = child->title()) {
                 return g_strdup_printf(
                     _("called %s"),
-                    Glib::Markup::escape_text(Glib::ustring(g_dpgettext2(nullptr, "Symbol", child->title()))).c_str());
+                    Glib::Markup::escape_text(Glib::ustring(g_dpgettext2(nullptr, "Symbol", title->c_str()))).c_str());
             } else if (child->getAttribute("id")) {
                 return g_strdup_printf(
                     _("called %s"),

@@ -288,7 +288,7 @@ void SPGroup::print(SPPrintContext* ctx) {
     }
 }
 
-const char* SPGroup::typeName() const {
+Linea::Util::NullableString SPGroup::typeName() const {
     switch (_layer_mode) {
         case SPGroup::LAYER:
             return "layer";
@@ -299,7 +299,7 @@ const char* SPGroup::typeName() const {
     }
 }
 
-const char* SPGroup::displayName() const {
+Linea::Util::NullableString SPGroup::displayName() const {
     switch (_layer_mode) {
         case SPGroup::LAYER:
             return _("Layer");

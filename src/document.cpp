@@ -1246,8 +1246,8 @@ void SPDocument::bindObjectToId(const char* id, SPObject* object) {
     GQuark idq = g_quark_from_string(id);
 
     if (object) {
-        if (object->getId()) {
-            iddef.erase(object->getId());
+        if (object->getId().has_value()) {
+            iddef.erase(object->getId().str());
         }
         auto ret = iddef.emplace(id, object);
         g_assert(ret.second);
@@ -2094,7 +2094,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Linea::XML::Node* defs, Lin
                 if (src != &trg && s_gr && t_gr) {
                     if (s_gr->isEquivalent(t_gr)) {
                         // Change object references to the existing equivalent gradient
-                        Glib::ustring newid = trg.getId();
+                        Glib::ustring newid = trg.getId().c_str();
                         if (newid != defid) { // id could be the same if it is a second paste into the same document
                             change_def_references(src, &trg);
                         }
@@ -2108,7 +2108,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Linea::XML::Node* defs, Lin
                 if (src != &trg && s_lpeobj && t_lpeobj) {
                     if (t_lpeobj->is_similar(s_lpeobj)) {
                         // Change object references to the existing equivalent gradient
-                        Glib::ustring newid = trg.getId();
+                        Glib::ustring newid = trg.getId().c_str();
                         if (newid != defid) { // id could be the same if it is a second paste into the same document
                             change_def_references(src, &trg);
                         }
@@ -2135,7 +2135,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Linea::XML::Node* defs, Lin
                 SPObject* trg = source->getObjectByRepr(laterDef);
                 auto t_gr = cast<SPGradient>(trg);
                 if (trg && (src != trg) && s_gr && t_gr) {
-                    Glib::ustring newid = trg->getId();
+                    Glib::ustring newid = trg->getId().c_str();
                     if (newid.find(DuplicateDefString) != Glib::ustring::npos) continue; // this one already handled
                     if (t_gr && s_gr->isEquivalent(t_gr)) {
                         // Change object references to the existing equivalent gradient
@@ -2149,7 +2149,7 @@ void SPDocument::_importDefsNode(SPDocument* source, Linea::XML::Node* defs, Lin
                 }
                 auto t_lpeobj = cast<LivePathEffectObject>(trg);
                 if (trg && (src != trg) && s_lpeobj && t_lpeobj) {
-                    Glib::ustring newid = trg->getId();
+                    Glib::ustring newid = trg->getId().c_str();
                     if (newid.find(DuplicateDefString) != Glib::ustring::npos) continue; // this one already handled
                     if (t_lpeobj->is_similar(s_lpeobj)) {
                         // Change object references to the existing equivalent gradient

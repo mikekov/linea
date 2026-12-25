@@ -101,7 +101,7 @@ static void fix_ref(const IdReference& idref, SPObject* to_obj, const char* old_
     switch (idref.type) {
         case REF_HREF: {
             if (idref.repr->attribute(idref.attr)) {
-                gchar* new_uri = g_strdup_printf("#%s", to_obj->getId());
+                gchar* new_uri = g_strdup_printf("#%s", to_obj->getId().c_str());
                 Glib::ustring value = idref.repr->attribute(idref.attr).c_str();
                 // look to values stores as separated id references like inkscape::path-effect or LPE satellites param
                 Glib::ustring old = "#";
@@ -109,7 +109,7 @@ static void fix_ref(const IdReference& idref, SPObject* to_obj, const char* old_
                 size_t posid = value.find(old_id);
                 if (new_uri && posid != Glib::ustring::npos) {
                     if (!g_strcmp0(idref.attr, "inkscape:linked-fill")) {
-                        value = value.replace(posid, old.size() - 1, to_obj->getId());
+                        value = value.replace(posid, old.size() - 1, to_obj->getId().c_str());
                     } else {
                         value = value.replace(posid - 1, old.size(), new_uri);
                     }
@@ -131,7 +131,7 @@ static void fix_ref(const IdReference& idref, SPObject* to_obj, const char* old_
             auto pos = prop.find(oid);
             if (pos != std::string::npos) {
                 std::string nid;
-                nid.append("url(#").append(to_obj->getId()).append(")");
+                nid.append("url(#").append(to_obj->getId().c_str()).append(")");
                 prop.replace(pos, oid.size(), nid);
                 sp_repr_css_set_property(css, idref.attr, prop.c_str());
                 sp_repr_css_set(idref.repr, css, "style");
@@ -141,14 +141,14 @@ static void fix_ref(const IdReference& idref, SPObject* to_obj, const char* old_
             break;
         }
         case REF_URL: {
-            gchar* url = g_strdup_printf("url(#%s)", to_obj->getId());
+            gchar* url = g_strdup_printf("url(#%s)", to_obj->getId().c_str());
             idref.repr->setAttribute(idref.attr, url);
             g_free(url);
             break;
         }
         case REF_CLIPBOARD: {
             SPCSSAttr* style = sp_repr_css_attr(idref.repr, "style");
-            gchar* url = g_strdup_printf("url(#%s)", to_obj->getId());
+            gchar* url = g_strdup_printf("url(#%s)", to_obj->getId().c_str());
             sp_repr_css_set_property(style, idref.attr, url);
             g_free(url);
             Glib::ustring style_string;
@@ -305,9 +305,8 @@ static void _find_references_helper(SPObject* elem, Linea::XML::Node* repr_elem,
         if (paint->isPaintserver() && paint->href) {
             const SPObject* obj = paint->href->getObject();
             if (obj) {
-                const gchar* id = obj->getId();
                 IdReference idref = {REF_STYLE, repr_elem, SPIPaint_properties[i]};
-                refmap[id].push_back(idref);
+                refmap[obj->getId().str()].push_back(idref);
             }
         }
     }
@@ -319,18 +318,16 @@ static void _find_references_helper(SPObject* elem, Linea::XML::Node* repr_elem,
         for (auto* href : shapes->hrefs) {
             auto obj = href->getObject();
             if (!obj) continue;
-            auto shape_id = obj->getId();
             IdReference idref = {REF_SHAPES, repr_elem, SPIShapes_properties[i]};
-            refmap[shape_id].push_back(idref);
+            refmap[obj->getId().str()].push_back(idref);
         }
     }
 
     /* check for url(#...) references in 'filter' */
     for (auto obj : style->filters()) {
-        const gchar* id = obj->getId();
         // REF_SHAPES rewrites only the matching url(#...) in a list value
         IdReference idref = {REF_SHAPES, repr_elem, "filter"};
-        refmap[id].push_back(idref);
+        refmap[obj->getId().str()].push_back(idref);
     }
 
     /* check for url(#...) references in markers */
@@ -372,17 +369,17 @@ static void find_references(SPDocument* doc, refmap_type& refmap) {
  */
 static void change_clashing_ids(SPDocument* imported_doc, SPDocument* current_doc, SPObject* elem,
                                 const refmap_type& refmap, id_changelist_type* id_changes) {
-    const gchar* id = elem->getId();
+    const auto id = elem->getId();
     bool fix_clashing_ids = true;
 
-    if (id && current_doc->getObjectById(id)) {
+    if (id.has_value() && current_doc->getObjectById(id.c_str())) {
         // Choose a new ID.
         // To try to preserve any meaningfulness that the original ID
         // may have had, the new ID is the old ID followed by a hyphen
         // and one or more digits.
 
         if (is<SPGradient>(elem)) {
-            SPObject* cd_obj = current_doc->getObjectById(id);
+            SPObject* cd_obj = current_doc->getObjectById(id.c_str());
 
             if (cd_obj && is<SPGradient>(cd_obj)) {
                 auto cd_gr = cast<SPGradient>(cd_obj);
@@ -393,7 +390,7 @@ static void change_clashing_ids(SPDocument* imported_doc, SPDocument* current_do
         }
 
         if (fix_clashing_ids) {
-            std::string old_id(id);
+            std::string old_id(id.str());
             std::string new_id(old_id + '-');
             for (;;) {
                 new_id += "0123456789"[std::rand() % 10];
@@ -455,7 +452,7 @@ void prevent_id_clashes(SPDocument* imported_doc, SPDocument* current_doc) {
 void change_def_references(SPObject* from_obj, SPObject* to_obj) {
     refmap_type refmap;
     SPDocument* current_doc = from_obj->document;
-    std::string old_id(from_obj->getId());
+    std::string old_id(from_obj->getId().str());
 
     find_references(current_doc, refmap);
 
@@ -464,7 +461,7 @@ void change_def_references(SPObject* from_obj, SPObject* to_obj) {
         std::list<IdReference>::const_iterator it;
         const std::list<IdReference>::const_iterator it_end = pos->second.end();
         for (it = pos->second.begin(); it != it_end; ++it) {
-            fix_ref(*it, to_obj, from_obj->getId());
+            fix_ref(*it, to_obj, from_obj->getId().c_str());
         }
     }
 }
@@ -580,7 +577,7 @@ void rename_id(SPObject* elem, const Glib::ustring& new_name) {
     refmap_type refmap;
     find_references(current_doc, refmap);
 
-    std::string old_id(elem->getId());
+    std::string old_id(elem->getId().str());
     if (current_doc->getObjectById(id)) {
         // Choose a new ID.
         // To try to preserve any meaningfulness that the original ID

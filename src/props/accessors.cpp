@@ -518,7 +518,7 @@ void merge_counts(Counts& counts, SPObject* item) {
 std::optional<std::string> read_id(SPObject* object) {
     if (!object) return std::nullopt;
     auto id = object->getId();
-    return id ? std::optional<std::string>(id) : std::nullopt;
+    return id ? std::optional<std::string>(id.str()) : std::nullopt;
 }
 
 // --- Object-level properties (page size) -------------------------------------
@@ -711,9 +711,7 @@ void apply_page_bleed(const EditTarget& target, const double& value) {
 std::optional<std::string> read_title(SPObject* item) {
     if (!item) return std::nullopt;
     auto t = item->title();
-    std::string result = t ? std::string(t) : std::string();
-    if (t) g_free(t);
-    return result;
+    return t ? t->raw() : std::string();
 }
 
 void apply_title(const EditTarget& target, const std::string& title) {
@@ -724,9 +722,7 @@ void apply_title(const EditTarget& target, const std::string& title) {
 std::optional<std::string> read_description(SPObject* item) {
     if (!item) return std::nullopt;
     auto d = item->desc();
-    std::string result = d ? std::string(d) : std::string();
-    if (d) g_free(d);
-    return result;
+    return d ? d->raw() : std::string();
 }
 
 void apply_description(const EditTarget& target, const std::string& description) {

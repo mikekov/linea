@@ -533,7 +533,7 @@ bool SPDesktop::itemIsHidden(const SPItem* item) const {
 /// Called when document is starting to be rebuilt.
 void SPDesktop::reconstruction_start() {
     auto layer = layerManager().currentLayer();
-    _reconstruction_old_layer_id = layer->getId() ? layer->getId() : "";
+    _reconstruction_old_layer_id = layer->getId().c_str();
     layerManager().reset();
 
     getSelection()->clear();

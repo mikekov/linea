@@ -38,10 +38,10 @@ text_refs_t text_categorize_refs(SPDocument* doc, InIter begin, InIter end, text
         auto id = ref_obj->getId();
         if (sp_repr_is_def(ref_obj->getRepr())) {
             if (which & TEXT_REF_DEF) {
-                res.emplace_back(id, TEXT_REF_DEF);
+                res.emplace_back(id.str(), TEXT_REF_DEF);
             }
         } else {
-            int_ext.insert(id);
+            int_ext.insert(id.str());
         }
     };
     // Visit all shape references, detect the refs, and put internal and

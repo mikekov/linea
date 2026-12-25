@@ -200,7 +200,7 @@ public:
     /**
      * Returns the objects current ID string.
      */
-    const char* getId() const;
+    Linea::Util::NullableString getId() const;
 
     void getIds(std::set<std::string>& ret) const;
 
@@ -220,7 +220,7 @@ public:
      * Get the effective language of this object, either set by the `xml:lang`/`lang` attributes or inherited from
      * the parent.
      */
-    const char* getLanguage() const;
+    Linea::Util::NullableString getLanguage() const;
 
     /**
      * Set the language of this object. Use std::nullopt to unset and inherit from the parent.
@@ -360,15 +360,15 @@ public:
      * Gets the author-visible label property for the object or a default if
      * no label is defined.
      */
-    const char* label() const;
+    Linea::Util::NullableString label() const;
 
     /**
      * Returns a default label property for this object.
      */
-    const char* defaultLabel() const;
+    Linea::Util::NullableString defaultLabel() const;
 
-    virtual const char* typeName() const;
-    virtual const char* displayName() const;
+    virtual Linea::Util::NullableString typeName() const;
+    virtual Linea::Util::NullableString displayName() const;
 
     /**
      * Sets the author-visible label for this object.
@@ -378,11 +378,9 @@ public:
     void setLabel(const char* label);
 
     /**
-     * Returns the title of this object, or NULL if there is none.
-     * The caller must free the returned string using g_free() - see comment
-     * for getTitleOrDesc() below.
+     * Returns the title of this object, or std::nullopt if there is none.
      */
-    char* title() const;
+    std::optional<Glib::ustring> title() const;
 
     /**
      * Sets the title of this object.
@@ -393,11 +391,9 @@ public:
     bool setTitle(const char* title, bool verbatim = false);
 
     /**
-     * Returns the description of this object, or NULL if there is none.
-     * The caller must free the returned string using g_free() - see comment
-     * for getTitleOrDesc() below.
+     * Returns the description of this object, or std::nullopt if there is none.
      */
-    char* desc() const;
+    std::optional<Glib::ustring> desc() const;
 
     /**
      * Sets the description of this object.
@@ -843,7 +839,7 @@ private:
      * Consequently, the return value is a newly allocated string (or NULL), and
      * must be freed (using g_free()) by the caller.
      */
-    char* getTitleOrDesc(const char* svg_tagname) const;
+    std::optional<Glib::ustring> getTitleOrDesc(const char* svg_tagname) const;
 
     /**
      * Find the first child of this object with a given tag name,

@@ -370,7 +370,7 @@ void SPGradient::build(SPDocument* document, Linea::XML::Node* repr) {
  */
 void SPGradient::release() {
 #ifdef SP_GRADIENT_VERBOSE
-    g_print("Releasing this %s\n", this->getId());
+    g_print("Releasing this %s\n", this->getId().c_str());
 #endif
 
     if (this->document) {

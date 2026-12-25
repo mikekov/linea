@@ -506,7 +506,7 @@ static Glib::ustring filter_list_value(SPItem* item,
         }
         if (filter == old_filter && new_filter) {
             value += "url(#";
-            value += new_filter->getId();
+            value += new_filter->getId().c_str();
             value += ")";
         } else if (filter) {
             value += item->style->getFilterURI(slot)->cssStr();
@@ -530,7 +530,7 @@ void append_filter_url(SPItem* item, SPFilter* filter) {
         value += " ";
     }
     value += "url(#";
-    value += filter->getId();
+    value += filter->getId().c_str();
     value += ")";
     set_filter_list_style(item, value);
 }
@@ -544,7 +544,7 @@ void remove_hidder_filter(SPObject* item) {
         return;
     }
     for (auto filter : item->style->filters()) {
-        if (filter->getId() && !Glib::ustring(filter->getId()).rfind("selectable_hidder_filter", 0)) {
+        if (filter->getId().view().starts_with("selectable_hidder_filter")) {
             remove_filter_url(cast<SPItem>(item), filter);
             return;
         }
@@ -556,7 +556,7 @@ bool has_hidder_filter(const SPObject* item) {
         return false;
     }
     for (auto filter : item->style->filters()) {
-        if (filter->getId() && !Glib::ustring(filter->getId()).rfind("selectable_hidder_filter", 0)) {
+        if (filter->getId().view().starts_with("selectable_hidder_filter")) {
             return true;
         }
     }

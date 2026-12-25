@@ -333,10 +333,8 @@ bool sp_file_save_dialog(LineaWindow& parentWindow, SPDocument* doc, Linea::Exte
     // Set title here (call RDF to ensure metadata and title element are updated).
     // Is this necessary? In 1.4.x, the Windows native dialog shows the title in
     // an entry which can be changed but 1.5.x doesn't allow that.
-    gchar* doc_title = doc->getRoot()->title();
-    if (doc_title) {
-        rdf_set_work_entity(doc, rdf_find_entity("title"), doc_title);
-        g_free(doc_title);
+    if (auto doc_title = doc->getRoot()->title()) {
+        rdf_set_work_entity(doc, rdf_find_entity("title"), doc_title->c_str());
     }
 
     // Find output module from file extension.

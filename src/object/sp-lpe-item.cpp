@@ -552,9 +552,9 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
                 // remember class
                 const char* class_attr = shape->getRepr()->attribute("class").data();
                 // remember title
-                gchar* title = shape->title();
+                auto title = shape->title();
                 // remember description
-                gchar* desc = shape->desc();
+                auto desc = shape->desc();
                 // remember transformation
                 const gchar* transform_str = shape->getRepr()->attribute("transform").data();
                 // Mask
@@ -593,12 +593,10 @@ static SPLPEItem* sp_lpe_item_cleanup_original_path_recursive(SPLPEItem* lpeitem
                 parent->appendChild(repr);
                 SPObject* newObj = doc->getObjectByRepr(repr);
                 if (title && newObj) {
-                    newObj->setTitle(title);
-                    g_free(title);
+                    newObj->setTitle(title->c_str());
                 }
                 if (desc && newObj) {
-                    newObj->setDesc(desc);
-                    g_free(desc);
+                    newObj->setDesc(desc->c_str());
                 }
                 // move to the saved position
                 repr->setPosition(pos > 0 ? pos : 0);
@@ -800,7 +798,7 @@ void SPLPEItem::duplicateCurrentPathEffect() {
         LivePathEffectObject* lpeobj = (*it)->lpeobject;
         if (it == cur_it) {
             auto* duple = lpeobj->fork_private_if_necessary(0);
-            hreflist.push_back(std::string{"#"} += duple->getId());
+            hreflist.push_back(std::string{"#"} += duple->getId().c_str());
         }
     }
     this->setAttributeOrRemoveIfEmpty("inkscape:path-effect", hreflist_svg_string(hreflist));

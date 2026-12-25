@@ -365,7 +365,7 @@ void ObjectSet::deleteItems(bool skip_undo) {
 
 static void add_ids_recursive(std::vector<const gchar*>& ids, SPObject* obj) {
     if (obj) {
-        ids.push_back(obj->getId());
+        ids.push_back(obj->getId().data());
 
         if (is<SPGroup>(obj)) {
             for (auto& child : obj->children) {
@@ -510,7 +510,7 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
                 if (!orig) // orphaned
                     continue;
                 for (unsigned int j = 0; j < old_ids.size(); j++) {
-                    if (!strcmp(orig->getId(), old_ids[j])) {
+                    if (!strcmp(orig->getId().c_str(), old_ids[j])) {
                         // we have both orig and clone in selection, relink
                         // std::cout << id  << " old, its ori: " << orig->getId() << "; will relink:" << new_ids[i] << "
                         // to " << new_ids[j] << "\n";
@@ -529,9 +529,9 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
             } else if (text) {
                 auto textpath = cast<SPTextPath>(text->firstChild());
                 if (!textpath) continue;
-                const gchar* source_href = sp_textpath_get_path_item(textpath)->getId();
+                auto source_href = sp_textpath_get_path_item(textpath)->getId();
                 for (guint j = 0; j < old_ids.size(); j++) {
-                    if (!strcmp(source_href, old_ids[j])) {
+                    if (!strcmp(source_href.c_str(), old_ids[j])) {
                         doc->getObjectById(new_ids[i])
                             ->firstChild()
                             ->setAttribute("xlink:href", Glib::ustring("#") + new_ids[j]);
@@ -585,8 +585,8 @@ void ObjectSet::duplicate(bool suppressDone, bool duplicateLayer, bool includeHi
         SPObject* new_layer = doc->getObjectByRepr(copies[0]);
 
         if (auto label = new_layer->label()) {
-            if (std::string(label).find("copy") == std::string::npos) {
-                gchar* name = g_strdup_printf(_("%s copy"), label);
+            if (label.view().find("copy") == std::string_view::npos) {
+                gchar* name = g_strdup_printf(_("%s copy"), label.c_str());
                 desktop()->layerManager().renameLayer(new_layer, name, true);
                 g_free(name);
             }
@@ -2500,7 +2500,7 @@ void ObjectSet::relinkTo(SPItem* target) {
     if (!target) {
         return;
     }
-    auto newrefAttribute = "#" + std::string(target->getId());
+    auto newrefAttribute = "#" + target->getId().str();
 
     // Get a copy of current selection.
     bool relinked = false;
@@ -2826,7 +2826,7 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
             } else {
                 firstItem = item;
             }
-            os << '#' << item->getId() << ",0,1";
+            os << '#' << item->getId().c_str() << ",0,1";
         }
     }
     if (firstItem) {
@@ -2841,7 +2841,7 @@ void ObjectSet::cloneOriginalPathLPE(bool allow_transforms, bool sync, bool skip
             lpe_repr->setAttribute("effect", "clone_original");
             lpe_repr->setAttribute("css_properties", "");
             lpe_repr->setAttribute("attributes", "");
-            lpe_repr->setAttribute("linkeditem", ((Glib::ustring) "#" + (Glib::ustring)firstItem->getId()));
+            lpe_repr->setAttribute("linkeditem", Glib::ustring("#") + firstItem->getId().c_str());
         }
         lpe_repr->setAttribute("is_visible", "true");
         const gchar* method_str = allow_transforms ? "d" : "bsplinespiro";
@@ -3121,23 +3121,20 @@ void ObjectSet::toSymbol() {
 
     // Move selected items to new <symbol>
     for (std::vector<SPObject*>::const_reverse_iterator i = items_.rbegin(); i != items_.rend(); ++i) {
-        gchar* title = (*i)->title();
+        auto title = (*i)->title();
         if (!single_group && !settitle && title) {
             Linea::XML::Node* title_repr = xml_doc->createElement("svg:title");
             symbol_repr->addChildAtPos(title_repr, 0);
-            title_repr->appendChild(xml_doc->createTextNode(title));
+            title_repr->appendChild(xml_doc->createTextNode(title->c_str()));
             Linea::GC::release(title_repr);
-            gchar* desc = (*i)->desc();
-            if (desc) {
+            if (auto desc = (*i)->desc()) {
                 Linea::XML::Node* desc_repr = xml_doc->createElement("svg:desc");
-                desc_repr->appendChild(xml_doc->createTextNode(desc));
+                desc_repr->appendChild(xml_doc->createTextNode(desc->c_str()));
                 symbol_repr->addChildAtPos(desc_repr, 1);
                 Linea::GC::release(desc_repr);
             }
-            g_free(desc);
             settitle = true;
         }
-        g_free(title);
         Linea::XML::Node* repr = (*i)->getRepr();
         repr->parent()->removeChild(repr);
         symbol_repr->addChild(repr, nullptr);
@@ -4015,7 +4012,7 @@ void ObjectSet::fillBetweenMany() {
         }
 
         acc += "#";
-        acc += item->getId();
+        acc += item->getId().c_str();
         acc += ",0,1|";
     }
 
@@ -4026,7 +4023,7 @@ void ObjectSet::fillBetweenMany() {
 
     effect = doc->getObjectByRepr(effectRepr);
     pathTarget += "#";
-    pathTarget += effect->getId();
+    pathTarget += effect->getId().c_str();
 
     fillRepr->setAttribute("inkscape:original-d", "M 0,0");
     fillRepr->setAttribute("inkscape:path-effect", pathTarget.c_str());

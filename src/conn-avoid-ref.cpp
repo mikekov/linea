@@ -111,7 +111,7 @@ std::vector<SPItem*> SPAvoidRef::getAttachedShapes(const unsigned int type) {
     std::vector<SPItem*> list;
 
     Avoid::IntList shapes;
-    GQuark shapeId = g_quark_from_string(item->getId());
+    GQuark shapeId = g_quark_from_string(item->getId().data());
     item->document->getRouter()->attachedShapes(shapes, shapeId, type);
 
     for (const auto shape : shapes) {
@@ -133,7 +133,7 @@ std::vector<SPItem*> SPAvoidRef::getAttachedConnectors(const unsigned int type) 
     std::vector<SPItem*> list;
 
     Avoid::IntList conns;
-    GQuark shapeId = g_quark_from_string(item->getId());
+    GQuark shapeId = g_quark_from_string(item->getId().data());
     item->document->getRouter()->attachedConns(conns, shapeId, type);
 
     for (const auto conn : conns) {

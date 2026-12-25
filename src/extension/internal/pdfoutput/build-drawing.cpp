@@ -162,7 +162,7 @@ void DrawContext::paint_item(const SPItem* item, const Geom::Affine& tr, const S
         bool has_ocg = false;
         if (group->isLayer()) {
             if (auto label = group->label()) {
-                auto ocg = capypdf::OptionalContentGroup(label);
+                auto ocg = capypdf::OptionalContentGroup(label.c_str());
                 start_ocg(_doc._gen.add_optional_content_group(ocg));
                 has_ocg = true;
             }

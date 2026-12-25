@@ -64,14 +64,14 @@ public:
 
     void assert_nonfile_unchanged() const
     {
-        ASSERT_STREQ(doc->getObjectById("img03")->getAttribute("xlink:href"), "http://host/a.png");
-        ASSERT_STREQ(doc->getObjectById("img04")->getAttribute("xlink:href"), "data:text/plain,xxx");
+        ASSERT_STREQ(doc->getObjectById("img03")->getAttribute("xlink:href").data(), "http://host/a.png");
+        ASSERT_STREQ(doc->getObjectById("img04")->getAttribute("xlink:href").data(), "data:text/plain,xxx");
 
-        ASSERT_STREQ(doc->getObjectById("img05")->getAttribute("xlink:href"), "");
-        ASSERT_STREQ(doc->getObjectById("img06")->getAttribute("xlink:href"), "#fragment");
-        ASSERT_STREQ(doc->getObjectById("img07")->getAttribute("xlink:href"), "?query");
-        ASSERT_STREQ(doc->getObjectById("img08")->getAttribute("xlink:href"), "/absolute/path");
-        ASSERT_STREQ(doc->getObjectById("img09")->getAttribute("xlink:href"), "//network/path");
+        ASSERT_STREQ(doc->getObjectById("img05")->getAttribute("xlink:href").data(), "");
+        ASSERT_STREQ(doc->getObjectById("img06")->getAttribute("xlink:href").data(), "#fragment");
+        ASSERT_STREQ(doc->getObjectById("img07")->getAttribute("xlink:href").data(), "?query");
+        ASSERT_STREQ(doc->getObjectById("img08")->getAttribute("xlink:href").data(), "/absolute/path");
+        ASSERT_STREQ(doc->getObjectById("img09")->getAttribute("xlink:href").data(), "//network/path");
     }
 };
 
@@ -79,29 +79,29 @@ TEST_F(ObjectTest, RebaseHrefs)
 {
     rebase_hrefs(doc.get(), BASE_DIR G_DIR_SEPARATOR_S "c", false);
     assert_nonfile_unchanged();
-    ASSERT_STREQ(doc->getObjectById("img01")->getAttribute("xlink:href"), "../a.png");
-    ASSERT_STREQ(doc->getObjectById("img02")->getAttribute("xlink:href"), "b/a.png");
-    ASSERT_STREQ(doc->getObjectById("use01")->getAttribute("xlink:href"), "b/abs.svg#ext");
+    ASSERT_STREQ(doc->getObjectById("img01")->getAttribute("xlink:href").data(), "../a.png");
+    ASSERT_STREQ(doc->getObjectById("img02")->getAttribute("xlink:href").data(), "b/a.png");
+    ASSERT_STREQ(doc->getObjectById("use01")->getAttribute("xlink:href").data(), "b/abs.svg#ext");
 
     // no base
     rebase_hrefs(doc.get(), nullptr, false);
     assert_nonfile_unchanged();
-    ASSERT_STREQ(doc->getObjectById("img01")->getAttribute("xlink:href"), BASE_URL "/a.png");
-    ASSERT_STREQ(doc->getObjectById("img02")->getAttribute("xlink:href"), BASE_URL "/c/b/a.png");
-    ASSERT_STREQ(doc->getObjectById("use01")->getAttribute("xlink:href"), BASE_URL "/c/b/abs.svg#ext");
+    ASSERT_STREQ(doc->getObjectById("img01")->getAttribute("xlink:href").data(), BASE_URL "/a.png");
+    ASSERT_STREQ(doc->getObjectById("img02")->getAttribute("xlink:href").data(), BASE_URL "/c/b/a.png");
+    ASSERT_STREQ(doc->getObjectById("use01")->getAttribute("xlink:href").data(), BASE_URL "/c/b/abs.svg#ext");
 
     rebase_hrefs(doc.get(), BASE_DIR, false);
     assert_nonfile_unchanged();
-    ASSERT_STREQ(doc->getObjectById("img01")->getAttribute("xlink:href"), "a.png");
-    ASSERT_STREQ(doc->getObjectById("img02")->getAttribute("xlink:href"), "c/b/a.png");
-    ASSERT_STREQ(doc->getObjectById("use01")->getAttribute("xlink:href"), "c/b/abs.svg#ext");
+    ASSERT_STREQ(doc->getObjectById("img01")->getAttribute("xlink:href").data(), "a.png");
+    ASSERT_STREQ(doc->getObjectById("img02")->getAttribute("xlink:href").data(), "c/b/a.png");
+    ASSERT_STREQ(doc->getObjectById("use01")->getAttribute("xlink:href").data(), "c/b/abs.svg#ext");
 
     // base with different root
     rebase_hrefs(doc.get(), BASE_DIR_DIFFERENT_ROOT, false);
     assert_nonfile_unchanged();
-    ASSERT_STREQ(doc->getObjectById("img01")->getAttribute("xlink:href"), BASE_URL "/a.png");
-    ASSERT_STREQ(doc->getObjectById("img02")->getAttribute("xlink:href"), BASE_URL "/c/b/a.png");
-    ASSERT_STREQ(doc->getObjectById("use01")->getAttribute("xlink:href"), BASE_URL "/c/b/abs.svg#ext");
+    ASSERT_STREQ(doc->getObjectById("img01")->getAttribute("xlink:href").data(), BASE_URL "/a.png");
+    ASSERT_STREQ(doc->getObjectById("img02")->getAttribute("xlink:href").data(), BASE_URL "/c/b/a.png");
+    ASSERT_STREQ(doc->getObjectById("use01")->getAttribute("xlink:href").data(), BASE_URL "/c/b/abs.svg#ext");
 }
 
 static std::map<std::string, std::string> rebase_attrs_test_helper(SPDocument *doc, char const *id,

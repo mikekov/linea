@@ -1446,7 +1446,7 @@ void sp_style_set_property_url_on_repr(Linea::XML::Node* repr, const gchar* prop
 
     SPCSSAttr* css = sp_repr_css_attr_new();
     if (linked) {
-        gchar* val = g_strdup_printf("url(#%s)", linked->getId());
+        gchar* val = g_strdup_printf("url(#%s)", linked->getId().c_str());
         sp_repr_css_set_property(css, property, val);
         g_free(val);
     } else {

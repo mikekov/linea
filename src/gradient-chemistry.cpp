@@ -105,7 +105,7 @@ SPGradient* sp_gradient_ensure_vector_normalized(SPGradient* gr) {
     /* Fail, if we have wrong state set */
     if (gr->state != SP_GRADIENT_STATE_UNKNOWN) {
         g_warning("file %s: line %d: Cannot normalize private gradient to vector (%s)", __FILE__, __LINE__,
-                  gr->getId());
+                  gr->getId().c_str());
         return nullptr;
     }
 
@@ -1606,7 +1606,7 @@ static void sp_gradient_repr_set_link(Linea::XML::Node* repr, SPGradient* link) 
 
     if (link) {
         Glib::ustring ref("#");
-        ref += link->getId();
+        ref += link->getId().c_str();
         Linea::setHrefAttribute(*repr, ref);
     } else {
         repr->removeAttribute("xlink:href");

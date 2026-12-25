@@ -137,7 +137,7 @@ TEST_P(SPDocumentTestImportTransform, ImportParentTransform)
         target_doc->ensureUpToDate();
 
         auto maybe_bounds = imported_items.documentBounds(SPItem::GEOMETRIC_BBOX);
-        ASSERT_TRUE(maybe_bounds.has_value()) << parent->getId();
+        ASSERT_TRUE(maybe_bounds.has_value()) << parent->getId().c_str();
         auto bounds = maybe_bounds.value() * Geom::Scale(1 / mm->factor);
         auto bounds_expected = source_file.rect_bounds;
         bounds_expected += Geom::Point(1, 2);

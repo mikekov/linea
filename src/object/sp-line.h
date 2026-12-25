@@ -34,8 +34,8 @@ public:
                                unsigned int flags) override;
     void set(SPAttr key, const char* value) override;
 
-    const char* typeName() const override;
-    const char* displayName() const override;
+    Linea::Util::NullableString typeName() const override;
+    Linea::Util::NullableString displayName() const override;
     ItemTransformPlan planTransformEmbedding(const Geom::Affine& transform, const TransformOptions& options) override;
     Geom::Affine applyTransformPlan(const ItemTransformPlan& plan) override;
     void convert_to_guides() const override;

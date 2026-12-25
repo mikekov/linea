@@ -602,7 +602,7 @@ void Linea::SelTrans::stamp(bool clone) {
                 copy_repr = parent->document()->createElement("svg:use");
                 copy_repr->setAttribute("x", "0");
                 copy_repr->setAttribute("y", "0");
-                copy_repr->setAttribute("xlink:href", std::string("#") + original_item->getId());
+                copy_repr->setAttribute("xlink:href", std::string("#") + original_item->getId().c_str());
                 copy_repr->setAttribute("inkscape:transform-center-x",
                                         original_repr->attribute("inkscape:transform-center-x").data());
                 copy_repr->setAttribute("inkscape:transform-center-y",

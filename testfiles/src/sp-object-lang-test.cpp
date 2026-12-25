@@ -194,71 +194,71 @@ Glib::RefPtr<Glib::MainLoop> SPObjectLangTest::main_loop{};
 TEST_F(SPObjectLangTest, LangAttrStatic)
 {
     // no lang
-    EXPECT_STREQ(root->getLanguage(), "");
+    EXPECT_STREQ(root->getLanguage().c_str(), "");
     EXPECT_EQ(root->getLangAttribute(), std::nullopt);
 
     // no lang
-    EXPECT_STREQ(layer1->getLanguage(), "");
+    EXPECT_STREQ(layer1->getLanguage().c_str(), "");
     EXPECT_EQ(layer1->getLangAttribute(), std::nullopt);
 
     // no lang
-    EXPECT_STREQ(text1->getLanguage(), "");
+    EXPECT_STREQ(text1->getLanguage().c_str(), "");
     EXPECT_EQ(text1->getLangAttribute(), std::nullopt);
 
     // `xml:lang`
-    EXPECT_STREQ(tspan11->getLanguage(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getLanguage().c_str(), "zh-Hant-TW");
     EXPECT_EQ(tspan11->getLangAttribute(), "zh-Hant-TW");
 
     // `lang`
-    EXPECT_STREQ(tspan12->getLanguage(), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getLanguage().c_str(), "zh-Hant-HK");
     EXPECT_EQ(tspan12->getLangAttribute(), "zh-Hant-HK");
 
     // `xml:lang` takes precedence over `lang` (`xml:lang` in front)
-    EXPECT_STREQ(tspan13->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan13->getLangAttribute(), "zh-Hans");
 
     // `xml:lang` takes precedence over `lang` (`lang` in front)
-    EXPECT_STREQ(tspan14->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan14->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan14->getLangAttribute(), "zh-Hans");
 
     // no lang
-    EXPECT_STREQ(tspan15->getLanguage(), "");
+    EXPECT_STREQ(tspan15->getLanguage().c_str(), "");
     EXPECT_EQ(tspan15->getLangAttribute(), std::nullopt);
 
     // lang on text element
-    EXPECT_STREQ(text2->getLanguage(), "ja");
+    EXPECT_STREQ(text2->getLanguage().c_str(), "ja");
     EXPECT_EQ(text2->getLangAttribute(), "ja");
 
     // not inheriting from parent
-    EXPECT_STREQ(tspan21->getLanguage(), "zh");
+    EXPECT_STREQ(tspan21->getLanguage().c_str(), "zh");
     EXPECT_EQ(tspan21->getLangAttribute(), "zh");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan22->getLanguage(), "ja");
+    EXPECT_STREQ(tspan22->getLanguage().c_str(), "ja");
     EXPECT_EQ(tspan22->getLangAttribute(), std::nullopt);
 
     // not inheriting from parent (empty string is still valid for lang)
-    EXPECT_STREQ(tspan23->getLanguage(), "");
+    EXPECT_STREQ(tspan23->getLanguage().c_str(), "");
     EXPECT_EQ(tspan23->getLangAttribute(), "");
 
     // lang on non-text element
-    EXPECT_STREQ(layer2->getLanguage(), "ko");
+    EXPECT_STREQ(layer2->getLanguage().c_str(), "ko");
     EXPECT_EQ(layer2->getLangAttribute(), "ko");
 
     // inheriting from parent
-    EXPECT_STREQ(text3->getLanguage(), "ko");
+    EXPECT_STREQ(text3->getLanguage().c_str(), "ko");
     EXPECT_EQ(text3->getLangAttribute(), std::nullopt);
 
     // inheriting from grandparent
-    EXPECT_STREQ(tspan31->getLanguage(), "ko");
+    EXPECT_STREQ(tspan31->getLanguage().c_str(), "ko");
     EXPECT_EQ(tspan31->getLangAttribute(), std::nullopt);
 
     // lang on text element
-    EXPECT_STREQ(text4->getLanguage(), "jp");
+    EXPECT_STREQ(text4->getLanguage().c_str(), "jp");
     EXPECT_EQ(text4->getLangAttribute(), "jp");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan41->getLanguage(), "jp");
+    EXPECT_STREQ(tspan41->getLanguage().c_str(), "jp");
     EXPECT_EQ(tspan41->getLangAttribute(), std::nullopt);
 }
 
@@ -271,71 +271,71 @@ TEST_F(SPObjectLangTest, LangAttrDynamicAddToRoot)
     iterate_main_loop();
 
     // set explicitly
-    EXPECT_STREQ(root->getLanguage(), "en");
+    EXPECT_STREQ(root->getLanguage().c_str(), "en");
     EXPECT_EQ(root->getLangAttribute(), "en");
 
     // inheriting from parent
-    EXPECT_STREQ(layer1->getLanguage(), "en");
+    EXPECT_STREQ(layer1->getLanguage().c_str(), "en");
     EXPECT_EQ(layer1->getLangAttribute(), std::nullopt);
 
     // inheriting from grandparent
-    EXPECT_STREQ(text1->getLanguage(), "en");
+    EXPECT_STREQ(text1->getLanguage().c_str(), "en");
     EXPECT_EQ(text1->getLangAttribute(), std::nullopt);
 
     // `xml:lang`
-    EXPECT_STREQ(tspan11->getLanguage(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getLanguage().c_str(), "zh-Hant-TW");
     EXPECT_EQ(tspan11->getLangAttribute(), "zh-Hant-TW");
 
     // `lang`
-    EXPECT_STREQ(tspan12->getLanguage(), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getLanguage().c_str(), "zh-Hant-HK");
     EXPECT_EQ(tspan12->getLangAttribute(), "zh-Hant-HK");
 
     // `xml:lang` takes precedence over `lang` (`xml:lang` in front)
-    EXPECT_STREQ(tspan13->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan13->getLangAttribute(), "zh-Hans");
 
     // `xml:lang` takes precedence over `lang` (`lang` in front)
-    EXPECT_STREQ(tspan14->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan14->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan14->getLangAttribute(), "zh-Hans");
 
     // inheriting from great-grandparent
-    EXPECT_STREQ(tspan15->getLanguage(), "en");
+    EXPECT_STREQ(tspan15->getLanguage().c_str(), "en");
     EXPECT_EQ(tspan15->getLangAttribute(), std::nullopt);
 
     // lang on text element
-    EXPECT_STREQ(text2->getLanguage(), "ja");
+    EXPECT_STREQ(text2->getLanguage().c_str(), "ja");
     EXPECT_EQ(text2->getLangAttribute(), "ja");
 
     // not inheriting from parent
-    EXPECT_STREQ(tspan21->getLanguage(), "zh");
+    EXPECT_STREQ(tspan21->getLanguage().c_str(), "zh");
     EXPECT_EQ(tspan21->getLangAttribute(), "zh");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan22->getLanguage(), "ja");
+    EXPECT_STREQ(tspan22->getLanguage().c_str(), "ja");
     EXPECT_EQ(tspan22->getLangAttribute(), std::nullopt);
 
     // not inheriting from parent (empty string is still valid for lang)
-    EXPECT_STREQ(tspan23->getLanguage(), "");
+    EXPECT_STREQ(tspan23->getLanguage().c_str(), "");
     EXPECT_EQ(tspan23->getLangAttribute(), "");
 
     // lang on non-text element
-    EXPECT_STREQ(layer2->getLanguage(), "ko");
+    EXPECT_STREQ(layer2->getLanguage().c_str(), "ko");
     EXPECT_EQ(layer2->getLangAttribute(), "ko");
 
     // inheriting from parent
-    EXPECT_STREQ(text3->getLanguage(), "ko");
+    EXPECT_STREQ(text3->getLanguage().c_str(), "ko");
     EXPECT_EQ(text3->getLangAttribute(), std::nullopt);
 
     // inheriting from grandparent
-    EXPECT_STREQ(tspan31->getLanguage(), "ko");
+    EXPECT_STREQ(tspan31->getLanguage().c_str(), "ko");
     EXPECT_EQ(tspan31->getLangAttribute(), std::nullopt);
 
     // lang on text element
-    EXPECT_STREQ(text4->getLanguage(), "jp");
+    EXPECT_STREQ(text4->getLanguage().c_str(), "jp");
     EXPECT_EQ(text4->getLangAttribute(), "jp");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan41->getLanguage(), "jp");
+    EXPECT_STREQ(tspan41->getLanguage().c_str(), "jp");
     EXPECT_EQ(tspan41->getLangAttribute(), std::nullopt);
 }
 
@@ -348,71 +348,71 @@ TEST_F(SPObjectLangTest, LangAttrDynamicAddToMidLevel)
     iterate_main_loop();
 
     // no lang
-    EXPECT_STREQ(root->getLanguage(), "");
+    EXPECT_STREQ(root->getLanguage().c_str(), "");
     EXPECT_EQ(root->getLangAttribute(), std::nullopt);
 
     // no lang
-    EXPECT_STREQ(layer1->getLanguage(), "");
+    EXPECT_STREQ(layer1->getLanguage().c_str(), "");
     EXPECT_EQ(layer1->getLangAttribute(), std::nullopt);
 
     // set explicitly
-    EXPECT_STREQ(text1->getLanguage(), "en");
+    EXPECT_STREQ(text1->getLanguage().c_str(), "en");
     EXPECT_EQ(text1->getLangAttribute(), "en");
 
     // `xml:lang`
-    EXPECT_STREQ(tspan11->getLanguage(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getLanguage().c_str(), "zh-Hant-TW");
     EXPECT_EQ(tspan11->getLangAttribute(), "zh-Hant-TW");
 
     // `lang`
-    EXPECT_STREQ(tspan12->getLanguage(), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getLanguage().c_str(), "zh-Hant-HK");
     EXPECT_EQ(tspan12->getLangAttribute(), "zh-Hant-HK");
 
     // `xml:lang` takes precedence over `lang` (`xml:lang` in front)
-    EXPECT_STREQ(tspan13->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan13->getLangAttribute(), "zh-Hans");
 
     // `xml:lang` takes precedence over `lang` (`lang` in front)
-    EXPECT_STREQ(tspan14->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan14->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan14->getLangAttribute(), "zh-Hans");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan15->getLanguage(), "en");
+    EXPECT_STREQ(tspan15->getLanguage().c_str(), "en");
     EXPECT_EQ(tspan15->getLangAttribute(), std::nullopt);
 
     // lang on text element
-    EXPECT_STREQ(text2->getLanguage(), "ja");
+    EXPECT_STREQ(text2->getLanguage().c_str(), "ja");
     EXPECT_EQ(text2->getLangAttribute(), "ja");
 
     // not inheriting from parent
-    EXPECT_STREQ(tspan21->getLanguage(), "zh");
+    EXPECT_STREQ(tspan21->getLanguage().c_str(), "zh");
     EXPECT_EQ(tspan21->getLangAttribute(), "zh");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan22->getLanguage(), "ja");
+    EXPECT_STREQ(tspan22->getLanguage().c_str(), "ja");
     EXPECT_EQ(tspan22->getLangAttribute(), std::nullopt);
 
     // not inheriting from parent (empty string is still valid for lang)
-    EXPECT_STREQ(tspan23->getLanguage(), "");
+    EXPECT_STREQ(tspan23->getLanguage().c_str(), "");
     EXPECT_EQ(tspan23->getLangAttribute(), "");
 
     // lang on non-text element
-    EXPECT_STREQ(layer2->getLanguage(), "ko");
+    EXPECT_STREQ(layer2->getLanguage().c_str(), "ko");
     EXPECT_EQ(layer2->getLangAttribute(), "ko");
 
     // inheriting from parent
-    EXPECT_STREQ(text3->getLanguage(), "ko");
+    EXPECT_STREQ(text3->getLanguage().c_str(), "ko");
     EXPECT_EQ(text3->getLangAttribute(), std::nullopt);
 
     // inheriting from grandparent
-    EXPECT_STREQ(tspan31->getLanguage(), "ko");
+    EXPECT_STREQ(tspan31->getLanguage().c_str(), "ko");
     EXPECT_EQ(tspan31->getLangAttribute(), std::nullopt);
 
     // lang on text element
-    EXPECT_STREQ(text4->getLanguage(), "jp");
+    EXPECT_STREQ(text4->getLanguage().c_str(), "jp");
     EXPECT_EQ(text4->getLangAttribute(), "jp");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan41->getLanguage(), "jp");
+    EXPECT_STREQ(tspan41->getLanguage().c_str(), "jp");
     EXPECT_EQ(tspan41->getLangAttribute(), std::nullopt);
 }
 
@@ -425,71 +425,71 @@ TEST_F(SPObjectLangTest, LangAttrDynamicRemoveFromMidLevel)
     iterate_main_loop();
 
     // no lang
-    EXPECT_STREQ(root->getLanguage(), "");
+    EXPECT_STREQ(root->getLanguage().c_str(), "");
     EXPECT_EQ(root->getLangAttribute(), std::nullopt);
 
     // no lang
-    EXPECT_STREQ(layer1->getLanguage(), "");
+    EXPECT_STREQ(layer1->getLanguage().c_str(), "");
     EXPECT_EQ(layer1->getLangAttribute(), std::nullopt);
 
     // no lang
-    EXPECT_STREQ(text1->getLanguage(), "");
+    EXPECT_STREQ(text1->getLanguage().c_str(), "");
     EXPECT_EQ(text1->getLangAttribute(), std::nullopt);
 
     // `xml:lang`
-    EXPECT_STREQ(tspan11->getLanguage(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getLanguage().c_str(), "zh-Hant-TW");
     EXPECT_EQ(tspan11->getLangAttribute(), "zh-Hant-TW");
 
     // `lang`
-    EXPECT_STREQ(tspan12->getLanguage(), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getLanguage().c_str(), "zh-Hant-HK");
     EXPECT_EQ(tspan12->getLangAttribute(), "zh-Hant-HK");
 
     // `xml:lang` takes precedence over `lang` (`xml:lang` in front)
-    EXPECT_STREQ(tspan13->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan13->getLangAttribute(), "zh-Hans");
 
     // `xml:lang` takes precedence over `lang` (`lang` in front)
-    EXPECT_STREQ(tspan14->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan14->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan14->getLangAttribute(), "zh-Hans");
 
     // no lang
-    EXPECT_STREQ(tspan15->getLanguage(), "");
+    EXPECT_STREQ(tspan15->getLanguage().c_str(), "");
     EXPECT_EQ(tspan15->getLangAttribute(), std::nullopt);
 
     // removed
-    EXPECT_STREQ(text2->getLanguage(), "");
+    EXPECT_STREQ(text2->getLanguage().c_str(), "");
     EXPECT_EQ(text2->getLangAttribute(), std::nullopt);
 
     // not inheriting from parent
-    EXPECT_STREQ(tspan21->getLanguage(), "zh");
+    EXPECT_STREQ(tspan21->getLanguage().c_str(), "zh");
     EXPECT_EQ(tspan21->getLangAttribute(), "zh");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan22->getLanguage(), "");
+    EXPECT_STREQ(tspan22->getLanguage().c_str(), "");
     EXPECT_EQ(tspan22->getLangAttribute(), std::nullopt);
 
     // not inheriting from parent (empty string is still valid for lang)
-    EXPECT_STREQ(tspan23->getLanguage(), "");
+    EXPECT_STREQ(tspan23->getLanguage().c_str(), "");
     EXPECT_EQ(tspan23->getLangAttribute(), "");
 
     // lang on non-text element
-    EXPECT_STREQ(layer2->getLanguage(), "ko");
+    EXPECT_STREQ(layer2->getLanguage().c_str(), "ko");
     EXPECT_EQ(layer2->getLangAttribute(), "ko");
 
     // inheriting from parent
-    EXPECT_STREQ(text3->getLanguage(), "ko");
+    EXPECT_STREQ(text3->getLanguage().c_str(), "ko");
     EXPECT_EQ(text3->getLangAttribute(), std::nullopt);
 
     // inheriting from grandparent
-    EXPECT_STREQ(tspan31->getLanguage(), "ko");
+    EXPECT_STREQ(tspan31->getLanguage().c_str(), "ko");
     EXPECT_EQ(tspan31->getLangAttribute(), std::nullopt);
 
     // lang on text element
-    EXPECT_STREQ(text4->getLanguage(), "jp");
+    EXPECT_STREQ(text4->getLanguage().c_str(), "jp");
     EXPECT_EQ(text4->getLangAttribute(), "jp");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan41->getLanguage(), "jp");
+    EXPECT_STREQ(tspan41->getLanguage().c_str(), "jp");
     EXPECT_EQ(tspan41->getLangAttribute(), std::nullopt);
 }
 
@@ -502,71 +502,71 @@ TEST_F(SPObjectLangTest, LangAttrDynamicRemoveFromMidLevel2)
     iterate_main_loop();
 
     // no lang
-    EXPECT_STREQ(root->getLanguage(), "");
+    EXPECT_STREQ(root->getLanguage().c_str(), "");
     EXPECT_EQ(root->getLangAttribute(), std::nullopt);
 
     // no lang
-    EXPECT_STREQ(layer1->getLanguage(), "");
+    EXPECT_STREQ(layer1->getLanguage().c_str(), "");
     EXPECT_EQ(layer1->getLangAttribute(), std::nullopt);
 
     // no lang
-    EXPECT_STREQ(text1->getLanguage(), "");
+    EXPECT_STREQ(text1->getLanguage().c_str(), "");
     EXPECT_EQ(text1->getLangAttribute(), std::nullopt);
 
     // `xml:lang`
-    EXPECT_STREQ(tspan11->getLanguage(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getLanguage().c_str(), "zh-Hant-TW");
     EXPECT_EQ(tspan11->getLangAttribute(), "zh-Hant-TW");
 
     // `lang`
-    EXPECT_STREQ(tspan12->getLanguage(), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getLanguage().c_str(), "zh-Hant-HK");
     EXPECT_EQ(tspan12->getLangAttribute(), "zh-Hant-HK");
 
     // `xml:lang` takes precedence over `lang` (`xml:lang` in front)
-    EXPECT_STREQ(tspan13->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan13->getLangAttribute(), "zh-Hans");
 
     // `xml:lang` takes precedence over `lang` (`lang` in front)
-    EXPECT_STREQ(tspan14->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan14->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan14->getLangAttribute(), "zh-Hans");
 
     // no lang
-    EXPECT_STREQ(tspan15->getLanguage(), "");
+    EXPECT_STREQ(tspan15->getLanguage().c_str(), "");
     EXPECT_EQ(tspan15->getLangAttribute(), std::nullopt);
 
     // lang on text element
-    EXPECT_STREQ(text2->getLanguage(), "ja");
+    EXPECT_STREQ(text2->getLanguage().c_str(), "ja");
     EXPECT_EQ(text2->getLangAttribute(), "ja");
 
     // not inheriting from parent
-    EXPECT_STREQ(tspan21->getLanguage(), "zh");
+    EXPECT_STREQ(tspan21->getLanguage().c_str(), "zh");
     EXPECT_EQ(tspan21->getLangAttribute(), "zh");
 
     // inheriting from parent
-    EXPECT_STREQ(tspan22->getLanguage(), "ja");
+    EXPECT_STREQ(tspan22->getLanguage().c_str(), "ja");
     EXPECT_EQ(tspan22->getLangAttribute(), std::nullopt);
 
     // not inheriting from parent (empty string is still valid for lang)
-    EXPECT_STREQ(tspan23->getLanguage(), "");
+    EXPECT_STREQ(tspan23->getLanguage().c_str(), "");
     EXPECT_EQ(tspan23->getLangAttribute(), "");
 
     // lang on non-text element
-    EXPECT_STREQ(layer2->getLanguage(), "ko");
+    EXPECT_STREQ(layer2->getLanguage().c_str(), "ko");
     EXPECT_EQ(layer2->getLangAttribute(), "ko");
 
     // inheriting from parent
-    EXPECT_STREQ(text3->getLanguage(), "ko");
+    EXPECT_STREQ(text3->getLanguage().c_str(), "ko");
     EXPECT_EQ(text3->getLangAttribute(), std::nullopt);
 
     // removed
-    EXPECT_STREQ(tspan31->getLanguage(), "ko");
+    EXPECT_STREQ(tspan31->getLanguage().c_str(), "ko");
     EXPECT_EQ(tspan31->getLangAttribute(), std::nullopt);
 
     // inheriting from parent
-    EXPECT_STREQ(text4->getLanguage(), "ko");
+    EXPECT_STREQ(text4->getLanguage().c_str(), "ko");
     EXPECT_EQ(text4->getLangAttribute(), std::nullopt);
 
     // inheriting from grandparent
-    EXPECT_STREQ(tspan41->getLanguage(), "ko");
+    EXPECT_STREQ(tspan41->getLanguage().c_str(), "ko");
     EXPECT_EQ(tspan41->getLangAttribute(), std::nullopt);
 }
 
@@ -575,7 +575,7 @@ TEST_F(SPObjectLangTest, LangAttrDynamicLangAndXmlLang)
     // Test interaction between `lang` and `xml:lang`:
 
     // `xml:lang`
-    EXPECT_STREQ(tspan11->getLanguage(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getLanguage().c_str(), "zh-Hant-TW");
     EXPECT_EQ(tspan11->getLangAttribute(), "zh-Hant-TW");
 
     tspan11->set(SPAttr::LANG, "en");
@@ -583,13 +583,13 @@ TEST_F(SPObjectLangTest, LangAttrDynamicLangAndXmlLang)
     iterate_main_loop();
 
     // `xml:lang` exists, `lang` is ignored
-    EXPECT_STREQ(tspan11->getLanguage(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getLanguage().c_str(), "zh-Hant-TW");
     EXPECT_EQ(tspan11->getLangAttribute(), "zh-Hant-TW");
 
     // -
 
     // `lang`
-    EXPECT_STREQ(tspan12->getLanguage(), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getLanguage().c_str(), "zh-Hant-HK");
     EXPECT_EQ(tspan12->getLangAttribute(), "zh-Hant-HK");
 
     tspan12->set(SPAttr::XML_LANG, "en");
@@ -597,13 +597,13 @@ TEST_F(SPObjectLangTest, LangAttrDynamicLangAndXmlLang)
     iterate_main_loop();
 
     // `lang` is overridden by `xml:lang`
-    EXPECT_STREQ(tspan12->getLanguage(), "en");
+    EXPECT_STREQ(tspan12->getLanguage().c_str(), "en");
     EXPECT_EQ(tspan12->getLangAttribute(), "en");
 
     // -
 
     // `xml:lang` takes precedence over `lang`
-    EXPECT_STREQ(tspan13->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan13->getLangAttribute(), "zh-Hans");
 
     tspan13->set(SPAttr::LANG, nullptr);
@@ -611,13 +611,13 @@ TEST_F(SPObjectLangTest, LangAttrDynamicLangAndXmlLang)
     iterate_main_loop();
 
     // `xml:lang` still valid
-    EXPECT_STREQ(tspan13->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan13->getLangAttribute(), "zh-Hans");
 
     // -
 
     // `xml:lang` takes precedence over `lang`
-    EXPECT_STREQ(tspan14->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan14->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan14->getLangAttribute(), "zh-Hans");
 
     tspan14->set(SPAttr::XML_LANG, nullptr);
@@ -625,7 +625,7 @@ TEST_F(SPObjectLangTest, LangAttrDynamicLangAndXmlLang)
     iterate_main_loop();
 
     // `lang` now applies
-    EXPECT_STREQ(tspan14->getLanguage(), "zh-Hant");
+    EXPECT_STREQ(tspan14->getLanguage().c_str(), "zh-Hant");
     EXPECT_EQ(tspan14->getLangAttribute(), "zh-Hant");
 }
 
@@ -651,27 +651,27 @@ TEST_F(SPObjectLangTest, NodeReparentLangUpdate)
     ASSERT_NE(tspan15, nullptr);
 
     // inheriting from new parent
-    EXPECT_STREQ(text1->getLanguage(), "ko");
+    EXPECT_STREQ(text1->getLanguage().c_str(), "ko");
     EXPECT_EQ(text1->getLangAttribute(), std::nullopt);
 
     // `xml:lang`
-    EXPECT_STREQ(tspan11->getLanguage(), "zh-Hant-TW");
+    EXPECT_STREQ(tspan11->getLanguage().c_str(), "zh-Hant-TW");
     EXPECT_EQ(tspan11->getLangAttribute(), "zh-Hant-TW");
 
     // `lang`
-    EXPECT_STREQ(tspan12->getLanguage(), "zh-Hant-HK");
+    EXPECT_STREQ(tspan12->getLanguage().c_str(), "zh-Hant-HK");
     EXPECT_EQ(tspan12->getLangAttribute(), "zh-Hant-HK");
 
     // `xml:lang` takes precedence over `lang` (`xml:lang` in front)
-    EXPECT_STREQ(tspan13->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan13->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan13->getLangAttribute(), "zh-Hans");
 
     // `xml:lang` takes precedence over `lang` (`lang` in front)
-    EXPECT_STREQ(tspan14->getLanguage(), "zh-Hans");
+    EXPECT_STREQ(tspan14->getLanguage().c_str(), "zh-Hans");
     EXPECT_EQ(tspan14->getLangAttribute(), "zh-Hans");
 
     // inheriting from new grandparent
-    EXPECT_STREQ(tspan15->getLanguage(), "ko");
+    EXPECT_STREQ(tspan15->getLanguage().c_str(), "ko");
     EXPECT_EQ(tspan15->getLangAttribute(), std::nullopt);
 }
 

@@ -57,8 +57,8 @@ TEST_F(MultiPageTest, preserveId)
 {
     auto &pm = doc->getPageManager();
 
-    EXPECT_EQ(std::string(pm.getPage(0)->getId()), "luz");
-    EXPECT_EQ(std::string(pm.getPage(1)->getId()), "amity");
+    EXPECT_EQ(pm.getPage(0)->getId().str(), "luz");
+    EXPECT_EQ(pm.getPage(1)->getId().str(), "amity");
 }
 
 TEST_F(MultiPageTest, doNotVacuum)
@@ -68,8 +68,8 @@ TEST_F(MultiPageTest, doNotVacuum)
     auto &pm = doc->getPageManager();
 
     ASSERT_EQ(pm.getPageCount(), 2);
-    EXPECT_EQ(std::string(pm.getPage(0)->getId()), "luz");
-    EXPECT_EQ(std::string(pm.getPage(1)->getId()), "amity");
+    EXPECT_EQ(pm.getPage(0)->getId().str(), "luz");
+    EXPECT_EQ(pm.getPage(1)->getId().str(), "amity");
 }
 
 TEST_F(MultiPageTest, copyDocument)
@@ -77,8 +77,8 @@ TEST_F(MultiPageTest, copyDocument)
     auto copy = doc->copy();
     auto &pm = copy->getPageManager();
 
-    EXPECT_EQ(std::string(pm.getPage(0)->getId()), "luz");
-    EXPECT_EQ(std::string(pm.getPage(1)->getId()), "amity");
+    EXPECT_EQ(pm.getPage(0)->getId().str(), "luz");
+    EXPECT_EQ(pm.getPage(1)->getId().str(), "amity");
 }
 
 TEST_F(MultiPageTest, swapPages)
@@ -158,6 +158,6 @@ TEST_F(OldPageTest, oldPagesTransitioned)
     ASSERT_EQ(pm.getPageCount(), 2);
     ASSERT_EQ(doc->getNamedView()->children.size(), 0);
 
-    EXPECT_EQ(std::string(pm.getPage(0)->getId()), "willow");
-    EXPECT_EQ(std::string(pm.getPage(1)->getId()), "gus");
+    EXPECT_EQ(pm.getPage(0)->getId().str(), "willow");
+    EXPECT_EQ(pm.getPage(1)->getId().str(), "gus");
 }

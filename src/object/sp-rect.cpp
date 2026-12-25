@@ -232,11 +232,11 @@ Linea::XML::Node* SPRect::write(Linea::XML::Document* xml_doc, Linea::XML::Node*
     return repr;
 }
 
-const char* SPRect::typeName() const {
+Linea::Util::NullableString SPRect::typeName() const {
     return "rect";
 }
 
-const char* SPRect::displayName() const {
+Linea::Util::NullableString SPRect::displayName() const {
     return _("Rectangle");
 }
 

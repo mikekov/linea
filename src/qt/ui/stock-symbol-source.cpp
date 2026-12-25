@@ -73,13 +73,12 @@ std::vector<SymbolData> make_symbols(SPDocument* document) {
             continue;
         }
         auto id = symbol->getId();
-        if (!id || !*id) {
+        if (!id.has_content()) {
             continue;
         }
 
         auto title = symbol->title();
-        auto shortTitle = title ? QString::fromUtf8(g_dpgettext2(nullptr, "Symbol", title)) : QString::fromUtf8(id);
-        g_free(title);
+        auto shortTitle = title ? QString::fromUtf8(g_dpgettext2(nullptr, "Symbol", title->c_str())) : QString::fromUtf8(id.data());
 
         auto dimensions = Geom::Point{64, 64};
         if (auto bounds = symbol->documentVisualBounds()) {
@@ -88,9 +87,9 @@ std::vector<SymbolData> make_symbols(SPDocument* document) {
 
         auto filename = document->getDocumentFilename();
         SymbolData data;
-        data.id = QString::fromUtf8(id);
+        data.id = QString::fromUtf8(id.data());
         data.title = shortTitle;
-        data.uniqueKey = QString::fromStdString((filename ? filename : "") + std::string{"\n"} + id);
+        data.uniqueKey = QString::fromStdString((filename ? filename : "") + std::string{"\n"} + id.str());
         data.dimensions = dimensions;
         data.document = document;
         data.object = symbol;

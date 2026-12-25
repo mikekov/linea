@@ -118,7 +118,7 @@ void LabelWidget::refreshLabel() {
     }
     // user-defined label takes priority; fall back to synthetic name
     if (auto label = item->label()) {
-        _ui->lineEdit->setText(QString::fromUtf8(label));
+        _ui->lineEdit->setText(QString::fromUtf8(label.data()));
     } else {
         _ui->lineEdit->setText(get_synthetic_object_name(item));
     }

@@ -82,8 +82,8 @@ public:
 
     void snappoints(std::vector<Linea::SnapCandidatePoint>& p,
                     const Linea::SnapPreferences* snapprefs) const override;
-    const char* displayName() const override;
-    const char* typeName() const override;
+    Linea::Util::NullableString displayName() const override;
+    Linea::Util::NullableString typeName() const override;
     char* description() const override;
 
     void set_shape() override;

@@ -771,7 +771,7 @@ std::pair<Geom::Point, Geom::Point> SPGrid::getEffectiveOriginAndSpacing(int ind
     return {origin, spacing};
 }
 
-const char* SPGrid::displayName() const {
+Linea::Util::NullableString SPGrid::displayName() const {
     switch (_grid_type) {
         case GridType::RECTANGULAR:
             return _("Rectangular Grid");
@@ -930,7 +930,7 @@ void SPGrid::setAngleYVertical(bool vertical) {
     requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-const char* SPGrid::typeName() const {
+Linea::Util::NullableString SPGrid::typeName() const {
     switch (_grid_type) {
         case GridType::RECTANGULAR:
             return "grid-rectangular";

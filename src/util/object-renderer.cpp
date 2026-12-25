@@ -117,7 +117,7 @@ Cairo::RefPtr<Cairo::Surface> draw_symbol(SPObject& symbol, double box_w, double
             // define geometry and no presentation attributes and defaults (black fill, no stroke)
             // may be completely incorrect (for instance, originals may have no fill and stroke).
             auto id = symbol.getId();
-            style = style_from_use_element(id, symbol.document);
+            style = style_from_use_element(id.data(), symbol.document);
         } else {
             style = symbol.document->getReprRoot()->attribute("style").data();
         }
@@ -375,7 +375,7 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& grou
         SPObject* linkObj = nullptr; // getMarkerObj(mstroke, source);
         if (linkObj) {
             Linea::XML::Node* grepr = linkObj->getRepr()->duplicate(xml_doc);
-            SPObject* oldmarker = _sandbox->getObjectById(linkObj->getId());
+            SPObject* oldmarker = _sandbox->getObjectById(linkObj->getId().c_str());
             if (oldmarker) {
                 oldmarker->deleteObject(false);
             }
@@ -386,7 +386,7 @@ Cairo::RefPtr<Cairo::ImageSurface> create_marker_image(const Glib::ustring& grou
                 SPGradient* vector = sp_gradient_get_forked_vector_if_necessary(cast<SPGradient>(linkObj), false);
                 if (vector) {
                     Linea::XML::Node* grepr = vector->getRepr()->duplicate(xml_doc);
-                    SPObject* oldmarker = _sandbox->getObjectById(vector->getId());
+                    SPObject* oldmarker = _sandbox->getObjectById(vector->getId().c_str());
                     if (oldmarker) {
                         oldmarker->deleteObject(false);
                     }
@@ -648,7 +648,7 @@ Cairo::RefPtr<Cairo::Surface> object_renderer::render_object(SPObject& object, d
         drawing.setExact(); // Maximum quality for blurs.
 
         surface =
-            create_marker_image(group, _sandbox.get(), opt._foreground, Geom::IntPoint(width, height), object.getId(),
+            create_marker_image(group, _sandbox.get(), opt._foreground, Geom::IntPoint(width, height), object.getId().data(),
                                 object.document, drawing, checkerboard, no_clip, scale, device_scale, add_cross);
     } else if (is<SPGradient>(&object)) {
         surface = draw_gradient(cast<SPGradient>(&object), width, height, device_scale, false);

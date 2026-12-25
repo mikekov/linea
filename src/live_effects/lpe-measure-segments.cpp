@@ -296,8 +296,8 @@ void LPEMeasureSegments::createArrowMarker(Glib::ustring mode) {
     if (!document || !sp_lpe_item || !sp_lpe_item->getId()) {
         return;
     }
-    Glib::ustring lpobjid = this->lpeobj->getId();
-    Glib::ustring itemid = sp_lpe_item->getId();
+    Glib::ustring lpobjid = this->lpeobj->getId().c_str();
+    Glib::ustring itemid = sp_lpe_item->getId().c_str();
 
     const auto css = sp_repr_css_attr_new();
     sp_repr_css_set_property_string(css, "fill", "context-stroke");
@@ -367,8 +367,8 @@ void LPEMeasureSegments::createTextLabel(Geom::Point& pos, size_t counter, doubl
         return;
     }
     Linea::XML::Document* xml_doc = document->getReprDoc();
-    Glib::ustring lpobjid = this->lpeobj->getId();
-    Glib::ustring itemid = sp_lpe_item->getId();
+    Glib::ustring lpobjid = this->lpeobj->getId().c_str();
+    Glib::ustring itemid = sp_lpe_item->getId().c_str();
     Glib::ustring id = Glib::ustring("text-on-");
     id += Linea::ustring::format_classic(counter);
     id += "-";
@@ -515,8 +515,8 @@ void LPEMeasureSegments::createLine(Geom::Point start, Geom::Point end, Glib::us
     if (!document || !sp_lpe_item || !sp_lpe_item->getId()) {
         return;
     }
-    Glib::ustring lpobjid = this->lpeobj->getId();
-    Glib::ustring itemid = sp_lpe_item->getId();
+    Glib::ustring lpobjid = this->lpeobj->getId().c_str();
+    Glib::ustring itemid = sp_lpe_item->getId().c_str();
     Glib::ustring id = name;
     id += Linea::ustring::format_classic(counter);
     id += "-";
@@ -834,7 +834,7 @@ void LPEMeasureSegments::doBeforeEffect(const SPLPEItem* lpeitem) {
         }
     }
     SPLPEItem* splpeitem = const_cast<SPLPEItem*>(lpeitem);
-    Glib::ustring lpobjid = this->lpeobj->getId();
+    Glib::ustring lpobjid = this->lpeobj->getId().c_str();
     SPDocument* document = getSPDoc();
     if (!document) {
         return;

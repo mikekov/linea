@@ -284,7 +284,7 @@ ContextMenu::ContextMenu(SPDesktop* desktop, SPObject* object, const std::vector
                 AppendItemFromAction(     gmenu_section, "app.selection-group",                 _("_Group"),                ""                                );
                 if (is<SPGroup>(item)) {
                     AppendItemFromAction( gmenu_section, "app.selection-ungroup",               _("_Ungroup"),              ""                                );
-                    auto groupLabel = QString::fromStdString(item->defaultLabel());
+                    auto groupLabel = QString::fromStdString(item->defaultLabel().str());
                     if (groupLabel.size() > 30) {
                         groupLabel = groupLabel.left(27) + QStringLiteral("\u2026");
                     }

@@ -234,8 +234,10 @@ void MetadataPanel::updateRow(Row& row, SPDocument* document) {
 
     // "title" can also come from the document <title> element
     auto text = rdf_get_work_entity(document, row.entity);
+    std::optional<Glib::ustring> root_title;
     if (!text && std::strcmp(row.entity->name, "title") == 0 && document->getRoot()) {
-        text = document->getRoot()->title();
+        root_title = document->getRoot()->title();
+        text = root_title ? root_title->c_str() : nullptr;
     }
 
     if (!text) {
