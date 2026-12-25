@@ -50,7 +50,7 @@ TemplatePresetFile::TemplatePresetFile(Template* mod, const std::string& filenam
     Linea::XML::Document* rdoc = sp_repr_read_file(filename.c_str(), SP_SVG_NS_URI);
     if (rdoc) {
         Linea::XML::Node* root = rdoc->root();
-        if (!strcmp(root->name(), "svg:svg")) {
+        if (root->name() == "svg:svg") {
             Linea::XML::Node* templateinfo = sp_repr_lookup_name(root, "inkscape:templateinfo");
             if (!templateinfo) {
                 templateinfo = sp_repr_lookup_name(root, "inkscape:_templateinfo"); // backwards-compatibility

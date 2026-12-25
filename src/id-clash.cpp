@@ -167,7 +167,7 @@ static void _find_references_helper(SPObject* elem, Linea::XML::Node* repr_elem,
     if (repr_elem->type() != Linea::XML::NodeType::ELEMENT_NODE) return;
 
     /* check for references in inkscape:clipboard elements */
-    if (!std::strcmp(repr_elem->name(), "inkscape:clipboard")) {
+    if (repr_elem->name() == "inkscape:clipboard") {
         SPCSSAttr* css = sp_repr_css_attr(repr_elem, "style");
         if (css) {
             for (auto attr : clipboard_properties) {
@@ -182,7 +182,7 @@ static void _find_references_helper(SPObject* elem, Linea::XML::Node* repr_elem,
             }
         }
     }
-    if (!std::strcmp(repr_elem->name(), "inkscape:path-effect")) {
+    if (repr_elem->name() == "inkscape:path-effect") {
         auto lpeobj = cast<LivePathEffectObject>(elem);
         if (lpeobj) {
             Linea::LivePathEffect::Effect* effect = lpeobj->get_lpe();

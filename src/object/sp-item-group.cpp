@@ -764,7 +764,7 @@ void sp_item_group_ungroup(SPGroup* group, std::vector<SPItem*>& children) {
 
 SPObject* sp_item_group_get_child_by_name(SPGroup* group, SPObject* ref, const gchar* name) {
     SPObject* child = (ref) ? ref->getNext() : group->firstChild();
-    while (child && strcmp(child->getRepr()->name(), name)) {
+    while (child && child->getRepr()->name() != name) {
         child = child->getNext();
     }
     return child;

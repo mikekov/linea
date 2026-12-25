@@ -435,7 +435,7 @@ const gchar* SPObject::defaultLabel() const {
             if (getId()) {
                 _default_label = g_strdup_printf("#%s", getId());
             } else if (getRepr()) {
-                _default_label = g_strdup_printf("<%s>", getRepr()->name());
+                _default_label = g_strdup_printf("<%s>", getRepr()->name().c_str());
             } else {
                 _default_label = g_strdup("Default label");
             }
@@ -1551,7 +1551,7 @@ void SPObject::emitModified(unsigned int flags) {
 #endif
 }
 
-const gchar* SPObject::getTagName() const {
+Linea::Util::NullableString SPObject::getTagName() const {
     g_assert(repr != nullptr);
 
     /// \todo fixme: Exception if object is NULL? */
@@ -1607,8 +1607,8 @@ std::string SPObject::generate_unique_id(const char* default_id) const {
     }
 
     // XML Tree being used here.
-    auto name = repr->name();
-    g_assert(name);
+    auto name = repr->name().c_str();
+    g_assert(repr->name().has_value());
 
     if (auto local = std::strchr(name, ':')) {
         name = local + 1;
@@ -1738,7 +1738,7 @@ bool SPObject::setTitleOrDesc(const gchar* value, const gchar* svg_tagname, bool
 
 SPObject* SPObject::findFirstChild(const gchar* tagname) const {
     for (auto& child : const_cast<SPObject*>(this)->children) {
-        if (child.repr->type() == Linea::XML::NodeType::ELEMENT_NODE && !std::strcmp(child.repr->name(), tagname)) {
+        if (child.repr->type() == Linea::XML::NodeType::ELEMENT_NODE && child.repr->name() == tagname) {
             return &child;
         }
     }
@@ -1754,7 +1754,7 @@ Glib::ustring SPObject::textualContent() const {
         if (child_type == Linea::XML::NodeType::ELEMENT_NODE) {
             text += child.textualContent();
         } else if (child_type == Linea::XML::NodeType::TEXT_NODE) {
-            text += child.repr->content();
+            text += child.repr->content().c_str();
         }
     }
     return text;

@@ -378,7 +378,7 @@ static void build_string_from_root(Linea::XML::Node* root, Glib::ustring* retStr
     if (root && retString) {
         // Stop and concatenate when a SPString is found
         if (root->type() == Linea::XML::NodeType::TEXT_NODE) {
-            *retString += (root->content());
+            *retString += root->content().c_str();
 
             debug("%s", retString->c_str());
 

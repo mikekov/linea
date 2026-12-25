@@ -259,7 +259,7 @@ std::vector<std::vector<double>> load_dash_patterns() {
     }
 
     for (auto dash = doc->root()->firstChild(); dash; dash = dash->next()) {
-        if (strcmp(dash->name(), "dash") != 0) {
+        if (dash->name() != "dash") {
             continue;
         }
         // SPStyle::read processes the node's "style" attribute, the same

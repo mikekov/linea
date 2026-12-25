@@ -21,7 +21,7 @@
 namespace Linea::Extension {
 
 ProcessingAction::ProcessingAction(Linea::XML::Node* in_repr) {
-    if (auto action = in_repr->firstChild()->content()) {
+    if (auto action = in_repr->firstChild()->content().data()) {
         _action_name = action;
     }
     for (const auto& iter : in_repr->attributeList()) {

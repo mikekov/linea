@@ -47,7 +47,7 @@ Implementation::Implementation* Loader::load_implementation(Linea::XML::Document
 
         // Iterate over the xml content
         while (child_repr != nullptr) {
-            const char* chname = child_repr->name();
+            const char* chname = child_repr->name().c_str();
             if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
                 chname += strlen(INKSCAPE_EXTENSION_NS);
             }

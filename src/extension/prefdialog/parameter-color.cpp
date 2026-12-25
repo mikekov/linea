@@ -28,7 +28,7 @@ ParamColor::ParamColor(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext)
     , _colors(std::make_shared<Colors::ColorSet>()) {
     if (xml->firstChild()) {
-        if (auto parsed = Colors::Color::parse(xml->firstChild()->content())) {
+        if (auto parsed = Colors::Color::parse(xml->firstChild()->content().data())) {
             _colors->set(*parsed);
         }
     }

@@ -48,7 +48,7 @@ text_refs_t text_categorize_refs(SPDocument* doc, InIter begin, InIter end, text
     // external ids in int_ext.
     for (auto it = begin; it != end; ++it) {
         sp_repr_visit_descendants(text_obj_or_node_to_node(*it), [doc, &idVisitor](Linea::XML::Node* crnt) {
-            if (!(crnt->name() && strcmp("svg:text", crnt->name()) == 0)) {
+            if (crnt->name() != "svg:text") {
                 return true;
             }
 
@@ -128,7 +128,7 @@ void text_relink_refs(const text_refs_t& refs, InIterOrig origBegin, InIterOrig 
     // relink references
     for (auto itOrig = origBegin, itCopy = copyBegin; itOrig != origEnd; ++itOrig, ++itCopy) {
         sp_repr_visit_descendants(text_obj_or_node_to_node(*itCopy), [&old_to_new](Linea::XML::Node* crnt) {
-            if (strcmp("svg:text", crnt->name()) == 0) {
+            if (crnt->name() == "svg:text") {
                 SPCSSAttr* css = sp_repr_css_attr(crnt, "style");
                 for (auto&& prop : {"shape-inside", "shape-subtract"}) {
                     if (auto prop_str = sp_repr_css_property(css, prop, nullptr)) {

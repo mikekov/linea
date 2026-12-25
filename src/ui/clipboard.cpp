@@ -698,14 +698,15 @@ Glib::ustring ClipboardManagerImpl::getFirstObjectID() {
     Linea::XML::Node* ch = root->firstChild();
     Linea::XML::Node* child = nullptr;
     // now clipboard is wrapped on copy since 202d57ea fix
-    while (ch != nullptr && g_strcmp0(ch->name(), "svg:g") && g_strcmp0(child ? child->name() : nullptr, "svg:g") &&
-           g_strcmp0(child ? child->name() : nullptr, "svg:path") &&
-           g_strcmp0(child ? child->name() : nullptr, "svg:use") &&
-           g_strcmp0(child ? child->name() : nullptr, "svg:text") &&
-           g_strcmp0(child ? child->name() : nullptr, "svg:image") &&
-           g_strcmp0(child ? child->name() : nullptr, "svg:rect") &&
-           g_strcmp0(child ? child->name() : nullptr, "svg:ellipse") &&
-           g_strcmp0(child ? child->name() : nullptr, "svg:circle")) {
+    while (ch != nullptr && ch->name() != "svg:g" &&
+           (child ? child->name() : nullptr) != "svg:g" &&
+           (child ? child->name() : nullptr) != "svg:path" &&
+           (child ? child->name() : nullptr) != "svg:use" &&
+           (child ? child->name() : nullptr) != "svg:text" &&
+           (child ? child->name() : nullptr) != "svg:image" &&
+           (child ? child->name() : nullptr) != "svg:rect" &&
+           (child ? child->name() : nullptr) != "svg:ellipse" &&
+           (child ? child->name() : nullptr) != "svg:circle") {
         ch = ch->next();
         child = ch ? ch->firstChild() : nullptr;
     }

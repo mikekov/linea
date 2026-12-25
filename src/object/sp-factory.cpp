@@ -304,7 +304,7 @@ std::string NodeTraits::get_type_string(const Linea::XML::Node& node) {
             if (auto sptype = node.attribute("sodipodi:type").data()) {
                 return sptype;
             }
-            return node.name();
+            return node.name().str();
         default:
             return "";
     }

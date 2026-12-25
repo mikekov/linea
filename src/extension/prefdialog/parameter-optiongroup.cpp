@@ -41,7 +41,7 @@ ParamOptionGroup::ParamOptionGroup(Linea::XML::Node* xml, Linea::Extension::Exte
     if (xml) {
         Linea::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
-            const char* chname = child_repr->name();
+            const char* chname = child_repr->name().data();
             if (chname &&
                 (!strcmp(chname, INKSCAPE_EXTENSION_NS "option") || !strcmp(chname, INKSCAPE_EXTENSION_NS "_option") ||
                  !strcmp(chname, INKSCAPE_EXTENSION_NS "item") || !strcmp(chname, INKSCAPE_EXTENSION_NS "_item"))) {
@@ -251,7 +251,7 @@ ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Linea::XML::Nod
     // get content (=label) of option and translate it
     const char* text = nullptr;
     if (xml->firstChild()) {
-        text = xml->firstChild()->content();
+        text = xml->firstChild()->content().data();
     }
     if (text) {
         if (_translatable != NO) { // translate unless explicitly marked untranslatable
@@ -270,7 +270,7 @@ ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Linea::XML::Nod
         _value = value;
     } else {
         if (text) {
-            const char* name = xml->name();
+            const char* name = xml->name().c_str();
             if (!strcmp(name, INKSCAPE_EXTENSION_NS "item") || !strcmp(name, INKSCAPE_EXTENSION_NS "_item")) {
                 _value = text; // use untranslated UI text as value (for backwards-compatibility)
             } else {

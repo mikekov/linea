@@ -385,15 +385,18 @@ void promote_to_namespace(Node* repr, const gchar* prefix) {
  */
 void repair_namespace(Node* repr, const gchar* prefix) {
     if (repr->type() == Linea::XML::NodeType::ELEMENT_NODE) {
-        gchar* svg_name = nullptr;
-        if (strncmp(repr->name(), "ns:", 3) == 0) {
-            svg_name = g_strconcat(prefix, ":", repr->name() + 3, nullptr);
-        } else if (strncmp(repr->name(), "svg0:", 5) == 0) {
-            svg_name = g_strconcat(prefix, ":", repr->name() + 5, nullptr);
+        auto name = repr->name().view();
+        std::string svg_name;
+        if (name.starts_with("ns:")) {
+            name.remove_prefix(3);
+            svg_name = std::format("{}:{}", prefix, name);
         }
-        if (svg_name) {
-            repr->setCodeUnsafe(g_quark_from_string(svg_name));
-            g_free(svg_name);
+        else if (name.starts_with("svg0:")) {
+            name.remove_prefix(5);
+            svg_name = std::format("{}:{}", prefix, name);
+        }
+        if (!svg_name.empty()) {
+            repr->setCodeUnsafe(g_quark_from_string(svg_name.c_str()));
         }
         for (Node* child = repr->firstChild(); child; child = child->next()) {
             repair_namespace(child, prefix);
@@ -442,10 +445,11 @@ Document* sp_repr_do_read(xmlDocPtr doc, const gchar* default_ns) {
     if (root != nullptr) {
         /* promote elements of some XML documents that don't use namespaces
          * into their default namespace */
-        if (!strcmp(root->name(), "ns:svg") || !strcmp(root->name(), "svg0:svg")) {
-            g_warning("Detected broken namespace \"%s\" in the SVG file, attempting to work around it", root->name());
+        if (root->name() == "ns:svg" || root->name() == "svg0:svg") {
+            g_warning("Detected broken namespace \"%s\" in the SVG file, attempting to work around it",
+                      root->name().c_str());
             repair_namespace(root, "svg");
-        } else if (default_ns && !strchr(root->name(), ':')) {
+        } else if (default_ns && root->name().view().find(':') == std::string::npos) {
             if (!strcmp(default_ns, SP_SVG_NS_URI)) {
                 promote_to_namespace(root, "svg");
             }
@@ -457,7 +461,7 @@ Document* sp_repr_do_read(xmlDocPtr doc, const gchar* default_ns) {
         // Clean unnecessary attributes and style properties from SVG documents. (Controlled by
         // preferences.)  Note: internal Inkscape svg files will also be cleaned (filters.svg,
         // icons.svg). How can one tell if a file is internal?
-        if (!strcmp(root->name(), "svg:svg")) {
+        if (root->name() == "svg:svg") {
             Linea::Preferences* prefs = Linea::Preferences::get();
             bool clean = prefs->getBool("/options/svgoutput/check_on_reading");
             if (clean) {
@@ -851,18 +855,18 @@ void sp_repr_write_stream(Node* repr, Writer& out, gint indent_level, bool add_w
             assert(textnode);
             if (textnode->is_CData()) {
                 // Preserve CDATA sections, not converting '&' to &amp;, etc.
-                out.printf("<![CDATA[%s]]>", repr->content());
+                out.printf("<![CDATA[%s]]>", repr->content().c_str());
             } else {
-                repr_quote_write(out, repr->content(), false);
+                repr_quote_write(out, repr->content().data(), false);
             }
             break;
         }
         case Linea::XML::NodeType::COMMENT_NODE: {
-            repr_write_comment(out, repr->content(), add_whitespace, indent_level, indent);
+            repr_write_comment(out, repr->content().c_str(), add_whitespace, indent_level, indent);
             break;
         }
         case Linea::XML::NodeType::PI_NODE: {
-            out.printf("<?%s %s?>", repr->name(), repr->content());
+            out.printf("<?%s %s?>", repr->name().c_str(), repr->content().c_str());
             break;
         }
         case Linea::XML::NodeType::ELEMENT_NODE: {
@@ -924,7 +928,7 @@ void sp_repr_write_stream_element(Node* repr, Writer& out, gint indent_level, bo
 
     // If this is a <text> element, suppress formatting whitespace
     // for its content and children:
-    if (strcmp(repr->name(), "svg:text") == 0 || strcmp(repr->name(), "svg:flowRoot") == 0) {
+    if (repr->name() == "svg:text" || repr->name() == "svg:flowRoot") {
         add_whitespace = false;
     } else {
         // Suppress formatting whitespace for xml:space="preserve"

@@ -42,16 +42,16 @@ std::shared_ptr<std::string> stringify_node(const Node& node) {
         case NodeType::ELEMENT_NODE: {
             const char* id = node.attribute("id").data();
             if (id) {
-                string = g_strdup_printf("element(%p)=%s(#%s)", &node, node.name(), id);
+                string = g_strdup_printf("element(%p)=%s(#%s)", &node, node.name().c_str(), id);
             } else {
-                string = g_strdup_printf("element(%p)=%s", &node, node.name());
+                string = g_strdup_printf("element(%p)=%s", &node, node.name().c_str());
             }
         } break;
         case NodeType::TEXT_NODE:
-            string = g_strdup_printf("text(%p)=%s", &node, node.content());
+            string = g_strdup_printf("text(%p)=%s", &node, node.content().c_str());
             break;
         case NodeType::COMMENT_NODE:
-            string = g_strdup_printf("comment(%p)=<!--%s-->", &node, node.content());
+            string = g_strdup_printf("comment(%p)=<!--%s-->", &node, node.content().c_str());
             break;
         case NodeType::DOCUMENT_NODE:
             string = g_strdup_printf("document(%p)", &node);
@@ -195,12 +195,12 @@ SimpleNode::SimpleNode(const SimpleNode& node, Document* document)
     _observers.add(_subtree_observers);
 }
 
-const gchar* SimpleNode::name() const {
+Linea::Util::NullableString SimpleNode::name() const {
     return g_quark_to_string(_name);
 }
 
-const gchar* SimpleNode::content() const {
-    return this->_content;
+Linea::Util::NullableString SimpleNode::content() const {
+    return this->_content.pointer();
 }
 
 Linea::Util::NullableString SimpleNode::attribute(const gchar* name) const {
@@ -566,7 +566,7 @@ void SimpleNode::recursivePrintTree(unsigned level) {
     if (id) {
         std::cout << id << std::endl;
     } else {
-        std::cout << name() << std::endl;
+        std::cout << name().c_str() << std::endl;
     }
     for (SimpleNode* child = _first_child; child != nullptr; child = child->_next) {
         child->recursivePrintTree(level + 1);
@@ -618,10 +618,10 @@ bool string_equal(const gchar* a, const gchar* b) {
 }
 
 bool SimpleNode::equal(const Node* other, bool recursive, bool skip_ids) {
-    if (!other || !string_equal(name(), other->name())) {
+    if (!other || name() != other->name()) {
         return false;
     }
-    if (!string_equal(content(), other->content())) {
+    if (content() != other->content()) {
         return false;
     }
     const AttributeVector& orig_attrs = attributeList();
@@ -671,7 +671,7 @@ void SimpleNode::mergeFrom(const Node* source, const gchar* key, bool replace_mi
     if (mutable_source->equal(this, true)) {
         return;
     }
-    setContent(source->content());
+    setContent(source->content().data());
     if (_parent) {
         setPosition(source->position());
     }

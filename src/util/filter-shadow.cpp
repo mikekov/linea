@@ -73,21 +73,21 @@ DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter) {
 
     auto repr = shadow_filter->getRepr();
     for (auto p = repr->firstChild(); p; p = p->next()) {
-        const char* name = p->name();
-        if (strcmp(name, "svg:feGaussianBlur") == 0) {
+        const auto name = p->name();
+        if (name == "svg:feGaussianBlur") {
             // stdDeviation is <number-optional-number>; reading the double
             // yields the x deviation.
             if (p->attribute("stdDeviation").data()) {
                 params.blur = p->getAttributeDouble("stdDeviation") * expansion;
             }
-        } else if (strcmp(name, "svg:feOffset") == 0) {
+        } else if (name == "svg:feOffset") {
             if (p->attribute("dx").data()) {
                 params.offset.first = p->getAttributeDouble("dx") * expansion;
             }
             if (p->attribute("dy").data()) {
                 params.offset.second = p->getAttributeDouble("dy") * expansion;
             }
-        } else if (strcmp(name, "svg:feFlood") == 0) {
+        } else if (name == "svg:feFlood") {
             if (auto v = p->attribute("result").data()) {
                 flood_result = v;
             }
@@ -99,7 +99,7 @@ DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter) {
             if (auto v = p->attribute("flood-opacity").data()) {
                 params.color.setOpacity(p->getAttributeDouble("flood-opacity"));
             }
-        } else if (strcmp(name, "svg:feComposite") == 0) {
+        } else if (name == "svg:feComposite") {
             composites.push_back(p);
         }
     }
@@ -199,16 +199,16 @@ modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params, SPFilter
     int composite_index = 0;
     auto repr = filter->getRepr();
     for (auto p = repr->firstChild(); p; p = p->next()) {
-        const char* name = p->name();
-        if (strcmp(name, "svg:feGaussianBlur") == 0) {
+        const auto name = p->name();
+        if (name == "svg:feGaussianBlur") {
             p->setAttributeSvgDouble("stdDeviation", params.blur / expansion);
-        } else if (strcmp(name, "svg:feOffset") == 0) {
+        } else if (name == "svg:feOffset") {
             p->setAttributeSvgDouble("dx", params.offset.first / expansion);
             p->setAttributeSvgDouble("dy", params.offset.second / expansion);
-        } else if (strcmp(name, "svg:feFlood") == 0) {
+        } else if (name == "svg:feFlood") {
             p->setAttribute("flood-color", params.color.toString(false).c_str());
             p->setAttributeSvgDouble("flood-opacity", params.color.getOpacity());
-        } else if (strcmp(name, "svg:feComposite") == 0) {
+        } else if (name == "svg:feComposite") {
             if (composite_index == 0) {
                 p->setAttribute("operator", comp1op);
                 p->setAttribute("in", comp1in1);
@@ -271,7 +271,7 @@ const AutoForm::FieldPlan<DropShadowParams>& drop_shadow_plan() {
           .options = SHADOW_TYPE_OPTIONS},
          &DropShadowParams::type},
         {{.id = "blur",
-          .label = _("Blur radius"),
+          .label = _("Shadow radius"),
           .tooltip = _("Shadow blur radius"),
           .widget = W::SpinScale,
           .max = 200.0,

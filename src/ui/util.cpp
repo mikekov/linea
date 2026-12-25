@@ -627,7 +627,7 @@ QString get_synthetic_object_name(const SPObject* object) {
         return QStringLiteral("#") + QString::fromUtf8(id);
     }
     if (auto repr = object->getRepr()) {
-        return QStringLiteral("<") + QString::fromUtf8(repr->name()) + QStringLiteral(">");
+        return QStringLiteral("<") + QString::fromUtf8(repr->name().c_str()) + QStringLiteral(">");
     }
     return QStringLiteral("object");
 }

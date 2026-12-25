@@ -412,7 +412,7 @@ static SPFilter* set_gaussian_blur_radius(SPDocument* document, SPItem* item, SP
     // of the first one and return.
     Linea::XML::Node* primitive = repr->firstChild();
     while (primitive) {
-        if (strcmp("svg:feGaussianBlur", primitive->name()) == 0) {
+        if (primitive->name() == "svg:feGaussianBlur") {
             primitive->setAttributeSvgDouble("stdDeviation", stdDeviation);
             return filter;
         }
@@ -579,7 +579,7 @@ bool remove_filter_gaussian_blur(SPObject* item) {
             Linea::XML::Node* repr = filter->getRepr();
             Linea::XML::Node* primitive = repr->firstChild();
             while (primitive) {
-                if (strcmp("svg:feGaussianBlur", primitive->name()) == 0) {
+                if (primitive->name() == "svg:feGaussianBlur") {
                     sp_repr_unparent(primitive);
                     changed = true;
                     break;

@@ -555,13 +555,13 @@ void SPDocument::import(SPDocument& input_doc, Linea::XML::Node* parent, Linea::
     for (Linea::XML::Node* obj = root->firstChild(); obj; obj = obj->next()) {
         // Don't copy metadata, defs, named views and internal clipboard contents to the document
         auto tag = obj->name();
-        if (!strcmp(tag, "svg:defs") || // imported by import_defs
-            !strcmp(obj->name(), "svg:metadata") || !strcmp(obj->name(), "sodipodi:namedview") ||
-            !strcmp(obj->name(), "inkscape:clipboard")) {
+        if (tag == "svg:defs" || // imported by import_defs
+            tag == "svg:metadata" || tag == "sodipodi:namedview" ||
+            tag == "inkscape:clipboard") {
             continue;
         }
 
-        if (!strcmp(tag, "svg:style")) {
+        if (tag == "svg:style") {
             auto copy = obj->duplicate(output_doc.getReprDoc());
             output_doc.getRoot()->appendChildRepr(copy);
             Linea::GC::release(copy);
@@ -579,7 +579,7 @@ void SPDocument::import(SPDocument& input_doc, Linea::XML::Node* parent, Linea::
 
         sp_repr_visit_descendants(obj_copy, [&layerMode, &output_doc](Linea::XML::Node* node) {
             auto tag = node->name();
-            if (layerMode == ImportLayersMode::ToGroup && !strcmp(tag, "svg:g")) {
+            if (layerMode == ImportLayersMode::ToGroup && tag == "svg:g") {
                 // convert layers to groups, and make sure they are unlocked
                 // FIXME: add "preserve layers" mode where each layer from
                 //        import is copied to the same-named layer in host
@@ -720,7 +720,7 @@ void SPDocument::rebase(Linea::XML::Document* new_xmldoc, bool keep_namedview) {
     Linea::XML::Node* namedview = nullptr;
     for (Linea::XML::Node* child = origin_xmldoc->root()->lastChild(); child != nullptr;) {
         Linea::XML::Node* prevchild = child->prev();
-        if (!g_strcmp0(child->name(), "sodipodi:namedview") && keep_namedview) {
+        if (child->name() == "sodipodi:namedview" && keep_namedview) {
             namedview = child;
         } else {
             origin_xmldoc->root()->removeChild(child);
@@ -728,7 +728,7 @@ void SPDocument::rebase(Linea::XML::Document* new_xmldoc, bool keep_namedview) {
         child = prevchild;
     }
     for (Linea::XML::Node* child = new_xmldoc->root()->firstChild(); child != nullptr; child = child->next()) {
-        if (!g_strcmp0(child->name(), "sodipodi:namedview") && keep_namedview) {
+        if (child->name() == "sodipodi:namedview" && keep_namedview) {
             namedview->mergeFrom(child, "id", true, true);
         } else {
             Linea::XML::Node* new_child = child->duplicate(origin_xmldoc);
@@ -831,7 +831,7 @@ std::unique_ptr<SPDocument> SPDocument::createNewDoc(const char* filename, bool 
         rroot = rdoc->root();
         /* If xml file is not svg, return NULL without warning */
         /* fixme: destroy document */
-        if (strcmp(rroot->name(), "svg:svg") != 0) return nullptr;
+        if (rroot->name() != "svg:svg") return nullptr;
 
         // Opening a template that points to a sister file should still work
         // this also includes tutorials which point to png files.
@@ -872,7 +872,7 @@ std::unique_ptr<SPDocument> SPDocument::createNewDocFromMem(std::span<const char
         return {};
     }
 
-    if (std::strcmp(rdoc->root()->name(), "svg:svg") != 0) {
+    if (rdoc->root()->name() != "svg:svg") {
         Linea::GC::release(rdoc);
         return {};
     }

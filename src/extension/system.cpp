@@ -289,17 +289,17 @@ bool build_from_reprdoc(Linea::XML::Document* doc, std::unique_ptr<Implementatio
 
     Linea::XML::Node* repr = doc->root();
 
-    if (strcmp(repr->name(), INKSCAPE_EXTENSION_NS "inkscape-extension")) {
+    if (repr->name() != INKSCAPE_EXTENSION_NS "inkscape-extension") {
         g_warning("Extension definition started with <%s> instead of <" INKSCAPE_EXTENSION_NS
                   "inkscape-extension>.  Extension will not be created. See "
                   "http://wiki.inkscape.org/wiki/index.php/Extensions for reference.\n",
-                  repr->name());
+                  repr->name().c_str());
         return false;
     }
 
     Linea::XML::Node* child_repr = repr->firstChild();
     while (child_repr != nullptr) {
-        const char* element_name = child_repr->name();
+        const char* element_name = child_repr->name().c_str();
         /* printf("Child: %s\n", child_repr->name()); */
         if (!strcmp(element_name, INKSCAPE_EXTENSION_NS "input")) {
             module_functional_type = MODULE_INPUT;

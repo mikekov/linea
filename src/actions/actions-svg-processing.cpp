@@ -55,7 +55,8 @@ void prune_inkscape_from_node(Linea::XML::Node* repr) {
 
         std::vector<Linea::XML::Node*> nodesRemoved;
         for (auto child = repr->firstChild(); child; child = child->next()) {
-            if ((strncmp("inkscape:", child->name(), 9) == 0) || strncmp("sodipodi:", child->name(), 9) == 0) {
+            if (child->name().view().starts_with("inkscape:") ||
+                child->name().view().starts_with("sodipodi:")) {
                 nodesRemoved.push_back(child);
             } else {
                 prune_inkscape_from_node(child);
@@ -75,7 +76,7 @@ static void prune_proprietary_from_node(Linea::XML::Node* repr) {
     if (repr) {
         std::vector<Linea::XML::Node*> nodesRemoved;
         for (auto child = repr->firstChild(); child; child = child->next()) {
-            if ((strncmp("i:pgf", child->name(), 5) == 0)) {
+            if (child->name().view().starts_with("i:pgf")) {
                 nodesRemoved.push_back(child);
                 g_warning(
                     "An Adobe proprietary tag was found which is known to cause issues. It was removed before saving.");
@@ -280,7 +281,7 @@ void remove_marker_context_paint(Linea::XML::Node* repr, Linea::XML::Node* defs)
         remove_marker_context_paint(child, defs);
     }
 
-    if (strncmp("svg:marker", repr->name(), 10) == 0) {
+    if (repr->name() == "svg:marker") {
         if (repr->attribute("id").missing()) {
             std::cerr << "remove_marker_context_paint: <marker> without 'id'!" << std::endl;
 
@@ -320,7 +321,7 @@ void remove_marker_context_paint(Linea::XML::Node* repr, Linea::XML::Node* defs)
  */
 void insert_text_fallback(Linea::XML::Node* repr, const SPDocument* doc, Linea::XML::Node* defs) {
     if (repr) {
-        if (strncmp("svg:text", repr->name(), 8) == 0) {
+        if (repr->name() == "svg:text") {
             auto id = repr->attribute("id").data();
             // std::cout << "insert_text_fallback: found text!  id: " << (id?id:"null") << std::endl;
 
@@ -549,7 +550,7 @@ void insert_mesh_polyfill(Linea::XML::Node* repr) {
 
         bool has_mesh = false;
         for (auto child = defs->firstChild(); child; child = child->next()) {
-            if (strncmp("svg:meshgradient", child->name(), 16) == 0) {
+            if (child->name() == "svg:meshgradient") {
                 has_mesh = true;
                 break;
             }
@@ -584,7 +585,7 @@ void insert_hatch_polyfill(Linea::XML::Node* repr) {
 
         bool has_hatch = false;
         for (auto child = defs->firstChild(); child; child = child->next()) {
-            if (strncmp("svg:hatch", child->name(), 16) == 0) {
+            if (child->name() == "svg:hatch") {
                 has_hatch = true;
                 break;
             }

@@ -790,7 +790,7 @@ void SvgBuilder::addShadedFill(GfxState* state, GfxShading* shading, const Geom:
     path_node->setAttribute("d", pathtext);
 
     // Don't add transforms to mask children.
-    if (std::string("svg:mask") != _container->name()) {
+    if (_container->name() != "svg:mask") {
         svgSetTransform(path_node, _page_affine);
     }
 
@@ -871,7 +871,7 @@ Geom::PathVector SvgBuilder::_checkClip(const Linea::XML::Node* node, const Geom
     auto clip_pathv = maybeIntersect(_clip_history->getClipPath() * _page_affine, current_clip);
 
     // if this is a clipping or masking group situation, just return the clip
-    if (strcmp(node->name(), "svg:g") == 0 || _clip_groups > 0 || _mask_groups.size() > 0) {
+    if (node->name() == "svg:g" || _clip_groups > 0 || _mask_groups.size() > 0) {
         return clip_pathv;
     }
 

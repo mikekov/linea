@@ -901,7 +901,7 @@ void SPGradient::repr_clear_vector() {
     /* Collect stops from original repr */
     std::vector<Linea::XML::Node*> l;
     for (Linea::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
-        if (!strcmp(child->name(), "svg:stop")) {
+        if (child->name() == "svg:stop") {
             l.push_back(child);
         }
     }

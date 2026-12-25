@@ -35,16 +35,16 @@ void filters_load_file(Glib::ustring filename, gchar* menuname) {
     }
 
     Linea::XML::Node* root = doc->root();
-    if (strcmp(root->name(), "svg:svg")) {
+    if (root->name() != "svg:svg") {
         Linea::GC::release(doc);
         g_warning("File (%s) is not SVG.  Ignored.", filename.c_str());
         return;
     }
 
     for (Linea::XML::Node* child = root->firstChild(); child != nullptr; child = child->next()) {
-        if (!strcmp(child->name(), "svg:defs")) {
+        if (child->name() == "svg:defs") {
             for (Linea::XML::Node* defs = child->firstChild(); defs != nullptr; defs = defs->next()) {
-                if (!strcmp(defs->name(), "svg:filter")) {
+                if (defs->name() == "svg:filter") {
                     Filter::filters_load_node(defs, menuname);
                 } // oh!  a filter
             } // defs

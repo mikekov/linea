@@ -32,7 +32,7 @@ ParamNotebook::ParamNotebookPage::ParamNotebookPage(Linea::XML::Node* xml, Linea
     if (xml) {
         Linea::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
-            const char* chname = child_repr->name();
+            const char* chname = child_repr->name().c_str();
             if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
                 chname += strlen(INKSCAPE_EXTENSION_NS);
             }
@@ -100,7 +100,7 @@ ParamNotebook::ParamNotebook(Linea::XML::Node* xml, Linea::Extension::Extension*
     if (xml) {
         Linea::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
-            const char* chname = child_repr->name();
+            const char* chname = child_repr->name().c_str();
             if (chname &&
                 (!strcmp(chname, INKSCAPE_EXTENSION_NS "page") || !strcmp(chname, INKSCAPE_EXTENSION_NS "_page"))) {
                 ParamNotebookPage* page;

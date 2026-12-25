@@ -30,7 +30,7 @@ WidgetImage::WidgetImage(Linea::XML::Node* xml, Linea::Extension::Extension* ext
     // get path to image
     const char* content = nullptr;
     if (xml->firstChild()) {
-        content = xml->firstChild()->content();
+        content = xml->firstChild()->content().data();
     }
     if (content) {
         image_path = content;

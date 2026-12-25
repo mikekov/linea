@@ -79,8 +79,8 @@ GrainParams grain_params(SPFilter* filter) {
 
     auto repr = filter->getRepr();
     for (auto p = repr->firstChild(); p; p = p->next()) {
-        const char* name = p->name();
-        if (strcmp(name, "svg:feTurbulence") == 0) {
+        const auto name = p->name();
+        if (name == "svg:feTurbulence") {
             if (auto v = p->attribute("type").data()) {
                 params.type = v;
             }
@@ -90,7 +90,7 @@ GrainParams grain_params(SPFilter* filter) {
                 params.frequency = p->getAttributeDouble("baseFrequency");
             }
             params.octaves = p->getAttributeInt("numOctaves", params.octaves);
-        } else if (strcmp(name, "svg:feComposite") == 0) {
+        } else if (name == "svg:feComposite") {
             // The grain mix lives in the arithmetic composite: k2 scales the
             // clipped noise, k3 the source graphic.
             if (auto op = p->attribute("operator").data();
@@ -117,22 +117,22 @@ static void write_grain_repr(Linea::XML::Node* repr, const GrainParams& params) 
 
     int composite_index = 0;
     for (auto p = repr->firstChild(); p; p = p->next()) {
-        const char* name = p->name();
-        if (strcmp(name, "svg:feTurbulence") == 0) {
+        const auto name = p->name();
+        if (name == "svg:feTurbulence") {
             p->setAttribute("type", params.type.c_str());
             p->setAttributeSvgDouble("baseFrequency", params.frequency);
             p->setAttribute("numOctaves", std::to_string(std::max(params.octaves, 1)).c_str());
-        } else if (strcmp(name, "svg:feColorMatrix") == 0) {
+        } else if (name == "svg:feColorMatrix") {
             p->setAttribute("in", "noise");
             p->setAttribute("type", "matrix");
             p->setAttribute("values", GRAIN_GRAY_VALUES);
             p->setAttribute("result", "gray");
-        } else if (strcmp(name, "svg:feBlend") == 0) {
+        } else if (name == "svg:feBlend") {
             p->setAttribute("in", "SourceGraphic");
             p->setAttribute("in2", "gray");
             p->setAttribute("mode", "overlay");
             p->setAttribute("result", "blend");
-        } else if (strcmp(name, "svg:feComposite") == 0) {
+        } else if (name == "svg:feComposite") {
             if (composite_index == 0) {
                 p->setAttribute("in", "blend");
                 p->setAttribute("in2", "SourceGraphic");

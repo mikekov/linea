@@ -84,7 +84,7 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
         }
     }
     if (primitives == 1 && only && only->getRepr()) {
-        auto id = FPConverter.get_id_from_key(only->getRepr()->name());
+        auto id = FPConverter.get_id_from_key(only->getRepr()->name().c_str());
         info.label = _(FPConverter.get_label(id).c_str());
         if (id == Linea::Filters::NR_FILTER_GAUSSIANBLUR) {
             info.is_gaussian_blur = true;

@@ -30,9 +30,9 @@ WidgetLabel::WidgetLabel(Linea::XML::Node* xml, Linea::Extension::Extension* ext
     // removing all other nodes (e.g. comment nodes) and replacing <extension:br> elements with "<br/>"
     Linea::XML::Node* cur_child = xml->firstChild();
     while (cur_child != nullptr) {
-        if (cur_child->type() == XML::NodeType::TEXT_NODE && cur_child->content() != nullptr) {
-            _value += cur_child->content();
-        } else if (cur_child->type() == XML::NodeType::ELEMENT_NODE && !g_strcmp0(cur_child->name(), "extension:br")) {
+        if (cur_child->type() == XML::NodeType::TEXT_NODE && cur_child->content()) {
+            _value += cur_child->content().c_str();
+        } else if (cur_child->type() == XML::NodeType::ELEMENT_NODE && cur_child->name() == "extension:br") {
             _value += "<br/>";
         }
         cur_child = cur_child->next();

@@ -30,7 +30,7 @@ ParamString::ParamString(Linea::XML::Node* xml, Linea::Extension::Extension* ext
     // get value
     const char* value = nullptr;
     if (xml->firstChild()) {
-        value = xml->firstChild()->content();
+        value = xml->firstChild()->content().data();
     }
 
     Linea::Preferences* prefs = Linea::Preferences::get();

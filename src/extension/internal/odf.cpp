@@ -870,8 +870,7 @@ static void analyzeTransform(Geom::Affine& tf, double& rotate, double& /*xskew*/
 
 static void gatherText(Linea::XML::Node* node, Glib::ustring& buf) {
     if (node->type() == Linea::XML::NodeType::TEXT_NODE) {
-        char* s = (char*)node->content();
-        if (s) buf.append(s);
+        if (auto s = node->content()) buf.append(s.c_str());
     }
 
     for (Linea::XML::Node* child = node->firstChild(); child != nullptr; child = child->next()) {
@@ -885,17 +884,17 @@ static void gatherText(Linea::XML::Node* node, Glib::ustring& buf) {
  * into forms compatible in ODF.
  */
 void OdfOutput::preprocess(ZipFile& zf, SPDocument* doc, Linea::XML::Node* node) {
-    Glib::ustring nodeName = node->name();
+    Glib::ustring nodeName = node->name().c_str();
     Glib::ustring id = getAttribute(node, "id");
 
     // ### First, check for metadata
     if (nodeName == "metadata" || nodeName == "svg:metadata") {
         Linea::XML::Node* mchild = node->firstChild();
-        if (!mchild || strcmp(mchild->name(), "rdf:RDF")) return;
+        if (!mchild || mchild->name() != "rdf:RDF") return;
         Linea::XML::Node* rchild = mchild->firstChild();
-        if (!rchild || strcmp(rchild->name(), "cc:Work")) return;
+        if (!rchild || rchild->name() != "cc:Work") return;
         for (Linea::XML::Node* cchild = rchild->firstChild(); cchild; cchild = cchild->next()) {
-            Glib::ustring ccName = cchild->name();
+            Glib::ustring ccName = cchild->name().c_str();
             Glib::ustring ccVal;
             gatherText(cchild, ccVal);
             // g_message("ccName: %s  ccVal:%s", ccName.c_str(), ccVal.c_str());
@@ -1404,7 +1403,7 @@ bool OdfOutput::writeTree(Writer& couts, Writer& souts, SPDocument* doc, Linea::
     }
     auto item = cast<SPItem>(reprobj);
 
-    Glib::ustring nodeName = node->name();
+    Glib::ustring nodeName = node->name().c_str();
     Glib::ustring id = getAttribute(node, "id");
     Geom::Affine tf = getODFTransform(item);      // Get SVG-to-ODF transform
     Geom::OptRect bbox = getODFBoundingBox(item); // Get ODF bounding box params for item

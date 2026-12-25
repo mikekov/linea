@@ -264,7 +264,7 @@ unsigned sp_text_get_length_upto(const SPObject* item, const SPObject* upto) {
 static XML::Node* duplicate_node_without_children(XML::Document* xml_doc, const XML::Node* old_node) {
     switch (old_node->type()) {
         case XML::NodeType::ELEMENT_NODE: {
-            XML::Node* new_node = xml_doc->createElement(old_node->name());
+            XML::Node* new_node = xml_doc->createElement(old_node->name().data());
             const GQuark id_key = g_quark_from_string("id");
             for (const auto& attr : old_node->attributeList()) {
                 if (attr.key == id_key) continue;
@@ -274,13 +274,13 @@ static XML::Node* duplicate_node_without_children(XML::Document* xml_doc, const 
         }
 
         case XML::NodeType::TEXT_NODE:
-            return xml_doc->createTextNode(old_node->content());
+            return xml_doc->createTextNode(old_node->content().data());
 
         case XML::NodeType::COMMENT_NODE:
-            return xml_doc->createComment(old_node->content());
+            return xml_doc->createComment(old_node->content().data());
 
         case XML::NodeType::PI_NODE:
-            return xml_doc->createPI(old_node->name(), old_node->content());
+            return xml_doc->createPI(old_node->name().data(), old_node->content().data());
 
         case XML::NodeType::DOCUMENT_NODE:
             return nullptr; // this had better never happen
@@ -1648,7 +1648,7 @@ static bool tidy_operator_repeated_spans(SPObject** item, bool /*has_text_decora
 
     // merge consecutive spans with identical styles into one
     if (first_repr->type() != XML::NodeType::ELEMENT_NODE) return false;
-    if (strcmp(first_repr->name(), second_repr->name()) != 0) return false;
+    if (first_repr->name() != second_repr->name()) return false;
     if (is_line_break_object(second)) return false;
     const gchar* first_style = first_repr->attribute("style").data();
     const gchar* second_style = second_repr->attribute("style").data();
@@ -1787,7 +1787,7 @@ static bool redundant_semi_nesting_processor(SPObject** item, SPObject* child, b
     if (!equal) return false;
 
     XML::Document* xml_doc = (*item)->getRepr()->document();
-    XML::Node* new_span = xml_doc->createElement((*item)->getRepr()->name());
+    XML::Node* new_span = xml_doc->createElement((*item)->getRepr()->name().data());
     if (prepend) {
         SPObject* prev = (*item)->getPrev();
         (*item)->parent->getRepr()->addChild(new_span, prev ? prev->getRepr() : nullptr);

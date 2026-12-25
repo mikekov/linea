@@ -24,7 +24,7 @@ namespace Extension {
 WidgetBox::WidgetBox(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxWidget(xml, ext) {
     // Decide orientation based on tagname (hbox vs. vbox)
-    const char* tagname = xml->name();
+    const char* tagname = xml->name().c_str();
     if (!strncmp(tagname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
         tagname += strlen(INKSCAPE_EXTENSION_NS);
     }
@@ -40,7 +40,7 @@ WidgetBox::WidgetBox(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     if (xml) {
         Linea::XML::Node* child_repr = xml->firstChild();
         while (child_repr) {
-            const char* chname = child_repr->name();
+            const char* chname = child_repr->name().c_str();
             if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
                 chname += strlen(INKSCAPE_EXTENSION_NS);
             }

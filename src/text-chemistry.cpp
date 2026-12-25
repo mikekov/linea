@@ -145,7 +145,7 @@ void text_put_on_path(SPDesktop* desktop) {
         // Make a copy of each text child
         Linea::XML::Node* copy = (*i)->duplicate(xml_doc);
         // We cannot have multiline in textpath, so remove line attrs from tspans
-        if (!strcmp(copy->name(), "svg:tspan")) {
+        if (copy->name() == "svg:tspan") {
             copy->removeAttribute("sodipodi:role");
             copy->removeAttribute("x");
             copy->removeAttribute("y");

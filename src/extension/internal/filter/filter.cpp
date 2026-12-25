@@ -90,13 +90,13 @@ void merge_filters(Linea::XML::Node* to, Linea::XML::Node* from, Linea::XML::Doc
     // for each child call recursively
     for (Linea::XML::Node* from_child = from->firstChild(); from_child != nullptr; from_child = from_child->next()) {
         Glib::ustring name = "svg:";
-        name += from_child->name();
+        name += from_child->name().c_str();
 
         Linea::XML::Node* to_child = doc->createElement(name.c_str());
         to->appendChild(to_child);
         merge_filters(to_child, from_child, doc, srcGraphic, srcGraphicAlpha);
 
-        if (from_child == from->firstChild() && !strcmp("filter", from->name()) && srcGraphic != nullptr &&
+        if (from_child == from->firstChild() && from->name() == "filter" && srcGraphic != nullptr &&
             to_child->attribute("in").missing()) {
             to_child->setAttribute("in", srcGraphic);
         }

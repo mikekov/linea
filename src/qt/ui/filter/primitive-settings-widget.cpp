@@ -312,7 +312,7 @@ void PrimitiveSettingsWidget::clearForm() {
 void PrimitiveSettingsWidget::addSettings() {
     if (!_primitive || !_primitive->getRepr()) return;
 
-    auto element = QString::fromUtf8(_primitive->getRepr()->name());
+    auto element = QString::fromUtf8(_primitive->getRepr()->name().c_str());
     if (element.startsWith(QStringLiteral("svg:"))) {
         element.remove(0, 4);
     }

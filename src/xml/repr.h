@@ -159,7 +159,7 @@ inline Linea::XML::Node* sp_repr_document_first_child(const Linea::XML::Document
 }
 
 inline bool sp_repr_is_def(const Linea::XML::Node* node) {
-    return node->parent() != nullptr && g_strcmp0("svg:defs", node->parent()->name()) == 0;
+    return node->parent() != nullptr && node->parent()->name() == "svg:defs";
 }
 
 inline bool sp_repr_is_layer(const Linea::XML::Node* node) {

@@ -94,7 +94,7 @@ Extension::Extension(Linea::XML::Node* in_repr, ImplementationHolder implementat
     // Read XML tree and parse extension
     Linea::XML::Node* child_repr = repr->firstChild();
     while (child_repr) {
-        const char* chname = child_repr->name();
+        const char* chname = child_repr->name().c_str();
         if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
             chname += strlen(INKSCAPE_EXTENSION_NS);
         }
@@ -103,14 +103,14 @@ Extension::Extension(Linea::XML::Node* in_repr, ImplementationHolder implementat
         }
 
         if (!strcmp(chname, "id")) {
-            const char* id = child_repr->firstChild() ? child_repr->firstChild()->content() : nullptr;
+            const char* id = child_repr->firstChild() ? child_repr->firstChild()->content().data() : nullptr;
             if (id) {
                 _id = id;
             } else {
                 throw extension_no_id();
             }
         } else if (!strcmp(chname, "name")) {
-            const char* name = child_repr->firstChild() ? child_repr->firstChild()->content() : nullptr;
+            const char* name = child_repr->firstChild() ? child_repr->firstChild()->content().data() : nullptr;
             if (name) {
                 _name = name;
             } else {

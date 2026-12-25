@@ -98,9 +98,9 @@ public:
      * This method only makes sense for element nodes. Names are stored as
      * GQuarks to accelerate conversions.
      *
-     * @return Name for element nodes, NULL for others
+     * @return Name for element nodes, an absent string for others
      */
-    virtual const char* name() const = 0;
+    virtual Linea::Util::NullableString name() const = 0;
     /**
      * @brief Get the integer code corresponding to the node's name
      * @return GQuark code corresponding to the name
@@ -129,9 +129,9 @@ public:
      * This method makes no sense for element nodes. To retrieve the element node's name,
      * use the name() method.
      *
-     * @return The node's content
+     * @return The node's content, or an absent string if it has none
      */
-    virtual const char* content() const = 0;
+    virtual Linea::Util::NullableString content() const = 0;
 
     /**
      * @brief Get the string representation of a node's attribute

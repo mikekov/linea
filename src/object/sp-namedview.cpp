@@ -491,7 +491,7 @@ void SPNamedView::child_added(Linea::XML::Node* child, Linea::XML::Node* ref) {
 }
 
 void SPNamedView::remove_child(Linea::XML::Node* child) {
-    if (!strcmp(child->name(), "inkscape:grid")) {
+    if (child->name() == "inkscape:grid") {
         for (auto it = grids.begin(); it != grids.end(); ++it) {
             auto grid = *it;
             if (grid->getRepr() == child) {

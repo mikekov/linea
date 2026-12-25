@@ -54,7 +54,7 @@ void SPString::read_content() {
     string.clear();
 
     // XML Tree being used directly here while it shouldn't be.
-    const gchar* xml_string = getRepr()->content();
+    const gchar* xml_string = getRepr()->content().c_str();
 
     // std::cout << ">" << (xml_string?xml_string:"Null") << "<" << std::endl;
 

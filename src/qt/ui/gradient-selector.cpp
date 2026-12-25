@@ -94,7 +94,7 @@ unsigned long gradientToHhssll(SPGradient* gr) {
 QString prepareLabel(SPObject* obj) {
     const gchar* id = obj->label() ? obj->label() : obj->getId();
     if (!id) {
-        id = obj->getRepr()->name();
+        id = obj->getRepr()->name().c_str();
     }
 
     QString label = QString::fromUtf8(id);

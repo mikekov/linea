@@ -31,7 +31,7 @@ namespace Extension {
 InxWidget* InxWidget::make(Linea::XML::Node* in_repr, Linea::Extension::Extension* in_ext) {
     InxWidget* widget = nullptr;
 
-    const char* name = in_repr->name();
+    const char* name = in_repr->name().c_str();
     if (!strncmp(name, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
         name += strlen(INKSCAPE_EXTENSION_NS);
     }
@@ -87,7 +87,7 @@ InxWidget::InxWidget(Linea::XML::Node* in_repr, Linea::Extension::Extension* ext
             _translatable = NO;
         } else {
             g_warning("Invalid value ('%s') for translatable attribute of widget '%s' in extension '%s'", translatable,
-                      in_repr->name(), _extension->get_id());
+                      in_repr->name().c_str(), _extension->get_id());
         }
     }
 

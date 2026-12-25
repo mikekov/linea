@@ -1102,7 +1102,7 @@ Linea::XML::Node* SPText::get_first_rectangle() {
             if (is<SPRect>(shape)) {
                 auto item = shape->getRepr();
                 g_return_val_if_fail(item, nullptr);
-                assert(strncmp("svg:rect", item->name(), 8) == 0);
+                assert(item->name() == "svg:rect");
                 return item;
             }
         }

@@ -17,7 +17,7 @@
 namespace Linea::Css {
 
 bool is_style_element(const Linea::XML::Node& node) {
-    return node.type() == Linea::XML::NodeType::ELEMENT_NODE && !std::strcmp(node.name(), "svg:style");
+    return node.type() == Linea::XML::NodeType::ELEMENT_NODE && node.name() == "svg:style";
 }
 
 Linea::XML::Node* first_style_element(SPDocument* document) {

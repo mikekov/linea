@@ -263,8 +263,7 @@ bool XmlTreeWidget::isMutable(Linea::XML::Node* node) const {
         return true;
     }
     // At the base level, protect defs and namedview.
-    const char* name = node->name();
-    if (name && (strcmp(name, "svg:defs") == 0 || strcmp(name, "sodipodi:namedview") == 0)) {
+    if (node->name() == "svg:defs" || node->name() == "sodipodi:namedview") {
         return false;
     }
     return true;

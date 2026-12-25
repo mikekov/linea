@@ -311,11 +311,11 @@ bool SPClipPathReference::_acceptObject(SPObject* obj) const {
     const char* obj_name = "";
     const char* obj_id = "";
     if (owner_repr) {
-        owner_name = owner_repr->name();
+        owner_name = owner_repr->name().data();
         owner_clippath = owner_repr->attribute("clippath").data();
     }
     if (obj_repr) {
-        obj_name = obj_repr->name();
+        obj_name = obj_repr->name().data();
         obj_id = obj_repr->attribute("id").data();
     }
     std::cerr << "WARNING: Ignoring recursive clippath reference "

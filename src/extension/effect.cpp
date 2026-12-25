@@ -66,7 +66,7 @@ Effect::Effect(Linea::XML::Node* in_repr, ImplementationHolder implementation, s
     if (repr != nullptr) {
         for (Linea::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
             // look for "effect"
-            if (strcmp(child->name(), INKSCAPE_EXTENSION_NS "effect")) continue;
+            if (child->name() != INKSCAPE_EXTENSION_NS "effect") continue;
 
             if (child->attribute("needs-document") == "false") {
                 no_doc = true;
@@ -85,18 +85,18 @@ Effect::Effect(Linea::XML::Node* in_repr, ImplementationHolder implementation, s
             }
             for (auto effect_child = child->firstChild(); effect_child != nullptr;
                  effect_child = effect_child->next()) {
-                if (!strcmp(effect_child->name(), INKSCAPE_EXTENSION_NS "effects-menu")) {
+                if (effect_child->name() == INKSCAPE_EXTENSION_NS "effects-menu") {
                     _local_effects_menu = effect_child->firstChild();
                     if (effect_child->attribute("hidden") == "true") {
                         _hidden_from_menu = true;
                     }
                 }
-                if (!strcmp(effect_child->name(), INKSCAPE_EXTENSION_NS "menu-tip") ||
-                    !strcmp(effect_child->name(), INKSCAPE_EXTENSION_NS "_menu-tip")) {
-                    _menu_tip = get_translation(effect_child->firstChild()->content());
+                if (effect_child->name() == INKSCAPE_EXTENSION_NS "menu-tip" ||
+                    effect_child->name() == INKSCAPE_EXTENSION_NS "_menu-tip") {
+                    _menu_tip = get_translation(effect_child->firstChild()->content().c_str());
                 }
-                if (streq(effect_child->name(), INKSCAPE_EXTENSION_NS "icon")) {
-                    _icon_path = effect_child->firstChild()->content();
+                if (effect_child->name() == INKSCAPE_EXTENSION_NS "icon") {
+                    _icon_path = effect_child->firstChild()->content().c_str();
                 }
             } // children of "effect"
             break; // there can only be one effect
@@ -252,7 +252,7 @@ void Effect::set_last_effect(Effect* in_effect) {
 Linea::XML::Node* Effect::find_menu(Linea::XML::Node* menustruct, const gchar* name) {
     if (menustruct == nullptr) return nullptr;
     for (Linea::XML::Node* child = menustruct; child != nullptr; child = child->next()) {
-        if (!strcmp(child->name(), name)) {
+        if (child->name() == name) {
             return child;
         }
         Linea::XML::Node* firstchild = child->firstChild();

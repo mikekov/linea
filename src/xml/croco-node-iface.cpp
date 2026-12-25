@@ -53,7 +53,7 @@ static char* get_attr(CRXMLNodePtr n, const char* a) {
 }
 
 static const char* get_local_name(CRXMLNodePtr n) {
-    return local_part(static_cast<const Node*>(n)->name());
+    return local_part(static_cast<const Node*>(n)->name().data());
 }
 static gboolean is_element_node(CRXMLNodePtr n) {
     return static_cast<const Node*>(n)->type() == NodeType::ELEMENT_NODE;

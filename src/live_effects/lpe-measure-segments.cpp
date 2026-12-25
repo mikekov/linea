@@ -628,7 +628,7 @@ void LPEMeasureSegments::doOnApply(const SPLPEItem* lpeitem) {
     Linea::XML::Node* textNode = nullptr;
     Linea::XML::Node* root = document->getReprRoot();
     for (unsigned i = 0; i < root->childCount(); ++i) {
-        if (Glib::ustring(root->nthChild(i)->name()) == "svg:style") {
+        if (root->nthChild(i)->name() == "svg:style") {
             styleNode = root->nthChild(i);
             for (unsigned j = 0; j < styleNode->childCount(); ++j) {
                 if (styleNode->nthChild(j)->type() == Linea::XML::NodeType::TEXT_NODE) {
@@ -656,7 +656,7 @@ void LPEMeasureSegments::doOnApply(const SPLPEItem* lpeitem) {
         Linea::GC::release(textNode);
     }
     // To fix old measuring files pre 1.0
-    Glib::ustring styleContent = Glib::ustring(textNode->content());
+    Glib::ustring styleContent = Glib::ustring(textNode->content().c_str());
     if (styleContent.find(".measure-arrow\n{\n") == std::string::npos) {
         styleContent = styleContent + Glib::ustring("\n.measure-arrow") + Glib::ustring("\n{\n}");
         styleContent = styleContent + Glib::ustring("\n.measure-label") + Glib::ustring("\n{\n\n}");

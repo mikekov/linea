@@ -76,19 +76,19 @@ void sp_attribute_clean_recursive(Node* repr, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
 
     if (repr->type() == Linea::XML::NodeType::ELEMENT_NODE) {
-        Glib::ustring element = repr->name();
+        auto element = repr->name().view();
 
         // Only clean elements in svg namespace
-        if (element.substr(0, 4) == "svg:") {
+        if (element.starts_with("svg:")) {
             sp_attribute_clean_element(repr, flags);
         }
     }
 
     for (Node* child = repr->firstChild(); child; child = child->next()) {
         // Don't remove default css values if element is in <defs> or is a <symbol>
-        Glib::ustring element = child->name();
+        auto element = child->name().view();
         unsigned int flags_temp = flags;
-        if (element.compare("svg:defs") == 0 || element.compare("svg:symbol") == 0) {
+        if (element == "svg:defs" || element == "svg:symbol") {
             flags_temp &= ~(SP_ATTRCLEAN_DEFAULT_WARN | SP_ATTRCLEAN_DEFAULT_REMOVE);
         }
         sp_attribute_clean_recursive(child, flags_temp);
@@ -102,7 +102,7 @@ void sp_attribute_clean_element(Node* repr, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
     g_return_if_fail(repr->type() == Linea::XML::NodeType::ELEMENT_NODE);
 
-    Glib::ustring element = repr->name();
+    Glib::ustring element = repr->name().c_str();
     Glib::ustring id = repr->attribute("id").c_str();
 
     // Clean style: this attribute is unique in that normally we want to change it and not simply
@@ -178,7 +178,7 @@ void sp_attribute_clean_style(Node* repr, SPCSSAttr* css, unsigned int flags) {
     g_return_if_fail(repr != nullptr);
     g_return_if_fail(css != nullptr);
 
-    Glib::ustring element = repr->name();
+    Glib::ustring element = repr->name().c_str();
     Glib::ustring id = repr->attribute("id").c_str();
 
     // Find parent's style, including properties that are inherited.

@@ -493,7 +493,7 @@ const gchar* RDFImpl::getReprText(const Linea::XML::Node* repr, struct rdf_work_
             temp = repr->firstChild();
             if (temp == nullptr) return nullptr;
 
-            return temp->content();
+            return temp->content().data();
 
         case RDF_AGENT:
             temp = sp_repr_lookup_name(repr, "cc:Agent", 1);
@@ -505,7 +505,7 @@ const gchar* RDFImpl::getReprText(const Linea::XML::Node* repr, struct rdf_work_
             temp = temp->firstChild();
             if (temp == nullptr) return nullptr;
 
-            return temp->content();
+            return temp->content().data();
 
         case RDF_RESOURCE:
             return repr->attribute("rdf:resource").data();
@@ -524,12 +524,12 @@ const gchar* RDFImpl::getReprText(const Linea::XML::Node* repr, struct rdf_work_
                 temp = repr->firstChild();
                 if (temp == nullptr) return nullptr;
 
-                return temp->content();
+                return temp->content().data();
             }
 
             for (temp = temp->firstChild(); temp; temp = temp->next()) {
-                if (!strcmp(temp->name(), "rdf:li") && temp->firstChild()) {
-                    const gchar* str = temp->firstChild()->content();
+                if (temp->name() == "rdf:li" && temp->firstChild()) {
+                    const gchar* str = temp->firstChild()->content().c_str();
                     if (bag) {
                         holder = bag;
                         bag = g_strconcat(holder, ", ", str, nullptr);
@@ -682,7 +682,7 @@ void RDFImpl::ensureParentIsMetadata(SPDocument* doc, Linea::XML::Node* node) {
         g_critical("No parent node when verifying <metadata> placement.");
     } else {
         Linea::XML::Node* currentParent = node->parent();
-        if (strcmp(currentParent->name(), XML_TAG_NAME_METADATA) != 0) {
+        if (currentParent->name() != XML_TAG_NAME_METADATA) {
             Linea::XML::Node* metadata = doc->getReprDoc()->createElement(XML_TAG_NAME_METADATA);
             if (!metadata) {
                 g_critical("Unable to create metadata element.");
@@ -941,11 +941,11 @@ static bool rdf_match_license(const Linea::XML::Node* repr, struct rdf_license_t
     bool* matched = (bool*)calloc(count, sizeof(bool));
 
     for (const Linea::XML::Node* current = repr->firstChild(); current; current = current->next()) {
-        const gchar* attr = current->attribute("rdf:resource").data();
-        if (attr == nullptr) continue;
+        auto attr = current->attribute("rdf:resource");
+        if (attr.missing()) continue;
 
 #ifdef DEBUG_MATCH
-        printf("\texamining '%s' => '%s'\n", current->name(), attr);
+        printf("\texamining '%s' => '%s'\n", current->name(), attr.c_str());
 #endif
 
         bool found_match = FALSE;
@@ -954,11 +954,11 @@ static bool rdf_match_license(const Linea::XML::Node* repr, struct rdf_license_t
             if (matched[i]) continue;
 
 #ifdef DEBUG_MATCH
-            printf("\t\t'%s' vs '%s'\n", current->name(), license->details[i].name);
-            printf("\t\t'%s' vs '%s'\n", attr, license->details[i].resource);
+            printf("\t\t'%s' vs '%s'\n", current->name().c_str(), license->details[i].name);
+            printf("\t\t'%s' vs '%s'\n", attr.c_str(), license->details[i].resource);
 #endif
 
-            if (!strcmp(current->name(), license->details[i].name) && !strcmp(attr, license->details[i].resource)) {
+            if (current->name() == license->details[i].name && attr == license->details[i].resource) {
                 matched[i] = TRUE;
                 found_match = TRUE;
 #ifdef DEBUG_MATCH

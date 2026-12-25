@@ -622,7 +622,7 @@ NamedViewWatcher::~NamedViewWatcher() {
 }
 
 bool NamedViewWatcher::isGridRepr(const Linea::XML::Node& node) {
-    return node.type() == Linea::XML::NodeType::ELEMENT_NODE && !std::strcmp(node.name(), "inkscape:grid");
+    return node.type() == Linea::XML::NodeType::ELEMENT_NODE && node.name() == "inkscape:grid";
 }
 
 void NamedViewWatcher::emitVirtualDataChanged(VirtualNodeType type) {
@@ -837,7 +837,7 @@ bool ObjectTreeModel::shouldShowObject(SPObject* object) {
 
     if (is<SPText>(object->parent)) {
         if (node->type() == Linea::XML::NodeType::ELEMENT_NODE) {
-            auto name = std::string(node->name());
+            auto name = node->name().view();
             if (name == "svg:tspan" || name == "tspan" || name == "svg:textPath" || name == "textPath") {
                 return false;
             }

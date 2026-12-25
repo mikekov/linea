@@ -24,7 +24,7 @@ ParamBool::ParamBool(Linea::XML::Node* xml, Linea::Extension::Extension* ext)
     : InxParameter(xml, ext) {
     // get value
     if (xml->firstChild()) {
-        const char* value = xml->firstChild()->content();
+        const char* value = xml->firstChild()->content().data();
         if (value) string_to_value(value);
     }
 

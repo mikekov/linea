@@ -86,9 +86,9 @@ bool filter_repr_matches(Linea::XML::Node* repr, std::span<const char* const> st
 
     size_t i = 0;
     for (auto p = repr->firstChild(); p; p = p->next()) {
-        const char* name = p->name();
-        if (!name) continue;
-        if (i >= structure.size() || strcmp(name, structure[i]) != 0) {
+        const auto name = p->name();
+        if (name.missing()) continue;
+        if (i >= structure.size() || name != structure[i]) {
             return false;
         }
         ++i;

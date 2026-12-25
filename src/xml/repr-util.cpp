@@ -388,7 +388,7 @@ Glib::ustring sp_repr_text_content(const Linea::XML::Node* repr) {
     }
     for (const Linea::XML::Node* child = repr->firstChild(); child != nullptr; child = child->next()) {
         if (child->type() == Linea::XML::NodeType::TEXT_NODE) {
-            ret += child->content();
+            ret += child->content().c_str();
         }
     }
     return ret;
@@ -397,7 +397,7 @@ Glib::ustring sp_repr_text_content(const Linea::XML::Node* repr) {
 Glib::ustring sp_repr_lookup_content(const Linea::XML::Node* repr, const gchar* name, Glib::ustring otherwise) {
     if (auto node = sp_repr_lookup_name(repr, name, 1)) {
         if (auto ret = node->firstChild()->content()) {
-            return ret;
+            return ret.c_str();
         }
     }
     return otherwise;
@@ -469,10 +469,10 @@ std::vector<Linea::XML::Node*> sp_repr_lookup_property_many(Linea::XML::Node* re
 bool sp_repr_is_meta_element(const Linea::XML::Node* node) {
     if (node == nullptr) return false;
     if (node->type() != Linea::XML::NodeType::ELEMENT_NODE) return false;
-    const gchar* name = node->name();
-    if (name == nullptr) return false;
-    if (!std::strcmp(name, "svg:title")) return true;
-    if (!std::strcmp(name, "svg:desc")) return true;
-    if (!std::strcmp(name, "svg:metadata")) return true;
+    const auto name = node->name();
+    if (name.missing()) return false;
+    if (name == "svg:title") return true;
+    if (name == "svg:desc") return true;
+    if (name == "svg:metadata") return true;
     return false;
 }

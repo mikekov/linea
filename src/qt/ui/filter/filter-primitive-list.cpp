@@ -176,7 +176,7 @@ int FilterPrimitiveList::inputNodeAt(const Row& row, int rowIndex, const QPoint&
 
 QString FilterPrimitiveList::primitiveLabel(SPFilterPrimitive* primitive) const {
     if (!primitive || !primitive->getRepr()) return {};
-    const auto id = FPConverter.get_id_from_key(primitive->getRepr()->name());
+    const auto id = FPConverter.get_id_from_key(primitive->getRepr()->name().c_str());
     auto label = QObject::tr(FPConverter.get_label(id).c_str());
     if (auto primitiveId = primitive->getRepr()->attribute("id").data()) {
         label += QStringLiteral(" (") + QString::fromUtf8(primitiveId) + QLatin1Char(')');

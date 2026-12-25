@@ -691,7 +691,7 @@ void sp_file_fix_page_elements(std::unique_ptr<SPDocument>& doc) {
         bool done = false;
         auto defs = doc->getDefs()->getRepr();
         for (auto child = nv->getRepr()->firstChild(); child != nullptr; child = child->next()) {
-            if (child->name() && std::string(child->name()) == "inkscape:page") {
+            if (child->name() == "inkscape:page") {
                 auto page = doc->getReprDoc()->createElement("svg:view");
                 auto rect =
                     Geom::Rect::from_xywh(child->getAttributeDouble("x"), child->getAttributeDouble("y"),

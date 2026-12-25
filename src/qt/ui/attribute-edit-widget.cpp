@@ -48,13 +48,13 @@ Linea::UI::Syntax::SyntaxMode modeForAttribute(const QString& name) {
 // JavaScript (as in upstream's AttrDialog); everything else is plain text.
 Linea::UI::Syntax::SyntaxMode modeForContent(const Linea::XML::Node& node) {
     const auto parent = node.parent();
-    if (!node.name() || std::strcmp(node.name(), "string") != 0 || !parent || !parent->name()) {
+    if (node.name() != "string" || !parent || !parent->name()) {
         return Linea::UI::Syntax::SyntaxMode::PlainText;
     }
-    if (std::strcmp(parent->name(), "svg:style") == 0) {
+    if (parent->name() == "svg:style") {
         return Linea::UI::Syntax::SyntaxMode::CssStyle;
     }
-    if (std::strcmp(parent->name(), "svg:script") == 0) {
+    if (parent->name() == "svg:script") {
         return Linea::UI::Syntax::SyntaxMode::JavaScript;
     }
     return Linea::UI::Syntax::SyntaxMode::PlainText;
@@ -320,7 +320,7 @@ void AttributeEditWidget::setRepr(Linea::XML::Node* repr) {
         ensureContentView(modeForContent(*_repr));
         {
             auto scoped = _update.block();
-            _contentView->setText(QString::fromUtf8(_repr->content() ? _repr->content() : ""));
+            _contentView->setText(QString::fromUtf8(_repr->content().c_str()));
         }
         _stack->setCurrentWidget(_contentPage);
     } else {

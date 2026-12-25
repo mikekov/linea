@@ -480,7 +480,7 @@ QVariant XmlTreeModel::data(const QModelIndex& index, int role) const {
 
     switch (node->type()) {
         case NodeType::ELEMENT_NODE: {
-            QString name = QString::fromUtf8(node->name());
+            QString name = QString::fromUtf8(node->name().c_str());
 
             // Remove namespace "svg:" prefix
             if (name.startsWith("svg:")) {
@@ -509,7 +509,7 @@ QVariant XmlTreeModel::data(const QModelIndex& index, int role) const {
             QString content;
             if (auto* simpleNode = dynamic_cast<Linea::XML::SimpleNode*>(node)) {
                 if (simpleNode->content()) {
-                    content = QString::fromUtf8(simpleNode->content());
+                    content = QString::fromUtf8(simpleNode->content().c_str());
                 }
             }
 

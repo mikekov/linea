@@ -53,10 +53,10 @@ void sp_attribute_sort_tree(Node& repr) {
  */
 static void sp_attribute_sort_recursive(Node& repr) {
     if (repr.type() == Linea::XML::NodeType::ELEMENT_NODE) {
-        Glib::ustring element = repr.name();
+        auto element = repr.name().view();
 
         // Only sort elements in svg namespace
-        if (element.substr(0, 4) == "svg:") {
+        if (element.starts_with("svg:")) {
             sp_attribute_sort_element(repr);
         }
     }

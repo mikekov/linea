@@ -223,7 +223,7 @@ static Linea::XML::Document* loadImpl(const std::string& prefsFilename, Glib::us
     }
 
     // 5. Basic sanity check: does the root element have a correct name?
-    if (strcmp(prefs_read->root()->name(), "inkscape")) {
+    if (prefs_read->root()->name() != "inkscape") {
         gchar* msg = g_strdup_printf(_("The file %s is not a valid Inkscape preferences file."),
                                      Glib::filename_to_utf8(prefsFilename).c_str());
         errMsg = msg;

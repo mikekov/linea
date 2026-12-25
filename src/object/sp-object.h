@@ -800,7 +800,7 @@ public:
     void readAttr(const char* key);
     void readAttr(SPAttr keyid);
 
-    const char* getTagName() const;
+    Linea::Util::NullableString getTagName() const;
 
     void removeAttribute(const char* key);
 

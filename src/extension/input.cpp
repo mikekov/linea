@@ -50,7 +50,7 @@ Input::Input(Linea::XML::Node* in_repr, ImplementationHolder implementation, std
         child_repr = repr->firstChild();
 
         while (child_repr != nullptr) {
-            if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "input")) {
+            if (child_repr->name() == INKSCAPE_EXTENSION_NS "input") {
                 // Input tag attributes
                 for (const auto& iter : child_repr->attributeList()) {
                     std::string name = g_quark_to_string(iter.key);
@@ -60,7 +60,7 @@ Input::Input(Linea::XML::Node* in_repr, ImplementationHolder implementation, std
 
                 child_repr = child_repr->firstChild();
                 while (child_repr != nullptr) {
-                    const char* chname = child_repr->name();
+                    const char* chname = child_repr->name().c_str();
                     if (!strncmp(chname, INKSCAPE_EXTENSION_NS_NC, strlen(INKSCAPE_EXTENSION_NS_NC))) {
                         chname += strlen(INKSCAPE_EXTENSION_NS);
                     }
@@ -68,19 +68,19 @@ Input::Input(Linea::XML::Node* in_repr, ImplementationHolder implementation, std
                         chname++;
                     if (!strcmp(chname, "extension")) {
                         g_free(extension);
-                        extension = g_strdup(child_repr->firstChild()->content());
+                        extension = g_strdup(child_repr->firstChild()->content().data());
                     }
                     if (!strcmp(chname, "mimetype")) {
                         g_free(mimetype);
-                        mimetype = g_strdup(child_repr->firstChild()->content());
+                        mimetype = g_strdup(child_repr->firstChild()->content().data());
                     }
                     if (!strcmp(chname, "filetypename")) {
                         g_free(filetypename);
-                        filetypename = g_strdup(child_repr->firstChild()->content());
+                        filetypename = g_strdup(child_repr->firstChild()->content().data());
                     }
                     if (!strcmp(chname, "filetypetooltip")) {
                         g_free(filetypetooltip);
-                        filetypetooltip = g_strdup(child_repr->firstChild()->content());
+                        filetypetooltip = g_strdup(child_repr->firstChild()->content().data());
                     }
 
                     child_repr = child_repr->next();

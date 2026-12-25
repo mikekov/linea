@@ -75,7 +75,7 @@ QString filter_name(SPFilter* filter) {
 
 QString primitive_name(SPFilterPrimitive* primitive) {
     if (!primitive || !primitive->getRepr()) return {};
-    auto id = FPConverter.get_id_from_key(primitive->getRepr()->name());
+    auto id = FPConverter.get_id_from_key(primitive->getRepr()->name().c_str());
     return QObject::tr(FPConverter.get_label(id).c_str());
 }
 
@@ -495,7 +495,7 @@ void FilterEditor::setupEffectInfoPopup() {
 
     connect(_ui->effectInfoButton, &QPushButton::clicked, this, [this] {
         if (!_selectedPrimitive || !_selectedPrimitive->getRepr()) return;
-        const auto element = QString::fromUtf8(_selectedPrimitive->getRepr()->name());
+        const auto element = QString::fromUtf8(_selectedPrimitive->getRepr()->name().c_str());
         _effectInfoTitle->setText(primitive_name(_selectedPrimitive.get()));
         _effectInfoBody->setText(
             tr("SVG element: %1\n\n%2").arg(element, primitive_description(element)));

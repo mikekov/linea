@@ -189,9 +189,9 @@ bool Script::load(Linea::Extension::Extension* module) {
     /* This should probably check to find the executable... */
     Linea::XML::Node* child_repr = module->get_repr()->firstChild();
     while (child_repr != nullptr) {
-        if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "script")) {
+        if (child_repr->name() == INKSCAPE_EXTENSION_NS "script") {
             for (child_repr = child_repr->firstChild(); child_repr != nullptr; child_repr = child_repr->next()) {
-                if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "command")) {
+                if (child_repr->name() == INKSCAPE_EXTENSION_NS "command") {
                     const gchar* interpretstr = child_repr->attribute("interpreter").data();
                     if (interpretstr != nullptr) {
                         std::string interpString = resolveInterpreterExecutable(interpretstr);
@@ -202,11 +202,11 @@ bool Script::load(Linea::Extension::Extension* module) {
                     }
                     // TODO: we already parse commands as dependencies in extension.cpp
                     //       can can we optimize this to be less indirect?
-                    const char* script_name = child_repr->firstChild()->content();
+                    const char* script_name = child_repr->firstChild()->content().c_str();
                     std::string script_location = module->get_dependency_location(script_name);
                     command.push_back(std::move(script_location));
-                } else if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "helper_extension")) {
-                    helper_extension = child_repr->firstChild()->content();
+                } else if (child_repr->name() == INKSCAPE_EXTENSION_NS "helper_extension") {
+                    helper_extension = child_repr->firstChild()->content().data();
                 }
             }
 
@@ -244,14 +244,14 @@ bool Script::check(Linea::Extension::Extension* module) {
     int script_count = 0;
     Linea::XML::Node* child_repr = module->get_repr()->firstChild();
     while (child_repr != nullptr) {
-        if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "script")) {
+        if (child_repr->name() == INKSCAPE_EXTENSION_NS "script") {
             script_count++;
 
             // check if all helper_extensions attached to this script were registered
             child_repr = child_repr->firstChild();
             while (child_repr != nullptr) {
-                if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "helper_extension")) {
-                    const gchar* helper = child_repr->firstChild()->content();
+                if (child_repr->name() == INKSCAPE_EXTENSION_NS "helper_extension") {
+                    const gchar* helper = child_repr->firstChild()->content().data();
                     if (Linea::Extension::db.get(helper) == nullptr) {
                         return false;
                     }

@@ -81,7 +81,7 @@ Dependency::Dependency(Linea::XML::Node* in_repr, const Extension* extension, ty
         }
     }
 
-    _string = _repr->firstChild()->content();
+    _string = _repr->firstChild()->content().data();
 
     _description = _repr->attribute("description").data();
     if (_description == nullptr) _description = _repr->attribute("_description").data();

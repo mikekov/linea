@@ -50,13 +50,13 @@ bool XSLT::load(Linea::Extension::Extension* module) {
 
     Linea::XML::Node* child_repr = module->get_repr()->firstChild();
     while (child_repr != nullptr) {
-        if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "xslt")) {
+        if (child_repr->name() == INKSCAPE_EXTENSION_NS "xslt") {
             child_repr = child_repr->firstChild();
             while (child_repr != nullptr) {
-                if (!strcmp(child_repr->name(), INKSCAPE_EXTENSION_NS "file")) {
+                if (child_repr->name() == INKSCAPE_EXTENSION_NS "file") {
                     // TODO: we already parse xslt files as dependencies in extension.cpp
                     //       can can we optimize this to be less indirect?
-                    const char* filename = child_repr->firstChild()->content();
+                    const char* filename = child_repr->firstChild()->content().data();
                     _filename = module->get_dependency_location(filename);
                 }
                 child_repr = child_repr->next();
@@ -108,7 +108,7 @@ std::unique_ptr<SPDocument> XSLT::open(Linea::Extension::Input*, const char* fil
         return nullptr;
     }
 
-    if (strcmp(rdoc->root()->name(), "svg:svg") != 0) {
+    if (rdoc->root()->name() != "svg:svg") {
         return nullptr;
     }
 

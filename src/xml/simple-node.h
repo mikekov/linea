@@ -36,7 +36,7 @@ class SimpleNode
     : virtual public Node
     , public Linea::GC::Managed<> {
 public:
-    const char* name() const override;
+    Linea::Util::NullableString name() const override;
     int code() const override { return _name; }
     void setCodeUnsafe(int code) override;
 
@@ -74,7 +74,7 @@ public:
     Linea::Util::NullableString attribute(const char* key) const override;
     bool matchAttributeName(const char* partial_name) const override;
 
-    const char* content() const override;
+    Linea::Util::NullableString content() const override;
     void setContent(const char* value) override;
 
     void cleanOriginal(Node* source, const gchar* key) override;
