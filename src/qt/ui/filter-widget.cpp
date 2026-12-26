@@ -489,7 +489,7 @@ void FilterWidget::refreshFilters() {
 
         auto& row = *rowIt;
 
-        const char* icon = info.is_drop_shadow     ? "feDropShadow-icon"
+        const char* icon = info.is_drop_shadow     ? "filter-shadow-outer"
                            : info.is_gaussian_blur ? "filter-blur"
                            : info.is_grain         ? "filter-grain"
                            : info.is_rough         ? "filter-rough-edges"
@@ -690,7 +690,7 @@ void FilterWidget::onAddButtonClicked() {
         };
 
         auto blurTile = makeTile(QString::fromUtf8(_("Blur")), "filter-blur", tiles);
-        auto shadowTile = makeTile(QString::fromUtf8(_("Shadow")), "feDropShadow-icon", tiles);
+        auto shadowTile = makeTile(QString::fromUtf8(_("Shadow")), "filter-shadow-outer", tiles);
         auto grainTile = makeTile(QString::fromUtf8(_("Grain")), "filter-grain", tiles);
         auto roughTile = makeTile(QString::fromUtf8(_("Rough")), "filter-rough-edges", tiles);
         const std::array tileButtons{blurTile, shadowTile, grainTile, roughTile};
