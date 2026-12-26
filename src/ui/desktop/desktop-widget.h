@@ -118,6 +118,8 @@ public:
     // Expand all object tree nodes, or collapse them all if any are expanded.
     void toggleObjectTreeExpansion();
     bool objectTreeAnyExpanded() const;
+    void toggleObjectTreeLayersOnly();
+    bool objectTreeLayersOnly() const;
     // console panel at the bottom
     Linea::UI::ConsolePanel* consolePanel() const { return _consolePanel; }
     void toggleConsolePanel();

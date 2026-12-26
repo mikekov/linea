@@ -1059,6 +1059,17 @@ bool SPDesktopWidget::objectTreeAnyExpanded() const {
     return _leftPanel && _leftPanel->objectTreeView()->anyExpanded();
 }
 
+void SPDesktopWidget::toggleObjectTreeLayersOnly() {
+    if (!_leftPanel) return;
+
+    auto view = _leftPanel->objectTreeView();
+    view->setShowLayersOnly(!view->showLayersOnly());
+}
+
+bool SPDesktopWidget::objectTreeLayersOnly() const {
+    return _leftPanel && _leftPanel->objectTreeView()->showLayersOnly();
+}
+
 void SPDesktopWidget::toggleConsolePanel() {
     if (!_consolePanel) return;
 

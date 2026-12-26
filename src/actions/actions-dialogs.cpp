@@ -181,6 +181,13 @@ bool object_tree_any_expanded(LineaWindow* wnd) {
     auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
     return dtw && dtw->objectTreeAnyExpanded();
 }
+void toggle_object_tree_layers_only(LineaWindow* wnd) {
+    if (auto dtw = wnd ? wnd->getDesktopWidget() : nullptr) dtw->toggleObjectTreeLayersOnly();
+}
+bool object_tree_layers_only(LineaWindow* wnd) {
+    auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
+    return dtw && dtw->objectTreeLayersOnly();
+}
 bool xml_tree_shown(LineaWindow* wnd) {
     auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
     return dtw && dtw->xmlTreeShown();
@@ -251,6 +258,9 @@ static auto dialog_entries = std::to_array<ActionSpec<LineaWindow*>>({
     {"object-tree-toggle-expansion", N_("Expand or Collapse Object Tree"), SECTION_VIEW,
      N_("Expand all object tree nodes, or collapse them all if any are expanded"), "chevron-expand",
      toggle_object_tree_expansion, object_tree_any_expanded, nullptr, nullptr, "chevron-collapse"},
+    {"object-tree-toggle-layers-only", N_("Show Layers Only"), SECTION_VIEW,
+     N_("Show only layers and document nodes in the object tree"), "dialog-layers",
+     toggle_object_tree_layers_only, object_tree_layers_only},
     {"toggle-home-page", N_("Toggle Home Page"), SECTION_APP,
      N_("Toggle the home page with recent files, templates, and crash recovery"), "home", toggle_home_page, is_home_page_visible, nullptr, nullptr, "home-2"},
     {"about-linea", N_("About Linea"), SECTION_APP,

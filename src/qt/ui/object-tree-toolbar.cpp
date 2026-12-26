@@ -42,6 +42,7 @@ ObjectTreeToolbar::ObjectTreeToolbar(QWidget* parent)
     // _ui->toolbar->addButton("layer-lower");
     _ui->toolbar->addSpace();
     _ui->toolbar->addButton("object-tree-toggle-expansion");
+    _ui->toolbar->addButton("object-tree-toggle-layers-only");
     _ui->toolbar->addStretch();
     _ui->toolbar->addButton("dialog-toggle-xml");
 

@@ -108,6 +108,8 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="layer-new-above"               keys="" />
   <bind action="layer-new-below"               keys="" />
   <bind action="layer-new-child"               keys="" />
+  <bind action="layer-next"                    keys="" />
+  <bind action="layer-previous"                keys="" />
 
   <bind action="canvas-zoom-in"                keys="=" />
   <bind action="canvas-zoom-out"               keys="-" />
@@ -197,6 +199,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <!-- <bind action="dialog-open-symbols"           keys="Alt+Y" /> -->
   <bind action="dialog-toggle-xml"             keys="Alt+X" />
   <!-- <bind action="window-crash"                  keys="Alt+X" /> -->
+  <bind action="object-tree-toggle-layers-only" keys="" />
 
   <bind action="quit"                          keys="Cmd+Q" />
   <bind action="quit-immediate"                keys="" />
