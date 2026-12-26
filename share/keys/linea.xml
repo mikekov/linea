@@ -200,6 +200,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="dialog-toggle-xml"             keys="Alt+X" />
   <!-- <bind action="window-crash"                  keys="Alt+X" /> -->
   <bind action="object-tree-toggle-layers-only" keys="" />
+  <bind action="object-tree-toggle-expand-to-layer" keys="" />
 
   <bind action="quit"                          keys="Cmd+Q" />
   <bind action="quit-immediate"                keys="" />

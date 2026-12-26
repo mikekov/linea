@@ -358,6 +358,14 @@ ObjectTreeModel* ObjectTreeView::objectModel() const {
 void ObjectTreeView::setShowLayersOnly(bool layersOnly) {
     _model->setShowLayersOnly(layersOnly);
     _model->restoreExpanded(this);
+
+    if (!_desktop) return;
+
+    if (auto virtualNode = _desktop->selectedVirtualNode(); virtualNode != VirtualNodeType::None) {
+        selectVirtualNode(virtualNode);
+    } else {
+        selectObjects(_desktop->getSelection()->objects());
+    }
 }
 
 bool ObjectTreeView::showLayersOnly() const {

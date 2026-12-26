@@ -198,6 +198,9 @@ public:
     static bool shouldShowObject(SPObject* object);
     static bool isVisibleItemType(SPObject* object);
 
+    // Whether the tree should expand/scroll to reveal the canvas selection
+    static bool trackSelectedElements();
+
 private:
     friend class ObjectNodeWatcher;
     friend class NamedViewWatcher;

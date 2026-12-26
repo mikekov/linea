@@ -321,6 +321,24 @@ QToolButton* Toolbar::addMenuButton(std::span<const char* const> action_ids, con
     return createMenuButton(action_ids, label);
 }
 
+QToolButton* Toolbar::addButton(std::span<const char* const> action_ids, const QIcon& icon, const QString& tooltip) {
+    auto button = new QToolButton(this);
+    button->setIcon(icon);
+    button->setToolTip(tooltip);
+    button->setToolButtonStyle(Qt::ToolButtonIconOnly);
+    button->setProperty("class", "no-menu-arrow");
+    setButtonSize(button);
+
+    // InstantPopup opens the menu on press; no-menu-arrow hides the indicator.
+    auto menu = Linea::UI::createCustomMenu(button, action_ids);
+    button->setMenu(menu);
+    button->setPopupMode(QToolButton::InstantPopup);
+    Linea::UI::installRightAlignedMenuFilter(menu, ARROW_BTN_W);
+
+    _flow_layout->insertWidget(_insert_pos++, button);
+    return button;
+}
+
 QToolButton* Toolbar::addDropDownButton(std::span<const Linea::UI::CustomMenuItem> items, const QString& label) {
     if (label.isEmpty()) {
         auto button = createArrowButton(this);

@@ -54,6 +54,10 @@ public:
     // Add a single action-bound button at the current insertion position.
     QToolButton* addButton(const std::string& action_id);
 
+    // Add a single icon-only button that opens a custom menu for a set of
+    // actions. No arrow indicator is shown.
+    QToolButton* addButton(std::span<const char* const> action_ids, const QIcon& icon, const QString& tooltip);
+
     QToolButton* addPushButton(const QString& label);
 
     // Add a single icon button bound to a callback (for buttons without a

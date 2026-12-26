@@ -44,8 +44,13 @@ ObjectTreeToolbar::ObjectTreeToolbar(QWidget* parent)
     _ui->toolbar->addButton("object-tree-toggle-expansion");
     _ui->toolbar->addButton("object-tree-toggle-layers-only");
     _ui->toolbar->addStretch();
-    _ui->toolbar->addButton("dialog-toggle-xml");
+    static const auto settings_actions = std::to_array<const char*>({
+        "object-tree-toggle-expand-to-layer",
+        "object-tree-toggle-fade-others"
+    });
+    _ui->toolbar->addButton(settings_actions, QIcon(":/icons/extra-settings"), tr("Settings"));
 
+    _ui->toolbar->addButton("dialog-toggle-xml");
     // Action buttons emit signals for the client to handle
     // connect(_ui->moveUpButton, &QToolButton::clicked, this, &ObjectTreeToolbar::moveUpRequested);
     // connect(_ui->moveDownButton, &QToolButton::clicked, this, &ObjectTreeToolbar::moveDownRequested);

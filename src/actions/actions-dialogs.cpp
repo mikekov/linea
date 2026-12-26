@@ -24,6 +24,7 @@
 #include "filter-gallery.h"
 #include "linea-application.h"
 #include "linea-window.h"
+#include "preferences.h"
 #include "qt/ui/about-widget.h"
 #include "qt/ui/dialog-utils.h"
 #include "qt/ui/dialog/scripting-dialog.h"
@@ -188,6 +189,22 @@ bool object_tree_layers_only(LineaWindow* wnd) {
     auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
     return dtw && dtw->objectTreeLayersOnly();
 }
+void toggle_object_tree_expand_to_layer(LineaWindow*) {
+    auto prefs = Linea::Preferences::get();
+    constexpr auto path = "/dialogs/objects/expand_to_layer";
+    prefs->setBool(path, !prefs->getBool(path, true));
+}
+bool object_tree_expand_to_layer(LineaWindow*) {
+    return Linea::Preferences::get()->getBool("/dialogs/objects/expand_to_layer", true);
+}
+void toggle_object_tree_fade_others(LineaWindow*) {
+    auto prefs = Linea::Preferences::get();
+    constexpr auto path = "/options/translucency_groups/value";
+    prefs->setInt(path, prefs->getInt(path, 1) == 0 ? 1 : 0);
+}
+bool object_tree_fade_others(LineaWindow*) {
+    return Linea::Preferences::get()->getInt("/options/translucency_groups/value", 1) != 0;
+}
 bool xml_tree_shown(LineaWindow* wnd) {
     auto dtw = wnd ? wnd->getDesktopWidget() : nullptr;
     return dtw && dtw->xmlTreeShown();
@@ -261,6 +278,12 @@ static auto dialog_entries = std::to_array<ActionSpec<LineaWindow*>>({
     {"object-tree-toggle-layers-only", N_("Show Layers Only"), SECTION_VIEW,
      N_("Show only layers and document nodes in the object tree"), "dialog-layers",
      toggle_object_tree_layers_only, object_tree_layers_only},
+    {"object-tree-toggle-expand-to-layer", N_("Track Selected Elements"), SECTION_VIEW,
+     N_("Expand the object tree to reveal selected objects"), nullptr,
+     toggle_object_tree_expand_to_layer, object_tree_expand_to_layer},
+    {"object-tree-toggle-fade-others", N_("Editing Group Fades Others"), SECTION_VIEW,
+     N_("Fade objects outside the group being edited"), nullptr,
+     toggle_object_tree_fade_others, object_tree_fade_others},
     {"toggle-home-page", N_("Toggle Home Page"), SECTION_APP,
      N_("Toggle the home page with recent files, templates, and crash recovery"), "home", toggle_home_page, is_home_page_visible, nullptr, nullptr, "home-2"},
     {"about-linea", N_("About Linea"), SECTION_APP,

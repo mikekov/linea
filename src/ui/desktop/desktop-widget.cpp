@@ -970,6 +970,7 @@ void SPDesktopWidget::saveSettings() {
     _settings->setValue("colorPaletteTileSize", static_cast<int>(options->tileSize()));
 
     _settings->setValue("toggleSvgTree", xmlTreeShown());
+    _settings->setValue("objectTreeLayersOnly", objectTreeLayersOnly());
 
     _settings->endGroup();
     _settings->sync();
@@ -983,6 +984,7 @@ void SPDesktopWidget::restoreSettings() {
     const QSize consoleSize = _settings->value("consolePanelSize", QSize(600, 60)).toSize();
     _colorPaletteVisible = _settings->value("colorPaletteVisible", true).toBool();
     bool toggleSvgTree = _settings->value("toggleSvgTree", false).toBool();
+    bool layersOnly = _settings->value("objectTreeLayersOnly", false).toBool();
     // int showDialog = _settings->value("showDialogIndex", 0).toInt();
     bool dockedDialogs = _settings->value("dockedDialogs", false).toBool();
     bool rulersVisible = _settings->value("rulersVisible", true).toBool();
@@ -1000,6 +1002,8 @@ void SPDesktopWidget::restoreSettings() {
     dockPanels(dockedDialogs);
 
     _leftPanel->showXmlTree(toggleSvgTree);
+    _leftPanel->objectTreeView()->setShowLayersOnly(layersOnly);
+    ActionRegistry::get().syncAction("object-tree-toggle-layers-only");
     // _rightPanel->switchWidget()->setCurrentIndex(showDialog);
 
     // Restore color palette selection and tile size. We set the options widget

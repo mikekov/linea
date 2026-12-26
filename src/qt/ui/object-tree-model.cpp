@@ -855,6 +855,10 @@ bool ObjectTreeModel::isVisibleItemType(SPObject* object) {
     return is<SPItem>(object) || is<SPPage>(object);
 }
 
+bool ObjectTreeModel::trackSelectedElements() {
+    return Linea::Preferences::get()->getBool("/dialogs/objects/expand_to_layer", true);
+}
+
 bool ObjectTreeModel::passesFilters(SPObject* object) const {
     if (!object) return false;
 
@@ -962,9 +966,6 @@ QModelIndex ObjectTreeModel::indexForObject(SPObject* object) const {
 void ObjectTreeModel::expandToReveal(QTreeView* view, SPObject* object) {
     if (!view || !object) return;
 
-    // Check the preference before doing any work.
-    if (!Linea::Preferences::get()->getBool("/dialogs/objects/expand_to_layer", true)) return;
-
     // Collect ancestors from root down to the target's parent.
     std::vector<SPObject*> ancestors;
     for (auto p = object->parent; p; p = p->parent) {
@@ -993,13 +994,13 @@ void ObjectTreeModel::expandToReveal(QTreeView* view, SPObject* object) {
 void ObjectTreeModel::selectObject(QTreeView* view, SPObject* object, bool edit) {
     if (!object || !view) return;
 
-    expandToReveal(view, object);
+    if (trackSelectedElements()) expandToReveal(view, object);
 
     auto index = indexForObject(object);
     if (!index.isValid()) return;
 
     view->selectionModel()->select(index, QItemSelectionModel::ClearAndSelect | QItemSelectionModel::Rows);
-    view->scrollTo(index, QAbstractItemView::PositionAtCenter);
+    if (trackSelectedElements()) view->scrollTo(index, QAbstractItemView::PositionAtCenter);
     if (edit) view->edit(index);
 }
 
@@ -1007,15 +1008,16 @@ void ObjectTreeModel::selectObjects(QTreeView* view, const Linea::RandomAccessIn
     if (!view) return;
 
     view->selectionModel()->clearSelection();
+    const bool track = trackSelectedElements();
     bool first = true;
     for (auto obj : objects) {
-        expandToReveal(view, obj);
+        if (track) expandToReveal(view, obj);
 
         auto index = indexForObject(obj);
         if (!index.isValid()) continue;
         auto flags = QItemSelectionModel::Select | QItemSelectionModel::Rows;
         view->selectionModel()->select(index, flags);
-        if (first) {
+        if (first && track) {
             view->scrollTo(index, QAbstractItemView::PositionAtCenter);
             first = false;
         }
