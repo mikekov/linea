@@ -44,26 +44,45 @@
       </item>
       <!-- Document markers grid -->
       <item>
-        <widget class="Linea::UI::SimpleGrid" name="docMarkerGrid" native="true">
-          <property name="sizePolicy">
-            <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
-              <horstretch>0</horstretch>
-              <verstretch>0</verstretch>
-            </sizepolicy>
+        <layout class="QHBoxLayout" name="docMarkerGridLayout">
+          <property name="spacing">
+            <number>4</number>
           </property>
-          <property name="minimumSize">
-            <size>
-              <width>180</width>
-              <height>24</height>
-            </size>
-          </property>
-          <property name="maximumSize">
-            <size>
-              <width>340</width>
-              <height>24</height>
-            </size>
-          </property>
-        </widget>
+          <item>
+            <widget class="Linea::UI::SimpleGrid" name="docMarkerGrid" native="true">
+              <property name="sizePolicy">
+                <sizepolicy hsizetype="Expanding" vsizetype="Fixed">
+                  <horstretch>0</horstretch>
+                  <verstretch>0</verstretch>
+                </sizepolicy>
+              </property>
+              <property name="minimumSize">
+                <size>
+                  <width>156</width>
+                  <height>24</height>
+                </size>
+              </property>
+              <property name="maximumSize">
+                <size>
+                  <width>340</width>
+                  <height>24</height>
+                </size>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QToolButton" name="removeMarkerButton">
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/minus</normaloff>
+                </iconset>
+              </property>
+              <property name="toolTip">
+                <string>Clear marker</string>
+              </property>
+            </widget>
+          </item>
+        </layout>
       </item>
 
       <item>
@@ -211,7 +230,7 @@
                       </property>
                       <property name="icon">
                         <iconset>
-                          <normaloff>:/icons/transparency</normaloff>
+                          <normaloff>:/icons/opacity</normaloff>
                         </iconset>
                       </property>
                     </widget>
@@ -270,7 +289,7 @@
                   <property name="bottomMargin">
                     <number>2</number>
                   </property>
-                  <item>
+                  <!-- <item>
                     <widget class="QToolButton" name="clearButton">
                       <property name="toolTip">
                         <string>Clear marker</string>
@@ -281,7 +300,7 @@
                         </iconset>
                       </property>
                     </widget>
-                  </item>
+                  </item> -->
                   <item>
                     <spacer name="previewBtnSpacer">
                       <property name="orientation">

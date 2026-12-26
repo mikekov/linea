@@ -45,7 +45,9 @@ constexpr int ITEM_HEIGHT = 22;
 
 // Render a "no marker" placeholder image showing a horizontal line with end caps
 QImage createNoMarkerImage(int width, int height, qreal dpr, int location) {
-    QImage img(std::lround(width * dpr), std::lround(height * dpr), QImage::Format_ARGB32_Premultiplied);
+    QImage img(
+        std::lround(width * dpr), std::lround(height * dpr),
+        QImage::Format_ARGB32_Premultiplied);
     img.setDevicePixelRatio(dpr);
     img.fill(Qt::transparent);
 
@@ -119,7 +121,8 @@ void MarkerComboBox::construct() {
     if (_loc == SP_MARKER_LOC_START) {
         _button->setToolTip(tr("Start marker is drawn on the first node of a path"));
     } else if (_loc == SP_MARKER_LOC_MID) {
-        _button->setToolTip(tr("Middle markers are drawn on every node except the first and last"));
+        _button->setToolTip(
+            tr("Middle markers are drawn on every node except the first and last"));
     } else if (_loc == SP_MARKER_LOC_END) {
         _button->setToolTip(tr("End marker is drawn on the last node of a path"));
     }
@@ -138,6 +141,7 @@ void MarkerComboBox::buildPopup() {
     _popupUi = std::make_unique<Ui::MarkerPopup>();
     _popupContent = new QWidget();
     _popupUi->setupUi(_popupContent);
+    _popupUi->removeMarkerButton->setFixedSize(defaultButtonSize);
 
     _docView.grid = _popupUi->docMarkerGrid;
     _docView.label = _popupUi->docMarkersLabel;
@@ -151,8 +155,9 @@ void MarkerComboBox::buildPopup() {
 
     // Everything below the expander — preview, name, parameters —
     // collapses as one section; containers animate in sync
-    setupCollapsibleSection(_popupUi->paramsExpander, {_popupUi->previewBox, _popupUi->propsContainer},
-                            "/marker-combo-box/params_expanded", true);
+    setupCollapsibleSection(
+        _popupUi->paramsExpander, {_popupUi->previewBox, _popupUi->propsContainer},
+        "/marker-combo-box/params_expanded", true);
 
     _popup->setContent(_popupContent);
 
@@ -193,21 +198,23 @@ void MarkerComboBox::setupMarkerGrid(MarkerGridView* view) {
     }
 
     // Set up the draw callback for marker cells
-    grid->setDrawFunc([this, view](QPainter* painter, std::uint32_t index, const Geom::IntRect& rect, bool selected) {
-        if (index >= view->items.size()) return;
+    grid->setDrawFunc(
+        [this, view](
+            QPainter* painter, std::uint32_t index, const Geom::IntRect& rect, bool selected) {
+            if (index >= view->items.size()) return;
 
-        auto& item = view->items[index];
-        auto marker = findMarker(item.source, item.id);
+            auto& item = view->items[index];
+            auto marker = findMarker(item.source, item.id);
 
-        QImage img =
-            marker ? renderMarker(marker, rect.width(), rect.height()) : renderNoMarker(rect.width(), rect.height());
+            QImage img = marker ? renderMarker(marker, rect.width(), rect.height())
+                                : renderNoMarker(rect.width(), rect.height());
 
-        QRect qr(rect.left(), rect.top(), rect.width(), rect.height());
-        if (selected) {
-            painter->fillRect(qr, view->grid->palette().highlight());
-        }
-        painter->drawImage(qr, img);
-    });
+            QRect qr(rect.left(), rect.top(), rect.width(), rect.height());
+            if (selected) {
+                painter->fillRect(qr, view->grid->palette().highlight());
+            }
+            painter->drawImage(qr, img);
+        });
 
     grid->setTooltipFunc([this, view](int index) -> QString {
         if (index < 0 || static_cast<size_t>(index) >= view->items.size()) return {};
@@ -237,11 +244,12 @@ void MarkerComboBox::setupMarkerGrid(MarkerGridView* view) {
 
 void MarkerComboBox::connectSignals() {
     // Opacity popup
-    connect(_popupUi->transparencyButton, &QToolButton::clicked, this,
-            [this]() { _opacityPopup->showLeftOfWidget(_popupUi->transparencyButton); });
+    connect(_popupUi->transparencyButton, &QToolButton::clicked, this, [this]() {
+        _opacityPopup->showLeftOfWidget(_popupUi->transparencyButton);
+    });
 
     // Clear marker
-    connect(_popupUi->clearButton, &QToolButton::clicked, this, [this]() {
+    connect(_popupUi->removeMarkerButton, &QToolButton::clicked, this, [this]() {
         for (auto view : allViews()) {
             view->grid->setSelectedCell(-1);
         }
@@ -259,8 +267,12 @@ void MarkerComboBox::connectSignals() {
     });
 
     // Scale
-    connect(_popupUi->scalePair->first(), &NumberEdit::valueChanged, this, [this](double) { setScale(true); });
-    connect(_popupUi->scalePair->second(), &NumberEdit::valueChanged, this, [this](double) { setScale(false); });
+    connect(_popupUi->scalePair->first(), &NumberEdit::valueChanged, this, [this](double) {
+        setScale(true);
+    });
+    connect(_popupUi->scalePair->second(), &NumberEdit::valueChanged, this, [this](double) {
+        setScale(false);
+    });
     connect(_popupUi->scalePair, &LinkedNumberPair::linkToggled, this, [this](bool checked) {
         if (_update.pending()) return;
         _scaleLinked = checked;
@@ -290,13 +302,15 @@ void MarkerComboBox::connectSignals() {
         os << angle;
         sp_marker_set_orient(getActiveDocumentMarker(), os.str().c_str());
     });
-    connect(_popupUi->flipHorz, &QPushButton::clicked, this,
-            [this]() { sp_marker_flip_horizontally(getActiveDocumentMarker()); });
+    connect(_popupUi->flipHorz, &QPushButton::clicked, this, [this]() {
+        sp_marker_flip_horizontally(getActiveDocumentMarker());
+    });
 
     // Offset
     auto setOffset = [this]() {
         if (_update.pending()) return;
-        sp_marker_set_offset(getActiveDocumentMarker(), _popupUi->offsetX->value(), _popupUi->offsetY->value());
+        sp_marker_set_offset(
+            getActiveDocumentMarker(), _popupUi->offsetX->value(), _popupUi->offsetY->value());
     };
     connect(_popupUi->offsetX, &NumberEdit::valueChanged, this, setOffset);
     connect(_popupUi->offsetY, &NumberEdit::valueChanged, this, setOffset);
@@ -351,15 +365,16 @@ void MarkerComboBox::setDocument(SPDocument* doc) {
     _document = doc;
 
     if (_document) {
-        _modifiedConnection = _document->getDefs()->connectModified([this](SPObject*, unsigned int) {
-            _isUpToDate = false;
-            if (_popup->isVisible()) {
-                updateButtonPreview();
-                updatePreview();
-            } else {
-                updateButtonPreview();
-            }
-        });
+        _modifiedConnection =
+            _document->getDefs()->connectModified([this](SPObject*, unsigned int) {
+                _isUpToDate = false;
+                if (_popup->isVisible()) {
+                    updateButtonPreview();
+                    updatePreview();
+                } else {
+                    updateButtonPreview();
+                }
+            });
     }
 
     _currentMarkerId.clear();
@@ -426,7 +441,8 @@ std::vector<SPMarker*> MarkerComboBox::getMarkerList(SPDocument* source) {
     return list;
 }
 
-std::vector<MarkerComboBox::MarkerItem> MarkerComboBox::loadMarkerItems(SPDocument* source, bool stock) {
+std::vector<MarkerComboBox::MarkerItem>
+MarkerComboBox::loadMarkerItems(SPDocument* source, bool stock) {
     std::vector<MarkerItem> items;
     for (auto m : getMarkerList(source)) {
         auto repr = m->getRepr();
@@ -463,10 +479,10 @@ void MarkerComboBox::refreshAfterModified() {
     _docView.items = loadMarkerItems(_document, false);
     // the first cell is reserved for "no marker" —
     // selecting it removes the marker (getActiveMarkerUri maps it to "none")
-    MarkerItem none;
-    none.id = "none";
-    none.label = "No marker";
-    _docView.items.insert(_docView.items.begin(), std::move(none));
+    // MarkerItem none;
+    // none.id = "none";
+    // none.label = "No marker";
+    // _docView.items.insert(_docView.items.begin(), std::move(none));
     rebuildGrids();
     updateButtonPreview();
     updatePreview();
@@ -475,21 +491,24 @@ void MarkerComboBox::refreshAfterModified() {
 
 // --- Rendering ---
 
-QImage MarkerComboBox::renderMarker(SPMarker* marker, int width, int height, double scale,
-                                    std::optional<uint32_t> checkerboard) {
+QImage MarkerComboBox::renderMarker(
+    SPMarker* marker, int width, int height, double scale,
+    std::optional<uint32_t> checkerboard) {
     if (!marker || !_sandbox) return renderNoMarker(width, height);
 
     qreal dpr = devicePixelRatioF();
 
     Linea::Drawing drawing;
     unsigned visionkey = SPItem::display_key_new(1);
-    drawing.setRoot(_sandbox->getRoot()->invoke_show(drawing, visionkey, SP_ITEM_SHOW_DISPLAY));
+    drawing.setRoot(
+        _sandbox->getRoot()->invoke_show(drawing, visionkey, SP_ITEM_SHOW_DISPLAY));
 
     QColor fg = isDarkTheme() ? Qt::white : Qt::black;
-    // pixel_size is in logical pixels; create_marker_image multiplies by device_scale internally
-    auto surface =
-        Linea::create_marker_image(_comboId, _sandbox.get(), fg, {width, height}, marker->getId().data(), marker->document,
-                                      drawing, checkerboard, true, scale, std::lround(dpr), false);
+    // pixel_size is in logical pixels; create_marker_image multiplies by device_scale
+    // internally
+    auto surface = Linea::create_marker_image(
+        _comboId, _sandbox.get(), fg, {width, height}, marker->getId().data(),
+        marker->document, drawing, checkerboard, true, scale, std::lround(dpr), false);
 
     _sandbox->getRoot()->invoke_hide(visionkey);
 
@@ -515,7 +534,8 @@ QImage MarkerComboBox::renderNoMarker(int width, int height) {
 
 void MarkerComboBox::updateButtonPreview() {
     auto marker = getCurrentMarker();
-    QImage img = marker ? renderMarker(marker, ITEM_WIDTH, ITEM_HEIGHT) : renderNoMarker(ITEM_WIDTH, ITEM_HEIGHT);
+    QImage img = marker ? renderMarker(marker, ITEM_WIDTH, ITEM_HEIGHT)
+                        : renderNoMarker(ITEM_WIDTH, ITEM_HEIGHT);
     _button->setIcon(QIcon(QPixmap::fromImage(img)));
     _button->setIconSize(QSize(ITEM_WIDTH, ITEM_HEIGHT));
 }
@@ -573,7 +593,7 @@ void MarkerComboBox::updateWidgetsFromMarker(SPMarker* marker) {
     _popupUi->opacity->setEnabled(enabled);
     _popupUi->transparencyButton->setEnabled(enabled);
     _popupUi->editButton->setEnabled(enabled);
-    _popupUi->clearButton->setEnabled(enabled);
+    _popupUi->removeMarkerButton->setEnabled(enabled);
 
     if (!marker) return;
 
@@ -629,10 +649,9 @@ void MarkerComboBox::syncGridSelection(SPMarker* marker) {
                         break;
                     }
                 }
-            } else if (view == &_docView && !view->items.empty()) {
-                // no marker applied — the reserved "no marker" cell is the current state
-                idx = 0;
-                found = true;
+                // } else if (view == &_docView && !view->items.empty()) {
+                //     // no marker applied — the reserved "no marker" cell is the current
+                //     state idx = 0; found = true;
             }
         }
         view->grid->setSelectedCell(idx);
