@@ -119,6 +119,8 @@ set(TEST_SOURCES
     sp-glyph-kerning-test
     cairo-utils-test
     drawing-filter-test
+    filter-grain-test
+    filter-rough-test
     gaussian-blur-perf-test
     svg-extension-test
     2geom-characterization-test

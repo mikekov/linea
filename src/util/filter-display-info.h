@@ -15,6 +15,7 @@
 
 #include "util/filter-blur.h"
 #include "util/filter-grain.h"
+#include "util/filter-rough.h"
 #include "util/filter-shadow.h"
 
 class SPFilter;
@@ -29,9 +30,11 @@ struct FilterDisplayInfo {
     bool is_gaussian_blur = false;
     bool is_drop_shadow = false;
     bool is_grain = false;
+    bool is_rough = false;
     FilterBlur::GaussianBlurParams gaussian_blur;
     FilterShadow::DropShadowParams drop_shadow;
     FilterGrain::GrainParams grain;
+    FilterRough::RoughParams rough;
     std::string label;
 };
 

@@ -29,7 +29,7 @@ namespace Linea::UI {
 
 AutoFormWidget::AutoFormWidget(std::span<const AutoForm::FieldSpec> specs, QWidget* parent)
     : QWidget(parent)
-    , _specs(specs)
+    , _specs(specs.begin(), specs.end())
     , _ui(std::make_unique<Ui::AutoFormWidget>()) {
     _ui->setupUi(this);
     build();

@@ -46,6 +46,7 @@ struct GrainParams {
     double frequency = 0.70;           // feTurbulence baseFrequency
     int octaves = 3;                   // feTurbulence numOctaves
     double strength = 0.75;            // grain mix, 0.0-1.0 (arithmetic k2; k3 = 100% − k2)
+    int seed = 27;                     // feTurbulence seed
     std::string type = "fractalNoise"; // feTurbulence type: fractalNoise | turbulence
 };
 

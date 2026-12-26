@@ -8,6 +8,7 @@ target_sources(linea_base PRIVATE
     filter-blur.cpp
     filter-display-info.cpp
     filter-grain.cpp
+    filter-rough.cpp
     filter-shadow.cpp
     filter-utils.cpp
     format_size.cpp
@@ -58,6 +59,7 @@ target_sources(linea_base PRIVATE
     filter-blur.h
     filter-display-info.h
     filter-grain.h
+    filter-rough.h
     filter-shadow.h
     filter-utils.h
     fixed_point.h

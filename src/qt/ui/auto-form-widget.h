@@ -48,7 +48,7 @@ private:
     /// Apply enabledIf/visibleIf to all controls from the current _values.
     void reevaluateConditions();
 
-    const std::span<const AutoForm::FieldSpec> _specs;
+    const std::vector<AutoForm::FieldSpec> _specs;
     std::unique_ptr<Ui::AutoFormWidget> _ui;
 
     SPDesktop* _desktop = nullptr;

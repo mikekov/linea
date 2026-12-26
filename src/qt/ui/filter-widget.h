@@ -10,6 +10,7 @@
  *  - Gaussian blur: a SpinScale to adjust the blur amount
  *  - Drop shadow: blur radius, offsets, shadow type and color controls
  *  - Grain: noise type, frequency, octaves and strength controls
+ *  - Rough: frequency, detail, strength, seed and noise type controls
  *  - Other filters: a summary line and a button opening the filter editor
  */
 
@@ -30,6 +31,7 @@
 
 QT_BEGIN_NAMESPACE
 class QLineEdit;
+class QToolButton;
 class QTreeWidget;
 class QTreeWidgetItem;
 class QWidget;
@@ -48,6 +50,8 @@ namespace Linea::Props {
 class Binder;
 }
 
+#include "util-string/context-string.h"
+#include "util/auto-form.h"
 #include "util/filter-display-info.h"
 
 namespace Ui {
@@ -93,17 +97,39 @@ private Q_SLOTS:
     void onSearchChanged();
 
 private:
+    struct FilterRow;
+
     void populateAddPopup();
     void applyTreeItem(QTreeWidgetItem* item);
     void applyEffect(const QString& id);
     void applyFilterAndUndo(SPItem* spitem, std::function<void()> apply);
     void removeFilter(const std::string& filterId);
     void openFilterEditor(const std::string& filterId);
+    void showFilterSettings(const std::string& filterId, QWidget* button);
     void onFilterButtonClicked();
     bool filterTreeItem(QTreeWidgetItem* item, const QString& text);
     SPFilter* resolveFilter(const std::string& filterId) const;
     void buildFilterParams(
         const Linea::FilterDisplayInfo& info, const std::string& filterId, QWidget* paramsArea);
+
+    struct FormWidgets {
+        AutoFormWidget* parameters = nullptr;
+        AutoFormWidget* settings = nullptr;
+    };
+
+    template <typename Params>
+    void updateFormValues(FilterRow& row, FormWidgets FilterRow::*formsMember,
+                          Params FilterRow::*valuesMember,
+                          const Linea::AutoForm::FieldPlan<Params>& plan, const Params& values);
+
+    template <typename Params>
+    void buildAutoFormParams(
+        const Linea::AutoForm::FieldPlan<Params>& plan, const Params& initial,
+        const std::string& filterId, QWidget* paramsArea, FormWidgets FilterRow::*formsMember,
+        Params FilterRow::*valuesMember,
+        std::function<bool(SPItem*, const Params&, SPFilter*)> modify,
+        std::function<void(const Params&)> storeDefaults,
+        Linea::Util::Internal::ContextString undoDescription);
 
 protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
@@ -146,15 +172,20 @@ private:
         /// Only filters with dedicated params widgets expand; other kinds
         /// render the expander disabled and open the filter editor on click.
         bool expandable = true;
+        // Lazily built popup holding this row's settings-only controls.
+        PopupMenu* settingsPopup = nullptr;
+        QToolButton* settingsButton = nullptr;
         // Per-kind params widgets for value updates on refresh.
-        AutoFormWidget* blurParams = nullptr;
-        AutoFormWidget* shadowParams = nullptr;
-        AutoFormWidget* grainParams = nullptr;
+        FormWidgets blurForms;
+        FormWidgets shadowForms;
+        FormWidgets grainForms;
+        FormWidgets roughForms;
         // Latest form values — the form's control changes are folded in here
         // via write_value before applying to the filter.
         Linea::FilterBlur::GaussianBlurParams blurValues;
         Linea::FilterShadow::DropShadowParams shadowValues;
         Linea::FilterGrain::GrainParams grainValues;
+        Linea::FilterRough::RoughParams roughValues;
     };
     std::vector<FilterRow> _rows;
 

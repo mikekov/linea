@@ -53,26 +53,6 @@ bool filter_repr_is_grain(Linea::XML::Node* repr) {
     return filter_repr_matches(repr, GRAIN_STRUCTURE);
 }
 
-/**
- * Find the item's grain filter, or nullptr. A filter carrying the grain
- * filter's 'inkscape:uid' wins; untagged filters are matched by their
- * primitive structure.
- */
-static SPFilter* get_grain_filter(SPItem* item) {
-    if (!item || !item->style || !item->style->filter.set) return nullptr;
-
-    SPFilter* structural = nullptr;
-    for (auto filter : item->style->filters()) {
-        if (filter->filter_uid == GRAIN_UID) {
-            return filter;
-        }
-        if (!structural && filter_repr_is_grain(filter->getRepr())) {
-            structural = filter;
-        }
-    }
-    return structural;
-}
-
 GrainParams grain_params(SPFilter* filter) {
     GrainParams params;
     if (!filter) return params;
@@ -90,6 +70,7 @@ GrainParams grain_params(SPFilter* filter) {
                 params.frequency = p->getAttributeDouble("baseFrequency");
             }
             params.octaves = p->getAttributeInt("numOctaves", params.octaves);
+            params.seed = p->getAttributeInt("seed", params.seed);
         } else if (name == "svg:feComposite") {
             // The grain mix lives in the arithmetic composite: k2 scales the
             // clipped noise, k3 the source graphic.
@@ -108,7 +89,7 @@ GrainParams grain_params(SPFilter* filter) {
  * repr is expected to hold the grain primitive sequence; the wiring
  * attributes (result names, inputs, operators) are rewritten too, keeping
  * the filter canonical. Noise-source attributes not covered by GrainParams
- * (seed, stitchTiles) are left untouched.
+ * (stitchTiles) are left untouched.
  */
 static void write_grain_repr(Linea::XML::Node* repr, const GrainParams& params) {
     // The arithmetic composite's k2 scales the clipped noise, k3 the source
@@ -121,7 +102,8 @@ static void write_grain_repr(Linea::XML::Node* repr, const GrainParams& params) 
         if (name == "svg:feTurbulence") {
             p->setAttribute("type", params.type.c_str());
             p->setAttributeSvgDouble("baseFrequency", params.frequency);
-            p->setAttribute("numOctaves", std::to_string(std::max(params.octaves, 1)).c_str());
+            p->setAttributeInt("numOctaves", std::max(params.octaves, 1));
+            p->setAttributeInt("seed", params.seed);
         } else if (name == "svg:feColorMatrix") {
             p->setAttribute("in", "noise");
             p->setAttribute("type", "matrix");
@@ -181,7 +163,6 @@ SPFilter* new_filter_grain(SPDocument* document, const GrainParams& params) {
 
     // noise source defaults shared by generated grain filters
     auto turbulence = repr->firstChild();
-    turbulence->setAttribute("seed", "27");
     turbulence->setAttribute("stitchTiles", "stitch");
 
     // Append the new filter node to defs
@@ -197,14 +178,14 @@ SPFilter* add_grain_to_item(SPItem* item, const GrainParams& params) {
     auto filter = new_filter_grain(item->document, params);
     if (!filter) return nullptr;
 
-    append_filter_url(item, filter);
-    item->updateRepr(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
+    attach_filter_to_item(item, filter);
     filter->update_filter_region(item);
     return filter;
 }
 
 SPFilter* modify_filter_grain(SPItem* item, const GrainParams& params, SPFilter* target) {
-    SPFilter* filter = ensure_unshared_filter(item, target ? target : get_grain_filter(item));
+    SPFilter* filter = ensure_unshared_filter(
+        item, target ? target : find_item_filter(item, GRAIN_UID, filter_repr_is_grain));
     if (!filter) return nullptr;
 
     write_grain_repr(filter->getRepr(), params);
@@ -219,6 +200,7 @@ GrainParams get_grain_defaults() {
     params.frequency = prefs->getDouble(GRAIN_PREF "frequency", params.frequency);
     params.octaves = prefs->getInt(GRAIN_PREF "octaves", params.octaves);
     params.strength = prefs->getDouble(GRAIN_PREF "strength", params.strength);
+    params.seed = prefs->getInt(GRAIN_PREF "seed", params.seed);
     params.type = prefs->getString(GRAIN_PREF "type", params.type.c_str()).raw();
     return params;
 }
@@ -228,6 +210,7 @@ void store_grain_defaults(const GrainParams& params) {
     prefs->setDouble(GRAIN_PREF "frequency", params.frequency);
     prefs->setInt(GRAIN_PREF "octaves", params.octaves);
     prefs->setDouble(GRAIN_PREF "strength", params.strength);
+    prefs->setInt(GRAIN_PREF "seed", params.seed);
     prefs->setString(GRAIN_PREF "type", params.type);
 }
 
@@ -235,12 +218,6 @@ void store_grain_defaults(const GrainParams& params) {
 
 const AutoForm::FieldPlan<GrainParams>& grain_plan() {
     using W = AutoForm::WidgetHint;
-    // The two feTurbulence 'type' values, labeled as in the SVG noise filter
-    // generator.
-    static const AutoForm::EnumOption NOISE_TYPE_OPTIONS[] = {
-        {"fractalNoise", _("Soft")},
-        {"turbulence", _("Sharp")},
-    };
     static const AutoForm::FieldPlan<GrainParams> plan = {
         {{.id = "frequency",
           .label = _("Grain size"),
@@ -265,16 +242,26 @@ const AutoForm::FieldPlan<GrainParams>& grain_plan() {
         {{.id = "type",
           .label = _("Grain type"),
           .tooltip = _("Turbulence noise type"),
-          .options = NOISE_TYPE_OPTIONS},
+          .options = turbulence_noise_type_options()},
          &GrainParams::type},
-        // {{.id = "octaves",
-        //   .label = _("Detail"),
-        //   .tooltip = _("Number of noise octaves"),
-        //   .min = 1.0,
-        //   .max = 10.0,
-        //   .step = 1.0,
-        //   .digits = 0},
-        //  &GrainParams::octaves},
+        {{.id = "octaves",
+          .label = _("Detail"),
+          .tooltip = _("Number of noise octaves"),
+          .widget = W::SpinScale,
+          .min = 1.0,
+          .max = 10.0,
+          .step = 1.0,
+          .digits = 0,
+          .settingsOnly = true},
+         &GrainParams::octaves},
+        {{.id = "seed",
+          .label = _("Seed"),
+          .tooltip = _("Noise seed"),
+          .max = 99.0,
+          .step = 1.0,
+          .digits = 0,
+          .settingsOnly = true},
+         &GrainParams::seed},
     };
     return plan;
 }

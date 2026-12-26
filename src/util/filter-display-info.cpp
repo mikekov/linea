@@ -41,6 +41,10 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
             info.is_grain = true;
             info.grain = FilterGrain::grain_params(filter);
             info.label = _("Grain");
+        } else if (uid == FilterRough::ROUGH_UID) {
+            info.is_rough = true;
+            info.rough = FilterRough::rough_params(filter);
+            info.label = _("Rough");
         } else {
             // Another tagged effect: name it via the extension registry,
             // falling back to its own label and then the raw uid.
@@ -72,6 +76,12 @@ FilterDisplayInfo get_filter_display_info(SPItem* item, SPFilter* filter) {
         info.is_grain = true;
         info.grain = FilterGrain::grain_params(filter);
         info.label = _("Grain");
+        return info;
+    }
+    if (FilterRough::filter_repr_is_rough(repr)) {
+        info.is_rough = true;
+        info.rough = FilterRough::rough_params(filter);
+        info.label = _("Rough");
         return info;
     }
 

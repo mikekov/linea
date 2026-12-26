@@ -23,6 +23,7 @@
 #include "object/sp-filter.h"
 #include "object/sp-item.h"
 #include "selection.h"
+#include "style.h"
 #include "ui/icon-names.h"
 #include "util/cast.h"
 
@@ -48,8 +49,30 @@ void add_filter_to_item(SPItem* item, Linea::Filters::FilterPrimitiveType type) 
     os << _("filter") << count;
     filter->setLabel(os.str().c_str());
     filter_add_primitive(filter, type);
+    attach_filter_to_item(item, filter);
+}
+
+void attach_filter_to_item(SPItem* item, SPFilter* filter) {
+    if (!item || !filter) return;
+
     append_filter_url(item, filter);
     item->updateRepr(SP_OBJECT_MODIFIED_FLAG | SP_OBJECT_STYLE_MODIFIED_FLAG);
+}
+
+SPFilter* find_item_filter(SPItem* item, const char* uid, bool (*matches)(Linea::XML::Node*)) {
+    if (!item || !item->style || !item->style->filter.set) return nullptr;
+
+    SPFilter* structural = nullptr;
+    for (auto filter : item->style->filters()) {
+        if (!filter) continue;
+        if (uid && filter->filter_uid == uid) {
+            return filter;
+        }
+        if (!structural && matches && matches(filter->getRepr())) {
+            structural = filter;
+        }
+    }
+    return structural;
 }
 
 bool apply_filter_effect_to_selection(SPDesktop* desktop, const char* effect_id) {
@@ -76,9 +99,19 @@ bool apply_filter_effect_to_selection(SPDesktop* desktop, const char* effect_id)
     return true;
 }
 
+/// The two feTurbulence 'type' values, labeled as in the SVG noise filter
+/// generator.
+std::span<const AutoForm::EnumOption> turbulence_noise_type_options() {
+    static const AutoForm::EnumOption options[] = {
+        {"fractalNoise", _("Soft")},
+        {"turbulence", _("Sharp")},
+    };
+    return options;
+}
+
 /**
  * Does the filter repr consist of exactly the given primitive tag sequence?
- * Used to recognise well-known filters structurally rather than by their
+ * Used to recognize well-known filters structurally rather than by their
  * user-editable inkscape:label.
  */
 bool filter_repr_matches(Linea::XML::Node* repr, std::span<const char* const> structure) {

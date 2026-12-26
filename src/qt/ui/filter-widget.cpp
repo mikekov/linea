@@ -44,6 +44,7 @@
 #include "util/filter-blur.h"
 #include "util/filter-display-info.h"
 #include "util/filter-grain.h"
+#include "util/filter-rough.h"
 #include "util/filter-shadow.h"
 #include "util/filter-utils.h"
 #include "widget-utils.h"
@@ -75,6 +76,43 @@ void setExtensionLeaf(QTreeWidgetItem* item, Linea::Extension::Effect* effect) {
     item->setText(0, name);
     item->setData(0, Qt::UserRole, QString::fromUtf8(effect->get_id()));
     item->setData(0, Qt::UserRole + 1, -1); // marks extension (not built-in)
+}
+
+/// Select the inline or settings-only subset of a field schema. AutoFormWidget
+/// copies the returned specs, so the vector itself only needs to live for the
+/// constructor call.
+std::vector<AutoForm::FieldSpec> selectSpecs(
+    std::span<const AutoForm::FieldSpec> specs, bool settingsOnly) {
+    std::vector<AutoForm::FieldSpec> selected;
+    for (const auto& spec : specs) {
+        if (spec.settingsOnly == settingsOnly) {
+            selected.push_back(spec);
+        }
+    }
+    return selected;
+}
+
+/// Read a params snapshot in the same subset order as selectSpecs.
+template <typename Params>
+AutoForm::FieldValues readSelectedValues(
+    const AutoForm::FieldPlan<Params>& plan, const Params& params, bool settingsOnly) {
+    const auto& specs = AutoForm::specs(plan);
+    const auto values = AutoForm::read_values(plan, params);
+    AutoForm::FieldValues selected;
+    for (size_t i = 0; i < specs.size() && i < values.size(); ++i) {
+        if (specs[i].settingsOnly == settingsOnly) {
+            selected.push_back(values[i]);
+        }
+    }
+    return selected;
+}
+
+template <typename Params>
+bool planHasSettings(const AutoForm::FieldPlan<Params>& plan) {
+    const auto& specs = AutoForm::specs(plan);
+    return std::any_of(specs.begin(), specs.end(), [](const auto& spec) {
+        return spec.settingsOnly;
+    });
 }
 
 } // anonymous namespace
@@ -174,6 +212,108 @@ SPFilter* FilterWidget::resolveFilter(const std::string& filterId) const {
     return cast<SPFilter>(item->document->getObjectById(filterId));
 }
 
+template <typename Params>
+void FilterWidget::updateFormValues(FilterRow& row, FormWidgets FilterRow::*formsMember,
+                                    Params FilterRow::*valuesMember,
+                                    const Linea::AutoForm::FieldPlan<Params>& plan,
+                                    const Params& values) {
+    row.*valuesMember = values;
+    auto& forms = row.*formsMember;
+    if (forms.parameters) {
+        forms.parameters->setValues(readSelectedValues(plan, values, false));
+    }
+    if (forms.settings) {
+        forms.settings->setValues(readSelectedValues(plan, values, true));
+    }
+}
+
+template <typename Params>
+void FilterWidget::buildAutoFormParams(
+    const Linea::AutoForm::FieldPlan<Params>& plan, const Params& initial,
+    const std::string& filterId, QWidget* paramsArea, FormWidgets FilterRow::*formsMember,
+    Params FilterRow::*valuesMember,
+    std::function<bool(SPItem*, const Params&, SPFilter*)> modify,
+    std::function<void(const Params&)> storeDefaults,
+    Linea::Util::Internal::ContextString undoDescription) {
+    auto rowIt = std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
+        return row.filterId == filterId;
+    });
+
+    auto layout = new QVBoxLayout(paramsArea);
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    const auto& specs = AutoForm::specs(plan);
+    auto parameterSpecs = selectSpecs(specs, false);
+    auto settingsSpecs = selectSpecs(specs, true);
+
+    AutoFormWidget* params = nullptr;
+    if (!parameterSpecs.empty()) {
+        params = new AutoFormWidget(parameterSpecs, paramsArea);
+        params->setDesktop(_desktop);
+        params->setValues(readSelectedValues(plan, initial, false));
+        layout->addWidget(params);
+    }
+
+    AutoFormWidget* settings = nullptr;
+    if (rowIt != _rows.end()) {
+        auto& forms = (*rowIt).*formsMember;
+        forms.parameters = params;
+        (*rowIt).*valuesMember = initial;
+
+        if (!settingsSpecs.empty()) {
+            auto popup = new PopupMenu((*rowIt).settingsButton);
+            auto content = new QWidget();
+            auto contentLayout = new QVBoxLayout(content);
+            contentLayout->setContentsMargins(0, 0, 0, 0);
+            contentLayout->setSpacing(0);
+
+            settings = new AutoFormWidget(settingsSpecs, content);
+            settings->setDesktop(_desktop);
+            settings->setValues(readSelectedValues(plan, initial, true));
+            contentLayout->addWidget(settings);
+            popup->setContent(content);
+
+            (*rowIt).settingsPopup = popup;
+            forms.settings = settings;
+        }
+    }
+
+    // The form emits one changed field at a time; fold it into the row's
+    // params snapshot before applying it to the filter. The modifiers rewrite
+    // the whole primitive sequence and therefore need the complete snapshot.
+    auto connectForm = [&](AutoFormWidget* form) {
+        if (!form) return;
+        connect(
+            form, &AutoFormWidget::valueChanged, this,
+            [this, filterId, &plan, valuesMember, modify, storeDefaults,
+             undoDescription](const AutoForm::FieldSpec& spec, const AutoForm::FieldValue& value) {
+                if (_update.pending() || !_object) return;
+
+                auto rowIt = std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
+                    return row.filterId == filterId;
+                });
+                if (rowIt == _rows.end()) return;
+
+                auto item = cast<SPItem>(_object);
+                auto filter = resolveFilter(filterId);
+                if (!item || !filter) return;
+
+                auto scoped = _update.block();
+                auto& values = (*rowIt).*valuesMember;
+                AutoForm::write_value(plan, values, spec.id, value);
+                if (modify(item, values, filter)) {
+                    if (storeDefaults) {
+                        storeDefaults(values);
+                    }
+                    DocumentUndo::maybeDone(item->document, std::string(spec.id).c_str(),
+                                            undoDescription, INKSCAPE_ICON("dialog-filters"));
+                }
+            });
+    };
+    connectForm(params);
+    connectForm(settings);
+}
+
 void FilterWidget::refreshFilters() {
     if (_update.pending()) return;
     auto scoped = _update.block();
@@ -240,7 +380,7 @@ void FilterWidget::refreshFilters() {
             for (auto filter : filters) {
                 if (!filter || !filter->getId()) continue;
                 auto info = get_filter_display_info(item, filter);
-                if (info.is_gaussian_blur || info.is_drop_shadow || info.is_grain) {
+                if (info.is_gaussian_blur || info.is_drop_shadow || info.is_grain || info.is_rough) {
                     _expandedFilterId = filter->getId().str();
                     break;
                 }
@@ -314,6 +454,18 @@ void FilterWidget::refreshFilters() {
                 });
             rowLayout->addWidget(filterBtn, 1);
 
+            // Settings-only parameters live outside the always-visible form
+            // in a per-row popup.
+            auto settingsBtn = new QToolButton(rowWidget);
+            settingsBtn->setToolTip(QString::fromUtf8(_("Filter settings")));
+            settingsBtn->setIcon(QIcon(":/icons/extra-settings"));
+            settingsBtn->setFixedSize(defaultButtonSize);
+            settingsBtn->setVisible(false);
+            connect(settingsBtn, &QToolButton::clicked, this, [this, filterId, settingsBtn]() {
+                showFilterSettings(filterId, settingsBtn);
+            });
+            rowLayout->addWidget(settingsBtn);
+
             // Per-section remove button: unlinks just this filter from the
             // item's filter list (other entries are unaffected).
             auto removeBtn = new QToolButton(rowWidget);
@@ -331,6 +483,7 @@ void FilterWidget::refreshFilters() {
             row.entry = entry;
             row.expander = filterBtn;
             row.paramsArea = paramsArea;
+            row.settingsButton = settingsBtn;
             rowIt = std::prev(_rows.end());
         }
 
@@ -339,11 +492,20 @@ void FilterWidget::refreshFilters() {
         const char* icon = info.is_drop_shadow     ? "feDropShadow-icon"
                            : info.is_gaussian_blur ? "filter-blur"
                            : info.is_grain         ? "filter-grain"
+                           : info.is_rough         ? "filter-rough-edges"
                                                    : "filter";
         row.expander->setIcon(QIcon(QString(":/icons/") + icon));
         row.expander->setLabel(QString::fromUtf8(info.label.c_str()));
-        row.expandable = info.is_gaussian_blur || info.is_drop_shadow || info.is_grain;
+        row.expandable =
+            info.is_gaussian_blur || info.is_drop_shadow || info.is_grain || info.is_rough;
         row.expander->setExpandable(row.expandable);
+
+        const bool hasSettings =
+            (info.is_gaussian_blur && planHasSettings(FilterBlur::gaussian_blur_plan())) ||
+            (info.is_drop_shadow && planHasSettings(FilterShadow::drop_shadow_plan())) ||
+            (info.is_grain && planHasSettings(FilterGrain::grain_plan())) ||
+            (info.is_rough && planHasSettings(FilterRough::rough_plan()));
+        row.settingsButton->setVisible(hasSettings);
         // QString tip = QString::fromUtf8(filterId.c_str());
         // if (!info.filter->filter_uid.empty()) {
         //     tip += QString::fromUtf8(" \u00b7 ") +
@@ -353,21 +515,14 @@ void FilterWidget::refreshFilters() {
 
         // Update values on already-built params widgets.
         if (row.paramsBuilt) {
-            if (row.blurParams) {
-                row.blurValues = info.gaussian_blur;
-                row.blurParams->setValues(
-                    AutoForm::read_values(FilterBlur::gaussian_blur_plan(), info.gaussian_blur));
-            }
-            if (row.shadowParams) {
-                row.shadowValues = info.drop_shadow;
-                row.shadowParams->setValues(
-                    AutoForm::read_values(FilterShadow::drop_shadow_plan(), info.drop_shadow));
-            }
-            if (row.grainParams) {
-                row.grainValues = info.grain;
-                row.grainParams->setValues(
-                    AutoForm::read_values(FilterGrain::grain_plan(), info.grain));
-            }
+            updateFormValues(row, &FilterRow::blurForms, &FilterRow::blurValues,
+                             FilterBlur::gaussian_blur_plan(), info.gaussian_blur);
+            updateFormValues(row, &FilterRow::shadowForms, &FilterRow::shadowValues,
+                             FilterShadow::drop_shadow_plan(), info.drop_shadow);
+            updateFormValues(row, &FilterRow::grainForms, &FilterRow::grainValues,
+                             FilterGrain::grain_plan(), info.grain);
+            updateFormValues(row, &FilterRow::roughForms, &FilterRow::roughValues,
+                             FilterRough::rough_plan(), info.rough);
         }
 
         _ui->listLayout->addWidget(row.entry);
@@ -380,137 +535,47 @@ void FilterWidget::refreshFilters() {
 void FilterWidget::buildFilterParams(
     const FilterDisplayInfo& info, const std::string& filterId,
     QWidget* paramsArea) {
-    auto rowIt = std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
-        return row.filterId == filterId;
-    });
-
-    auto layout = new QVBoxLayout(paramsArea);
-    layout->setContentsMargins(0, 0, 0, 0);
-
     if (info.is_gaussian_blur) {
         const auto& plan = FilterBlur::gaussian_blur_plan();
-        auto params = new AutoFormWidget(AutoForm::specs(plan), paramsArea);
-        params->setDesktop(_desktop);
-        params->setValues(AutoForm::read_values(plan, info.gaussian_blur));
-        layout->addWidget(params);
-        if (rowIt != _rows.end()) {
-            rowIt->blurParams = params;
-            rowIt->blurValues = info.gaussian_blur;
-        }
-
-        // The form emits one changed field at a time; fold it into the row's
-        // params snapshot before applying it to the filter.
-        connect(
-            params, &AutoFormWidget::valueChanged, this,
-            [this, filterId,
-             &plan](const AutoForm::FieldSpec& spec, const AutoForm::FieldValue& value) {
-                if (_update.pending() || !_object) return;
-
-                auto rowIt =
-                    std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
-                        return row.filterId == filterId;
-                    });
-                if (rowIt == _rows.end()) return;
-
-                auto item = cast<SPItem>(_object);
-                auto filter = resolveFilter(filterId);
-                if (!item || !filter) return;
-
-                auto scoped = _update.block();
-                AutoForm::write_value(plan, rowIt->blurValues, spec.id, value);
-                if (modify_filter_gaussian_blur_amount_on_filter(
-                        item, filter, rowIt->blurValues.blur)) {
-                    DocumentUndo::maybeDone(
-                        item->document, std::string(spec.id).c_str(),
-                        RC_("Undo", "Change blur filter"), INKSCAPE_ICON("dialog-filters"));
-                }
-            });
+        buildAutoFormParams<FilterBlur::GaussianBlurParams>(
+            plan, info.gaussian_blur, filterId, paramsArea, &FilterRow::blurForms,
+            &FilterRow::blurValues,
+            [](SPItem* item, const FilterBlur::GaussianBlurParams& params, SPFilter* filter) {
+                return modify_filter_gaussian_blur_amount_on_filter(item, filter, params.blur);
+            },
+            {}, RC_("Undo", "Change blur filter"));
         return;
     }
 
     if (info.is_drop_shadow) {
         const auto& plan = FilterShadow::drop_shadow_plan();
-        auto params = new AutoFormWidget(AutoForm::specs(plan), paramsArea);
-        params->setDesktop(_desktop);
-        params->setValues(AutoForm::read_values(plan, info.drop_shadow));
-        layout->addWidget(params);
-        if (rowIt != _rows.end()) {
-            rowIt->shadowParams = params;
-            rowIt->shadowValues = info.drop_shadow;
-        }
-
-        // The form emits one changed field at a time; fold it into the row's
-        // params snapshot to keep modify_filter_drop_shadow's
-        // rewrite-everything contract.
-        connect(
-            params, &AutoFormWidget::valueChanged, this,
-            [this, filterId,
-             &plan](const AutoForm::FieldSpec& spec, const AutoForm::FieldValue& value) {
-                if (_update.pending() || !_object) return;
-
-                auto rowIt =
-                    std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
-                        return row.filterId == filterId;
-                    });
-                if (rowIt == _rows.end()) return;
-
-                auto item = cast<SPItem>(_object);
-                auto filter = resolveFilter(filterId);
-                if (!item || !filter) return;
-
-                auto scoped = _update.block();
-                AutoForm::write_value(plan, rowIt->shadowValues, spec.id, value);
-                const auto& params = rowIt->shadowValues;
-                if (FilterShadow::modify_filter_drop_shadow(item, params, filter)) {
-                    FilterShadow::store_drop_shadow_defaults(params);
-                    DocumentUndo::maybeDone(
-                        item->document, std::string(spec.id).c_str(),
-                        RC_("Undo", "Change drop shadow"), INKSCAPE_ICON("dialog-filters"));
-                }
-            });
+        buildAutoFormParams<FilterShadow::DropShadowParams>(
+            plan, info.drop_shadow, filterId, paramsArea, &FilterRow::shadowForms,
+            &FilterRow::shadowValues, FilterShadow::modify_filter_drop_shadow,
+            FilterShadow::store_drop_shadow_defaults, RC_("Undo", "Change drop shadow"));
         return;
     }
 
     if (info.is_grain) {
         const auto& plan = FilterGrain::grain_plan();
-        auto params = new AutoFormWidget(AutoForm::specs(plan), paramsArea);
-        params->setDesktop(_desktop);
-        params->setValues(AutoForm::read_values(plan, info.grain));
-        layout->addWidget(params);
-        if (rowIt != _rows.end()) {
-            rowIt->grainParams = params;
-            rowIt->grainValues = info.grain;
-        }
-
-        // The form emits one changed field at a time; fold it into the row's
-        // params snapshot before applying it to the filter.
-        connect(
-            params, &AutoFormWidget::valueChanged, this,
-            [this, filterId,
-             &plan](const AutoForm::FieldSpec& spec, const AutoForm::FieldValue& value) {
-                if (_update.pending() || !_object) return;
-
-                auto rowIt =
-                    std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
-                        return row.filterId == filterId;
-                    });
-                if (rowIt == _rows.end()) return;
-
-                auto item = cast<SPItem>(_object);
-                auto filter = resolveFilter(filterId);
-                if (!item || !filter) return;
-
-                auto scoped = _update.block();
-                AutoForm::write_value(plan, rowIt->grainValues, spec.id, value);
-                if (FilterGrain::modify_filter_grain(item, rowIt->grainValues, filter)) {
-                    FilterGrain::store_grain_defaults(rowIt->grainValues);
-                    DocumentUndo::maybeDone(
-                        item->document, std::string(spec.id).c_str(),
-                        RC_("Undo", "Change grain filter"), INKSCAPE_ICON("dialog-filters"));
-                }
-            });
+        buildAutoFormParams<FilterGrain::GrainParams>(
+            plan, info.grain, filterId, paramsArea, &FilterRow::grainForms,
+            &FilterRow::grainValues, FilterGrain::modify_filter_grain,
+            FilterGrain::store_grain_defaults, RC_("Undo", "Change grain filter"));
         return;
     }
+
+    if (info.is_rough) {
+        const auto& plan = FilterRough::rough_plan();
+        buildAutoFormParams<FilterRough::RoughParams>(
+            plan, info.rough, filterId, paramsArea, &FilterRow::roughForms,
+            &FilterRow::roughValues, FilterRough::modify_filter_rough,
+            FilterRough::store_rough_defaults, RC_("Undo", "Change rough filter"));
+        return;
+    }
+
+    auto layout = new QVBoxLayout(paramsArea);
+    layout->setContentsMargins(0, 0, 0, 0);
 
     // Generic filter section: display name plus a button opening the filter
     // editor (per-primitive parameter editing is handled there).
@@ -520,6 +585,26 @@ void FilterWidget::buildFilterParams(
     connect(params, &CompoundFilterWidget::openEditorRequested, this, [this, filterId] {
         openFilterEditor(filterId);
     });
+}
+
+void FilterWidget::showFilterSettings(const std::string& filterId, QWidget* button) {
+    auto rowIt = std::find_if(_rows.begin(), _rows.end(), [&](const FilterRow& row) {
+        return row.filterId == filterId;
+    });
+    if (rowIt == _rows.end()) return;
+
+    if (!rowIt->paramsBuilt) {
+        auto item = cast<SPItem>(_object);
+        auto filter = resolveFilter(filterId);
+        if (!item || !filter) return;
+
+        buildFilterParams(get_filter_display_info(item, filter), filterId, rowIt->paramsArea);
+        rowIt->paramsBuilt = true;
+    }
+
+    if (rowIt->settingsPopup) {
+        rowIt->settingsPopup->showBelowWidget(button);
+    }
 }
 
 void FilterWidget::openFilterEditor(const std::string& filterId) {
@@ -584,8 +669,8 @@ void FilterWidget::onAddButtonClicked() {
         contentLayout->setContentsMargins(0, 0, 0, 0);
         contentLayout->setSpacing(4);
 
-        // Quick-apply tiles: Blur, Shadow and Grain — same tile styling as
-        // the toolbar operation popups (class "tile-popup" in styles.qss).
+        // Quick-apply tiles: Blur, Shadow, Grain and Rough — same tile styling
+        // as the toolbar operation popups (class "tile-popup" in styles.qss).
         auto tiles = new QWidget(content);
         tiles->setProperty("class", "tile-popup");
         auto tilesLayout = new QHBoxLayout(tiles);
@@ -607,7 +692,8 @@ void FilterWidget::onAddButtonClicked() {
         auto blurTile = makeTile(QString::fromUtf8(_("Blur")), "filter-blur", tiles);
         auto shadowTile = makeTile(QString::fromUtf8(_("Shadow")), "feDropShadow-icon", tiles);
         auto grainTile = makeTile(QString::fromUtf8(_("Grain")), "filter-grain", tiles);
-        const std::array tileButtons{blurTile, shadowTile, grainTile};
+        auto roughTile = makeTile(QString::fromUtf8(_("Rough")), "filter-rough-edges", tiles);
+        const std::array tileButtons{blurTile, shadowTile, grainTile, roughTile};
         for (auto tile : tileButtons) {
             tilesLayout->addWidget(tile);
         }
@@ -663,6 +749,15 @@ void FilterWidget::onAddButtonClicked() {
             // them for live editing right after.
             applyFilterAndUndo(
                 spitem, [&] { FilterGrain::add_grain_to_item(spitem, FilterGrain::get_grain_defaults()); });
+            _addPopup->hide();
+        });
+        connect(roughTile, &QToolButton::clicked, this, [this] {
+            auto spitem = cast<SPItem>(_object);
+            if (!spitem) return;
+            // Apply with the default parameters; the panel exposes all of
+            // them for live editing right after.
+            applyFilterAndUndo(
+                spitem, [&] { FilterRough::add_rough_to_item(spitem, FilterRough::get_rough_defaults()); });
             _addPopup->hide();
         });
 

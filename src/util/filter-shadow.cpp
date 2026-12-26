@@ -41,26 +41,6 @@ bool filter_repr_is_drop_shadow(Linea::XML::Node* repr) {
     return filter_repr_matches(repr, DROP_SHADOW_STRUCTURE);
 }
 
-/**
- * Find the item's drop shadow filter, or nullptr. A filter carrying the Drop
- * Shadow effect's 'inkscape:uid' wins; untagged filters are matched by their
- * primitive structure.
- */
-static SPFilter* get_drop_shadow_filter(SPItem* item) {
-    if (!item || !item->style || !item->style->filter.set) return nullptr;
-
-    SPFilter* structural = nullptr;
-    for (auto filter : item->style->filters()) {
-        if (filter->filter_uid == DROP_SHADOW_UID) {
-            return filter;
-        }
-        if (!structural && filter_repr_is_drop_shadow(filter->getRepr())) {
-            structural = filter;
-        }
-    }
-    return structural;
-}
-
 DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter) {
     double expansion = item->i2dt_affine().descrim();
     if (expansion == 0) {
@@ -143,8 +123,9 @@ DropShadowParams drop_shadow_params(SPItem* item, SPFilter* shadow_filter) {
 
 SPFilter*
 modify_filter_drop_shadow(SPItem* item, const DropShadowParams& params, SPFilter* target) {
-    SPFilter* filter =
-        ensure_unshared_filter(item, target ? target : get_drop_shadow_filter(item));
+    SPFilter* filter = ensure_unshared_filter(
+        item,
+        target ? target : find_item_filter(item, DROP_SHADOW_UID, filter_repr_is_drop_shadow));
     if (!filter) return nullptr;
 
     double expansion = item->i2dt_affine().descrim();
@@ -271,7 +252,7 @@ const AutoForm::FieldPlan<DropShadowParams>& drop_shadow_plan() {
           .options = SHADOW_TYPE_OPTIONS},
          &DropShadowParams::type},
         {{.id = "blur",
-          .label = _("Shadow radius"),
+          .label = _("Shadow size"),
           .tooltip = _("Shadow blur radius"),
           .widget = W::SpinScale,
           .max = 200.0,
@@ -281,6 +262,7 @@ const AutoForm::FieldPlan<DropShadowParams>& drop_shadow_plan() {
           .logarithmic = true},
          &DropShadowParams::blur},
         {{.id = "offset",
+          .label = _("Offset"),
           .tooltip = _("Shadow offset"),
           .min = -1000.0,
           .max = 1000.0,

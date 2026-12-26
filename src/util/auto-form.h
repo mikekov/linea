@@ -106,6 +106,8 @@ struct FieldSpec {
     std::span<const EnumOption> options; // Combo/RadioToggle only
     Condition enabledIf;
     Condition visibleIf;
+    // If true, this field is only for settings section/popup
+    bool settingsOnly = false;
 };
 
 /// FieldSpec plus the typed member pointer binding it to a params struct.
