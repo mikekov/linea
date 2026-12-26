@@ -70,7 +70,7 @@
               </property>
             </widget>
           </item>
-          <item>
+          <item alignment="Qt::AlignTop">
             <widget class="QToolButton" name="removeMarkerButton">
               <property name="icon">
                 <iconset>

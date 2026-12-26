@@ -42,6 +42,7 @@ namespace {
 
 constexpr int ITEM_WIDTH = 32;
 constexpr int ITEM_HEIGHT = 22;
+constexpr int ITEM_GAP = 4;
 
 // Render a "no marker" placeholder image showing a horizontal line with end caps
 QImage createNoMarkerImage(int width, int height, qreal dpr, int location) {
@@ -189,12 +190,13 @@ void MarkerComboBox::setupMarkerGrid(MarkerGridView* view) {
     auto grid = view->grid;
     grid->setCellSize(ITEM_WIDTH, ITEM_HEIGHT);
     grid->setShowGap(false);
-    grid->setGap(4, 4);
+    grid->setGap(ITEM_GAP, ITEM_GAP);
     grid->setSelectable(true);
     grid->setHoverEnabled(true);
     grid->setHasFrame(true);
     if (grid != _popupUi->markerGrid) {
-        grid->setFixedHeight(ITEM_HEIGHT + 2);
+        int h = grid == _popupUi->docMarkerGrid ? 2 * ITEM_HEIGHT + ITEM_GAP : ITEM_HEIGHT;
+        grid->setFixedHeight(h + 2);
     }
 
     // Set up the draw callback for marker cells
