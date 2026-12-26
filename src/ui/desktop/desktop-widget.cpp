@@ -298,10 +298,6 @@ SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow*
         });
     window()->addAction(settings_action);
 
-    // Build panel headers now that actions are registered.
-    _leftPanel->buildHeader();
-    _rightPanel->buildHeader();
-
     // --- Wire panel signals ---
 
     // Zoom from right panel
@@ -532,8 +528,8 @@ void SPDesktopWidget::_clearPanels() {
     _desktopToolChanged.disconnect();
     _swatchesChanged.disconnect();
 
-    _leftPanel->clear();
-    _rightPanel->clear();
+    _leftPanel->setDesktop(nullptr);
+    _rightPanel->setDesktop(nullptr);
 }
 
 void SPDesktopWidget::_updatePanelsForDesktop(SPDesktop* desktop) {

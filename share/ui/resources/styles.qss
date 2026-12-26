@@ -467,7 +467,8 @@ QToolButton[class="tool-group-arrow"]::menu-indicator {
 }
 
 /* Tool button with popup but no menu-indicator arrow */
-QToolButton[class="popup-button"]::menu-indicator {
+QToolButton[class="popup-button"]::menu-indicator,
+QToolButton[class="icon-menu-button"]::menu-indicator {
     image: none;
     width: 0;
 }

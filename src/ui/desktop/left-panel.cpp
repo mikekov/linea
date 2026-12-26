@@ -105,6 +105,7 @@ LeftPanel::LeftPanel(QWidget* parent)
 
     buildUi();
     connectSignals();
+    setContentWidgetsVisible(false);
 }
 
 LeftPanel::~LeftPanel() = default;
@@ -168,15 +169,15 @@ void LeftPanel::buildUi() {
 
     setContentWidget(content);
     _stackedWidget->setCurrentIndex(0);
+
+    buildHeader();
 }
 
 void LeftPanel::buildHeader() {
     auto tb = new Toolbar();
     tb->addButton("document-new-from-template-0");
-    // tb->addDropDownButton(newDocumentFromTemplateMenu(), {});
     tb->addSpace();
     tb->addButton("document-open");
-    // tb->addDynamicDropDownButton(recentFilesMenu);
     tb->addSpace();
     tb->addButton("document-save");
     tb->addStretch();
@@ -335,12 +336,19 @@ void LeftPanel::connectSignals() {
     });
 }
 
+void LeftPanel::setContentWidgetsVisible(bool visible) {
+    _searchEdit->setVisible(visible);
+    _stackedWidget->setVisible(visible);
+}
+
 void LeftPanel::setDesktop(SPDesktop* desktop) {
     if (!desktop) {
+        setContentWidgetsVisible(false);
         clear();
         return;
     }
 
+    setContentWidgetsVisible(true);
     _desktop = desktop;
 
     _xmlTreeWidget->setDesktop(desktop);

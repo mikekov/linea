@@ -44,7 +44,6 @@ RightPanel::RightPanel(QWidget* parent)
     _floatingBottomMargin = contentMargins().bottom();
 
     buildUi();
-    connectSignals();
 }
 
 RightPanel::~RightPanel() = default;
@@ -62,25 +61,10 @@ void RightPanel::buildUi() {
 
     _propertiesPanel = new DocumentPropertiesPanel(nullptr, SIDE_PADDING, SCROLLBAR_PADDING);
 
-    // _symbolsWidget = new SymbolsWidget();
-    // _symbolsWidget->setContentsMargins(SIDE_PADDING, 0, SIDE_PADDING, 0);
-    // _symbolsSource = new StockSymbolsSource(_symbolsWidget, nullptr);
-
     auto content = new QWidget();
     auto contentLayout = new QVBoxLayout(content);
     contentLayout->setContentsMargins(0, 0, 0, 0);
     contentLayout->setSpacing(0);
-
-    // _panelSwitch = new PanelSwitch(content);
-    // _panelSwitch->setContentsMargins(SIDE_PADDING, 0, SIDE_PADDING, 4);
-    // contentLayout->addWidget(_panelSwitch);
-    // _panelSwitch->addButton("properties", {}, tr("Properties"));
-    // _panelSwitch->addButton("symbols", {}, tr("Symbols"));
-    // _panelSwitch->setCurrentIndex(0);
-
-    // auto separator = new Separator(content);
-    // separator->setContentsMargins(0, 0, 0, 4);
-    // contentLayout->addWidget(separator);
 
     _panelStack = new QStackedWidget(content);
     _panelStack->addWidget(_propertiesPanel);
@@ -89,6 +73,8 @@ void RightPanel::buildUi() {
     contentLayout->addWidget(_panelStack);
 
     setContentWidget(content);
+
+    buildHeader();
 }
 
 void RightPanel::buildHeader() {
@@ -96,31 +82,6 @@ void RightPanel::buildHeader() {
     auto margins = tb->margins();
     // align toolbar with panels below
     tb->setMargins(SIDE_PADDING, margins.top(), SCROLLBAR_PADDING, margins.bottom());
-
-    // auto ext = tb->addButton("dialog-open-extension-gallery");
-    // auto extensionPopup = new PopupMenu();
-    // auto extensionGallery = new ExtensionGallery;
-    // extensionGallery->setFixedSize(640, 460);
-    // extensionPopup->setContent(extensionGallery);
-    // connect(ext, &QToolButton::clicked, this, [extensionPopup, ext]() {
-    //     extensionPopup->showBelowWidget(ext);
-    // });
-    // connect(extensionGallery, &ExtensionGallery::itemActivated, extensionPopup,
-    //         [extensionPopup](const QString&) { extensionPopup->hide(); });
-    // connect(extensionGallery, &ExtensionGallery::actionRequested, extensionPopup,
-    //         [extensionPopup](const QString&) { extensionPopup->hide(); });
-
-    // temp --------------------------------
-    // auto test = tb->addPushButton("x");
-    // test->setToolButtonStyle(Qt::ToolButtonTextOnly);
-    // test->setFixedWidth(30);
-    // connect(test, &QToolButton::clicked, this, []() {
-    //     static bool dark = false;
-    //     dark = !dark;
-    //     Linea::UI::setApplicationTheme(dark);
-    // });
-    // test->setFixedWidth(16);
-    // --------------------------------------
 
     static auto ids = std::to_array({
         "-",
@@ -211,22 +172,34 @@ void RightPanel::buildHeader() {
     static auto snap_ids = std::to_array({"simple-snap-bbox", "simple-snap-nodes", "simple-snap-alignment"});
     tb->addSplitMenuButton(snap_ids, "snap-global-toggle");
     tb->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+    _toolbar = tb;
     setHeader(tb);
+    setHeaderEnabled(_hasDesktop);
 }
 
-void RightPanel::connectSignals() {
-    // connect(_panelSwitch, &PanelSwitch::currentChanged, _panelStack, &QStackedWidget::setCurrentIndex);
+void RightPanel::setHeaderEnabled(bool enabled) {
+    if (_toolbar) {
+        _toolbar->setEnabled(enabled);
+    }
+    if (!enabled && _zoomButton) {
+        _zoomButton->setText("-");
+    }
 }
 
 void RightPanel::setDesktop(SPDesktop* desktop) {
+    _hasDesktop = desktop != nullptr;
+    setHeaderEnabled(_hasDesktop);
     if (!desktop) {
         clear();
         return;
     }
     _propertiesPanel->setSelection(desktop);
+    updateZoom(desktop->current_zoom());
 }
 
 void RightPanel::clear() {
+    _hasDesktop = false;
+    setHeaderEnabled(false);
     _propertiesPanel->setSelection(nullptr);
 }
 

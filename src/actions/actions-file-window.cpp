@@ -26,12 +26,14 @@
 #include "file.h"
 #include "linea-application.h"
 #include "linea-window.h"
-#include "preferences.h"
+// #include "preferences.h"
 #include "print.h"
 #include "qt/ui/dialog/choose-file.h"
 // #include "ui/dialog/save-template-dialog.h"
 // #include "ui/dialog/new-from-template.h"
 #include "ui/icon-names.h"
+
+namespace {
 
 void document_new(LineaWindow* win) {
     LINEA_APP.createNewDocument();
@@ -132,6 +134,10 @@ void document_close(LineaWindow* win) {
     }
 }
 
+bool has_document(LineaWindow* win) {
+    return win && win->get_desktop() && win->get_document();
+}
+
 const Glib::ustring SECTION = NC_("Action Section", "File");
 
 static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow*>>({
@@ -140,15 +146,15 @@ static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow*>>({
     {"document-dialog-templates", N_("New from Template"), SECTION,   N_("Create new project from template"), nullptr, document_dialog_templates},
     {"document-open",             N_("Open…"),             SECTION,   N_("Open an existing document"), "document-open", document_open},
     {"document-revert",           N_("Revert"),            SECTION,   N_("Revert to the last saved version of document (changes will be lost)"), "document-revert", document_revert},
-    {"document-save",             N_("Save"),              SECTION,   N_("Save document"), "document-save", document_save},
-    {"document-save-as",          N_("Save As…"),          SECTION,   N_("Save document under a new name"), "document-save-as", document_save_as},
-    {"document-save-copy",        N_("Save a Copy"),       SECTION,   N_("Save a copy of the document under a new name"), nullptr, document_save_copy},
-    {"document-save-template",    N_("Save Template"),     SECTION,   N_("Save a copy of the document as template"), nullptr, document_save_template},
-    {"document-import",           N_("Import…"),            SECTION,   N_("Import a bitmap or SVG image into this document"), "document-import", document_import},
-    {"document-export",           N_("Export…"),            SECTION,   N_("Export a document in selected format"), "document-export", document_export},
-    {"document-print",            N_("Print"),             SECTION,   N_("Print document"), "document-print", document_print},
-    {"document-cleanup",          N_("Clean Up Document"), SECTION,   N_("Remove unused definitions (such as gradients or clipping paths) from the document"), "document-cleanup", document_cleanup},
-    {"document-close",            N_("Close"),             SECTION,   N_("Close document (unless last document)"), nullptr, document_close},
+    {"document-save",             N_("Save"),              SECTION,   N_("Save document"), "document-save", document_save, nullptr, nullptr, has_document},
+    {"document-save-as",          N_("Save As…"),          SECTION,   N_("Save document under a new name"), "document-save-as", document_save_as, nullptr, nullptr, has_document},
+    {"document-save-copy",        N_("Save a Copy"),       SECTION,   N_("Save a copy of the document under a new name"), nullptr, document_save_copy, nullptr, nullptr, has_document},
+    {"document-save-template",    N_("Save Template"),     SECTION,   N_("Save a copy of the document as template"), nullptr, document_save_template, nullptr, nullptr, has_document},
+    {"document-import",           N_("Import…"),            SECTION,   N_("Import a bitmap or SVG image into this document"), "document-import", document_import, nullptr, nullptr, has_document},
+    {"document-export",           N_("Export…"),            SECTION,   N_("Export a document in selected format"), "document-export", document_export, nullptr, nullptr, has_document},
+    {"document-print",            N_("Print"),             SECTION,   N_("Print document"), "document-print", document_print, nullptr, nullptr, has_document},
+    {"document-cleanup",          N_("Clean Up Document"), SECTION,   N_("Remove unused definitions (such as gradients or clipping paths) from the document"), "document-cleanup", document_cleanup, nullptr, nullptr, has_document},
+    {"document-close",            N_("Close"),             SECTION,   N_("Close document (unless last document)"), nullptr, document_close, nullptr, nullptr, has_document},
 
     {"document-new-from-template-0", N_("New"), SECTION, N_("Create new document from the default template"), "document-new", [](LineaWindow* wnd){document_new_from_template(wnd, 0);},
         nullptr, nullptr, nullptr, nullptr, N_("New Document")},
@@ -163,6 +169,8 @@ static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow*>>({
     {"document-new-from-template-9", N_("New from Template 9"), SECTION, N_("Create new document from template 9"), nullptr, [](LineaWindow* wnd){document_new_from_template(wnd, 9);}},
     // clang-format on
 });
+
+} // namespace
 
 void add_actions_file_window(LineaApplication* app) {
     auto& registry = ActionRegistry::get();

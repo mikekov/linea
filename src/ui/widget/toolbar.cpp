@@ -19,6 +19,7 @@
 #include "custom-menu.h"
 #include "desktop.h"
 #include "flow-layout.h"
+#include "icon-widget.h"
 #include "ui_toolbar.h"
 
 namespace {
@@ -43,14 +44,18 @@ void Toolbar::disconnectAction(QToolButton* button) {
     auto action = getAction(button);
     if (!action) return;
 
-    QObject::disconnect(button, &QToolButton::clicked, action, &QAction::trigger);
-    QObject::disconnect(action, &QAction::toggled, button, &QToolButton::setChecked);
+    button->disconnect(action);
+    action->disconnect(button);
 }
 
 void Toolbar::connectAction(QToolButton* button, QAction* action) {
     QObject::connect(button, &QToolButton::clicked, action, [button, action]() {
         action->trigger();
         button->setChecked(action->isChecked());
+    });
+    button->setEnabled(action->isEnabled());
+    QObject::connect(action, &QAction::changed, button, [button, action]() {
+        button->setEnabled(action->isEnabled());
     });
     if (action->property("iconToggle").toBool()) {
         QObject::connect(action, &QAction::changed, button, [button, action]() { button->setIcon(action->icon()); });
@@ -100,8 +105,6 @@ void Toolbar::bindAction(QToolButton* button, QAction* action) {
     button->setChecked(!iconToggle && action->isChecked());
     button->setToolButtonStyle(Qt::ToolButtonIconOnly);
     setButtonSize(button);
-    // button->setDefaultAction(action);
-    // button->setToolButtonStyle(Qt::ToolButtonIconOnly);
     connectAction(button, action);
 
     setActionTooltip(button, action);
@@ -127,6 +130,14 @@ QToolButton* Toolbar::createMenuButton(std::span<const char* const> action_ids, 
         menu_button->setIcon(QIcon(":/icons/pan-down"));
         menu_button->setIconSize(QSize(16, 16));
         menu_button->setProperty("class", "tool-group-arrow");
+    } else {
+        menu_button->setProperty("class", "icon-menu-button");
+        auto layout = new QHBoxLayout(menu_button);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->addStretch();
+        auto indicator = new IconWidget(QIcon(":/icons/pan-down"), menu_button);
+        indicator->setAttribute(Qt::WA_TransparentForMouseEvents);
+        layout->addWidget(indicator);
     }
     auto menu = Linea::UI::createCustomMenu(menu_button, action_ids);
     menu->setLayoutDirection(Qt::LeftToRight);

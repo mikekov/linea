@@ -36,9 +36,6 @@ public:
     explicit LeftPanel(QWidget* parent = nullptr);
     ~LeftPanel() override;
 
-    /// Build the header toolbar. Call after actions are registered.
-    void buildHeader();
-
     ObjectTreeView* objectTreeView() const { return _objectTreeView; }
     XmlTreeWidget* xmlTreeWidget() const { return _xmlTreeWidget; }
 
@@ -64,7 +61,10 @@ Q_SIGNALS:
 
 private:
     void buildUi();
+    /// Build the header toolbar. Call after actions are registered.
+    void buildHeader();
     void connectSignals();
+    void setContentWidgetsVisible(bool visible);
 
     QStackedWidget* _stackedWidget = nullptr;
     XmlTreeWidget* _xmlTreeWidget = nullptr;

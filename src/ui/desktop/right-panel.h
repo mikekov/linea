@@ -17,10 +17,8 @@ class SPDesktop;
 namespace Linea::UI {
 
 class DocumentPropertiesPanel;
-// class SymbolsWidget;
-// class StockSymbolsSource;
 class NumberEdit;
-// class PanelSwitch;
+class Toolbar;
 
 class RightPanel : public CollapsiblePanel {
     Q_OBJECT
@@ -29,12 +27,7 @@ public:
     explicit RightPanel(QWidget* parent = nullptr);
     ~RightPanel() override;
 
-    /// Build the header toolbar. Call after actions are registered.
-    void buildHeader();
-
     DocumentPropertiesPanel* propertiesPanel() const { return _propertiesPanel; }
-    // SymbolsWidget* symbolsWidget() const { return _symbolsWidget; }
-    // PanelSwitch* switchWidget() const { return _panelSwitch; }
 
     /// Zoom controls (accessed by desktop-widget for zoom display updates).
     void updateZoom(double zoom);
@@ -59,18 +52,19 @@ Q_SIGNALS:
 
 private:
     void buildUi();
-    void connectSignals();
+    /// Build the header toolbar. Call after actions are registered.
+    void buildHeader();
+    void setHeaderEnabled(bool enabled);
 
     DocumentPropertiesPanel* _propertiesPanel = nullptr;
-    // SymbolsWidget* _symbolsWidget = nullptr;
-    // StockSymbolsSource* _symbolsSource = nullptr;
     QStackedWidget* _panelStack = nullptr;
-    // PanelSwitch* _panelSwitch = nullptr;
     QToolButton* _zoomButton = nullptr;
     NumberEdit* _zoomEdit = nullptr;
     QToolButton* _rotationButton = nullptr;
     NumberEdit* _rotationEdit = nullptr;
+    Toolbar* _toolbar = nullptr;
     int _floatingBottomMargin = 0;
+    bool _hasDesktop = false;
 };
 
 } // namespace Linea::UI

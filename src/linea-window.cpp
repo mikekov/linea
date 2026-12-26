@@ -71,6 +71,9 @@ LineaWindow::LineaWindow(QSettings* settings, QWidget* parent)
         ShortcutManager::instance().load();
 
         createActions();
+        connect(_app, &LineaApplication::activeDesktopChanged, this, [](SPDesktop*) {
+            ActionRegistry::get().syncAllActions();
+        });
 
         setupUI();
         createToolBar();
