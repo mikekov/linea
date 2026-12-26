@@ -28,7 +28,7 @@ brew install \
     glibmm \
     gsl \
     icu4c \
-    imagemagick \
+    graphicsmagick \
     lcms2 \
     libepoxy \
     libxslt \
@@ -42,7 +42,19 @@ brew install \
     qt6
 ```
 
-You may substitute `imagemagick` with `graphicsmagick`.
+You may substitute `graphicsmagick` with `imagemagick@6`. Note that the plain
+`imagemagick` formula installs ImageMagick 7, which the build cannot use: the
+raster extensions are written against the ImageMagick 6 API, and CMake looks for
+the `ImageMagick++` pkg-config module that only IM6 provides. `imagemagick@6` is
+keg-only, so add it to `PKG_CONFIG_PATH` before configuring:
+
+```
+export PKG_CONFIG_PATH="$PKG_CONFIG_PATH:$(brew --prefix imagemagick@6)/lib/pkgconfig"
+```
+
+If neither library is found at configure time, the raster extensions
+(`src/extension/internal/bitmap/`) are silently skipped and `imagemagick.cpp`
+will not be compiled.
 
 
 ### Get Linea Source
@@ -95,6 +107,13 @@ Due to bugs in `macdeployqt`, the first run may miss QtSvg references. Running `
 
 `gettext` is keg-only. If configure can't find `Intl` or `msgfmt`, run
 `brew link gettext` and re-run `./configure.sh`.
+
+### ImageMagick / GraphicsMagick not found after installing
+
+The pkg-config check result (`MAGICK_FOUND`) is cached in `build/CMakeCache.txt`.
+If you installed `graphicsmagick` or `imagemagick@6` after a configure run that
+failed to find it, re-run `./configure.sh` after deleting the cache, or delete
+the `MAGICK_*` entries from `CMakeCache.txt`.
 
 ### Wrong library paths
 

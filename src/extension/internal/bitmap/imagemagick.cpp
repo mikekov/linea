@@ -58,7 +58,7 @@ ImageMagickDocCache::ImageMagickDocCache(SPDesktop* desktop)
     // Loop through selected items
     for (auto item : selected_item_list) {
         Linea::XML::Node* node = item->getRepr();
-        if (strcmp(node->name(), "image") != 0 && strcmp(node->name(), "svg:image") != 0) {
+        if (node->name() != "image" && node->name() != "svg:image") {
             continue;
         }
         const char* xlink = Linea::getHrefAttribute(*node).second;
