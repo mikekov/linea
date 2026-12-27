@@ -357,9 +357,9 @@ void SvgBuilder::_addToContainer(Linea::XML::Node* node, bool release) {
     }
 }
 
-void SvgBuilder::_setClipPath(Linea::XML::Node* node) {
+void SvgBuilder::_setClipPath(Linea::XML::Node* node, const Geom::OptRect& doc_bounds) {
     if (_clip_history->hasClipPath() || _clip_text) {
-        if (auto clip_path = _getClip(node)) {
+        if (auto clip_path = _getClip(node, doc_bounds)) {
             gchar* urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id").data());
             node->setAttribute("clip-path", urltext);
             g_free(urltext);
@@ -634,11 +634,12 @@ void SvgBuilder::_setFillStyle(SPCSSAttr* css, GfxState* state, bool even_odd) {
  * \update a SPCSSAttr with all mix-blend-mode set
  */
 void SvgBuilder::_setBlendMode(Linea::XML::Node* node, GfxState* state) {
-    SPCSSAttr* css = sp_repr_css_attr(node, "style");
     GfxBlendMode blendmode = state->getBlendMode();
-    if (blendmode) {
-        sp_repr_css_set_property(css, "mix-blend-mode", enum_blend_mode[blendmode].key);
+    if (!blendmode) {
+        return;
     }
+    SPCSSAttr* css = sp_repr_css_attr(node, "style");
+    sp_repr_css_set_property(css, "mix-blend-mode", enum_blend_mode[blendmode].key);
     Glib::ustring value;
     sp_repr_css_write_string(css, value);
     node->setAttributeOrRemoveIfEmpty("style", value);
@@ -819,7 +820,7 @@ void SvgBuilder::setClip(GfxState* state, GfxClipType clip, bool is_bbox) {
 /**
  * Return the active clip as a new xml node.
  */
-Linea::XML::Node* SvgBuilder::_getClip(const Linea::XML::Node* node) {
+Linea::XML::Node* SvgBuilder::_getClip(const Linea::XML::Node* node, const Geom::OptRect& doc_bounds) {
     // In SVG the path-clip transforms are compounded, so we have to do extra work to
     // pull transforms back out of the clipping object and set them. Otherwise this
     // would all be a lot simpler.
@@ -848,7 +849,7 @@ Linea::XML::Node* SvgBuilder::_getClip(const Linea::XML::Node* node) {
         _clip_text = nullptr;
         return clip_node;
     }
-    auto clip_pathv = _checkClip(node, node_tr);
+    auto clip_pathv = _checkClip(node, node_tr, doc_bounds);
     if (!clip_pathv.empty()) {
         // page and clip transforms are applied in _createClip, but we need to apply the
         // node inverse so that it compounds properly when clipping in SVG
@@ -858,7 +859,8 @@ Linea::XML::Node* SvgBuilder::_getClip(const Linea::XML::Node* node) {
     return nullptr;
 }
 
-Geom::PathVector SvgBuilder::_checkClip(const Linea::XML::Node* node, const Geom::Affine& node_tr) const {
+Geom::PathVector SvgBuilder::_checkClip(const Linea::XML::Node* node, const Geom::Affine& node_tr,
+                                        const Geom::OptRect& doc_bounds) const {
     Geom::PathVector current_clip;
     if (node->attribute("clip-path")) {
         // If the node already has a clip path, compound it
@@ -887,6 +889,22 @@ Geom::PathVector SvgBuilder::_checkClip(const Linea::XML::Node* node, const Geom
 
     // Calculate bounding boxes for both the node and the clip path
     Geom::PathVector node_vec = sp_svg_read_pathv(node->attribute("d").data());
+
+    if (node_vec.empty() && doc_bounds) {
+        // Non-path node with bounds supplied by the caller (e.g. text),
+        // given in document space so convert to the node's local space.
+        node_vec.push_back(Geom::Path(*doc_bounds * node_tr.inverse()));
+    }
+
+    if (node_vec.empty() && (node->name() == "svg:rect" || node->name() == "svg:image")) {
+        // Simple geometric node, the bounds come straight from its attributes
+        // which avoids an expensive document update.
+        double x = node->getAttributeDouble("x");
+        double y = node->getAttributeDouble("y");
+        double w = node->getAttributeDouble("width");
+        double h = node->getAttributeDouble("height");
+        node_vec.push_back(Geom::Path(Geom::Rect(x, y, x + w, y + h)));
+    }
 
     if (node_vec.empty()) {
         // Non-path node (text, image, etc)
@@ -1335,13 +1353,6 @@ void SvgBuilder::updateFont(GfxState* state, std::shared_ptr<CairoFont> cairo_fo
         _invalidated_style = true;
     }
 
-    bool was_css_font = (bool)_css_font;
-    // Clean up any previous css font
-    if (_css_font) {
-        sp_repr_css_attr_unref(_css_font);
-        _css_font = nullptr;
-    }
-
     auto font_strategy = FontFallback::AS_TEXT;
     if (_font_strategies.find(font_id) != _font_strategies.end()) {
         font_strategy = _font_strategies[font_id];
@@ -1351,19 +1362,46 @@ void SvgBuilder::updateFont(GfxState* state, std::shared_ptr<CairoFont> cairo_fo
         // Delete all text when font is missing.
         _invalidated_strategy = true; // Flush any text in buffer.
         _cairo_font = nullptr;
+        _current_font_id = font_id;
+        // Clean up any previous css font
+        if (_css_font) {
+            sp_repr_css_attr_unref(_css_font);
+            _css_font = nullptr;
+        }
         return;
     }
 
     if (font_strategy == FontFallback::AS_SHAPES) {
         // Render text as paths when font is missing.
-        _invalidated_strategy = _invalidated_strategy || was_css_font;
-        _invalidated_style = (_cairo_font != cairo_font);
+        _invalidated_strategy = _invalidated_strategy || _css_font;
+        _invalidated_style = _invalidated_style || (_cairo_font != cairo_font);
         _cairo_font = cairo_font;
+        _current_font_id = font_id;
+        // Clean up any previous css font
+        if (_css_font) {
+            sp_repr_css_attr_unref(_css_font);
+            _css_font = nullptr;
+        }
         return;
     }
 
-    auto font_data = FontData(font);
-    auto new_font_specification = font_data.getSpecification();
+    // The font is unchanged so _css_font is already built for it.
+    if (font_id == _current_font_id && _css_font) {
+        return;
+    }
+    _current_font_id = font_id;
+
+    // Clean up any previous css font
+    if (_css_font) {
+        sp_repr_css_attr_unref(_css_font);
+        _css_font = nullptr;
+    }
+
+    // FontData does several expensive fontconfig/pango lookups, so parse
+    // each font only once and cache the result by font id.
+    auto result = _font_data_cache.try_emplace(font_id, font);
+    auto& font_data = result.first->second.data;
+    auto& new_font_specification = result.first->second.specification;
     TRACE(("FontSpecification: %s\n", new_font_specification.c_str()));
     if (_font_specification != new_font_specification) {
         // If any font property changes, we need a new <tspan> or <path>.
@@ -1759,7 +1797,15 @@ void SvgBuilder::_flushText(GfxState* state) {
     if (text_node) {
         _setBlendMode(text_node, state);
         svgSetTransform(text_node, text_transform * _page_affine);
-        _setClipPath(text_node);
+        // Conservative text bounds in document space, inflated by the font
+        // size so _checkClip doesn't need to update the document to get them.
+        Geom::OptRect text_bounds;
+        for (auto const& glyph : _glyphs) {
+            auto gp = glyph.position * tr * _page_affine;
+            auto margin = 2.0 * text_scale * glyph.text_size;
+            text_bounds.unionWith(Geom::Rect(gp - Geom::Point(margin, margin), gp + Geom::Point(margin, margin)));
+        }
+        _setClipPath(text_node, text_bounds);
     }
 
     _aria_label = "";
@@ -1778,7 +1824,6 @@ void SvgBuilder::_setTextStyle(Linea::XML::Node* node, GfxState* state, SPCSSAtt
     state = state->save();
     state->setCTM(ta[0], ta[1], ta[2], ta[3], ta[4], ta[5]);
     auto style = _setStyle(state, has_fill, has_stroke);
-    sp_repr_css_change(node, style, "style");
     state = state->restore();
     if (font_style) {
         sp_repr_css_merge(style, font_style);
@@ -1986,10 +2031,8 @@ void SvgBuilder::endTextObject(GfxState* state) {
  * Helper functions for supporting direct PNG output into a base64 encoded stream
  */
 void png_write_vector(png_structp png_ptr, png_bytep data, png_size_t length) {
-    auto* v_ptr = reinterpret_cast<std::vector<guchar>*>(png_get_io_ptr(png_ptr)); // Get pointer to stream
-    for (unsigned i = 0; i < length; i++) {
-        v_ptr->push_back(data[i]);
-    }
+    auto v_ptr = reinterpret_cast<std::vector<guchar>*>(png_get_io_ptr(png_ptr)); // Get pointer to stream
+    v_ptr->insert(v_ptr->end(), data, data + length);
 }
 
 /**
@@ -1998,6 +2041,41 @@ void png_write_vector(png_structp png_ptr, png_bytep data, png_size_t length) {
  */
 Linea::XML::Node* SvgBuilder::_createImage(Stream* str, int width, int height, GfxImageColorMap* color_map,
                                               bool interpolate, int* mask_colors, bool alpha_only, bool invert_alpha) {
+    std::vector<guchar> image_buffer;
+
+    // JPEG-encoded streams can be copied into the document as-is, which avoids
+    // the expensive decode and re-encode to PNG. JPEGs with CMYK colors can have
+    // an inverted color interpretation, so only gray and rgb are passed through.
+    if (!alpha_only && !mask_colors && color_map && str->getKind() == strDCT) {
+        auto mode = color_map->getColorSpace()->getMode();
+        if (mode == csDeviceGray || mode == csCalGray || mode == csDeviceRGB || mode == csCalRGB) {
+            auto raw = str->getUndecodedStream();
+            bool ok = true;
+#if POPPLER_CHECK_VERSION(26, 0, 0)
+            ok = raw->rewind();
+#else
+            raw->reset();
+#endif
+            int c;
+            while (ok && (c = raw->getChar()) != EOF) {
+                image_buffer.push_back((guchar)c);
+            }
+            raw->close();
+            str->close();
+            if (!image_buffer.empty()) {
+                return _createImageNode(image_buffer, "image/jpeg", "jpg", interpolate);
+            }
+            // Couldn't read the encoded data, rewind and encode to PNG instead
+#if POPPLER_CHECK_VERSION(26, 0, 0)
+            if (!str->rewind()) {
+                return nullptr;
+            }
+#else
+            str->reset();
+#endif
+        }
+    }
+
     // Create PNG write struct
     png_structp png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
     if (png_ptr == nullptr) {
@@ -2015,23 +2093,11 @@ Linea::XML::Node* SvgBuilder::_createImage(Stream* str, int width, int height, G
         return nullptr;
     }
 
+    // Encoding embedded images is a one-off cost, favor speed over file size
+    png_set_compression_level(png_ptr, 1);
+
     // Set read/write functions
-    std::vector<guchar> png_buffer;
-    FILE* fp = nullptr;
-    gchar* file_name = nullptr;
-    if (_embed_images) {
-        png_set_write_fn(png_ptr, &png_buffer, png_write_vector, nullptr);
-    } else {
-        static int counter = 0;
-        file_name = g_strdup_printf("%s_img%d.png", _docname, counter++);
-        fp = fopen(file_name, "wb");
-        if (fp == nullptr) {
-            png_destroy_write_struct(&png_ptr, &info_ptr);
-            g_free(file_name);
-            return nullptr;
-        }
-        png_init_io(png_ptr, fp);
-    }
+    png_set_write_fn(png_ptr, &image_buffer, png_write_vector, nullptr);
 
     // Set header data
     if (!invert_alpha && !alpha_only) {
@@ -2071,10 +2137,6 @@ Linea::XML::Node* SvgBuilder::_createImage(Stream* str, int width, int height, G
         if (!image_stream->rewind()) {
             g_warning("ImageStream: Failed to rewind image stream");
             png_destroy_write_struct(&png_ptr, &info_ptr);
-            if (!_embed_images) {
-                fclose(fp);
-                g_free(file_name);
-            }
             delete image_stream;
             return nullptr;
         }
@@ -2108,10 +2170,6 @@ Linea::XML::Node* SvgBuilder::_createImage(Stream* str, int width, int height, G
         if (!image_stream->rewind()) {
             g_warning("ImageStream: Failed to rewind image stream");
             png_destroy_write_struct(&png_ptr, &info_ptr);
-            if (!_embed_images) {
-                fclose(fp);
-                g_free(file_name);
-            }
             delete image_stream;
             return nullptr;
         }
@@ -2154,10 +2212,6 @@ Linea::XML::Node* SvgBuilder::_createImage(Stream* str, int width, int height, G
 
     } else { // A colormap must be provided, so quit
         png_destroy_write_struct(&png_ptr, &info_ptr);
-        if (!_embed_images) {
-            fclose(fp);
-            g_free(file_name);
-        }
         return nullptr;
     }
     delete image_stream;
@@ -2166,6 +2220,15 @@ Linea::XML::Node* SvgBuilder::_createImage(Stream* str, int width, int height, G
     png_write_end(png_ptr, info_ptr);
     png_destroy_write_struct(&png_ptr, &info_ptr);
 
+    return _createImageNode(image_buffer, "image/png", "png", interpolate);
+}
+
+/**
+ * \brief Creates an <image> element wrapping the given encoded image buffer,
+ * either embedded as a data uri or written out to a file.
+ */
+Linea::XML::Node* SvgBuilder::_createImageNode(const std::vector<guchar>& buffer, const char* mime, const char* ext,
+                                               bool interpolate) {
     // Create repr
     Linea::XML::Node* image_node = _xml_doc->createElement("svg:image");
     image_node->setAttributeSvgDouble("width", 1);
@@ -2184,14 +2247,21 @@ Linea::XML::Node* SvgBuilder::_createImage(Stream* str, int width, int height, G
     // Create href
     if (_embed_images) {
         // Append format specification to the URI
-        auto* base64String = g_base64_encode(png_buffer.data(), png_buffer.size());
-        auto png_data = std::string("data:image/png;base64,") + base64String;
+        auto base64String = g_base64_encode(buffer.data(), buffer.size());
+        auto image_data = std::string("data:") + mime + ";base64," + base64String;
         g_free(base64String);
-        image_node->setAttributeOrRemoveIfEmpty("xlink:href", png_data);
+        image_node->setAttributeOrRemoveIfEmpty("xlink:href", image_data);
     } else {
+        static int counter = 0;
+        auto file_name = std::string(_docname) + "_img" + std::to_string(counter++) + "." + ext;
+        auto fp = fopen(file_name.c_str(), "wb");
+        if (fp == nullptr) {
+            Linea::GC::release(image_node);
+            return nullptr;
+        }
+        fwrite(buffer.data(), 1, buffer.size(), fp);
         fclose(fp);
-        image_node->setAttribute("xlink:href", file_name);
-        g_free(file_name);
+        image_node->setAttribute("xlink:href", file_name.c_str());
     }
 
     return image_node;

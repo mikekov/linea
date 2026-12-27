@@ -37,6 +37,7 @@
 #include "libnrtype/font-factory.h"
 #include "libnrtype/font-instance.h"
 #include "libnrtype/font-utils.h"
+#include "util/delete-with.h"
 
 #ifdef _WIN32
 #undef NOGDI
@@ -120,10 +121,22 @@ const char* sp_font_description_get_family(const PangoFontDescription* fontDescr
 }
 
 std::string getSubstituteFontName(const std::string& font) {
+    // Resolving a substitute does a full font map lookup, so memoize by name.
+    // The cache is bounded and flushed when full so it can't grow without limit.
+    static std::unordered_map<std::string, std::string> cache;
+    constexpr std::size_t MAX_CACHE_ENTRIES = 4096;
+    if (auto it = cache.find(font); it != cache.end()) {
+        return it->second;
+    }
+    if (cache.size() >= MAX_CACHE_ENTRIES) {
+        cache.clear();
+    }
+
     auto descr = pango_font_description_new();
     pango_font_description_set_family(descr, font.c_str());
     auto name = getSubstituteFontName(descr);
     pango_font_description_free(descr);
+    cache.emplace(font, name);
     return name;
 }
 
@@ -636,6 +649,20 @@ size_t FontFactory::Hash::operator () (const PangoFontDescription* x) const {
  * font config family and style information.
  */
 PangoFontDescription* FontFactory::parsePostscriptName(const std::string& name, bool substitute) {
+    // FcFontMatch is expensive and the returned descriptions are never freed
+    // by callers, so memoize and return the same owned-by-cache description.
+    // The cache is bounded and flushed when full so it can't grow without limit.
+    using FontDescrPtr = std::unique_ptr<PangoFontDescription, Linea::Util::Deleter<pango_font_description_free>>;
+    static std::unordered_map<std::string, FontDescrPtr> cache[2];
+    constexpr std::size_t MAX_CACHE_ENTRIES = 4096;
+    auto& entries = cache[substitute ? 1 : 0];
+    if (auto it = entries.find(name); it != entries.end()) {
+        return it->second.get();
+    }
+    if (entries.size() >= MAX_CACHE_ENTRIES) {
+        entries.clear();
+    }
+
     PangoFontDescription* ret = nullptr;
 
     // Use our local inkscape font-config setup, to include custom font dirs
@@ -660,5 +687,6 @@ PangoFontDescription* FontFactory::parsePostscriptName(const std::string& name, 
         FcPatternDestroy(match);
     }
     FcPatternDestroy(pat);
+    entries[name] = FontDescrPtr(ret);
     return ret;
 }

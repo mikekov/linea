@@ -794,10 +794,15 @@ std::unique_ptr<SPDocument> PdfInput::open(Input* mod, const char* uri, bool) {
 #endif
     }
 
-    // Set viewBox if it doesn't exist
+    // Set viewBox if it doesn't exist. Write only the viewBox attribute here;
+    // setViewBox() calls updateRepr() which re-serializes the entire document
+    // and re-parses every style attribute.
     if (!doc->getRoot()->viewBox_set) {
-        doc->setViewBox(Geom::Rect::from_xywh(0, 0, doc->getWidth().value(doc->getDisplayUnit()),
-                                              doc->getHeight().value(doc->getDisplayUnit())));
+        auto root = doc->getRoot();
+        root->viewBox_set = true;
+        root->viewBox = Geom::Rect::from_xywh(0, 0, doc->getWidth().value(doc->getDisplayUnit()),
+                                              doc->getHeight().value(doc->getDisplayUnit()));
+        root->write_viewBox(root->getRepr());
     }
 
     // Restore undo

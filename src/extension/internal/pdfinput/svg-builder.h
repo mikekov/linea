@@ -70,8 +70,10 @@ class ClipHistoryEntry;
 
 #include <map>
 #include <memory>
+#include <unordered_map>
 #include <vector>
 #include <glib.h>
+#include <2geom/rect.h>
 
 namespace Linea {
 namespace Extension {
@@ -201,6 +203,8 @@ private:
     // Image/mask creation
     Linea::XML::Node* _createImage(Stream* str, int width, int height, GfxImageColorMap* color_map, bool interpolate,
                                       int* mask_colors, bool alpha_only = false, bool invert_alpha = false);
+    Linea::XML::Node* _createImageNode(const std::vector<guchar>& buffer, const char* mime, const char* ext,
+                                       bool interpolate);
     Linea::XML::Node* _createMask(double width, double height);
     Linea::XML::Node* _createClip(const std::string& d, bool even_odd);
 
@@ -229,13 +233,14 @@ private:
     std::vector<GfxState*> _mask_groups;
     int _clip_groups = 0;
 
-    Linea::XML::Node* _getClip(const Linea::XML::Node* node);
-    Geom::PathVector _checkClip(const Linea::XML::Node* node, const Geom::Affine& node_tr) const;
+    Linea::XML::Node* _getClip(const Linea::XML::Node* node, const Geom::OptRect& doc_bounds = Geom::OptRect());
+    Geom::PathVector _checkClip(const Linea::XML::Node* node, const Geom::Affine& node_tr,
+                                const Geom::OptRect& doc_bounds = Geom::OptRect()) const;
     Linea::XML::Node* _addToContainer(const char* name);
     Linea::XML::Node* _renderText(std::shared_ptr<CairoFont> cairo_font, double font_size,
                                      const Geom::Affine& transform, cairo_glyph_t* cairo_glyphs, unsigned int count);
 
-    void _setClipPath(Linea::XML::Node* node);
+    void _setClipPath(Linea::XML::Node* node, const Geom::OptRect& doc_bounds = Geom::OptRect());
     void _addToContainer(Linea::XML::Node* node, bool release = true);
 
     Linea::XML::Node* _getGradientNode(Linea::XML::Node* node, bool is_fill);
@@ -250,6 +255,15 @@ private:
 
     // The calculated font style, if not set, the text must be rendered with cairo instead.
     FontStrategies _font_strategies;
+    // Cache of parsed font data, keyed by the PDF font id, so updateFont()
+    // doesn't re-parse the same font for every text-showing operator.
+    struct FontCacheEntry {
+        FontCacheEntry(FontPtr font) : data(font), specification(data.getSpecification()) {}
+        FontData data;
+        std::string specification;
+    };
+    std::unordered_map<int, FontCacheEntry> _font_data_cache;
+    int _current_font_id = -1;
     double _css_font_size = 1.0;
     SPCSSAttr* _css_font;
     std::string _font_specification;

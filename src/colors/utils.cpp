@@ -7,6 +7,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cstdio>
 #include <iomanip>
 #include <sstream>
 #include <glibmm/regex.h>
@@ -65,10 +66,9 @@ ChannelValues rgba_to_values(uint32_t rgba, bool opacity) {
  * then the output will be #RRGGBBAA instead.
  */
 std::string rgba_to_hex(uint32_t value, bool alpha) {
-    std::ostringstream oo;
-    oo.imbue(std::locale("C"));
-    oo << "#" << std::setfill('0') << std::setw(alpha ? 8 : 6) << std::hex << (alpha ? value : value >> 8);
-    return oo.str();
+    char buf[10];
+    snprintf(buf, sizeof(buf), alpha ? "#%08x" : "#%06x", alpha ? value : value >> 8);
+    return buf;
 }
 
 /**

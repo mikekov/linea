@@ -39,6 +39,7 @@
 #include "object/uri.h"
 #include "preferences.h"
 #include "svg/css-ostringstream.h"
+#include "util/delete-with.h"
 #include "util/units.h"
 #include "xml/croco-node-iface.h"
 #include "xml/simple-document.h"
@@ -907,10 +908,27 @@ bool SPStyle::operator == (const SPStyle& rhs) const {
 
 void SPStyle::_mergeString(const gchar* const p) {
     // std::cout << "SPStyle::_mergeString: " << (p?p:"null") << std::endl;
-    CRDeclaration* const decl_list = cr_declaration_parse_list_from_buf(reinterpret_cast<const guchar*>(p), CR_UTF_8);
+
+    // Style strings are highly repetitive (e.g. all paths from a PDF import
+    // share a handful of styles) and croco parsing is slow, so memoize the
+    // parsed declaration lists. _mergeDeclList only reads the list. The cache
+    // is bounded and flushed when full so it can't grow without limit.
+    using DeclListPtr = std::unique_ptr<CRDeclaration, Linea::Util::Deleter<cr_declaration_destroy>>;
+    static std::unordered_map<std::string, DeclListPtr> cache;
+    constexpr std::size_t MAX_CACHE_ENTRIES = 4096;
+    auto it = cache.find(p);
+    CRDeclaration* decl_list;
+    if (it != cache.end()) {
+        decl_list = it->second.get();
+    } else {
+        if (cache.size() >= MAX_CACHE_ENTRIES) {
+            cache.clear();
+        }
+        decl_list = cr_declaration_parse_list_from_buf(reinterpret_cast<const guchar*>(p), CR_UTF_8);
+        cache.emplace(p, decl_list);
+    }
     if (decl_list) {
         _mergeDeclList(decl_list, SPStyleSrc::STYLE_PROP);
-        cr_declaration_destroy(decl_list);
     }
 }
 
