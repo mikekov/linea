@@ -66,11 +66,14 @@ public:
 
 protected:
     void resizeEvent(QResizeEvent* event) override;
+    bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
     void setupPrimitiveTypes();
     void setupConnections();
     void setupFilterPopup();
+    void renameFilter(const QString& name);
+    void commitFilterName();
     void setupFilterOptionsPopup();
     void setupEffectInfoPopup();
     void refreshFilterOptionsPopup();
@@ -99,8 +102,10 @@ private:
     SPDocument* _document = nullptr;
     Linea::Selection* _selection = nullptr;
     Linea::SPWeakPtr<SPFilter> _selectedFilter;
+    Linea::SPWeakPtr<SPFilter> _nameFilter;
     Linea::SPWeakPtr<SPFilterPrimitive> _selectedPrimitive;
     bool _updating = false;
+    bool _editingFilterName = false;
     sigc::scoped_connection _resourceChanged;
     sigc::scoped_connection _documentDestroyed;
     sigc::scoped_connection _filterModified;

@@ -29,6 +29,22 @@
 
 namespace Linea {
 
+std::string filter_display_name(const SPFilter* filter) {
+    if (!filter) return {};
+    const auto label = filter->label();
+    const auto id = filter->getId();
+    const std::string name = label ? label.data() : id ? id.data() : _("filter");
+    return !id.has_content() || name == id ? name : name + " (" + id.data() + ")";
+}
+
+void rename_filter(SPFilter* filter, const char* label) {
+    if (!filter || !filter->document || !filter->getRepr()) return;
+    const auto value = label && *label ? label : nullptr;
+    if (filter->label() == value) return;
+    filter->setLabel(value);
+    DocumentUndo::done(filter->document, RC_("Undo", "Rename filter"), INKSCAPE_ICON("dialog-filters"));
+}
+
 /// Create a new filter with the given primitive type and attach it to the item.
 /// For Gaussian blur, use the blur-specific helper that computes radius from
 /// a percentage of the bounding box; for all others, create a fresh filter

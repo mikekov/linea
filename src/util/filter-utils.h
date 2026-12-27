@@ -11,6 +11,7 @@
 #define SEEN_SP_FILTER_UTILS_H
 
 #include <span>
+#include <string>
 
 #include "display/nr-filter-types.h"
 #include "util/auto-form.h"
@@ -25,6 +26,9 @@ class Node;
 }
 
 namespace Linea {
+
+std::string filter_display_name(const SPFilter* filter);
+void rename_filter(SPFilter* filter, const char* label);
 
 // create a new filter with the given primitive type and attach it to the item;
 // for Gaussian blur, computes the radius as a percentage of the item's bounds

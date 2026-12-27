@@ -37,7 +37,8 @@ FilterSelector::FilterSelector(QWidget* parent)
             auto filter = index.isValid() ? rowFilter(index.row()) : nullptr;
             if (!filter) return;
             Q_EMIT filterFocused(filter);
-            auto item = _ui->filterTable->item(index.row(), 0);
+            auto label = filter->label();
+            auto currentName = label ? QString::fromUtf8(label.data()) : QString();
             QMenu menu(this);
             auto duplicate = menu.addAction(tr("Duplicate"));
             auto remove = menu.addAction(tr("Remove"));
@@ -50,7 +51,7 @@ FilterSelector::FilterSelector(QWidget* parent)
             } else if (action == remove) {
                 Q_EMIT deleteRequested(filter);
             } else if (action == rename) {
-                Q_EMIT renameRequested(filter, item ? item->text() : QString());
+                Q_EMIT renameRequested(filter, currentName);
             } else if (action == select) {
                 Q_EMIT selectUsersRequested(filter);
             }

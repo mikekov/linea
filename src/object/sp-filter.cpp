@@ -559,8 +559,12 @@ Geom::OptRect SPFilter::output_bounds(const Geom::OptRect& source, const Geom::R
             }
         } else if (auto blur = cast<SPGaussianBlur>(primitive)) {
             const auto& deviation = blur->get_std_deviation();
-            if (!first || (deviation.getNumber() == 0 && deviation.getOptNumber(true) == 0)) {
-                output = first;
+            output = first;
+            if (output) {
+                // Same kernel support as FilterGaussian::area_enlarge (3 * stdDeviation).
+                const double dx = std::ceil(std::abs(deviation.getNumber()) * 3.0) * scale.x();
+                const double dy = std::ceil(std::abs(deviation.getOptNumber(true)) * 3.0) * scale.y();
+                output->expandBy(dx, dy);
             }
         } else if (is<SPFeDropShadow>(primitive) && !first) {
             output.reset();

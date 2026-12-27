@@ -48,15 +48,21 @@
             </widget>
           </item>
           <item>
-            <widget class="QPushButton" name="filterSelectorButton">
-              <property name="text">
-                <string>-</string>
+            <widget class="QLineEdit" name="filterNameEdit">
+              <property name="focusPolicy">
+                <enum>Qt::ClickFocus</enum>
               </property>
-              <property name="sizePolicy">
-                <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
-                  <horstretch>0</horstretch>
-                  <verstretch>0</verstretch>
-                </sizepolicy>
+              <property name="toolTip">
+                <string>Edit filter label (the ID is unchanged)</string>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="filterSelectorButton">
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/pan-down</normaloff>
+                </iconset>
               </property>
               <property name="toolTip">
                 <string>Select filter</string>

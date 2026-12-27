@@ -9,11 +9,13 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QCompleter>
+#include <QFocusEvent>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QIcon>
 #include <QInputDialog>
+#include <QKeyEvent>
 #include <QLabel>
 #include <QLineEdit>
 #include <QListWidget>
@@ -57,6 +59,7 @@
 #include "ui/icon-names.h"
 #include "ui/widget/custom-menu.h"
 #include "ui_filter-editor.h"
+#include "util/filter-utils.h"
 #include "xml/repr.h"
 
 using namespace Linea;
@@ -132,6 +135,10 @@ FilterEditor::FilterEditor(QWidget* parent)
     : QWidget(parent)
     , _ui(std::make_unique<Ui::FilterEditor>()) {
     _ui->setupUi(this);
+    _ui->filterEnabledCheckBox->setAttribute(Qt::WA_LayoutUsesWidgetRect);
+    for (int index = 0; index < _ui->filterHeaderLayout->count(); ++index) {
+        _ui->filterHeaderLayout->itemAt(index)->setAlignment(Qt::AlignVCenter);
+    }
     _settingsWidget = new PrimitiveSettingsWidget(_ui->primitiveSettingsContainer);
     _componentTransferWidget =
         new ComponentTransferSettingsWidget(_ui->primitiveSettingsContainer);
@@ -162,6 +169,49 @@ FilterEditor::FilterEditor(QWidget* parent)
 }
 
 FilterEditor::~FilterEditor() = default;
+
+bool FilterEditor::eventFilter(QObject* watched, QEvent* event) {
+    if (watched == _ui->filterNameEdit) {
+        if (event->type() == QEvent::FocusIn) {
+            _editingFilterName = true;
+            updateFilterControls();
+        } else if (event->type() == QEvent::FocusOut &&
+                   static_cast<QFocusEvent*>(event)->reason() != Qt::PopupFocusReason) {
+            _editingFilterName = false;
+            commitFilterName();
+            updateFilterControls();
+        } else if (event->type() == QEvent::KeyPress &&
+                   static_cast<QKeyEvent*>(event)->key() == Qt::Key_Escape) {
+            _ui->filterNameEdit->setModified(false);
+            _ui->filterNameEdit->clearFocus();
+            return true;
+        }
+    }
+    return QWidget::eventFilter(watched, event);
+}
+
+void FilterEditor::commitFilterName() {
+    if (!_ui->filterNameEdit->isModified()) return;
+    const auto name = _ui->filterNameEdit->text();
+    _ui->filterNameEdit->setModified(false);
+    if (_nameFilter.get() == _selectedFilter.get()) {
+        renameFilter(name);
+    }
+}
+
+void FilterEditor::renameFilter(const QString& name) {
+    if (!_selectedFilter) return;
+    rename_filter(_selectedFilter.get(), name.toUtf8().constData());
+    const QSignalBlocker blocker(_ui->filterList);
+    for (int index = 0; index < _ui->filterList->count(); ++index) {
+        auto item = _ui->filterList->item(index);
+        if (item->data(Qt::UserRole).value<SPFilter*>() == _selectedFilter.get()) {
+            item->setText(filter_name(_selectedFilter.get()));
+            break;
+        }
+    }
+    updateFilterControls();
+}
 
 void FilterEditor::resizeEvent(QResizeEvent* event) {
     QWidget::resizeEvent(event);
@@ -331,19 +381,8 @@ void FilterEditor::setupFilterPopup() {
             const auto name = QInputDialog::getText(
                 this, tr("Rename Filter"), tr("Filter:"), QLineEdit::Normal, currentName,
                 &accepted);
-            if (accepted && !name.isEmpty() && _selectedFilter) {
-                _selectedFilter->setLabel(name.toUtf8().constData());
-                for (int index = 0; index < _ui->filterList->count(); ++index) {
-                    auto item = _ui->filterList->item(index);
-                    if (item->data(Qt::UserRole).value<SPFilter*>() == _selectedFilter.get()) {
-                        item->setText(name);
-                        break;
-                    }
-                }
-                DocumentUndo::done(
-                    _selectedFilter->document, RC_("Undo", "Rename filter"),
-                    INKSCAPE_ICON("dialog-filters"));
-                updateFilterControls();
+            if (accepted && !name.isEmpty()) {
+                renameFilter(name);
             }
         });
     connect(_ui->filterSelectorButton, &QPushButton::clicked, this, [this] {
@@ -352,7 +391,7 @@ void FilterEditor::setupFilterPopup() {
         for (int index = 0; index < _ui->filterList->count(); ++index) {
             auto filterItem = _ui->filterList->item(index);
             auto filter = filterItem->data(Qt::UserRole).value<SPFilter*>();
-            _filterSelector->addFilter(filterItem->text(), usage[filter], filter);
+            _filterSelector->addFilter(QString::fromStdString(filter_display_name(filter)), usage[filter], filter);
         }
         _filterSelector->selectFilter(_selectedFilter.get());
         _filterPopup->showBelowWidget(_ui->filterSelectorButton);
@@ -504,6 +543,8 @@ void FilterEditor::setupEffectInfoPopup() {
 }
 
 void FilterEditor::setupConnections() {
+    _ui->filterNameEdit->installEventFilter(this);
+    connect(_ui->filterNameEdit, &QLineEdit::editingFinished, this, &FilterEditor::commitFilterName);
     connect(
         _ui->filterList, &QListWidget::currentItemChanged, this,
         [this](QListWidgetItem* current, QListWidgetItem*) {
@@ -597,9 +638,7 @@ void FilterEditor::setupConnections() {
         if (_updating || !item) return;
         auto filter = item->data(Qt::UserRole).value<SPFilter*>();
         if (!filter) return;
-        filter->setLabel(item->text().toUtf8().constData());
-        DocumentUndo::done(
-            filter->document, RC_("Undo", "Rename filter"), INKSCAPE_ICON("dialog-filters"));
+        rename_filter(filter, item->text().toUtf8().constData());
     });
     auto onSettingsChanged =
         [this](SPFilterPrimitive* primitive, const QString& attribute, const QString&) {
@@ -794,7 +833,10 @@ void FilterEditor::setCurrentFilter(SPFilter* filter) {
     _selectedPrimitive = nullptr;
     if (_selectedFilter) {
         _filterModified = _selectedFilter->connectModified([this](auto, auto) {
-            if (!_updating) refreshPrimitives();
+            if (!_updating) {
+                refreshPrimitives();
+                updateFilterControls();
+            }
         });
     }
     refreshPrimitives();
@@ -944,11 +986,21 @@ void FilterEditor::deletePrimitive() {
 
 void FilterEditor::updateFilterControls() {
     const bool hasFilter = _selectedFilter.get() != nullptr;
-    const auto filterText = hasFilter    ? filter_name(_selectedFilter.get())
+    const auto filterText = hasFilter    ? QString::fromStdString(filter_display_name(_selectedFilter.get()))
                             : !_document ? tr("No document")
                             : _ui->filterList->count() == 0 ? tr("No filters")
                                                             : QStringLiteral("-");
-    _ui->filterSelectorButton->setText(filterText);
+    if (_nameFilter.get() != _selectedFilter.get()) {
+        _nameFilter = _selectedFilter.get();
+        _ui->filterNameEdit->setModified(false);
+    }
+    if (!_ui->filterNameEdit->isModified() || !hasFilter) {
+        const auto label = hasFilter ? _selectedFilter->label() : Linea::Util::NullableString();
+        _ui->filterNameEdit->setText(_editingFilterName && hasFilter
+                                       ? QString::fromUtf8(label.c_str()) : filterText);
+    }
+    _ui->filterNameEdit->setEnabled(hasFilter);
+    _ui->filterNameEdit->setToolTip(filterText);
     _ui->filterSelectorButton->setEnabled(_ui->filterList->count() > 0);
     _ui->duplicateFilterButton->setEnabled(hasFilter);
     _ui->deleteFilterButton->setEnabled(hasFilter);
