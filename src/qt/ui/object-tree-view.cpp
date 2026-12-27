@@ -614,11 +614,6 @@ void ObjectTreeView::startDrag(Qt::DropActions supportedActions) {
         return;
     }
 
-    // Don't drag root
-    if (!index.parent().isValid()) {
-        return;
-    }
-
     // Don't drag non-items
     auto item = dynamic_cast<SPItem*>(obj);
     if (!item) {
@@ -643,17 +638,18 @@ void ObjectTreeView::dragMoveEvent(QDragMoveEvent* event) {
     }
 
     // Reject drops onto virtual nodes; container vs non-container is handled by flags().
+    // The position check runs after the base call because the virtual row's
+    // edges are still valid drop targets: a separator between the Document
+    // node and the first layer is how a layer is moved to the top.
+    QTreeView::dragMoveEvent(event);
     auto index = indexAt(event->position().toPoint());
     if (index.isValid()) {
         bool isVirtual =
             index.data(ObjectTreeModel::VirtualTypeRole).toInt() != static_cast<int>(VirtualNodeType::None);
-        if (isVirtual) {
+        if (isVirtual && dropIndicatorPosition() == QAbstractItemView::OnItem) {
             event->ignore();
-            return;
         }
     }
-
-    QTreeView::dragMoveEvent(event);
 }
 
 void ObjectTreeView::dropEvent(QDropEvent* event) {

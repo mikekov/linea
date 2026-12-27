@@ -1181,7 +1181,10 @@ bool ObjectTreeModel::setData(const QModelIndex& /*index*/, const QVariant& /*va
 }
 
 Qt::ItemFlags ObjectTreeModel::flags(const QModelIndex& index) const {
-    if (!index.isValid()) return Qt::NoItemFlags;
+    // The invisible root must accept drops or Qt never offers the
+    // between-rows positions at top level — layer reordering would be
+    // impossible, only "drop into" (sublayer) would be available.
+    if (!index.isValid()) return Qt::ItemIsDropEnabled;
     auto item = itemForIndex(index);
     if (!item) return Qt::NoItemFlags;
 
@@ -1190,7 +1193,7 @@ Qt::ItemFlags ObjectTreeModel::flags(const QModelIndex& index) const {
     auto obj = item->object();
     Qt::ItemFlags f = Qt::ItemIsSelectable | Qt::ItemIsEnabled;
     if (obj) f |= Qt::ItemIsEditable;
-    if (index.parent().isValid() && is<SPItem>(obj)) f |= Qt::ItemIsDragEnabled;
+    if (obj && is<SPItem>(obj)) f |= Qt::ItemIsDragEnabled;
 
     // Only groups and layers can receive dropped children (OnItem drop).
     if (obj && is<SPGroup>(obj)) f |= Qt::ItemIsDropEnabled;
@@ -1249,39 +1252,45 @@ bool ObjectTreeModel::dropMimeData(const QMimeData* data, Qt::DropAction action,
     auto draggedParentRepr = draggedParent->getRepr();
     if (!dropParentRepr || !draggedParentRepr) return false;
 
-    // row is a model row index (visible items only).
-    // Find the XML repr to insert after, based on the model child at `row`.
-    const auto& modelChildren = dropItem->children();
-    Linea::XML::Node* insertAfter = nullptr;
-    if (row >= 0 && static_cast<size_t>(row) < modelChildren.size()) {
-        auto beforeObj = modelChildren[row]->object();
-        insertAfter = beforeObj ? beforeObj->getRepr()->prev() : nullptr;
-    } else {
-        auto lastObj = modelChildren.empty() ? nullptr : modelChildren.back()->object();
-        insertAfter = lastObj ? lastObj->getRepr() : dropParentRepr->lastChild();
+    // row is a model row index (visible items only) into the drop parent's
+    // displayed children — which include virtual nodes (the Document node
+    // sits above the layers) and the dragged row itself. Compute the XML
+    // "after" ref over the real children with the dragged object excluded:
+    // in a reversed container it is the sibling that ends up displayed
+    // directly below the dragged node; in a forward-ordered one it is the
+    // sibling displayed above it.
+    auto containerItem = dropItem && dropItem->object() ? dropItem : _rootItem.get();
+    const auto& modelChildren = containerItem->children();
+    std::vector<SPObject*> realChildren;
+    int ins = 0;
+    for (size_t i = 0; i < modelChildren.size(); ++i) {
+        auto obj = modelChildren[i]->object();
+        if (!obj || obj == draggedObj) continue;
+        if (static_cast<int>(i) < row) ++ins;
+        realChildren.push_back(obj);
     }
+
+    Linea::XML::Node* insertAfter = nullptr;
+    if (row < 0) {
+        // Dropped onto the container itself: append at the XML end — the
+        // top of a reversed container, the bottom of a forward one.
+        if (!realChildren.empty()) insertAfter = realChildren.back()->getRepr();
+    } else if (containerItem->reverseOrder()) {
+        if (ins < static_cast<int>(realChildren.size())) {
+            insertAfter = realChildren[ins]->getRepr();
+        } // else bottom -> first XML child
+    } else if (ins > 0) {
+        insertAfter = realChildren[ins - 1]->getRepr();
+    } // else top -> first XML child
 
     if (dropParentRepr == draggedParentRepr) {
         // Same parent: changeOrder keeps SPObject attached so watcher fires cleanly.
-        // Skip draggedRepr itself when computing insertAfter.
-        Linea::XML::Node* sameParentInsertAfter = nullptr;
-        int seen = 0;
-        for (const auto& c : modelChildren) {
-            if (c->object() == draggedObj) continue;
-            if (seen == row - 1) {
-                auto obj = c->object();
-                sameParentInsertAfter = obj ? obj->getRepr() : nullptr;
-                break;
-            }
-            ++seen;
-        }
-        dropParentRepr->changeOrder(draggedRepr, sameParentInsertAfter);
+        dropParentRepr->changeOrder(draggedRepr, insertAfter);
     } else {
         // Cross-parent: watchers key children by XML::Node* so reconciliation
         // matches correctly even though the SPObject is momentarily detached
         // during removeChild.
         draggedParentRepr->removeChild(draggedRepr);
-        if (insertAfter == draggedRepr) insertAfter = dropParentRepr->lastChild();
         dropParentRepr->addChild(draggedRepr, insertAfter);
     }
 
