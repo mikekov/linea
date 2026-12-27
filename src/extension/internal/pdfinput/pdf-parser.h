@@ -24,6 +24,7 @@
 #pragma interface
 #endif
 
+#include <functional>
 #include <map>
 #include <memory>
 #include <glib/poppler-features.h>
@@ -123,6 +124,11 @@ public:
     // Interpret a stream or array of streams.
     void parse(Object* obj, GBool topLevel = gTrue);
 
+    // Called periodically from go() with the number of operators executed;
+    // return false to abort parsing. Lets the UI pump events and cancel.
+    void setProgressCallback(std::function<bool(int64_t)> callback) { _progress_callback = std::move(callback); }
+    bool wasCancelled() const { return _cancelled; }
+
     // Save graphics state.
     void saveState();
 
@@ -164,6 +170,10 @@ private:
     int formDepth;
 
     Parser* parser; // parser for page content stream(s)
+
+    std::function<bool(int64_t)> _progress_callback;
+    int64_t _progress_ops = 0;
+    bool _cancelled = false;
 
     static PdfOperator opTab[]; // table of operators
 

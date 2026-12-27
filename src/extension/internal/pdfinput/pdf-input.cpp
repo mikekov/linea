@@ -55,6 +55,8 @@
 #endif
 #include <utility>
 #include <cairo/cairo-svg.h>
+#include <QCoreApplication>
+#include <QProgressDialog>
 
 #include "async/async.h"
 #include "document-undo.h"
@@ -722,9 +724,39 @@ std::unique_ptr<SPDocument> PdfInput::open(Input* mod, const char* uri, bool) {
 
         double color_delta = mod->get_param_float("approximationPrecision", 2.0);
 
+        // Modal progress dialog: the callback pumps Qt events periodically
+        // from the parser so the UI stays alive and Cancel can abort.
+        std::optional<QProgressDialog> progress;
+        std::function<bool(int64_t)> progress_cb;
+        if (INKSCAPE.use_gui() && pages.size() > 0) {
+            progress.emplace(QObject::tr("Importing PDF"), QObject::tr("Cancel"), 0, (int)pages.size());
+            progress->setWindowTitle(QObject::tr("Importing PDF"));
+            progress->setWindowFlags(Qt::Dialog | Qt::CustomizeWindowHint | Qt::WindowTitleHint);
+            progress->setMinimumWidth(400);
+            progress->setWindowModality(Qt::ApplicationModal);
+            progress->setMinimumDuration(400);
+            progress->setAutoClose(true);
+            progress_cb = [&progress](int64_t) {
+                QCoreApplication::processEvents();
+                return !progress->wasCanceled();
+            };
+        }
+
+        int page_index = 0;
         for (auto p : pages) {
+            if (progress) {
+                progress->setLabelText(QObject::tr("Importing page %1 of %2").arg(p).arg((int)pages.size()));
+                progress->setValue(page_index++);
+            }
             // And then add each of the pages
-            add_builder_page(pdf_doc, builder, doc.get(), p, crop_to, color_delta);
+            if (!add_builder_page(pdf_doc, builder, doc.get(), p, crop_to, color_delta, progress_cb)) {
+                delete builder;
+                g_free(docname);
+                throw Input::open_cancelled();
+            }
+        }
+        if (progress) {
+            progress->setValue((int)pages.size());
         }
 
         delete builder;
@@ -814,15 +846,16 @@ std::unique_ptr<SPDocument> PdfInput::open(Input* mod, const char* uri, bool) {
 /**
  * Parses the selected page object of the given PDF document using PdfParser.
  */
-void PdfInput::add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* builder, SPDocument* doc, int page_num,
-                                const std::string& crop_to, double color_delta) {
+bool PdfInput::add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* builder, SPDocument* doc, int page_num,
+                                const std::string& crop_to, double color_delta,
+                                const std::function<bool(int64_t)>& progress_callback) {
     // Check page exists
     Catalog* catalog = pdf_doc->getCatalog();
     sanitize_page_number(page_num, catalog->getNumPages());
     Page* page = catalog->getPage(page_num);
     if (!page) {
         std::cerr << "PDFInput::open: error opening page " << page_num << std::endl;
-        return;
+        return true;
     }
 
     // Apply crop settings
@@ -862,6 +895,7 @@ void PdfInput::add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* bui
         color_delta = 1.0 / color_delta;
     }
     pdf_parser.setApproximationPrecision(color_delta, 6);
+    pdf_parser.setProgressCallback(progress_callback);
 
     // Parse the document structure
     Object obj = page->getContents();
@@ -870,13 +904,16 @@ void PdfInput::add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* bui
     }
 
     // Parse the annotations
-    if (auto annots = page->getAnnotsObject(); annots.isArray()) {
-        auto* annotsArray = annots.getArray();
-        const auto size = annotsArray->getLength();
-        for (int i = 0; i < size; i++) {
-            pdf_parser.build_annots(annotsArray->get(i), page_num);
+    if (!pdf_parser.wasCancelled()) {
+        if (auto annots = page->getAnnotsObject(); annots.isArray()) {
+            auto* annotsArray = annots.getArray();
+            const auto size = annotsArray->getLength();
+            for (int i = 0; i < size; i++) {
+                pdf_parser.build_annots(annotsArray->get(i), page_num);
+            }
         }
     }
+    return !pdf_parser.wasCancelled();
 }
 
 #include "../clear-n_.h"

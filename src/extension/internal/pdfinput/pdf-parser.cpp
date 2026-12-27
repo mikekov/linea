@@ -331,6 +331,12 @@ void PdfParser::go(GBool /*topLevel*/) {
             // Run the operation
             execOp(&obj, args, numArgs);
 
+            // Periodic progress/cancel check
+            if (_progress_callback && (++_progress_ops % 1024 == 0) && !_progress_callback(_progress_ops)) {
+                _cancelled = true;
+                break;
+            }
+
 #if !defined(POPPLER_NEW_OBJECT_API)
             _POPPLER_FREE(obj);
             for (int i = 0; i < numArgs; ++i)
@@ -360,7 +366,7 @@ void PdfParser::go(GBool /*topLevel*/) {
     _POPPLER_FREE(obj);
 
     // args at end with no command
-    if (numArgs > 0) {
+    if (numArgs > 0 && !_cancelled) {
         error(errSyntaxError, getPos(), "Leftover args in content stream");
         if (printCommands) {
             printf("%d leftovers:", numArgs);

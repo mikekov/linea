@@ -176,8 +176,10 @@ public:
     bool custom_gui() const override { return true; }
 
 private:
-    void add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* builder, SPDocument* doc, int page_num,
-                          const std::string& crop_to, double color_delta);
+    // Returns false if the import was cancelled via the progress callback.
+    bool add_builder_page(std::shared_ptr<PDFDoc> pdf_doc, SvgBuilder* builder, SPDocument* doc, int page_num,
+                          const std::string& crop_to, double color_delta,
+                          const std::function<bool(int64_t)>& progress_callback);
 };
 
 } // namespace Extension::Internal
