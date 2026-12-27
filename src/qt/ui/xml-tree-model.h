@@ -56,7 +56,15 @@ public:
 
     Linea::XML::Node* node() const { return _node; }
     XmlTreeItem* parent() const { return _parent; }
+    NodeWatcher* watcher() const { return _watcher; }
+    void setWatcher(NodeWatcher* watcher) { _watcher = watcher; }
     const std::vector<std::unique_ptr<XmlTreeItem>>& children() const { return _children; }
+
+    // True when this node's children exist but haven't been materialized
+    // (lazy loading). The model reports one phantom row so the view shows an
+    // expand handle; children are built on expand.
+    bool hasDummyChild() const { return _hasDummyChild; }
+    void setHasDummyChild(bool hasDummy) { _hasDummyChild = hasDummy; }
 
     int row() const;
     void addChild(std::unique_ptr<XmlTreeItem> child);
@@ -68,6 +76,8 @@ private:
     Linea::XML::Node* _node;
     XmlTreeItem* _parent;
     std::vector<std::unique_ptr<XmlTreeItem>> _children;
+    bool _hasDummyChild = false;
+    NodeWatcher* _watcher = nullptr;
 };
 
 /**
@@ -110,6 +120,12 @@ public:
 
     // Select a node in the tree (expand path, scroll to, select)
     void selectNode(QTreeView* view, Linea::XML::Node* node, bool edit = false);
+
+    // Expand handling for lazy loading (called by the view's expanded signal).
+    void itemExpanded(const QModelIndex& index);
+
+    // Expand ancestors and materialize items so `node` has a valid index.
+    void expandToReveal(QTreeView* view, Linea::XML::Node* node);
 
     // QAbstractItemModel interface
     QModelIndex index(int row, int column, const QModelIndex& parent = QModelIndex()) const override;

@@ -85,6 +85,9 @@ public:
     NodeWatcher(XmlTreeModel* model, XmlTreeItem* item);
     ~NodeWatcher() override;
 
+    // Create child items and their watchers for a lazily-expanded item.
+    void materializeChildren();
+
 private:
     void updateRow();
     void addChild(Linea::XML::Node* child, Linea::XML::Node* prev);
@@ -139,20 +142,31 @@ NodeWatcher::NodeWatcher(XmlTreeModel* model, XmlTreeItem* item)
     auto* node = item->node();
     assert(node);
 
-    // Create watchers for existing children
-    for (auto* child = node->firstChild(); child != nullptr; child = child->next()) {
+    node->addObserver(*this);
+    item->setWatcher(this);
+
+    // Lazily materialized items still need an observer so the dummy flag
+    // tracks whether the node has children at all.
+    if (!item->hasDummyChild()) {
+        materializeChildren();
+    }
+    updateRow();
+}
+
+void NodeWatcher::materializeChildren() {
+    auto node = _item->node();
+    for (auto child = node->firstChild(); child != nullptr; child = child->next()) {
         auto childItem = std::make_unique<XmlTreeItem>(child, _item);
-        auto* childPtr = childItem.get();
+        auto childPtr = childItem.get();
+        childItem->setHasDummyChild(child->firstChild() != nullptr);
         _item->addChild(std::move(childItem));
         _childWatchers[child] = std::make_unique<NodeWatcher>(_model, childPtr);
     }
-
-    node->addObserver(*this);
-    updateRow();
 }
 
 NodeWatcher::~NodeWatcher() {
     _item->node()->removeObserver(*this);
+    _item->setWatcher(nullptr);
     _childWatchers.clear();
 }
 
@@ -166,6 +180,22 @@ void NodeWatcher::updateRow() {
 }
 
 void NodeWatcher::addChild(Linea::XML::Node* child, Linea::XML::Node* prev) {
+    // Collapsed behind a dummy placeholder: stay lazy, real children are
+    // materialized when the item is expanded (XmlTreeModel::itemExpanded).
+    if (_item->hasDummyChild()) {
+        return;
+    }
+
+    // First child under an item that was childless when materialized: the
+    // view shows no expand handle, so stay collapsed behind a dummy row.
+    if (_item->children().empty()) {
+        auto parentIndex = _model->indexForItem(_item);
+        _model->beginInsertRows(parentIndex, 0, 0);
+        _item->setHasDummyChild(true);
+        _model->endInsertRows();
+        return;
+    }
+
     // Find insertion position
     int row = 0;
     if (prev) {
@@ -183,6 +213,7 @@ void NodeWatcher::addChild(Linea::XML::Node* child, Linea::XML::Node* prev) {
 
     auto childItem = std::make_unique<XmlTreeItem>(child, _item);
     auto* childPtr = childItem.get();
+    childItem->setHasDummyChild(child->firstChild() != nullptr);
     _item->insertChild(row, std::move(childItem));
     _childWatchers[child] = std::make_unique<NodeWatcher>(_model, childPtr);
 
@@ -192,6 +223,14 @@ void NodeWatcher::addChild(Linea::XML::Node* child, Linea::XML::Node* prev) {
 void NodeWatcher::removeChild(Linea::XML::Node* child) {
     auto it = _childWatchers.find(child);
     if (it == _childWatchers.end()) {
+        // Child wasn't materialized. If the node is now empty, drop the
+        // dummy placeholder so the expand handle disappears.
+        if (_item->hasDummyChild() && !_item->node()->firstChild()) {
+            auto parentIndex = _model->indexForItem(_item);
+            _model->beginRemoveRows(parentIndex, 0, 0);
+            _item->setHasDummyChild(false);
+            _model->endRemoveRows();
+        }
         return;
     }
 
@@ -384,6 +423,8 @@ void XmlTreeModel::selectNode(QTreeView* view, Linea::XML::Node* node, bool edit
         return;
     }
 
+    expandToReveal(view, node);
+
     auto index = indexForNode(node);
     if (!index.isValid()) {
         return;
@@ -453,7 +494,69 @@ int XmlTreeModel::rowCount(const QModelIndex& parent) const {
     if (!parentItem) {
         return 0;
     }
+    if (parentItem->hasDummyChild()) {
+        return 1;
+    }
     return static_cast<int>(parentItem->children().size());
+}
+
+void XmlTreeModel::itemExpanded(const QModelIndex& index) {
+    auto item = itemForIndex(index);
+    if (!item || !item->hasDummyChild()) {
+        return;
+    }
+
+    auto parentIndex = indexForItem(item);
+    beginRemoveRows(parentIndex, 0, 0);
+    item->setHasDummyChild(false);
+    endRemoveRows();
+
+    if (auto watcher = item->watcher()) {
+        int count = 0;
+        for (auto child = item->node()->firstChild(); child; child = child->next()) {
+            ++count;
+        }
+        if (count > 0) {
+            beginInsertRows(parentIndex, 0, count - 1);
+            watcher->materializeChildren();
+            endInsertRows();
+        }
+    }
+}
+
+void XmlTreeModel::expandToReveal(QTreeView* view, Linea::XML::Node* node) {
+    if (!view || !node || !_rootItem) {
+        return;
+    }
+
+    // Climb to the document root, then expand down level by level; each
+    // expand() materializes that level's children via itemExpanded.
+    std::vector<Linea::XML::Node*> path;
+    for (auto n = node; n; n = n->parent()) {
+        path.push_back(n);
+    }
+
+    XmlTreeItem* item = _rootItem.get();
+    bool skipped_top = false;
+    for (auto it = path.rbegin(); it != path.rend(); ++it) {
+        XmlTreeItem* next = nullptr;
+        for (const auto& c : item->children()) {
+            if (c->node() == *it) {
+                next = c.get();
+                break;
+            }
+        }
+        if (!next) {
+            // The chain top may be the document node, which has no item.
+            if (!skipped_top) {
+                skipped_top = true;
+                continue;
+            }
+            return;
+        }
+        view->expand(indexForItem(next));
+        item = next;
+    }
 }
 
 int XmlTreeModel::columnCount(const QModelIndex&) const {

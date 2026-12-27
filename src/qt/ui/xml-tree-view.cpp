@@ -103,6 +103,11 @@ XmlTreeView::XmlTreeView(QWidget* parent)
 
     // Enable tooltips
     setMouseTracking(true);
+
+    // Lazy loading: expanding a row materializes its children in the model.
+    connect(this, &QTreeView::expanded, this, [this](const QModelIndex& index) {
+        _model->itemExpanded(index);
+    });
 }
 
 XmlTreeView::~XmlTreeView() = default;
