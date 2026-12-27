@@ -40,6 +40,10 @@ public:
     PathString();
     PathString(PATHSTRING_FORMAT format, int precision, int minexp, bool force);
 
+    // Override the preference-loaded format, e.g. to emit cheap absolute
+    // coordinates for internally generated paths.
+    void setFormat(PATHSTRING_FORMAT format) { _format = format; }
+
     // default copy
     // default assign
 
@@ -127,9 +131,11 @@ public:
 
     PathString& closePath() {
         _abs_state.appendOp('Z');
-        _rel_state.appendOp('z');
         _abs_state.closePath();
-        _rel_state.closePath();
+        if (_format != PATHSTRING_ABSOLUTE) {
+            _rel_state.appendOp('z');
+            _rel_state.closePath();
+        }
 
         return *this;
     }
@@ -137,34 +143,50 @@ public:
 private:
     void _appendOp(char abs_op, char rel_op);
 
+    // The relative state's output is only used by PATHSTRING_RELATIVE and
+    // PATHSTRING_OPTIMIZE; in PATHSTRING_ABSOLUTE mode every relative append
+    // (a log10/pow computation per coordinate) is dead work, and so is the
+    // rounded-value read-back that feeds it.
     void _appendFlag(bool flag) {
         _abs_state.append(flag);
-        _rel_state.append(flag);
+        if (_format != PATHSTRING_ABSOLUTE) _rel_state.append(flag);
     }
 
     void _appendValue(Geom::Coord v) {
         _abs_state.append(v);
-        _rel_state.append(v);
+        if (_format != PATHSTRING_ABSOLUTE) _rel_state.append(v);
     }
 
     void _appendValue(Geom::Point p) {
         _abs_state.append(p);
-        _rel_state.append(p);
+        if (_format != PATHSTRING_ABSOLUTE) _rel_state.append(p);
     }
 
     void _appendX(Geom::Coord x, bool sc) {
+        if (_format == PATHSTRING_ABSOLUTE) {
+            _abs_state.append(x);
+            return;
+        }
         double rx;
         _abs_state.append(x, rx, Geom::X, sc);
         _rel_state.appendRelative(rx, Geom::X, sc);
     }
 
     void _appendY(Geom::Coord y, bool sc) {
+        if (_format == PATHSTRING_ABSOLUTE) {
+            _abs_state.append(y);
+            return;
+        }
         double ry;
         _abs_state.append(y, ry, Geom::Y, sc);
         _rel_state.appendRelative(ry, Geom::Y, sc);
     }
 
     void _appendPoint(Geom::Point p, bool sc) {
+        if (_format == PATHSTRING_ABSOLUTE) {
+            _abs_state.append(p);
+            return;
+        }
         Geom::Point rp;
         _abs_state.append(p, rp, sc);
         _rel_state.appendRelative(rp, sc);

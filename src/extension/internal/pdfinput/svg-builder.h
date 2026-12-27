@@ -45,6 +45,7 @@ class AnySpace;
 #include <glibmm/ustring.h>
 #include <lcms2.h>
 #include <2geom/affine.h>
+#include <2geom/pathvector.h>
 #include <2geom/point.h>
 
 #include "enums.h"
@@ -312,11 +313,30 @@ private:
     std::shared_ptr<Colors::CMS::Profile> _icc_profile;
 
     ClipHistoryEntry* _clip_history; // clip path stack
+
+    // Cache of the clip path transformed into document space; recomputing it
+    // per node dominates clip handling on documents with large clips. Valid
+    // while _clip_history and _page_affine are unchanged; setClip() calls on
+    // the history must reset _doc_clip_src.
+    mutable Geom::PathVector _doc_clip_cache;
+    mutable Geom::PathVector _doc_flat_clip_cache;
+    mutable const ClipHistoryEntry* _doc_clip_src = nullptr;
+    mutable Geom::Affine _doc_clip_affine = Geom::identity();
+
     Linea::XML::Node* _clip_text = nullptr;
     Linea::XML::Node* _clip_text_group = nullptr;
 
+    // Reused cairo context for _renderText; creating a surface and context
+    // per glyph run shows up in profiles.
+    cairo_t* _text_cairo = nullptr;
+    cairo_surface_t* _text_cairo_surface = nullptr;
+
     // Keep track of the previously created clip path
     Linea::XML::Node* _prev_clip = nullptr;
+
+    // All clip paths created this import, keyed by "d" plus fill rule, so
+    // non-consecutive identical clips reuse the same clipPath element.
+    std::unordered_map<std::string, Linea::XML::Node*> _clip_cache;
 };
 
 } // namespace Internal

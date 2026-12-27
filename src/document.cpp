@@ -210,7 +210,9 @@ int SPDocument::get_new_doc_number() {
 }
 
 Linea::XML::Node* SPDocument::getReprNamedView() {
-    return sp_repr_lookup_name(rroot, "sodipodi:namedview");
+    // namedview is always a direct child of the svg root, so only search
+    // that level; a full-depth scan walks the entire document.
+    return sp_repr_lookup_name(rroot, "sodipodi:namedview", 1);
 }
 
 Linea::RecentColors& SPDocument::getRecentColors() {

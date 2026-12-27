@@ -37,7 +37,7 @@ x drop shadow filter region is not Auto and it is wrong for an inner shadow on a
 - stroke width - add 'defaults' button to set stroke to a predef value
 - add a link to project webpage in the about dialog
 - make version number clickable to show more version details
-- add a landing page on github showcasing the app
+x add a landing page on github showcasing the app
 - fix list of actions, eliminate some that are not needed
 - move actions to correct sections
 - find space for display mode indicator (no filters)
@@ -98,7 +98,7 @@ x add collapsible sections in addition or instead of popups
 - gradient edit -where did the cursors go; no "add" mouse cursor
 - remember custom height of the pattern editor in paint selector
 x pattern preview - changing color doesn't update the preview
-- cannot assign new stroke mixed thickness selection
+x cannot assign new stroke mixed thickness selection
 
 ## Snapping, Grid & Units
 

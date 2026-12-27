@@ -359,12 +359,8 @@ Linea::XML::Node* sp_repr_lookup_descendant(Linea::XML::Node* repr, const gchar*
     return const_cast<Linea::XML::Node*>(found);
 }
 
-const Linea::XML::Node* sp_repr_lookup_name(const Linea::XML::Node* repr, const gchar* name, gint maxdepth) {
+static const Linea::XML::Node* sp_repr_lookup_name_rec(const Linea::XML::Node* repr, GQuark quark, gint maxdepth) {
     const Linea::XML::Node* found = nullptr;
-    g_return_val_if_fail(repr != nullptr, NULL);
-    g_return_val_if_fail(name != nullptr, NULL);
-
-    const GQuark quark = g_quark_from_string(name);
 
     if ((GQuark)repr->code() == quark) {
         found = repr;
@@ -375,10 +371,19 @@ const Linea::XML::Node* sp_repr_lookup_name(const Linea::XML::Node* repr, const 
         }
 
         for (const Linea::XML::Node* child = repr->firstChild(); child && !found; child = child->next()) {
-            found = sp_repr_lookup_name(child, name, maxdepth - 1);
+            found = sp_repr_lookup_name_rec(child, quark, maxdepth - 1);
         }
     }
     return found;
+}
+
+const Linea::XML::Node* sp_repr_lookup_name(const Linea::XML::Node* repr, const gchar* name, gint maxdepth) {
+    g_return_val_if_fail(repr != nullptr, NULL);
+    g_return_val_if_fail(name != nullptr, NULL);
+
+    // Resolve the quark once; the recursion used to call g_quark_from_string
+    // (a mutex + hash lookup) for every node it visited.
+    return sp_repr_lookup_name_rec(repr, g_quark_from_string(name), maxdepth);
 }
 
 Glib::ustring sp_repr_text_content(const Linea::XML::Node* repr) {

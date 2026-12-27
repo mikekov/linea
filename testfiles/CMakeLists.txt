@@ -140,6 +140,7 @@ if(WITH_POPPLER)
     list(APPEND TEST_SOURCES
         pdf-utils-test
         poppler-utils-test
+        svg-builder-test
     )
 endif()
 

@@ -109,16 +109,19 @@ static void sp_svg_write_path(Linea::SVG::PathString& str, const Geom::Path& p, 
     }
 }
 
+void sp_svg_write_path(Linea::SVG::PathString& str, const Geom::PathVector& p, bool normalize) {
+    for (const auto& pit : p) {
+        sp_svg_write_path(str, pit, normalize);
+    }
+}
+
 std::string sp_svg_write_path(const Geom::PathVector& p, bool normalize) {
     Linea::SVG::PathString str;
     if (normalize) {
         str = Linea::SVG::PathString(Linea::SVG::PATHSTRING_ABSOLUTE, 4, -2, true);
     }
 
-    for (const auto& pit : p) {
-        sp_svg_write_path(str, pit, normalize);
-    }
-
+    sp_svg_write_path(str, p, normalize);
     return str;
 }
 

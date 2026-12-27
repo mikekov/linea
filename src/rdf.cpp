@@ -708,7 +708,14 @@ const Linea::XML::Node* RDFImpl::getRdfRootRepr(const SPDocument* doc) {
     } else if (!doc->getReprDoc()) {
         g_critical("XML doc is null.");
     } else {
-        rdf = sp_repr_lookup_name(doc->getReprDoc(), XML_TAG_NAME_RDF);
+        if (auto root = doc->getReprDoc()->root()) {
+            if (auto meta = sp_repr_lookup_name(root, XML_TAG_NAME_METADATA, 1)) {
+                rdf = sp_repr_lookup_name(meta, XML_TAG_NAME_RDF, 1);
+            }
+        }
+        if (!rdf) {
+            rdf = sp_repr_lookup_name(doc->getReprDoc(), XML_TAG_NAME_RDF);
+        }
     }
 
     return rdf;
@@ -721,7 +728,7 @@ Linea::XML::Node* RDFImpl::ensureRdfRootRepr(SPDocument* doc) {
     } else if (!doc->getReprDoc()) {
         g_critical("XML doc is null.");
     } else {
-        rdf = sp_repr_lookup_name(doc->getReprDoc(), XML_TAG_NAME_RDF);
+        rdf = const_cast<Linea::XML::Node*>(getRdfRootRepr(doc));
         if (!rdf) {
             Linea::XML::Node* svg = sp_repr_lookup_name(doc->getReprRoot(), XML_TAG_NAME_SVG);
             if (!svg) {

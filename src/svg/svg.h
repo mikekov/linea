@@ -20,6 +20,10 @@
 
 #include "svg/svg-length.h"
 
+namespace Linea::SVG {
+class PathString;
+}
+
 /* Generic */
 
 /*
@@ -64,6 +68,7 @@ double sp_svg_read_percentage(const char* str, double def);
 
 Geom::PathVector sp_svg_read_pathv(const char* str);
 std::string sp_svg_write_path(const Geom::PathVector& p, bool normalize = false);
+void sp_svg_write_path(Linea::SVG::PathString& str, const Geom::PathVector& p, bool normalize = false);
 std::string sp_svg_write_path(const Geom::Path& p);
 
 #endif // SEEN_SP_SVG_H

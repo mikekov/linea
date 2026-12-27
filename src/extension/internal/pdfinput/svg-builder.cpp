@@ -117,6 +117,10 @@ SvgBuilder::~SvgBuilder() {
         delete _clip_history;
         _clip_history = nullptr;
     }
+    if (_text_cairo) {
+        cairo_destroy(_text_cairo);
+        cairo_surface_destroy(_text_cairo_surface);
+    }
 }
 
 void SvgBuilder::_init() {
@@ -215,6 +219,7 @@ void SvgBuilder::cropPage(const Geom::Rect& bbox) {
 
     // add to the clip history
     _clip_history->setClip(Geom::PathVector(box), FillRule::fill_nonZero);
+    _doc_clip_src = nullptr;
     auto clip_path = _createClip(sp_svg_write_path(box), false);
     gchar* urltext = g_strdup_printf("url(#%s)", clip_path->attribute("id").data());
     _container->setAttribute("clip-path", urltext);
@@ -287,10 +292,12 @@ void SvgBuilder::setGroupOpacity(double opacity) {
 
 void SvgBuilder::saveState(GfxState* state) {
     _clip_history = _clip_history->save();
+    _doc_clip_src = nullptr;
 }
 
 void SvgBuilder::restoreState(GfxState* state) {
     _clip_history = _clip_history->restore();
+    _doc_clip_src = nullptr;
 
     if (!_mask_groups.empty()) {
         GfxState* mask_state = _mask_groups.back();
@@ -302,6 +309,7 @@ void SvgBuilder::restoreState(GfxState* state) {
     while (_clip_groups > 0) {
         if (_container != _root) {
             _clip_history = _clip_history->restore();
+            _doc_clip_src = nullptr;
         }
         popGroup(nullptr);
         _clip_groups--;
@@ -732,7 +740,9 @@ void SvgBuilder::addPath(GfxState* state, bool fill, bool stroke, bool even_odd)
         return;
     }
 
-    Linea::XML::Node* path = _addToContainer("svg:path");
+    // Set all attributes on the detached node before attaching: once appended,
+    // every setAttribute fires notifications that re-read the whole node.
+    Linea::XML::Node* path = _xml_doc->createElement("svg:path");
     path->setAttribute("d", pathtext);
     g_free(pathtext);
 
@@ -743,6 +753,7 @@ void SvgBuilder::addPath(GfxState* state, bool fill, bool stroke, bool even_odd)
     _setBlendMode(path, state);
     _setTransform(path, state);
     _setClipPath(path);
+    _addToContainer(path);
 }
 
 /**
@@ -787,7 +798,7 @@ void SvgBuilder::addShadedFill(GfxState* state, GfxShading* shading, const Geom:
         return;
     }
 
-    Linea::XML::Node* path_node = _addToContainer("svg:path");
+    Linea::XML::Node* path_node = _xml_doc->createElement("svg:path");
     path_node->setAttribute("d", pathtext);
 
     // Don't add transforms to mask children.
@@ -799,6 +810,7 @@ void SvgBuilder::addShadedFill(GfxState* state, GfxShading* shading, const Geom:
     sp_repr_css_set_property(css, "stroke", "none");
     sp_repr_css_change(path_node, css, "style");
     sp_repr_css_attr_unref(css);
+    _addToContainer(path_node);
 }
 
 /**
@@ -812,9 +824,11 @@ void SvgBuilder::setClip(GfxState* state, GfxClipType clip, bool is_bbox) {
         _pushContainer("svg:g");
         _clip_groups++;
         _clip_history = _clip_history->save();
+        _doc_clip_src = nullptr;
     }
 
     _clip_history->setClip(state, clip);
+    _doc_clip_src = nullptr;
 }
 
 /**
@@ -853,7 +867,10 @@ Linea::XML::Node* SvgBuilder::_getClip(const Linea::XML::Node* node, const Geom:
     if (!clip_pathv.empty()) {
         // page and clip transforms are applied in _createClip, but we need to apply the
         // node inverse so that it compounds properly when clipping in SVG
-        auto clip_d = sp_svg_write_path(clip_pathv * node_tr.inverse());
+        Linea::SVG::PathString clip_str;
+        clip_str.setFormat(Linea::SVG::PATHSTRING_ABSOLUTE);
+        sp_svg_write_path(clip_str, clip_pathv * node_tr.inverse());
+        auto clip_d = clip_str.string();
         return _createClip(clip_d, _clip_history->getFillRule() == FillRule::fill_oddEven);
     }
     return nullptr;
@@ -870,7 +887,13 @@ Geom::PathVector SvgBuilder::_checkClip(const Linea::XML::Node* node, const Geom
     }
 
     // node_tr includes _page_affine, so we need to apply it to the clipping path
-    auto clip_pathv = maybeIntersect(_clip_history->getClipPath() * _page_affine, current_clip);
+    if (_doc_clip_src != _clip_history || _doc_clip_affine != _page_affine) {
+        _doc_clip_cache = _clip_history->getClipPath() * _page_affine;
+        _doc_flat_clip_cache.clear();
+        _doc_clip_src = _clip_history;
+        _doc_clip_affine = _page_affine;
+    }
+    auto clip_pathv = maybeIntersect(_doc_clip_cache, current_clip);
 
     // if this is a clipping or masking group situation, just return the clip
     if (node->name() == "svg:g" || _clip_groups > 0 || _mask_groups.size() > 0) {
@@ -879,7 +902,10 @@ Geom::PathVector SvgBuilder::_checkClip(const Linea::XML::Node* node, const Geom
 
     if (_group_by == GroupBy::BY_OCGS) {
         // if we're not using clipping groups, flatten the clip path.
-        clip_pathv = maybeIntersect(_clip_history->getFlattenedClipPath() * _page_affine, current_clip);
+        if (_doc_flat_clip_cache.empty()) {
+            _doc_flat_clip_cache = _clip_history->getFlattenedClipPath() * _page_affine;
+        }
+        clip_pathv = maybeIntersect(_doc_flat_clip_cache, current_clip);
     }
 
     if (clip_pathv.empty()) {
@@ -948,6 +974,14 @@ Linea::XML::Node* SvgBuilder::_createClip(const std::string& d, bool even_odd) {
         }
     }
 
+    // Check against clips created earlier in this import too; repeated
+    // clips are common in PDFs with alternating content.
+    auto key = d;
+    key += even_odd ? '\1' : '\0';
+    if (auto it = _clip_cache.find(key); it != _clip_cache.end()) {
+        return _prev_clip = it->second;
+    }
+
     Linea::XML::Node* clip_path = _xml_doc->createElement("svg:clipPath");
     clip_path->setAttribute("clipPathUnits", "userSpaceOnUse");
 
@@ -967,6 +1001,7 @@ Linea::XML::Node* SvgBuilder::_createClip(const std::string& d, bool even_odd) {
 
     // update the previous clip path
     _prev_clip = clip_path;
+    _clip_cache.emplace(std::move(key), clip_path);
 
     return clip_path;
 }
@@ -1488,7 +1523,9 @@ void SvgBuilder::beforeStateChange(GfxState* old_state) {
  */
 Linea::XML::Node* SvgBuilder::_flushTextText(GfxState* state, double text_scale,
                                                 const Geom::Affine& text_transform) {
-    auto text_node = _addToContainer("svg:text");
+    // Build the text node and its tspans detached, then graft once at the
+    // end; attached writes would fire an SPStyle re-read per attribute.
+    auto text_node = _xml_doc->createElement("svg:text");
     assert(text_node);
 
     // We preserve spaces in the text objects we create, this applies to any descendant.
@@ -1662,6 +1699,7 @@ Linea::XML::Node* SvgBuilder::_flushTextText(GfxState* state, double text_scale,
         prev_glyph = glyph;
     }
 
+    _addToContainer(text_node);
     return text_node;
 }
 
@@ -1849,33 +1887,45 @@ void SvgBuilder::_setTextStyle(Linea::XML::Node* node, GfxState* state, SPCSSAtt
 Linea::XML::Node* SvgBuilder::_renderText(std::shared_ptr<CairoFont> cairo_font, double font_size,
                                              const Geom::Affine& transform, cairo_glyph_t* cairo_glyphs,
                                              unsigned int count) {
-    Linea::XML::Node* path = _addToContainer("svg:path");
+    Linea::XML::Node* path = _xml_doc->createElement("svg:path");
     path->setAttribute("d", "");
 
     if (!cairo_glyphs || !cairo_font || _aria_label.empty()) {
         std::cerr << "SvgBuilder::_renderText: Invalid argument!" << std::endl;
+        _addToContainer(path);
         return path;
     }
 
     // The surface isn't actually used, no rendering in cairo takes place.
-    cairo_surface_t* surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, _width, _height);
-    cairo_t* cairo = cairo_create(surface);
+    // Reuse it across calls; this runs once per glyph run.
+    if (!_text_cairo) {
+        _text_cairo_surface = cairo_image_surface_create(CAIRO_FORMAT_ARGB32, _width, _height);
+        _text_cairo = cairo_create(_text_cairo_surface);
+    }
+    cairo_t* cairo = _text_cairo;
     cairo_set_font_face(cairo, cairo_font->getFontFace());
     cairo_set_font_size(cairo, font_size);
+    cairo_identity_matrix(cairo);
     ink_cairo_transform(cairo, transform);
+    cairo_new_path(cairo);
     cairo_glyph_path(cairo, cairo_glyphs, count);
     auto pathv = extract_pathvector_from_cairo(cairo);
-    cairo_destroy(cairo);
-    cairo_surface_destroy(surface);
 
     // Failing to render text.
     if (!pathv) {
         std::cerr << "SvgBuilder::_renderText: Failed to render PDF text! " << _aria_label << std::endl;
+        _addToContainer(path);
         return path;
     }
 
-    auto textpath = sp_svg_write_path(*pathv);
+    // Absolute coordinates skip the relative-state and rounded-value read-back
+    // work in PathString, which dominates serialization of glyph outlines.
+    Linea::SVG::PathString path_str;
+    path_str.setFormat(Linea::SVG::PATHSTRING_ABSOLUTE);
+    sp_svg_write_path(path_str, *pathv);
+    auto textpath = path_str.string();
     path->setAttribute("d", textpath);
+    _addToContainer(path);
 
     if (textpath.empty()) {
         std::cerr << "SvgBuilder::_renderText: Empty path! " << _aria_label << std::endl;
@@ -2308,7 +2358,7 @@ void SvgBuilder::addImage(GfxState* state, Stream* str, int width, int height, G
 
 void SvgBuilder::addImageMask(GfxState* state, Stream* str, int width, int height, bool invert, bool interpolate) {
     // Create a rectangle
-    Linea::XML::Node* rect = _addToContainer("svg:rect");
+    Linea::XML::Node* rect = _xml_doc->createElement("svg:rect");
     rect->setAttributeSvgDouble("x", 0.0);
     rect->setAttributeSvgDouble("y", 0.0);
     rect->setAttributeSvgDouble("width", 1.0);
@@ -2339,6 +2389,7 @@ void SvgBuilder::addImageMask(GfxState* state, Stream* str, int width, int heigh
             g_free(mask_url);
         }
     }
+    _addToContainer(rect);
 }
 
 void SvgBuilder::addMaskedImage(GfxState* state, Stream* str, int width, int height, GfxImageColorMap* color_map,
