@@ -18,6 +18,7 @@
 #include <memory>
 #include <optional>
 #include <vector>
+#include <boost/container/small_vector.hpp>
 #include <sigc++/sigc++.h>
 
 #include "props/edit-target.h"
@@ -72,6 +73,12 @@ private:
     // Returns true if a text scope was active and items were visited.
     bool forEachLeafItem(const std::function<void(SPObject*)>& fn);
 
+    // Paint servers referenced by the current fill/stroke live in <defs>, not
+    // in the selection, so their modifications don't reach the selection
+    // signals — watch them separately and force the paint fields dirty.
+    void watchPaintServers();
+    void onPaintServerModified();
+
     Linea::Selection* _selection = nullptr;
     SPDesktop* _desktop = nullptr;
     SelectionState _current;
@@ -87,6 +94,11 @@ private:
     sigc::scoped_connection _cursor_moved;
     sigc::scoped_connection _originConn;
     ToolEnum _activeTool = ToolEnum::Invalid;
+
+    // Modified watches on the paint servers referenced by fill/stroke, and
+    // fields diff() cannot see changing (PaintProp stores a stable pointer).
+    boost::container::small_vector<sigc::scoped_connection, 4> _paintServerConns;
+    SelectionDelta _forcedDelta;
 };
 
 } // namespace Linea::Props

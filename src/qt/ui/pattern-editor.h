@@ -12,6 +12,7 @@
 #include <QWidget>
 #include <memory>
 #include <optional>
+#include <sigc++/scoped_connection.h>
 #include <string>
 #include <unordered_map>
 #include <vector>
@@ -106,6 +107,10 @@ private:
     void setActiveStockItem(const PatternItemPtr& item);
 
     void setSelectedInternal(SPPaintServer* linkPaint, SPPaintServer* rootPaint, Geom::Point offset);
+    // Re-render the edited pattern's tile and big preview after its paint
+    // server was modified (by this editor, undo/redo, or node edits).
+    void schedulePreviewRefresh();
+    void refreshEditedPattern();
     void setInitialSelection();
     void updateWidgetsFromPattern(const PatternItemPtr& pattern);
     void updateScaleLinkIcon();
@@ -144,6 +149,19 @@ private:
         std::string linkId;
         Geom::Point offset;
     } _currentPattern;
+
+    // Root id of the watched pattern, used to look the paint server up by id
+    // when refreshing (so a deleted pattern can't leave a dangling pointer).
+    std::string _watchedId;
+
+    // Edits split between the "link" paint server (transform/x/y) and the
+    // "root" one (tile contents, color); watch both, like GradientEditor
+    // watches the gradient and its vector. Document destroy disconnects all
+    // of them so no stale object pointer is dereferenced.
+    sigc::scoped_connection _linkModified;
+    sigc::scoped_connection _rootModified;
+    sigc::scoped_connection _docDestroyed;
+    bool _previewRefreshQueued = false;
 
     bool _initialSelectionDone = false;
 

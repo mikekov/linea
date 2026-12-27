@@ -20,6 +20,7 @@
 #include <QShowEvent>
 #include <QSlider>
 #include <QSplitter>
+#include <QTimer>
 #include <QVBoxLayout>
 #include <algorithm>
 
@@ -477,7 +478,17 @@ void PatternEditor::ensureTileImage(const PatternItemPtr& item) {
 // ─── Document / selection ────────────────────────────────────────────────────
 
 void PatternEditor::setDocument(SPDocument* document) {
+    _docDestroyed.disconnect();
+    _linkModified.disconnect();
+    _rootModified.disconnect();
     _currentDocument = document;
+    if (document) {
+        _docDestroyed = document->connectDestroy([this] {
+            _linkModified.disconnect();
+            _rootModified.disconnect();
+            _currentDocument = nullptr;
+        });
+    }
     _cachedItems.clear();
     updateDocPatternList(document);
     setInitialSelection();
@@ -512,6 +523,18 @@ void PatternEditor::setSelectedInternal(SPPaintServer* linkPaint, SPPaintServer*
 
     auto item = _manager.get_item(linkPaint);
     updateWidgetsFromPattern(item);
+
+    // Watch the link and root paint servers so previews refresh when the
+    // pattern changes (this editor, undo/redo, or node edits of its content).
+    _watchedId = item ? item->id : std::string();
+    _linkModified.disconnect();
+    _rootModified.disconnect();
+    if (linkPaint) {
+        _linkModified = linkPaint->connectModified([this](SPObject*, unsigned) { schedulePreviewRefresh(); });
+    }
+    if (rootPaint && rootPaint != linkPaint) {
+        _rootModified = rootPaint->connectModified([this](SPObject*, unsigned) { schedulePreviewRefresh(); });
+    }
 
     auto list = updateDocPatternList(rootPaint ? rootPaint->document : nullptr);
 
@@ -668,6 +691,37 @@ void PatternEditor::updateScaleLinkIcon() {
 }
 
 // ─── Preview ─────────────────────────────────────────────────────────────────
+
+// Defer and coalesce refresh: a single parameter change can emit several
+// modified signals, and each tile render is a full sandbox-document render.
+void PatternEditor::schedulePreviewRefresh() {
+    if (_previewRefreshQueued) return;
+
+    _previewRefreshQueued = true;
+    QTimer::singleShot(0, this, [this] {
+        _previewRefreshQueued = false;
+        refreshEditedPattern();
+    });
+}
+
+void PatternEditor::refreshEditedPattern() {
+    if (_currentDocument && !_watchedId.empty()) {
+        // Look the pattern up by id — the watched object may have been deleted
+        // since the refresh was queued, and a stale pointer must not be used.
+        auto ps = cast<SPPaintServer>(_currentDocument->getObjectById(_watchedId));
+        if (ps) {
+            const double ds = devicePixelRatioF();
+            for (auto& item : _docItems) {
+                if (item && item->id == _watchedId && item->collection == nullptr) {
+                    // Regenerate the tile; _cachedItems shares this item.
+                    item->pix = _manager.get_image(ps, _tileSize, _tileSize, ds);
+                }
+            }
+            _ui->docGallery->invalidate();
+        }
+    }
+    _ui->preview->update();
+}
 
 void PatternEditor::drawPreview(QPainter* painter, const QRect& rect) {
     if (_currentPattern.linkId.empty() || !_currentDocument) return;

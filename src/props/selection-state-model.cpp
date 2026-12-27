@@ -6,11 +6,14 @@
 #include <QTimer>
 
 #include "desktop.h"
+#include "object/sp-hatch.h"
 #include "object/sp-object.h"
+#include "object/sp-pattern.h"
 #include "page-manager.h"
 #include "preferences.h"
 #include "selection.h"
 #include "ui/tools/text-tool.h"
+#include "util/style-utils.h"
 
 namespace Linea::Props {
 
@@ -100,13 +103,48 @@ void SelectionStateModel::rebuildNow() {
     next.origin = _desktop->getDocument()->getPageManager().getSelectedPageOrigin();
 
     auto delta = diff(_current, next);
+    // Fields dirtied by watched paint-server modifications — diff() can't see
+    // them because PaintProp stores a stable server pointer.
+    delta |= _forcedDelta;
+    _forcedDelta.reset();
     unsigned origin = _pendingFlags & SP_OBJECT_USER_TAGS_ALL;
     _pendingFlags = 0;
     if (delta.none()) return;
 
     next.revision = _current.revision + 1;
     _current = std::move(next);
+    watchPaintServers();
     _signal_changed.emit(_current, delta, origin);
+}
+
+void SelectionStateModel::watchPaintServers() {
+    _paintServerConns.clear();
+
+    auto watch = [this](const mixed_property<PaintProp>& paint) {
+        auto server = paint.value().server;
+        if (!server) return;
+        auto slot = [this](SPObject*, unsigned) { onPaintServerModified(); };
+        _paintServerConns.emplace_back(server->connectModified(slot));
+        // Tile content and color live on the root pattern/hatch while the
+        // linked server only carries transform/offset — watch both.
+        SPObject* root = nullptr;
+        if (auto pattern = cast<SPPattern>(server)) {
+            root = pattern->rootPattern();
+        } else if (auto hatch = cast<SPHatch>(server)) {
+            root = hatch->rootHatch();
+        }
+        if (root && root != server) {
+            _paintServerConns.emplace_back(root->connectModified(slot));
+        }
+    };
+    watch(_current.style.fill);
+    watch(_current.style.stroke);
+}
+
+void SelectionStateModel::onPaintServerModified() {
+    _forcedDelta.set(static_cast<size_t>(Field::fill));
+    _forcedDelta.set(static_cast<size_t>(Field::stroke));
+    scheduleRebuild(0);
 }
 
 bool SelectionStateModel::forEachLeafItem(const std::function<void(SPObject*)>& fn) {

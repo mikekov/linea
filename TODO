@@ -31,7 +31,7 @@
 - rect/oval etc. cursor doesn't render in color if current tool fill is a swatch
 - zoom previous/next - verify, add shortcuts
 - rect corners lpe - expose corner styles in a popup?
-- drop shadow filter region is not Auto and it is wrong for an inner shadow on a circle (too small)
+x drop shadow filter region is not Auto and it is wrong for an inner shadow on a circle (too small)
 - share the same color picker type between fill and stroke?
 - while Pages node is selected make main toolbar show "Editing pages"
 - stroke width - add 'defaults' button to set stroke to a predef value
@@ -40,6 +40,7 @@
 - add a landing page on github showcasing the app
 - fix list of actions, eliminate some that are not needed
 - move actions to correct sections
+- find space for display mode indicator (no filters)
 
 ## Missing features
 
@@ -68,9 +69,9 @@
 - enter/esc in shape tool should switch to select tool
 - list individual pages under 'Pages' node?
 - xml tree - cannot rearrange nodes, d&d doesn't work
-- obj tree - cannot rearrange layers, they cannot be dragged
+x obj tree - cannot rearrange layers, they cannot be dragged
 - adjust number edit with mouse drag
-- add collapsible sections in addition or instead of popups
+x add collapsible sections in addition or instead of popups
 - add stroke hairline option somehow?
 - rect panel - corners lpe button doesn't work (should retain/replace current rounded corners)
 - color plate - add keyboard focus handling
@@ -96,7 +97,7 @@
 - gradient lib - selecting gradient doesn't work
 - gradient edit -where did the cursors go; no "add" mouse cursor
 - remember custom height of the pattern editor in paint selector
-- pattern preview - changing color doesn't update the preview
+x pattern preview - changing color doesn't update the preview
 - cannot assign new stroke mixed thickness selection
 
 ## Snapping, Grid & Units
@@ -140,10 +141,10 @@
 
 ## Glitches
 
-- fix multiline edit rounded corners
+x fix multiline edit rounded corners
 - page tool - wrong page is being adjusted after switching to "Pages"
-- expression evaluator - processes garbage input on app start up and throws
-- hatch preview doesn't update when changing hatch parameters (like scale)
+x expression evaluator - processes garbage input on app start up and throws
+x hatch preview doesn't update when changing hatch parameters (like scale)
 
 ## Feature requests
 
