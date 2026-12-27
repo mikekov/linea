@@ -13,8 +13,9 @@
 
 #include "preferences.h"
 
+#include <QSettings>
+
 #include <cstring>
-#include <ctime>
 #include <iomanip>
 #include <utility>
 #include <glib/gstdio.h>
@@ -38,11 +39,7 @@
 
 namespace Linea {
 
-static Linea::XML::Document* loadImpl(const std::string& prefsFilename, Glib::ustring& errMsg);
-static void migrateDetails(Linea::XML::Document* from, Linea::XML::Document* to);
 static void dropDefaultsDuplicates(Linea::XML::Node* defaults, Linea::XML::Node* loaded);
-
-static Linea::XML::Document* migrateFromDoc = nullptr;
 
 // private inner class definition
 
@@ -99,140 +96,35 @@ void Preferences::_loadDefaults() {
 /**
  * Load the user's customized preferences.
  *
- * Tries to load the user's preferences.xml file. If there is none, creates it.
+ * Loads the serialized XML document from QSettings, retaining defaults if it is absent.
  */
 void Preferences::_load() {
-    const Glib::ustring not_saved = _("Inkscape will run with default settings, "
-                                      "and new settings will not be saved. ");
-
-    // NOTE: After we upgrade to Glib 2.16, use Glib::ustring::compose
-
-    // 1. Does the file exist?
-    if (!g_file_test(_prefs_filename.c_str(), G_FILE_TEST_EXISTS)) {
-        auto _prefs_dir = Linea::IO::Resource::profile_path();
-        // No - we need to create one.
-        // Does the profile directory exist?
-        if (!g_file_test(_prefs_dir.c_str(), G_FILE_TEST_EXISTS)) {
-            // No - create the profile directory
-            if (g_mkdir_with_parents(_prefs_dir.c_str(), 0755)) {
-                // the creation failed
-                //_reportError(Glib::ustring::compose(_("Cannot create profile directory %1."),
-                //    Glib::filename_to_utf8(_prefs_dir)), not_saved);
-                gchar* msg = g_strdup_printf(_("Cannot create profile directory %s."), _prefs_dir.c_str());
-                _reportError(msg, not_saved);
-                g_free(msg);
-                return;
-            }
-        } else if (!g_file_test(_prefs_dir.c_str(), G_FILE_TEST_IS_DIR)) {
-            // The profile dir is not actually a directory
-            //_reportError(Glib::ustring::compose(_("%1 is not a valid directory."),
-            //    Glib::filename_to_utf8(_prefs_dir)), not_saved);
-            gchar* msg = g_strdup_printf(_("%s is not a valid directory."), _prefs_dir.c_str());
-            _reportError(msg, not_saved);
-            g_free(msg);
-            return;
-        }
-        // create some subdirectories for user stuff
-        const char* user_dirs[] = {"extensions", "fonts", "icons", "keys", "palettes", "templates", nullptr};
-        for (int i = 0; user_dirs[i]; ++i) {
-            // XXX Why are we doing this here? shouldn't this be an IO load item?
-            auto dir = Linea::IO::Resource::profile_path(user_dirs[i]);
-            if (!g_file_test(dir.c_str(), G_FILE_TEST_EXISTS)) g_mkdir(dir.c_str(), 0755);
-        }
-        // The profile dir exists and is valid.
-        if (!g_file_set_contents(_prefs_filename.c_str(), preferences_skeleton, PREFERENCES_SKELETON_SIZE, nullptr)) {
-            // The write failed.
-            //_reportError(Glib::ustring::compose(_("Failed to create the preferences file %1."),
-            //    Glib::filename_to_utf8(_prefs_filename)), not_saved);
-            gchar* msg = g_strdup_printf(_("Failed to create the preferences file %s."),
-                                         Glib::filename_to_utf8(_prefs_filename).c_str());
-            _reportError(msg, not_saved);
-            g_free(msg);
-            return;
-        }
-
-        if (migrateFromDoc) {
-            migrateDetails(migrateFromDoc, _prefs_doc);
-        }
-
-        // The prefs file was just created.
-        // We can return now and skip the rest of the load process.
-        _writable = true;
+    QSettings settings(QSettings::UserScope, "Linea", "LineaDraw");
+    _writable = settings.isWritable();
+    if (settings.status() != QSettings::NoError) {
+        _reportError(_("Could not read preferences from QSettings."), "");
+        return;
+    }
+    if (!settings.contains("preferences/xml")) {
         return;
     }
 
-    // Yes, the pref file exists.
-    Glib::ustring errMsg;
-    Linea::XML::Document* prefs_read = loadImpl(_prefs_filename, errMsg);
-
-    if (prefs_read) {
-        // Merge the loaded prefs with defaults.
-        dropDefaultsDuplicates(_prefs_doc->root(), prefs_read->root());
-        _prefs_doc->root()->mergeFrom(prefs_read->root(), "id");
-        Linea::GC::release(prefs_read);
-        _writable = true;
-    } else {
-        // The file exists but is unreadable (e.g. truncated by an interrupted
-        // write). Back it up and start from the skeleton so that new settings
-        // can still be saved.
-        gchar* backup = g_strconcat(_prefs_filename.c_str(), ".broken", nullptr);
-        if (g_rename(_prefs_filename.c_str(), backup) == 0) {
-            gchar* msg = g_strdup_printf(_("Unreadable preferences file was backed up to %s."), backup);
-            _reportError(Glib::ustring(errMsg) + " " + msg, "");
-            g_free(msg);
-        } else {
-            _reportError(errMsg, "");
-        }
-        g_free(backup);
-        g_file_set_contents(_prefs_filename.c_str(), preferences_skeleton, PREFERENCES_SKELETON_SIZE, nullptr);
-        _writable = true;
-    }
-}
-
-//_reportError(msg, not_saved);
-static Linea::XML::Document* loadImpl(const std::string& prefsFilename, Glib::ustring& errMsg) {
-    // 2. Is it a regular file?
-    if (!g_file_test(prefsFilename.c_str(), G_FILE_TEST_IS_REGULAR)) {
-        gchar* msg = g_strdup_printf(_("The preferences file %s is not a regular file."),
-                                     Glib::filename_to_utf8(prefsFilename).c_str());
-        errMsg = msg;
-        g_free(msg);
-        return nullptr;
-    }
-
-    // 3. Is the file readable?
-    gchar* prefs_xml = nullptr;
-    gsize len = 0;
-    if (!g_file_get_contents(prefsFilename.c_str(), &prefs_xml, &len, nullptr)) {
-        gchar* msg = g_strdup_printf(_("The preferences file %s could not be read."),
-                                     Glib::filename_to_utf8(prefsFilename).c_str());
-        errMsg = msg;
-        g_free(msg);
-        return nullptr;
-    }
-
-    // 4. Is it valid XML?
-    Linea::XML::Document* prefs_read = sp_repr_read_mem(prefs_xml, len, nullptr);
-    g_free(prefs_xml);
+    const auto xml = settings.value("preferences/xml").toString().toUtf8();
+    auto prefs_read = sp_repr_read_mem(xml.constData(), xml.size(), nullptr);
     if (!prefs_read) {
-        gchar* msg = g_strdup_printf(_("The preferences file %s is not a valid XML document."),
-                                     Glib::filename_to_utf8(prefsFilename).c_str());
-        errMsg = msg;
-        g_free(msg);
-        return nullptr;
+        _reportError(_("Stored preferences are not a valid XML document."), "");
+        return;
     }
-
-    // 5. Basic sanity check: does the root element have a correct name?
     if (prefs_read->root()->name() != "inkscape") {
-        gchar* msg = g_strdup_printf(_("The file %s is not a valid Inkscape preferences file."),
-                                     Glib::filename_to_utf8(prefsFilename).c_str());
-        errMsg = msg;
-        g_free(msg);
         Linea::GC::release(prefs_read);
-        return nullptr;
+        _reportError(_("Stored preferences are not a valid preferences document."), "");
+        return;
     }
 
-    return prefs_read;
+    // Merge the loaded prefs with defaults.
+    dropDefaultsDuplicates(_prefs_doc->root(), prefs_read->root());
+    _prefs_doc->root()->mergeFrom(prefs_read->root(), "id");
+    Linea::GC::release(prefs_read);
 }
 
 /**
@@ -264,48 +156,18 @@ static void dropDefaultsDuplicates(Linea::XML::Node* defaults, Linea::XML::Node*
     }
 }
 
-static void migrateDetails(Linea::XML::Document* from, Linea::XML::Document* to) {
-    // TODO pull in additional prefs with more granularity
-    dropDefaultsDuplicates(to->root(), from->root());
-    to->root()->mergeFrom(from->root(), "id");
-}
-
 /**
  * Flush all pref changes to the XML file.
  */
 void Preferences::save() {
-    // no-op if the prefs file is not writable
-    if (_writable) {
-        // sp_repr_save_file uses utf-8 instead of the glib filename encoding.
-        // I don't know why filenames are kept in utf-8 in Inkscape and then
-        // converted to filename encoding when necessary through special functions
-        // - wouldn't it be easier to keep things in the encoding they are supposed
-        // to be in?
+    if (!_writable) return;
 
-        // No, it would not. There are many reasons, one key reason being that the
-        // rest of GTK+ is explicitly UTF-8. From an engineering standpoint, keeping
-        // the filesystem encoding would change things from a one-to-many problem to
-        // instead be a many-to-many problem. Also filesystem encoding can change
-        // from one run of the program to the next, so can not be stored.
-        // There are many other factors, so ask if you would like to learn them. - JAC
-        Glib::ustring utf8name = Glib::filename_to_utf8(_prefs_filename);
-        if (utf8name.empty()) {
-            return;
-        }
-        // Write to a temp file and rename over the target: fopen("w") in
-        // sp_repr_save_file truncates in place, so a crash mid-write would
-        // leave a zero-byte preferences.xml that then disables saving forever.
-        std::string tmpname = _prefs_filename + ".tmp";
-        Glib::ustring tmp_utf8 = Glib::filename_to_utf8(tmpname);
-        if (!tmp_utf8.empty() && sp_repr_save_file(_prefs_doc, tmp_utf8.c_str())) {
-            gchar* target = g_filename_from_utf8(utf8name.c_str(), -1, nullptr, nullptr, nullptr);
-            gchar* tmp_native = g_filename_from_utf8(tmp_utf8.c_str(), -1, nullptr, nullptr, nullptr);
-            if (target && tmp_native) {
-                g_rename(tmp_native, target);
-            }
-            g_free(target);
-            g_free(tmp_native);
-        }
+    const auto xml = sp_repr_save_buf(_prefs_doc);
+    QSettings settings(QSettings::UserScope, "Linea", "LineaDraw");
+    settings.setValue("preferences/xml", QString::fromUtf8(xml.c_str(), xml.bytes()));
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        _reportError(_("Could not save preferences to QSettings."), "");
     }
 }
 
@@ -313,23 +175,14 @@ void Preferences::save() {
  * Deletes the preferences.xml file
  */
 void Preferences::reset() {
-    time_t sptime = time(nullptr);
-    struct tm* sptm = localtime(&sptime);
-    gchar sptstr[256];
-    strftime(sptstr, 256, "%Y_%m_%d_%H_%M_%S", sptm);
-
-    char* new_name = g_strdup_printf("%s_%s.xml", _prefs_filename.c_str(), sptstr);
-
-    if (g_file_test(_prefs_filename.c_str(), G_FILE_TEST_EXISTS)) {
-        // int retcode = g_unlink (_prefs_filename.c_str());
-        int retcode = g_rename(_prefs_filename.c_str(), new_name);
-        if (retcode == 0)
-            g_warning("%s %s.", _("Preferences file was backed up to"), new_name);
-        else
-            g_warning("%s", _("There was an error trying to reset the preferences file."));
+    QSettings settings(QSettings::UserScope, "Linea", "LineaDraw");
+    settings.remove("preferences/xml");
+    settings.sync();
+    if (settings.status() != QSettings::NoError) {
+        _reportError(_("Could not reset preferences in QSettings."), "");
+        return;
     }
-
-    g_free(new_name);
+    cachedEntry.clear();
     _observer_map.clear();
     Linea::GC::release(_prefs_doc);
     _prefs_doc = nullptr;
