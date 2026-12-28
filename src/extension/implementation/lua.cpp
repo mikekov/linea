@@ -25,9 +25,6 @@ Linea::Script::Engine::Parameters scriptParameters(Linea::Extension::Extension* 
         if (std::holds_alternative<std::monostate>(value)) {
             continue;
         }
-        if (auto text = std::get_if<std::string>(&value); text && text->empty()) {
-            continue;
-        }
         parameters.emplace(parameter->name(), std::move(value));
     }
     return parameters;

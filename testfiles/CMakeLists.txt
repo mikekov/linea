@@ -89,6 +89,7 @@ set(TEST_SOURCES
     split-path-test
     attributes-test
     dir-util-test
+    datamatrix-test
     sp-item-test
     sp-object-test
     sp-object-lang-test

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <inkscape-extension xmlns="http://www.inkscape.org/namespace/inkscape/extension">
   <name>Datamatrix</name>
-  <id>org.inkscape.render.data_matrix</id>
-  <param name="text" type="string" gui-text="Text:">Inkscape</param>
+  <id>org.linea.render.data_matrix</id>
+  <param name="text" type="string" gui-text="Text:">Linea</param>
   <param name="symbol" gui-text="Size, in unit squares:" type="optiongroup" appearance="combo">
     <option translatable="no" value="sq10">10x10</option>
     <option translatable="no" value="sq12">12x12</option>
@@ -45,6 +45,6 @@
     </effects-menu>
   </effect>
   <script>
-    <command location="inx" interpreter="python">render_barcode_datamatrix.py</command>
+    <command location="inx" interpreter="lua">render_barcode_datamatrix.lua</command>
   </script>
 </inkscape-extension>

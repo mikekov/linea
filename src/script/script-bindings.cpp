@@ -23,6 +23,7 @@
 #include "object/sp-item.h"
 #include "object/sp-object.h"
 #include "object/sp-path.h"
+#include "object/sp-root.h"
 #include "object/sp-star.h"
 #include "object/sp-text.h"
 #include "script-engine.h"
@@ -30,6 +31,7 @@
 #include "svg/css-ostringstream.h"
 #include "text-editing.h"
 #include "util/cast.h"
+#include "util/units.h"
 #include "xml/repr.h"
 
 namespace Linea::Script {
@@ -455,6 +457,84 @@ int linea_document(lua_State* state) {
     return 1;
 }
 
+int encode_text(lua_State* state) {
+    size_t length = 0;
+    const char* text = luaL_checklstring(state, 1, &length);
+    const char* encoding = luaL_optstring(state, 2, "UTF-8");
+    if (std::string_view(encoding) == "latin_1") {
+        encoding = "ISO-8859-1";
+    } else if (std::string_view(encoding) == "utf_8" || std::string_view(encoding) == "utf8") {
+        encoding = "UTF-8";
+    }
+    GError* error = nullptr;
+    gsize written = 0;
+    auto bytes = g_convert(text, length, encoding, "UTF-8", nullptr, &written, &error);
+    if (!bytes) {
+        lua_pushstring(state, error ? error->message : "text conversion failed");
+        g_clear_error(&error);
+        return lua_error(state);
+    }
+    lua_pushlstring(state, bytes, written);
+    g_free(bytes);
+    return 1;
+}
+
+int document_viewport_center(lua_State* state) {
+    auto doc = document(state, 1);
+    auto handle = static_cast<DocumentHandle*>(luaL_checkudata(state, 1, document_metatable));
+    auto desktop = handle->app->get_active_desktop();
+    if (!desktop || desktop->getDocument() != doc) {
+        return luaL_error(state, "document has no active viewport");
+    }
+    auto center = desktop->current_center() * desktop->dt2doc() * doc->getRoot()->c2p.inverse();
+    lua_pushnumber(state, center.x());
+    lua_pushnumber(state, center.y());
+    return 2;
+}
+
+int document_unit_to_user(lua_State* state) {
+    auto doc = document(state, 1);
+    const double value = luaL_checknumber(state, 2);
+    const char* name = luaL_optstring(state, 3, "px");
+    auto unit = Linea::Util::UnitTable::get().getUnit(name);
+    if (!unit || unit->type != Linea::Util::UNIT_TYPE_LINEAR || !std::isfinite(value)) {
+        return luaL_error(state, "expected a finite length and an absolute length unit");
+    }
+    lua_pushnumber(state, Linea::Util::Quantity::convert(value, unit, "px") /
+                              doc->getRoot()->c2p.descrim());
+    return 1;
+}
+
+int object_bounding_box(lua_State* state) {
+    auto item = cast<SPItem>(object(state, 1));
+    if (!item) {
+        return luaL_error(state, "object is not an item");
+    }
+    const char* space = luaL_optstring(state, 2, "parent");
+    Geom::Affine transform;
+    if (std::string_view(space) == "parent") {
+        transform = item->transform;
+    } else if (std::string_view(space) == "document") {
+        transform = item->i2doc_affine();
+    } else if (std::string_view(space) != "local") {
+        return luaL_error(state, "bounding box space must be local, parent, or document");
+    }
+    item->document->ensureUpToDate();
+    auto bounds = item->geometricBounds(transform);
+    if (!bounds) {
+        lua_pushnil(state);
+        return 1;
+    }
+    lua_createtable(state, 0, 4);
+    const std::pair<const char*, double> values[] = {
+        {"x", bounds->left()}, {"y", bounds->top()}, {"width", bounds->width()}, {"height", bounds->height()}};
+    for (const auto& [name, value] : values) {
+        lua_pushnumber(state, value);
+        lua_setfield(state, -2, name);
+    }
+    return 1;
+}
+
 int document_object(lua_State* state) {
     auto document_object = document(state, 1);
     auto id = luaL_checkstring(state, 2);
@@ -575,8 +655,10 @@ SPItem* create_document_item(lua_State* state, DocumentHandle* handle, const cha
     return item;
 }
 
+enum class ElementCoordinates { Document, Parent, SVG };
+
 SPObject* create_element(lua_State* state, SPDocument* document, SPGroup* container, const char* requested_tag,
-                         int table_index) {
+                         int table_index, ElementCoordinates coordinates) {
     const std::string local_tag = sanitize_xml_local_name(requested_tag);
     if (local_tag.empty()) {
         luaL_error(state, "invalid tag name");
@@ -625,7 +707,11 @@ SPObject* create_element(lua_State* state, SPDocument* document, SPGroup* contai
     if (!item) {
         luaL_error(state, "created element is not an item");
     }
-    item->transform = container->i2doc_affine().inverse();
+    if (coordinates == ElementCoordinates::Document) {
+        item->transform *= container->i2doc_affine().inverse();
+    } else if (coordinates == ElementCoordinates::SVG) {
+        item->transform *= container->getRelativeTransform(document->getRoot()).inverse();
+    }
     for (const auto& [name, value] : numeric_attributes) {
         item->setAttributeDouble(name.c_str(), value);
     }
@@ -640,7 +726,9 @@ int document_create(lua_State* state) {
     }
     auto handle = static_cast<DocumentHandle*>(luaL_checkudata(state, 1, document_metatable));
     auto layer = editable_layer(state, handle);
-    auto created = create_element(state, handle->document, layer, luaL_checkstring(state, 2), 3);
+    const auto coordinates = lua_toboolean(state, lua_upvalueindex(1)) ? ElementCoordinates::SVG
+                                                                     : ElementCoordinates::Document;
+    auto created = create_element(state, handle->document, layer, luaL_checkstring(state, 2), 3, coordinates);
     push_object(state, handle->app, handle->document, created);
     return 1;
 }
@@ -659,7 +747,9 @@ int object_create(lua_State* state) {
     if (!desktop || desktop->getDocument() != handle->document) {
         return luaL_error(state, "document is not the active editable document");
     }
-    auto created = create_element(state, handle->document, group, luaL_checkstring(state, 2), 3);
+    const auto coordinates = lua_toboolean(state, lua_upvalueindex(1)) ? ElementCoordinates::Parent
+                                                                     : ElementCoordinates::Document;
+    auto created = create_element(state, handle->document, group, luaL_checkstring(state, 2), 3, coordinates);
     push_object(state, handle->app, handle->document, created);
     return 1;
 }
@@ -990,6 +1080,8 @@ void register_metatables(lua_State* state) {
     const luaL_Reg methods[] = {
         // clang-format off
         {"object", document_object},
+        {"viewport_center", document_viewport_center},
+        {"unit_to_user", document_unit_to_user},
         {"create", document_create},
         {"create_rect", document_create_rect},
         {"create_ellipse", document_create_ellipse},
@@ -1002,6 +1094,9 @@ void register_metatables(lua_State* state) {
         // clang-format on
     };
     luaL_setfuncs(state, methods, 0);
+    lua_pushboolean(state, true);
+    lua_pushcclosure(state, document_create, 1);
+    lua_setfield(state, -2, "create_svg");
     lua_pushvalue(state, -1);
     lua_setfield(state, -2, "__index");
     lua_pop(state, 1);
@@ -1038,6 +1133,7 @@ void register_metatables(lua_State* state) {
     const luaL_Reg object_methods[] = {
         // clang-format off
         {"create", object_create},
+        {"bounding_box", object_bounding_box},
         {"get_attribute", object_get_attribute},
         {"set_attribute", object_set_attribute},
         {"set_style", object_set_style},
@@ -1052,6 +1148,9 @@ void register_metatables(lua_State* state) {
         // clang-format on
     };
     luaL_setfuncs(state, object_methods, 0);
+    lua_pushboolean(state, true);
+    lua_pushcclosure(state, object_create, 1);
+    lua_setfield(state, -2, "create_local");
     struct PathCommand {
         const char* name;
         const char* command;
@@ -1105,6 +1204,8 @@ void registerBindings(lua_State* state, LineaApplication* app, Engine* engine) {
     lua_pushlightuserdata(state, app);
     lua_pushcclosure(state, linea_selection, 1);
     lua_setfield(state, -2, "selection");
+    lua_pushcfunction(state, encode_text);
+    lua_setfield(state, -2, "encode_text");
     lua_pushcfunction(state, run_action);
     lua_setfield(state, -2, "run_action");
     lua_setglobal(state, "linea");
