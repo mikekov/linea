@@ -142,6 +142,13 @@ void MarkerComboBox::buildPopup() {
     _popupUi = std::make_unique<Ui::MarkerPopup>();
     _popupContent = new QWidget();
     _popupUi->setupUi(_popupContent);
+    if (_loc == SP_MARKER_LOC_START) {
+        _popupUi->titleLabel->setText(tr("Start Marker"));
+    } else if (_loc == SP_MARKER_LOC_MID) {
+        _popupUi->titleLabel->setText(tr("Middle Marker"));
+    } else if (_loc == SP_MARKER_LOC_END) {
+        _popupUi->titleLabel->setText(tr("End Marker"));
+    }
     _popupUi->removeMarkerButton->setFixedSize(defaultButtonSize);
 
     _docView.grid = _popupUi->docMarkerGrid;
