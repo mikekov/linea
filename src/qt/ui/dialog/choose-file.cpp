@@ -69,8 +69,9 @@ QString build_qt_open_filters() {
         return QObject::tr("All Files (*)");
     }
 
-    QString combined = QStringLiteral("All Supported Files (%1)").arg(all_patterns.join(' '));
-    // QString combined = QStringLiteral("All Supported Files");
+    QString combined = QStringLiteral("All Supported Files");
+    // QString combined = QStringLiteral("All Supported Files (%1)").arg(all_patterns.join(' '));
+    // // QString combined = QStringLiteral("All Supported Files");
     combined += QStringLiteral(";;All Files (*)");
     combined += QStringLiteral(";;") + per_format.join(QStringLiteral(";;"));
     return combined;
@@ -138,7 +139,8 @@ QString create_export_filters(bool for_save) {
     }
 
     QString combined = QStringLiteral("All Files (*)");
-    combined += QStringLiteral(";;All Supported Files (%1)").arg(all_patterns.join(' '));
+    combined += QStringLiteral(";;All Supported Files");
+    // combined += QStringLiteral(";;All Supported Files (%1)").arg(all_patterns.join(' '));
     // combined += QStringLiteral(";;All Supported Files");
     combined += QStringLiteral(";;") + per_format.join(QStringLiteral(";;"));
     return combined;
