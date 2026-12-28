@@ -77,6 +77,11 @@ void canvas_display_mode_outline(SPDesktop* desktop) {
     canvas->setOutlineRenderMode();
 }
 
+bool get_canvas_outline_mode(SPDesktop* desktop) {
+    auto canvas = desktop ? desktop->getCanvas() : nullptr;
+    return canvas && canvas->renderMode() == Linea::RenderMode::OUTLINE;
+}
+
 /**
  * Set split mode.
  */
@@ -221,12 +226,12 @@ static auto canvas_mode_entries = std::to_array<ActionSpec<SPDesktop*>>({
         [](auto desktop) { canvas_display_mode_normal(desktop); }},
     {"canvas-display-mode-outline",         N_("Set Outline Display Mode"),            SECTION,    N_("Show only object outlines"), nullptr,
         [](auto desktop) { canvas_display_mode_outline(desktop); }},
-    {"canvas-display-mode-no-filters",      N_("Display No Filters"),         SECTION,    N_("Do not render filters (for speed)"), nullptr,
+    {"canvas-display-mode-no-filters",      N_("Disable Filter Rendering"),         SECTION,    N_("Do not render filters (for speed)"), nullptr,
         [](auto desktop) { canvas_render_modifier_toggle(desktop, Linea::RenderModifier::NO_FILTERS); }, get_canvas_no_filters},
-    {"canvas-display-mode-enhanced-lines",  N_("Display Enhanced Thin Lines"), SECTION,    N_("Ensure all strokes are displayed on screen as at least 1 pixel wide"), nullptr,
+    {"canvas-display-mode-enhanced-lines",  N_("Render Enhanced Thin Lines"), SECTION,    N_("Ensure all strokes are displayed on screen as at least 1 pixel wide"), nullptr,
         [](auto desktop) { canvas_render_modifier_toggle(desktop, Linea::RenderModifier::VISIBLE_HAIRLINES); }, get_canvas_enhanced_lines},
     {"canvas-display-mode-toggle",          N_("Toggle Outline Mode"),              SECTION,    N_("Toggle between normal and outline modes"), nullptr,
-        [](auto desktop) { canvas_display_mode_toggle(desktop); }},
+        [](auto desktop) { canvas_display_mode_toggle(desktop); }, get_canvas_outline_mode},
 
 #if 0
     // those can be eliminated

@@ -332,6 +332,7 @@ void CanvasItemDrawing::set_pixel_preview(bool enabled) {
     _pixel_preview = enabled;
     request_update();
     get_canvas()->redraw_all();
+    _pixel_preview_changed_signal.emit();
 }
 
 /**
@@ -345,6 +346,7 @@ void CanvasItemDrawing::set_pixel_preview_cap(double cap) {
 
     request_update();
     get_canvas()->redraw_all();
+    _pixel_preview_changed_signal.emit();
 }
 
 /**

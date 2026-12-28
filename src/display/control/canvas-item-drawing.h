@@ -68,6 +68,11 @@ public:
         return _drawing_event_signal.connect(slot);
     }
 
+    // Emitted when pixel preview state or resolution cap changes.
+    sigc::connection connect_pixel_preview_changed(sigc::slot<void()> slot) {
+        return _pixel_preview_changed_signal.connect(std::move(slot));
+    }
+
     void setCursorTolerance(double tol) { _cursor_tolerance = tol; }
 
     // Whether the canvas background is dark; selects the "ondark" vs "onlight"
@@ -106,6 +111,7 @@ protected:
 
     // Signals
     sigc::signal<bool(const CanvasEvent&, Linea::DrawingItem*)> _drawing_event_signal;
+    sigc::signal<void()> _pixel_preview_changed_signal;
 
     // Prefs
     void _loadPrefs();

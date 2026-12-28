@@ -7,6 +7,7 @@
 #define LINEA_UI_DESKTOP_RIGHT_PANEL_H
 
 #include <QToolButton>
+#include <sigc++/scoped_connection.h>
 
 #include "ui/widget/collapsible-panel.h"
 
@@ -55,14 +56,19 @@ private:
     /// Build the header toolbar. Call after actions are registered.
     void buildHeader();
     void setHeaderEnabled(bool enabled);
+    /// Refresh the display button icon to match the canvas display mode.
+    void updateDisplayMode();
 
     DocumentPropertiesPanel* _propertiesPanel = nullptr;
     QStackedWidget* _panelStack = nullptr;
     QToolButton* _zoomButton = nullptr;
     NumberEdit* _zoomEdit = nullptr;
-    QToolButton* _rotationButton = nullptr;
+    QToolButton* _displayButton = nullptr;
     NumberEdit* _rotationEdit = nullptr;
     Toolbar* _toolbar = nullptr;
+    SPDesktop* _desktop = nullptr;
+    sigc::scoped_connection _displayChangedConnection;
+    sigc::scoped_connection _pixelPreviewConnection;
     int _floatingBottomMargin = 0;
     bool _hasDesktop = false;
 };

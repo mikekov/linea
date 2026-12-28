@@ -250,6 +250,11 @@ public:
         return _signal_im_commit.connect(std::move(slot));
     }
 
+    // Emitted when the render mode or render modifiers change.
+    sigc::connection connectDisplayChanged(sigc::slot<void()>&& slot) {
+        return _signal_display_changed.connect(std::move(slot));
+    }
+
     // Input method support
     void setIMCursorRect(QRect rect);
     void resetIM();
@@ -397,6 +402,7 @@ private:
     sigc::signal<void()> _signal_focus_in;
     sigc::signal<void()> _signal_focus_out;
     sigc::signal<void(const QString&)> _signal_im_commit;
+    sigc::signal<void()> _signal_display_changed;
 
     QRect _im_cursor_rect;
 

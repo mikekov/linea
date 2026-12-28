@@ -1896,6 +1896,7 @@ void Canvas::setNormalRenderMode() {
 
     _render_mode = RenderMode::NORMAL;
     d->schedule_redraw();
+    _signal_display_changed.emit();
 }
 
 void Canvas::setOutlineRenderMode() {
@@ -1903,6 +1904,7 @@ void Canvas::setOutlineRenderMode() {
 
     _render_mode = RenderMode::OUTLINE;
     d->schedule_redraw();
+    _signal_display_changed.emit();
 }
 
 void Canvas::setRenderModifiers(RenderModifier modifiers) {
@@ -1910,6 +1912,7 @@ void Canvas::setRenderModifiers(RenderModifier modifiers) {
 
     _render_modifiers = modifiers;
     d->schedule_redraw();
+    _signal_display_changed.emit();
 }
 
 void Canvas::set_color_mode(ColorMode mode) {
@@ -1917,6 +1920,7 @@ void Canvas::set_color_mode(ColorMode mode) {
     if (_drawing) {
         _drawing->setColorMode(_color_mode);
     }
+    _signal_display_changed.emit();
 }
 
 void Canvas::set_split_mode(SplitMode mode) {
@@ -1927,6 +1931,7 @@ void Canvas::set_split_mode(SplitMode mode) {
         _hover_direction = SplitDirection::NONE;
         _split_frac = {0.5, 0.5};
     }
+    _signal_display_changed.emit();
 }
 
 void Canvas::set_antialiasing_enabled(bool enabled) {
