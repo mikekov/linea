@@ -1,165 +1,38 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
-/*
- * Code for handling extensions (i.e., scripts)
- *
- * Authors:
- *   Bryce Harrington <bryce@osdl.org>
- *   Ted Gould <ted@gould.cx>
- *
- * Copyright (C) 2002-2005 Authors
- *
- * Released under GNU GPL v2+, read the file 'COPYING' for more information.
- */
+#ifndef LINEA_EXTENSION_IMPLEMENTATION_SCRIPT_H
+#define LINEA_EXTENSION_IMPLEMENTATION_SCRIPT_H
 
-#ifndef LINEA_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN
-#define LINEA_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN
-
-#include <QMessageBox>
-#include <list>
-#include <map>
 #include <string>
-#include <vector>
-#include <glibmm/iochannel.h>
-#include <glibmm/refptr.h>
-#include <glibmm/spawn.h>
-#include <glibmm/ustring.h>
-#include <sigc++/scoped_connection.h>
 
 #include "implementation.h"
-#include "selection.h"
-#include "undo-stack-observer.h"
-#include "xml/node.h"
 
-namespace Glib {
-class MainLoop;
-} // namespace Glib
-
-class QWidget;
-
-namespace Linea {
-
-namespace XML {
+namespace Linea::XML {
 class Node;
-} // namespace XML
+}
 
-namespace Extension::Implementation {
+namespace Linea::Extension::Implementation {
 
 /**
- * Utility class used for loading and launching script extensions
+ * Shared interface and metadata helpers for script-backed extensions.
  */
 class Script : public Implementation {
 public:
-    Script();
-    ~Script() override;
-
-    bool load(Linea::Extension::Extension* module) override;
-    void unload(Linea::Extension::Extension* module) override;
+    bool load(Linea::Extension::Extension* module) override = 0;
+    void unload(Linea::Extension::Extension* module) override = 0;
     bool check(Linea::Extension::Extension* module) override;
+    void effect(
+        Linea::Extension::Effect* module, ExecutionEnv* executionEnv, SPDesktop* desktop,
+        ImplementationDocumentCache* docCache) override = 0;
+    void effect(
+        Linea::Extension::Effect* module, ExecutionEnv* executionEnv,
+        SPDocument* document) override = 0;
 
-    std::unique_ptr<SPDocument> new_from_template(Linea::Extension::Template* module) override;
-    void resize_to_template(Linea::Extension::Template* tmod, SPDocument* doc, SPPage* page) override;
-
-    std::unique_ptr<SPDocument> open(Linea::Extension::Input* module, const char* filename,
-                                     bool is_importing) override;
-    void save(Linea::Extension::Output* module, SPDocument* doc, const gchar* filename) override;
-    void export_raster(Linea::Extension::Output* module, const SPDocument* doc, const std::string& png_file,
-                       const gchar* filename) override;
-    void effect(Linea::Extension::Effect* module, ExecutionEnv* executionEnv, SPDesktop* desktop,
-                ImplementationDocumentCache* docCache) override;
-    void effect(Linea::Extension::Effect* module, ExecutionEnv* executionEnv, SPDocument* document) override;
-    bool cancelProcessing() override;
-
-private:
-    bool _canceled;
-    Glib::Pid _pid;
-    Glib::RefPtr<Glib::MainLoop> _main_loop;
-
-    void _change_extension(Linea::Extension::Extension* mod, ExecutionEnv* executionEnv, SPDocument* doc,
-                           std::list<std::string>& params, bool ignore_stderr, bool pipe_diffs = false,
-                           bool custom_ui = true);
-
-    /**
-     * The command that has been derived from
-     * the configuration file with appropriate directories
-     */
-    std::list<std::string> command;
-
-    /**
-     * This is the extension that will be used
-     * as the helper to read in or write out the
-     * data
-     */
-    Glib::ustring helper_extension;
-
-    /**
-     * The window which should be considered as "parent window" of the script execution,
-     * e.g. when showin warning messages
-     *
-     * If set to NULL the main window of the currently active document is used.
-     */
-    QWidget* parent_window;
-
-    void showPopupError(const Glib::ustring& filename, QMessageBox::Icon icon, const Glib::ustring& message);
-
-    class file_listener {
-        Glib::ustring _string;
-        sigc::scoped_connection _conn;
-        Glib::RefPtr<Glib::IOChannel> _channel;
-        Glib::RefPtr<Glib::MainLoop> _main_loop;
-        bool _dead = false;
-
-    public:
-        virtual ~file_listener();
-
-        bool isDead() { return _dead; }
-        void init(int fd, Glib::RefPtr<Glib::MainLoop> main);
-        bool read(Glib::IOCondition condition);
-        Glib::ustring string() { return _string; };
-        bool toFile(const Glib::ustring& name);
-        bool toFile(const std::string& name);
-    };
-
-    class PreviewObserver : public UndoStackObserver {
-    public:
-        PreviewObserver(Glib::RefPtr<Glib::IOChannel> channel);
-        void connect(const SPDesktop* desktop, SPDocument* document);
-        void disconnect(SPDocument* document);
-
-    private:
-        void selectionChanged(Linea::Selection* selection);
-        void notifyUndoCommitEvent(Event* log) override;
-        void notifyUndoEvent(Event* log) override;
-        void notifyRedoEvent(Event* log) override;
-        void notifyClearUndoEvent() override;
-        void notifyClearRedoEvent() override;
-        void notifyUndoExpired(Event* log) override;
-        void createAndSendEvent(
-            const std::function<void(Linea::XML::Document* doc, Linea::XML::Node*)>& eventPopulator);
-
-        sigc::connection _select_changed;
-        sigc::connection _reconstruction_start_connection;
-        sigc::connection _reconstruction_finish_connection;
-        Glib::RefPtr<Glib::IOChannel> _channel;
-        bool _pause_select_events = false;
-    };
-
-    int execute(const std::list<std::string>& in_command, const std::list<std::string>& in_params,
-                const Glib::ustring& filein, file_listener& fileout, bool ignore_stderr = false,
-                bool pipe_diffs = false, bool custom_ui = false);
-
-    /** \brief  A definition of an interpreter, which can be specified
-        in the INX file, but we need to know what to call */
-    struct interpreter_t {
-        std::string prefstring;               /**< The preferences key that can override the default */
-        std::vector<std::string> defaultvals; /**< The default values to check if the preferences are wrong */
-    };
-    static const std::map<std::string, interpreter_t> interpreterTab;
-
-    std::string resolveInterpreterExecutable(const Glib::ustring& interpNameArg);
+protected:
+    Linea::XML::Node* commandNode(Linea::Extension::Extension* module) const;
+    std::string
+    scriptLocation(Linea::Extension::Extension* module, Linea::XML::Node* command) const;
 };
 
-} // namespace Extension::Implementation
+} // namespace Linea::Extension::Implementation
 
-} // namespace Linea
-
-#endif // LINEA_EXTENSION_IMPEMENTATION_SCRIPT_H_SEEN
+#endif // LINEA_EXTENSION_IMPLEMENTATION_SCRIPT_H

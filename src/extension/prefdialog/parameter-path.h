@@ -45,6 +45,7 @@ public:
 
     std::string value_to_string() const override;
     void string_to_value(const std::string& in) override;
+    Value value() const override { return get(); }
 
 private:
     /** \brief  Internal value. */

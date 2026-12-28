@@ -19,6 +19,7 @@
 #include "linea-application.h"
 #include "object/object-set.h"
 #include "object/sp-flowtext.h"
+#include "object/sp-item-group.h"
 #include "object/sp-item.h"
 #include "object/sp-object.h"
 #include "object/sp-path.h"
@@ -574,22 +575,19 @@ SPItem* create_document_item(lua_State* state, DocumentHandle* handle, const cha
     return item;
 }
 
-int document_create(lua_State* state) {
-    auto handle = static_cast<DocumentHandle*>(luaL_checkudata(state, 1, document_metatable));
-    auto layer = editable_layer(state, handle);
-
-    const char* requested_tag = luaL_checkstring(state, 2);
+SPObject* create_element(lua_State* state, SPDocument* document, SPGroup* container, const char* requested_tag,
+                         int table_index) {
     const std::string local_tag = sanitize_xml_local_name(requested_tag);
     if (local_tag.empty()) {
-        return luaL_error(state, "invalid tag name");
+        luaL_error(state, "invalid tag name");
     }
     const std::string tag = "svg:" + local_tag;
-    luaL_checktype(state, 3, LUA_TTABLE);
+    luaL_checktype(state, table_index, LUA_TTABLE);
 
-    auto repr = handle->document->getReprDoc()->createElement(tag.c_str());
+    auto repr = document->getReprDoc()->createElement(tag.c_str());
     std::vector<std::pair<std::string, double>> numeric_attributes;
     lua_pushnil(state);
-    while (lua_next(state, 3) != 0) {
+    while (lua_next(state, table_index) != 0) {
         const char* name = luaL_checkstring(state, -2);
         switch (lua_type(state, -1)) {
             case LUA_TNUMBER:
@@ -601,7 +599,7 @@ int document_create(lua_State* state) {
             case LUA_TSTRING: {
                 const char* value = luaL_checkstring(state, -1);
                 if (std::string_view(name) == "id") {
-                    auto id = generate_similar_unique_id(handle->document, Glib::ustring(value));
+                    auto id = generate_similar_unique_id(document, Glib::ustring(value));
                     repr->setAttribute("id", id.c_str());
                 } else {
                     repr->setAttribute(name, value);
@@ -617,22 +615,51 @@ int document_create(lua_State* state) {
         lua_pop(state, 1);
     }
     if (repr->attribute("id").missing()) {
-        auto id = generate_similar_unique_id(handle->document, Glib::ustring(local_tag));
+        auto id = generate_similar_unique_id(document, Glib::ustring(local_tag));
         repr->setAttribute("id", id.c_str());
     }
 
-    auto created = layer->appendChildRepr(repr);
+    auto created = container->appendChildRepr(repr);
     Linea::GC::release(repr);
     auto item = cast<SPItem>(created);
     if (!item) {
-        return luaL_error(state, "created element is not an item");
+        luaL_error(state, "created element is not an item");
     }
-    item->transform = layer->i2doc_affine().inverse();
+    item->transform = container->i2doc_affine().inverse();
     for (const auto& [name, value] : numeric_attributes) {
         item->setAttributeDouble(name.c_str(), value);
     }
     item->updateRepr();
     engineFor(state)->markModified();
+    return created;
+}
+
+int document_create(lua_State* state) {
+    if (lua_gettop(state) != 3) {
+        return luaL_error(state, "create expects a tag name and an attribute table");
+    }
+    auto handle = static_cast<DocumentHandle*>(luaL_checkudata(state, 1, document_metatable));
+    auto layer = editable_layer(state, handle);
+    auto created = create_element(state, handle->document, layer, luaL_checkstring(state, 2), 3);
+    push_object(state, handle->app, handle->document, created);
+    return 1;
+}
+
+int object_create(lua_State* state) {
+    if (lua_gettop(state) != 3) {
+        return luaL_error(state, "create expects a tag name and an attribute table");
+    }
+    auto handle = static_cast<ObjectHandle*>(luaL_checkudata(state, 1, object_metatable));
+    auto parent = object(state, 1);
+    auto group = cast<SPGroup>(parent);
+    if (!group) {
+        return luaL_error(state, "children can only be added to a group object");
+    }
+    auto desktop = handle->app->get_active_desktop();
+    if (!desktop || desktop->getDocument() != handle->document) {
+        return luaL_error(state, "document is not the active editable document");
+    }
+    auto created = create_element(state, handle->document, group, luaL_checkstring(state, 2), 3);
     push_object(state, handle->app, handle->document, created);
     return 1;
 }
@@ -1010,6 +1037,7 @@ void register_metatables(lua_State* state) {
     luaL_newmetatable(state, object_metatable);
     const luaL_Reg object_methods[] = {
         // clang-format off
+        {"create", object_create},
         {"get_attribute", object_get_attribute},
         {"set_attribute", object_set_attribute},
         {"set_style", object_set_style},

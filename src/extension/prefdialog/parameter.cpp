@@ -258,6 +258,10 @@ std::string InxParameter::value_to_string() const {
     return "";
 }
 
+InxParameter::Value InxParameter::value() const {
+    return value_to_string();
+}
+
 void InxParameter::string_to_value(const std::string& in) {
     g_critical("InxParameter::string_to_value called from parameter '%s' in extension '%s'", _name,
                _extension->get_id());

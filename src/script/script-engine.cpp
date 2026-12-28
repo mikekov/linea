@@ -137,7 +137,38 @@ Error Engine::makeError(ErrorKind kind, std::string message, std::string_view so
     return Error{kind, std::move(message), line, column};
 }
 
-Error Engine::evaluate(const Source& source, Output output, EventCallback events) {
+void Engine::setParameters(const Parameters& parameters) {
+    lua_getglobal(_state, "linea");
+    if (!lua_istable(_state, -1)) {
+        lua_pop(_state, 1);
+        return;
+    }
+
+    lua_newtable(_state);
+    for (const auto& [name, value] : parameters) {
+        std::visit(
+            [this](const auto& primitive) {
+                using T = std::decay_t<decltype(primitive)>;
+                if constexpr (std::is_same_v<T, bool>) {
+                    lua_pushboolean(_state, primitive);
+                } else if constexpr (std::is_same_v<T, int>) {
+                    lua_pushinteger(_state, primitive);
+                } else if constexpr (std::is_same_v<T, double>) {
+                    lua_pushnumber(_state, primitive);
+                } else if constexpr (std::is_same_v<T, std::string>) {
+                    lua_pushstring(_state, primitive.c_str());
+                } else {
+                    lua_pushnil(_state);
+                }
+            },
+            value);
+        lua_setfield(_state, -2, name.c_str());
+    }
+    lua_setfield(_state, -2, "parameters");
+    lua_pop(_state, 1);
+}
+
+Error Engine::evaluate(const Source& source, Output output, EventCallback events, const Parameters& parameters) {
     _abortRequested = false;
     _modified = false;
     _callDepth = 0;
@@ -152,6 +183,8 @@ Error Engine::evaluate(const Source& source, Output output, EventCallback events
         emit(EventKind::Failed, _source);
         return makeError(ErrorKind::Parse, std::move(message), _source);
     }
+
+    setParameters(parameters);
 
     if (lua_pcall(_state, 0, LUA_MULTRET, 0) != LUA_OK) {
         std::string message = lua_tostring(_state, -1) ? lua_tostring(_state, -1) : "script failed";

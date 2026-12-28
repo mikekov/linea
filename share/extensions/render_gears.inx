@@ -21,6 +21,6 @@
         </effects-menu>                                 
     </effect>
     <script>
-        <command location="inx" interpreter="python">render_gears.py</command>
+        <command location="inx" interpreter="lua">render_gears.lua</command>
     </script>
 </inkscape-extension>

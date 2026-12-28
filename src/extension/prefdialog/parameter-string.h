@@ -32,6 +32,7 @@ public:
 
     std::string value_to_string() const override;
     void string_to_value(const std::string& in) override;
+    Value value() const override { return get().raw(); }
 
     void setMaxLength(int maxLength) { _max_length = maxLength; }
     int getMaxLength() { return _max_length; }

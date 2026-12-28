@@ -78,7 +78,7 @@ class QWidget;
 #define INKSCAPE_EXTENSION_NS "extension:"
 
 enum ModuleImpType {
-    MODULE_EXTENSION,  // implementation/script.h python extensions
+    MODULE_EXTENSION,  // implementation/script.h script extensions
     MODULE_XSLT,       // implementation/xslt.h xml transform extensions
     MODULE_PLUGIN,     // plugins/*/*.h C++ extensions
     MODULE_UNKNOWN_IMP // No implementation, so nothing created.
@@ -273,6 +273,8 @@ public:
     static void error_file_write(const Glib::ustring& text);
 
     QWidget* autogui(SPDocument* doc, Linea::XML::Node* node, sigc::signal<void()>* changeSignal = nullptr);
+    /** Collects all parameters declared by this extension's widgets. */
+    std::vector<InxParameter*> get_parameters() const;
     void paramListString(std::list<std::string>& retlist) const;
     void set_gui(bool s) { _gui = s; }
     bool get_gui() const { return _gui; }

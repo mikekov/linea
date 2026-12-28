@@ -21,6 +21,7 @@
 #include "action-registry.h"
 #include "desktop.h"
 #include "dialog/settings-dialog.h"
+#include "extension-gallery.h"
 #include "filter-gallery.h"
 #include "linea-application.h"
 #include "linea-window.h"
@@ -166,7 +167,29 @@ void open_scripting(LineaWindow* win) {
     dialog->show();
 }
 
-void open_extension_gallery(LineaWindow* /*win*/) {}
+void open_extension_gallery(LineaWindow* win) {
+    Linea::UI::openSharedDialog(
+        win,
+        {
+            .prefsPath = "/dialogs/extension-gallery",
+            .title = QObject::tr("Extension Gallery"),
+            .defaultSize = {640, 720},
+            .margins = {8, 8, 8, 8},
+            .create =
+                [win](QDialog* parent) {
+                    auto gallery = new Linea::UI::ExtensionGallery(parent);
+                    auto apply = [window = QPointer<LineaWindow>(win)](const QString& id) {
+                        if (window && window->get_desktop()) {
+                            Linea::apply_filter_effect_to_selection(window->get_desktop(), id.toUtf8().constData());
+                        }
+                    };
+                    QObject::connect(gallery, &Linea::UI::ExtensionGallery::itemActivated, gallery, apply);
+                    QObject::connect(gallery, &Linea::UI::ExtensionGallery::actionRequested, gallery, apply);
+                    return gallery;
+                },
+        });
+}
+
 void toggle_dialogs(LineaWindow* wnd) {
     wnd->toggleDialogs();
 }

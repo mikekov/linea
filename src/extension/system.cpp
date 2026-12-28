@@ -27,6 +27,8 @@
 #include "document.h"
 #include "effect.h"
 #include "extension.h"
+#include "implementation/external-script.h"
+#include "implementation/lua.h"
 #include "implementation/script.h"
 #include "implementation/xslt.h"
 #include "inkscape.h"
@@ -362,7 +364,11 @@ bool build_from_reprdoc(Linea::XML::Document* doc, std::unique_ptr<Implementatio
     } else {
         switch (module_implementation_type) {
             case MODULE_EXTENSION: {
-                imp = ImplementationHolder::make_owning<Implementation::Script>();
+                if (script_is_lua) {
+                    imp = ImplementationHolder::make_owning<Implementation::Lua>();
+                } else {
+                    imp = ImplementationHolder::make_owning<Implementation::ExternalScript>();
+                }
                 break;
             }
             case MODULE_XSLT: {

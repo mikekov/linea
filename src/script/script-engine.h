@@ -7,9 +7,11 @@
 
 #include <atomic>
 #include <functional>
+#include <map>
 #include <set>
 #include <string>
 #include <string_view>
+#include <variant>
 
 #include "script-error.h"
 #include "script-registry.h"
@@ -50,6 +52,10 @@ public:
 
     using Output = std::function<void(std::string_view)>;
     using EventCallback = std::function<void(const Event&)>;
+    // Mirrors Extension::InxParameter::Value; std::monostate marks parameters
+    // that carry no value.
+    using ParameterValue = std::variant<std::monostate, bool, int, double, std::string>;
+    using Parameters = std::map<std::string, ParameterValue>;
 
     explicit Engine(LineaApplication* app = nullptr);
     ~Engine();
@@ -59,7 +65,8 @@ public:
     Engine(const Engine&) = delete;
     Engine& operator = (const Engine&) = delete;
 
-    Error evaluate(const Source& source, Output output = {}, EventCallback events = {});
+    Error evaluate(const Source& source, Output output = {}, EventCallback events = {},
+                   const Parameters& parameters = {});
     void abort();
     void markModified() { _modified = true; }
     bool modified() const { return _modified; }
@@ -75,6 +82,7 @@ private:
     static int print(lua_State* state);
     void initialize();
     void handleHook(lua_Debug* debug);
+    void setParameters(const Parameters& parameters);
     Error makeError(ErrorKind kind, std::string message, std::string_view source) const;
     void emit(EventKind kind, std::string_view source, int line = 0);
 

@@ -15,6 +15,7 @@
 #define SEEN_INK_EXTENSION_PARAM_H__
 
 #include <string>
+#include <variant>
 
 #include "widget.h"
 
@@ -109,6 +110,15 @@ public:
      *           as InxParameter is not supposed to be abstract.
      */
     virtual std::string value_to_string() const;
+
+    /**
+     * The parameter's value expressed as a primitive for scripting APIs;
+     * must match Script::Engine::ParameterValue. The default implementation
+     * uses the string form; parameters with scalar types override it.
+     * std::monostate marks a parameter that carries no value.
+     */
+    using Value = std::variant<std::monostate, bool, int, double, std::string>;
+    virtual Value value() const;
 
     /** Sets the current value of the parameter from a string
      *

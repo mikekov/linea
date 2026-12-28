@@ -290,6 +290,7 @@ void createMainMenu(QMenuBar* bar) {
         {"dialog-open-filter-editor"},
         {},
         {"dialog-open-scripting"},
+        {"dialog-open-extension-gallery"},
     };
 
     build(bar->addMenu("E&xtras"), plugins_menu);

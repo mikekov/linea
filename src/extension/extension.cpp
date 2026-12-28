@@ -535,28 +535,34 @@ ModuleImpType Extension::get_implementation_type() {
     \brief  A function to get the parameters in a string form
     \return An array with all the parameters in it.
 */
-void Extension::paramListString(std::list<std::string>& retlist) const {
-    // first collect all widgets in the current extension
+std::vector<InxParameter*> Extension::get_parameters() const {
     std::vector<InxWidget*> widget_list;
     for (const auto& widget : _widgets) {
         widget->get_widgets(widget_list);
     }
 
-    // then build a list of parameter strings from parameter names and values, as '--name=value'
+    std::vector<InxParameter*> parameters;
     for (auto widget : widget_list) {
-        InxParameter* parameter = dynamic_cast<InxParameter*>(widget); // filter InxParameters from InxWidgets
-        if (parameter) {
-            const char* name = parameter->name();
-            std::string value = parameter->value_to_string();
+        if (auto parameter = dynamic_cast<InxParameter*>(widget)) {
+            parameters.push_back(parameter);
+        }
+    }
+    return parameters;
+}
 
-            if (name && !value.empty()) { // TODO: Shouldn't empty string values be allowed?
-                std::string parameter_string;
-                parameter_string += "--";
-                parameter_string += name;
-                parameter_string += "=";
-                parameter_string += value;
-                retlist.push_back(std::move(parameter_string));
-            }
+void Extension::paramListString(std::list<std::string>& retlist) const {
+    // build a list of parameter strings from parameter names and values, as '--name=value'
+    for (auto* parameter : get_parameters()) {
+        const char* name = parameter->name();
+        std::string value = parameter->value_to_string();
+
+        if (name && !value.empty()) { // TODO: Shouldn't empty string values be allowed?
+            std::string parameter_string;
+            parameter_string += "--";
+            parameter_string += name;
+            parameter_string += "=";
+            parameter_string += value;
+            retlist.push_back(std::move(parameter_string));
         }
     }
 }
@@ -566,16 +572,9 @@ InxParameter* Extension::get_param(const char* name) {
         throw Extension::param_not_exist();
     }
 
-    // first collect all widgets in the current extension
-    std::vector<InxWidget*> widget_list;
-    for (const auto& widget : _widgets) {
-        widget->get_widgets(widget_list);
-    }
-
-    // then search for a parameter with a matching name
-    for (auto widget : widget_list) {
-        InxParameter* parameter = dynamic_cast<InxParameter*>(widget); // filter InxParameters from InxWidgets
-        if (parameter && !strcmp(parameter->name(), name)) {
+    // search for a parameter with a matching name
+    for (auto parameter : get_parameters()) {
+        if (!strcmp(parameter->name(), name)) {
             return parameter;
         }
     }

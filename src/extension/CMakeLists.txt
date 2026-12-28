@@ -20,6 +20,8 @@ target_sources(linea_base PRIVATE
 	implementation/implementation.cpp
 	implementation/xslt.cpp
 	implementation/script.cpp
+	implementation/external-script.cpp
+	implementation/lua.cpp
 
 	internal/bluredge.cpp
 	internal/cairo-ps-out.cpp
@@ -95,7 +97,9 @@ target_sources(linea_base PRIVATE
 
 	implementation/implementation.h
 	implementation/script.h
+	implementation/external-script.h
 	implementation/xslt.h
+	implementation/lua.h
 
 	internal/bluredge.h
 	internal/cairo-ps-out.h
