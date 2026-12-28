@@ -136,7 +136,7 @@ void FilterComposite::set_operator(FeCompositeOperator op_) {
 }
 
 void FilterComposite::set_arithmetic(double k1_, double k2_, double k3_, double k4_) {
-    if (!std::isfinite(k1) || !std::isfinite(k2) || !std::isfinite(k3) || !std::isfinite(k4)) {
+    if (!std::isfinite(k1_) || !std::isfinite(k2_) || !std::isfinite(k3_) || !std::isfinite(k4_)) {
         g_warning("Non-finite parameter for feComposite arithmetic operator");
         return;
     }

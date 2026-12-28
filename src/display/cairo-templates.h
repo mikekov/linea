@@ -124,8 +124,24 @@ void ink_cairo_surface_blend(cairo_surface_t* in1, cairo_surface_t* in2, cairo_s
     // 3. Both surfaces are of the same size
     // 4. Output surface is ARGB32 if at least one input is ARGB32
 
-    int w = cairo_image_surface_get_width(in2);
-    int h = cairo_image_surface_get_height(in2);
+    // Filter slots can hand us error surfaces or surfaces of mismatched size
+    // (e.g. an feImage that failed to load); bail out rather than read/write
+    // out of bounds on a worker thread.
+    for (cairo_surface_t* s : {in1, in2, out}) {
+        if (cairo_surface_get_type(s) != CAIRO_SURFACE_TYPE_IMAGE ||
+            cairo_image_surface_get_data(s) == nullptr) {
+            g_warning("ink_cairo_surface_blend: unusable surface, skipping blend");
+            return;
+        }
+    }
+
+    int w = std::min({cairo_image_surface_get_width(in1), cairo_image_surface_get_width(in2),
+                      cairo_image_surface_get_width(out)});
+    int h = std::min({cairo_image_surface_get_height(in1), cairo_image_surface_get_height(in2),
+                      cairo_image_surface_get_height(out)});
+    if (w <= 0 || h <= 0) {
+        return;
+    }
     int bpp1 = cairo_image_surface_get_format(in1) == CAIRO_FORMAT_A8 ? 1 : 4;
     int bpp2 = cairo_image_surface_get_format(in2) == CAIRO_FORMAT_A8 ? 1 : 4;
 

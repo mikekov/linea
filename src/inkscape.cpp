@@ -16,6 +16,8 @@
  */
 
 #include <boost/stacktrace.hpp>
+#include <QCoreApplication>
+#include <QThread>
 #include <unistd.h>
 #ifdef _WIN32
 #undef near
@@ -31,7 +33,6 @@
 #include "desktop.h"
 #include "document.h"
 #include "inkscape.h"
-// #include "inkscape-application.h"
 #include "debug/event-tracker.h"
 #include "debug/simple-event.h"
 #include "inkscape-version-info.h"
@@ -42,16 +43,10 @@
 #include "linea-window.h"
 #include "object/sp-root.h"
 #include "selection.h"
-// #include "ui/builder-utils.h"
-// #include "ui/themes.h"
-// #include "ui/dialog-events.h"
-// #include "ui/dialog/dialog-manager.h"
 #include "qt/ui/dialog/crash-dialog.h"
 #include "ui/error-reporter.h"
-// #include "ui/themes.h"
 #include "ui/tools/tool-base.h"
 #include "ui/util.h"
-// #include "ui/widget/gtk-registry.h"
 #include "util/font-discovery.h"
 
 static bool desktop_is_active(const SPDesktop* d) {
@@ -414,7 +409,13 @@ void Application::crash_handler(int /*signum*/) {
     auto stacktrace = boost::stacktrace::to_string(boost::stacktrace::stacktrace());
     stacktrace += "\nSystem info\n" + debug_info();
 
-    if (exists() && instance().use_gui()) {
+    // Creating a QDialog (and any platform window behind it) is only allowed
+    // on the GUI thread. Signals raised on worker threads (e.g. the render
+    // dispatch pool) must skip the dialog, or the platform toolkit will
+    // abort with a secondary crash that masks the original one.
+    auto app = QCoreApplication::instance();
+    bool on_gui_thread = app && QThread::currentThread() == app->thread();
+    if (on_gui_thread && exists() && instance().use_gui()) {
         try {
             auto autosaves = QString::fromUtf8(b);
             auto details = QString::fromStdString(stacktrace);
