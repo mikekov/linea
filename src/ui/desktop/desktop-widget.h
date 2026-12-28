@@ -188,7 +188,9 @@ private:
     std::vector<SPDesktop*> _desktops;
     SPDesktop* _desktop = nullptr;
     int _homeDesktopIndex = -1; // remember which desktop was active before home page was shown
+    QWidget* _tabStripBar = nullptr; // container styling the strip row (border/shadow)
     TabStrip* _tabStrip = nullptr;
+    QWidget* _homeTab = nullptr; // pinned first tab that shows the home page
     std::unordered_map<SPDesktop*, QWidget*> _tabHandles;
 
     bool _rulersShown() const;

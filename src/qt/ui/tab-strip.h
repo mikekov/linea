@@ -108,6 +108,13 @@ public:
     void setTabIcon(const QWidget& tab, const QString& icon);
     void setTabTooltip(const QWidget& tab, const QString& tooltip);
 
+    /// Allow or suppress the close button on an individual tab (default: allowed).
+    void setTabClosable(const QWidget& tab, bool closable);
+
+    /// Allow or prevent dragging of an individual tab (default: allowed).
+    /// Non-movable tabs can still be selected and closed.
+    void setTabMovable(const QWidget& tab, bool movable);
+
     // ── Appearance ────────────────────────────────────────────────────────────
 
     /// Attach a popup menu to the (+) new-tab button (pass nullptr to hide it).
@@ -230,6 +237,9 @@ private:
 
     // Tab whose close button is currently hovered (nullptr = none)
     TabItem* _hoveredCloseTab = nullptr;
+
+    // Tab under the mouse pointer (nullptr = none)
+    TabItem* _hoveredTab = nullptr;
 
     static constexpr int MARGIN = 4;
 

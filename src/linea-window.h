@@ -163,6 +163,7 @@ private:
     void update_dialogs();
     void saveSettings();
     void restoreSettings();
+    bool _stateRestored = false;
 
     // Application instance
     LineaApplication* _app = nullptr;

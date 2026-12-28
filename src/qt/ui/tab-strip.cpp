@@ -30,6 +30,7 @@
 #include <QWheelEvent>
 #include <algorithm>
 #include <cassert>
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -38,8 +39,9 @@ namespace Linea::UI {
 static constexpr int DRAG_INIT_DIST = 8; // px before a press becomes a drag
 static constexpr int DETACH_DIST = 25;   // px outside strip before tab detaches
 // Tab width bounds (horizontal orientation)
-static constexpr int TAB_MIN_WIDTH = 60;  // never shrink below this
-static constexpr int TAB_MAX_WIDTH = 200; // never grow beyond this
+static constexpr int TAB_MIN_WIDTH = 60;      // never shrink labeled tabs below this
+static constexpr int TAB_MIN_ICON_WIDTH = 34; // icon-only tabs keep a compact square minimum
+static constexpr int TAB_MAX_WIDTH = 200;     // never grow beyond this
 
 // MIME type that identifies an in-app tab drag payload
 static const char* const kTabMimeType = "application/x-linea-tab-strip";
@@ -147,6 +149,8 @@ struct TabItem : public QWidget {
     QString tooltip;
     QIcon icon;
     bool active = false;
+    bool closable = true;
+    bool movable = true;
 
     // Geometry assigned by _doLayout
     QRect rect;
@@ -307,6 +311,7 @@ void TabStrip::removeTab(const QWidget& tab) {
     if (_activeTab == _tabs[i].get()) _activeTab = nullptr;
     if (_pressedTab == _tabs[i].get()) _pressedTab = nullptr;
     if (_hoveredCloseTab == _tabs[i].get()) _hoveredCloseTab = nullptr;
+    if (_hoveredTab == _tabs[i].get()) _hoveredTab = nullptr;
 
     if (_drag && _drag->src() == _tabs[i].get()) {
         _finishDrag(true);
@@ -350,6 +355,7 @@ void TabStrip::selectTabAt(int pos) {
 void TabStrip::setTabLabel(const QWidget& tab, const QString& label) {
     TabItem* found = _findTab(tab);
     if (!found) return;
+
     found->label = label;
     _doLayout();
     update();
@@ -358,16 +364,35 @@ void TabStrip::setTabLabel(const QWidget& tab, const QString& label) {
 void TabStrip::setTabTooltip(const QWidget& tab, const QString& tooltip) {
     TabItem* found = _findTab(tab);
     if (!found) return;
+
     found->tooltip = tooltip;
 }
 
 void TabStrip::setTabIcon(const QWidget& tab, const QString& icon) {
     TabItem* found = _findTab(tab);
     if (!found) return;
+
     found->icon = icon.isEmpty() ? QIcon() : QIcon(":/icons/" + icon);
     found->iconVisible = !found->icon.isNull();
     _doLayout();
     update();
+}
+
+void TabStrip::setTabClosable(const QWidget& tab, bool closable) {
+    TabItem* found = _findTab(tab);
+    if (!found) return;
+
+    found->closable = closable;
+    found->closeVisible = _showCloseBtn && found->active && closable;
+    _doLayout();
+    update();
+}
+
+void TabStrip::setTabMovable(const QWidget& tab, bool movable) {
+    TabItem* found = _findTab(tab);
+    if (!found) return;
+
+    found->movable = movable;
 }
 
 void TabStrip::setTabsOrder(std::vector<QWidget*> sorted) {
@@ -428,7 +453,7 @@ void TabStrip::setShowLabels(ShowLabels mode) {
 void TabStrip::setShowCloseButton(bool show) {
     _showCloseBtn = show;
     for (auto& t : _tabs) {
-        t->closeVisible = show && t->active;
+        t->closeVisible = show && t->active && t->closable;
     }
     _doLayout();
     update();
@@ -459,7 +484,7 @@ bool TabStrip::isTabActive(const QWidget& tab) const {
 void TabStrip::_refreshTabsState() {
     // Refresh label/close visibility
     for (auto& t : _tabs) {
-        t->closeVisible = _showCloseBtn && t->active;
+        t->closeVisible = _showCloseBtn && t->active && t->closable;
         t->labelVisible = (_showLabels == ShowLabels::Always) || (_showLabels == ShowLabels::ActiveOnly && t->active);
     }
 
@@ -493,12 +518,12 @@ void TabStrip::_doLayout() {
     const int closeW = fm.height() + 4 + MARGIN; // close button width (matches sub-rect layout)
     constexpr int iconSpace = 16;
     auto tabNatSize = [&](const TabItem& t) -> int {
-        if (!horiz) return t.labelVisible ? 80 : 32;
+        const bool hasLabel = t.labelVisible && !t.label.isEmpty();
+        if (!horiz) return hasLabel ? 80 : 32;
         int nat = 2 * MARGIN;                // left + right outer padding (sub-rect uses r.x()+MARGIN and w-=2*MARGIN)
         if (t.iconVisible) nat += iconSpace; // iconW (sub-rect only advances x by iconW)
         if (t.closeVisible) nat += closeW;   // cw + MARGIN
-        if (t.labelVisible)
-            nat += fm.horizontalAdvance(t.label) + 2 * MARGIN; // text + MARGIN left + MARGIN right of text
+        if (hasLabel) nat += fm.horizontalAdvance(t.label) + 2 * MARGIN; // text + MARGIN left + MARGIN right of text
         if (t.handleVisible) nat += 16 + MARGIN;               // hw + MARGIN
         return std::min(nat, TAB_MAX_WIDTH);
     };
@@ -510,7 +535,10 @@ void TabStrip::_doLayout() {
         // Only label space can be reclaimed by shrink_sizes.
         if (t.closeVisible) minS += closeW;       // cw + MARGIN
         if (t.handleVisible) minS += 16 + MARGIN; // hw + MARGIN
-        return t.labelVisible ? std::max(minS, TAB_MIN_WIDTH) : minS;
+        // TAB_MIN_WIDTH only makes sense for tabs that show a text label;
+        // icon-only tabs get their own compact minimum.
+        const bool hasLabel = t.labelVisible && !t.label.isEmpty();
+        return std::max(minS, hasLabel ? TAB_MIN_WIDTH : TAB_MIN_ICON_WIDTH);
     };
 
     // The dragged tab is hidden from the layout — it renders as a floating ghost instead
@@ -674,7 +702,7 @@ void TabStrip::_doLayout() {
         }
 
         // Label — always inset by MARGIN on both sides for consistent breathing room
-        if (t.labelVisible && w > 2 * MARGIN) {
+        if (t.labelVisible && !t.label.isEmpty() && w > 2 * MARGIN) {
             t.labelRect = QRect(x + MARGIN, y, w - 2 * MARGIN, h);
         } else {
             t.labelRect = QRect();
@@ -919,11 +947,17 @@ void TabStrip::paintEvent(QPaintEvent*) {
         }
         firstVisible = false;
 
-        // Background
+        // Background — active uses Base; hovered gets a shade between
+        // Window and Base to hint it's clickable.
         if (t.active) {
             p.fillRect(r, pal.color(QPalette::Base));
-        } else {
+        }
+        else {
             p.fillRect(r, pal.color(QPalette::Window));
+        }
+        if (&t == _hoveredTab) {
+            QColor bg = colorWithAlpha(pal.color(QPalette::Text), 0.06f);
+            p.fillRect(r, bg);
         }
 
         // Active indicator bar (bottom edge for horizontal)
@@ -1036,7 +1070,9 @@ void TabStrip::mousePressEvent(QMouseEvent* event) {
                 Q_EMIT tabCloseRequested(tab);
                 return;
             }
-            _pressedTab = tab;
+            // _pressedTab is the drag source candidate — non-movable tabs
+            // are still selected but can never start a drag.
+            _pressedTab = tab->movable ? tab : nullptr;
             _pressPos = pos;
             _pressMoved = false;
             Q_EMIT tabSelectRequested(tab);
@@ -1062,14 +1098,22 @@ void TabStrip::mouseMoveEvent(QMouseEvent* event) {
     {
         const QPoint pos = event->pos();
         TabItem* hovered = nullptr;
+        TabItem* hoveredTab = nullptr;
         for (auto& t : _tabs) {
-            if (t->closeVisible && t->closeRect.contains(pos)) {
-                hovered = t.get();
+            if (t->rect.contains(pos)) {
+                hoveredTab = t.get();
+                if (t->closeVisible && t->closeRect.contains(pos)) {
+                    hovered = t.get();
+                }
                 break;
             }
         }
         if (hovered != _hoveredCloseTab) {
             _hoveredCloseTab = hovered;
+            update();
+        }
+        if (hoveredTab != _hoveredTab) {
+            _hoveredTab = hoveredTab;
             update();
         }
     }
@@ -1118,8 +1162,9 @@ void TabStrip::wheelEvent(QWheelEvent* event) {
 }
 
 void TabStrip::leaveEvent(QEvent*) {
-    if (_hoveredCloseTab) {
+    if (_hoveredCloseTab || _hoveredTab) {
         _hoveredCloseTab = nullptr;
+        _hoveredTab = nullptr;
         update();
     }
 }

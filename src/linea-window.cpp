@@ -81,9 +81,6 @@ LineaWindow::LineaWindow(QSettings* settings, QWidget* parent)
 
         // Add document actions
         add_document_actions();
-
-        // restoreSettings() is called in present() after the window is shown,
-        // so that restoreGeometry/restoreState work correctly.
     } catch (std::exception& e) {
         qWarning() << "Failed to create main window due to error:" << e.what();
         throw;
@@ -221,8 +218,14 @@ bool LineaWindow::isMinimized() const {
 }
 
 void LineaWindow::present() {
+    // Restore saved geometry/state BEFORE show() so the window is created at
+    // the saved size — restoring after show visibly resizes/moves the window.
+    // Guarded to run once: present() is also called on document activation.
+    if (!_stateRestored) {
+        _stateRestored = true;
+        restoreSettings();
+    }
     show();
-    restoreSettings();
     raise();
     activateWindow();
     Linea::UI::activateApplication();

@@ -467,8 +467,9 @@ LineaWindow* LineaApplication::createWindow() {
     auto win = _windows.emplace_back(std::make_unique<LineaWindow>(_settings)).get();
     _active_window = win;
 
-    // sp_namedview_window_from_document is GTK-based window sizing logic.
-    // LineaWindow::present() handles geometry via Qt's restoreGeometry instead.
+    // sp_namedview_window_from_document is GTK-based window sizing logic and
+    // is not used; LineaWindow::present() restores the saved window geometry
+    // and state, exactly once per window.
     win->present();
     return win;
 }

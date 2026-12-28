@@ -181,7 +181,6 @@ void LeftPanel::buildHeader() {
     tb->addSpace();
     tb->addButton("document-save");
     tb->addStretch();
-    tb->addButton("toggle-home-page");
     tb->addButton("toggle-panel-docking");
     tb->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
     setHeader(tb);

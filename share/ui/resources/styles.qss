@@ -265,6 +265,19 @@ QLabel[smallLabel="true"] {
     border: 1px solid palette(mid);
 }
 
+/* Tab strip — same shadow-vs-border treatment as overlay panels
+   (border toggled by style_overlay_panel), but square corners.
+   No background/color here: palette properties would replace the
+   widget's palette with the app-default one, graying the tabs —
+   paintEvent fills the background itself. */
+.tab-strip {
+    border: none;
+}
+
+.tab-strip[border="true"] {
+    border-bottom: 1px solid palette(mid);
+}
+
 .overlay-panel .toolbar-widget {
     background: transparent;
     border: none;

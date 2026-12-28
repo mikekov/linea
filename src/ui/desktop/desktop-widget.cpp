@@ -54,6 +54,8 @@
 #include "ui/drag-and-drop.h"
 #include "ui/util.h"
 #include "ui/widget/canvas.h"
+// QOpenGLWidget must come after epoxy/gl.h (pulled in by canvas.h).
+#include <QOpenGLWidget>
 #include "ui/widget/collapsible-panel.h"
 #include "ui/widget/main-toolbar.h"
 #include "ui/widget/overlay-layout.h"
@@ -92,6 +94,15 @@ SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow*
     _canvasContainer = _ui->canvasContainer;
     _canvasFrame = _ui->canvasFrame;
 
+    // Construct the first QOpenGLWidget while the window is still hidden:
+    // adding one to an already-visible window makes Qt recreate the window
+    // surface synchronously — a full-window flash when the first document
+    // opens. Its mere existence marks the surface as GL-capable, so keep it
+    // alive (hidden) for the window's lifetime.
+    auto glMarker = new QOpenGLWidget(_canvasContainer);
+    glMarker->setFixedSize(0, 0);
+    glMarker->hide();
+
     this->installEventFilter(this);
 
     // Create overlay layout for canvas and panels, parented to the container.
@@ -102,17 +113,39 @@ SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow*
 
     // Tab strip is a top-positioned overlay panel, so it sits above the canvas
     // inside the container — out of CanvasFrame, and below/behind nothing.
-    _tabStrip = new TabStrip(_canvasContainer);
-    Linea::UI::add_drop_shadow(_tabStrip, 0, 0);
+    _tabStripBar = new QWidget(_canvasContainer);
+    _tabStripBar->setProperty("class", "tab-strip");
+    _tabStripBar->setAutoFillBackground(true);
+    auto stripLayout = new QHBoxLayout(_tabStripBar);
+    // 1px bottom margin keeps children off the border-bottom line.
+    stripLayout->setContentsMargins(0, 0, 0, 1);
+    stripLayout->setSpacing(0);
+    Linea::UI::style_overlay_panel(_tabStripBar, _tabStripBar);
+
+    _tabStrip = new TabStrip(_tabStripBar);
+    stripLayout->addWidget(_tabStrip);
     _tabStrip->setShowLabels(TabStrip::ShowLabels::Always);
     _tabStrip->setShowCloseButton(true);
     _tabStrip->setRearrangingTabs(TabStrip::Rearrange::Externally);
     _tabStrip->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-    _tabStrip->setVisible(false); // hidden until a second desktop is added
+    _tabStrip->setVisible(true);
+
+    // The home page is the first tab — an icon-only, pinned tab that stays
+    // ahead of the document tabs and isn't tracked in _tabHandles.
+    _homeTab = _tabStrip->addTab({}, "home-small", 0);
+    _tabStrip->setTabTooltip(*_homeTab, tr("Home page"));
+    _tabStrip->setTabClosable(*_homeTab, false);
+    _tabStrip->setTabMovable(*_homeTab, false);
 
     // Tab-strip signal connections are set up here once; they reference
     // _desktops/_tabHandles which are populated later by addDesktop().
     connect(_tabStrip, &TabStrip::tabSelectRequested, this, [this](QWidget* tab) {
+        if (tab == _homeTab) {
+            // Clicking the home tab shows the home page; when it's already
+            // shown there's nothing to do (toggleHomePage would jump back).
+            if (_desktop) toggleHomePage();
+            return;
+        }
         for (auto& [dt, handle] : _tabHandles) {
             if (handle == tab) {
                 switchDesktop(dt);
@@ -141,13 +174,30 @@ SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow*
 
     connect(_tabStrip, &TabStrip::tabRearranged, this, [this](int from, int to) {
         if (from == to || from < 0 || to < 0) return;
-        if (from >= static_cast<int>(_desktops.size())) return;
-        // Reorder _desktops to mirror the new strip order
-        auto moved = _desktops[from];
-        _desktops.erase(_desktops.begin() + from);
-        int dst = to > from ? to - 1 : to;
-        dst = std::clamp(dst, 0, static_cast<int>(_desktops.size()));
-        _desktops.insert(_desktops.begin() + dst, moved);
+
+        // Keep the home tab pinned at the front if it was dragged away or a
+        // document tab was dropped ahead of it.
+        auto tabs = _tabStrip->getTabs();
+        if (!tabs.empty() && tabs.front() != _homeTab) {
+            tabs.erase(std::find(tabs.begin(), tabs.end(), _homeTab));
+            tabs.insert(tabs.begin(), _homeTab);
+            _tabStrip->setTabsOrder(tabs);
+        }
+
+        // Reorder _desktops to mirror the new strip order (minus the home tab)
+        std::vector<SPDesktop*> sorted;
+        for (auto t : _tabStrip->getTabs()) {
+            if (t == _homeTab) continue;
+            for (auto& [dt, handle] : _tabHandles) {
+                if (handle == t) {
+                    sorted.push_back(dt);
+                    break;
+                }
+            }
+        }
+        if (sorted.size() == _desktops.size()) {
+            _desktops = std::move(sorted);
+        }
     });
 
     connect(_tabStrip, &TabStrip::tabMoveRequested, this,
@@ -163,8 +213,10 @@ SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow*
                 }
                 if (!dt) return;
 
+                // dstIdx is a strip index; the home tab occupies index 0, so
+                // document positions are offset by one.
                 removeDesktop(dt);
-                addDesktop(dt, dstIdx);
+                addDesktop(dt, std::max(dstIdx - 1, 0));
             });
 
     _welcomePage = new WelcomePage(_canvasContainer);
@@ -229,7 +281,7 @@ SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow*
 
     // Registered after the side panels so that in docked mode it spans the
     // gap between them and pushes the canvas frame's top edge down.
-    _overlayLayout->setPanelPosition(_tabStrip, OverlayLayout::Position::Top, QSize(0, 24), false);
+    _overlayLayout->setPanelPosition(_tabStripBar, OverlayLayout::Position::Top, QSize(0, 24), false);
 
     // Floating console panel anchored at the bottom of the canvas; resizable
     // from its left/top/right edges, capped at a fixed number of text lines.
@@ -402,14 +454,16 @@ void SPDesktopWidget::refreshTabTitle(SPDesktop* desktop) {
 }
 
 void SPDesktopWidget::showTabStrip() {
+#if 0
     // The strip must stay reachable in the "home" state (no active desktop)
     // even with a single document, so its tab can be clicked to return.
-    auto visible = _desktops.size() > 1 || (!_desktops.empty() && _desktop == nullptr);
+    auto visible = true; // _desktops.size() > 0 || (!_desktops.empty() && _desktop == nullptr);
     if (_tabStrip->isVisible() != visible) {
         _tabStrip->setVisible(visible);
         // Re-apply dock state so toolbar mode is updated (floating when tabstrip visible)
         dockPanels(dialogsDocked());
     }
+#endif
 }
 
 void SPDesktopWidget::addDesktop(SPDesktop* desktop, int pos) {
@@ -425,8 +479,9 @@ void SPDesktopWidget::addDesktop(SPDesktop* desktop, int pos) {
     desktop->setDesktopWidget(this);
 
     // Add a tab for this desktop and remember the handle
+    // (+1: the home tab occupies strip index 0)
     const QString title = _tabTitle(desktop);
-    auto tab = _tabStrip->addTab(title, {}, pos);
+    auto tab = _tabStrip->addTab(title, {}, pos + 1);
     _tabStrip->setTabTooltip(*tab, title);
     _tabHandles[desktop] = tab;
 
@@ -460,6 +515,12 @@ void SPDesktopWidget::updateEmptyStateVisibility() {
     _toolbar->setVisible(_desktop != nullptr);
     _canvasFrame->setVisible(!_desktops.empty());
     _welcomePage->setVisible(_desktop == nullptr);
+    // While the home page is shown, its pinned tab is the current one
+    // (covers startup and closing the last document, which never pass
+    // through toggleHomePage).
+    if (_desktop == nullptr) {
+        _tabStrip->selectTab(*_homeTab);
+    }
     // Idempotent: re-evaluates strip visibility when entering/leaving the
     // home state (single-document strips are only shown while home).
     showTabStrip();
@@ -876,7 +937,6 @@ void SPDesktopWidget::toggleHomePage() {
     _homeDesktopIndex = static_cast<int>(std::distance(_desktops.begin(), it));
 
     _desktop = nullptr;
-    _tabStrip->deselectTab();
     _updatePanelsForDesktop(nullptr);
     updateEmptyStateVisibility();
 
