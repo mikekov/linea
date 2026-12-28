@@ -54,6 +54,7 @@
 #include "extension/input.h"
 #include "extension/internal/pdfinput/pdf-parser.h"
 #include "extension/internal/pdfinput/svg-builder.h"
+#include "qt/ui/widget-utils.h"
 #include "ui/util.h"
 #include "util/gobjectptr.h"
 #include "util/parse-int-range.h"
@@ -258,6 +259,7 @@ bool PdfImportDialog::showDialog() {
     dlg.setModal(true);
     dlg.setSizeGripEnabled(true);
     dlg.setMinimumSize(400, 400);
+    persistGeometry(&dlg, "/dialogs/pdfinput", {520, 620});
 
     auto layout = new QVBoxLayout(&dlg);
     layout->setContentsMargins(0, 0, 0, 0);
