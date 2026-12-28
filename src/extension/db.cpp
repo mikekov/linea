@@ -164,7 +164,7 @@ void DB::input_internal(Extension* in_plug, gpointer data) {
     in through \c data.
 */
 void DB::output_internal(Extension* in_plug, gpointer data) {
-    if (auto* omod = dynamic_cast<Output*>(in_plug)) {
+    if (auto omod = dynamic_cast<Output*>(in_plug)) {
         auto olist = reinterpret_cast<OutputList*>(data);
         olist->push_back(omod);
         // printf("Added to output list: %s\n", omod->get_id());

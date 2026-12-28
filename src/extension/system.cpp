@@ -44,6 +44,14 @@
 namespace Linea::Extension {
 
 /**
+ * Extensions declaring a <script> whose <command> interpreter is not
+ * "lua" are skipped at registration while the extension system is being
+ * reworked; set to true to restore them. (All bundled script extensions
+ * run on Python.)
+ */
+constexpr bool register_non_lua_script_extensions = false;
+
+/**
  * \return   A new document created from the filename passed in
  * \brief    This is a generic function to use the open function of
  *           a module (including Autodetect)
@@ -284,6 +292,8 @@ bool build_from_reprdoc(Linea::XML::Document* doc, std::unique_ptr<Implementatio
                         std::string* baseDir, std::string* file_name) {
     ModuleImpType module_implementation_type = MODULE_UNKNOWN_IMP;
     ModuleFuncType module_functional_type = MODULE_UNKNOWN_FUNC;
+    bool script_has_command = false;
+    bool script_is_lua = false;
 
     g_return_val_if_fail(doc != nullptr, false);
 
@@ -315,6 +325,14 @@ bool build_from_reprdoc(Linea::XML::Document* doc, std::unique_ptr<Implementatio
             module_functional_type = MODULE_PATH_EFFECT;
         } else if (!strcmp(element_name, INKSCAPE_EXTENSION_NS "script")) {
             module_implementation_type = MODULE_EXTENSION;
+            for (auto command_repr = child_repr->firstChild(); command_repr; command_repr = command_repr->next()) {
+                if (command_repr->name() == INKSCAPE_EXTENSION_NS "command") {
+                    script_has_command = true;
+                    if (command_repr->attribute("interpreter") == "lua") {
+                        script_is_lua = true;
+                    }
+                }
+            }
         } else if (!strcmp(element_name, INKSCAPE_EXTENSION_NS "xslt")) {
             module_implementation_type = MODULE_XSLT;
         } else if (!strcmp(element_name, INKSCAPE_EXTENSION_NS "plugin")) {
@@ -324,6 +342,17 @@ bool build_from_reprdoc(Linea::XML::Document* doc, std::unique_ptr<Implementatio
         // Linea::XML::Node *old_repr = child_repr;
         child_repr = child_repr->next();
         // Linea::GC::release(old_repr);
+    }
+
+    // Parsed successfully, but deliberately not registered — the module
+    // never enters the database, so it can't be listed or looked up.
+    if (!register_non_lua_script_extensions && module_implementation_type == MODULE_EXTENSION &&
+        !script_is_lua) {
+        if (!script_has_command) {
+            g_warning("Skipping script extension with no <command> element: %s",
+                      file_name ? file_name->c_str() : "(unnamed extension)");
+        }
+        return true;
     }
 
     using ImplementationHolder = Util::HybridPointer<Implementation::Implementation>;
