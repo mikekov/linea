@@ -6,7 +6,10 @@
 
 #include "text-panel.h"
 
+#include <QAction>
 #include <QComboBox>
+#include <QIcon>
+#include <QLineEdit>
 #include <QProgressBar>
 #include <QSignalBlocker>
 #include <QSizePolicy>
@@ -22,6 +25,7 @@
 #include "font-list.h"
 #include "font-variations.h"
 #include "libnrtype/font-factory.h"
+#include "libnrtype/font-qt-bridge.h"
 #include "number-edit.h"
 #include "object/sp-flowtext.h"
 #include "object/sp-text.h"
@@ -87,8 +91,9 @@ TextPanel::TextPanel(QWidget* parent)
     _charViewerPopup->setResizable(true, QSize(300, 200), QSize());
     {
         auto prefs = Preferences::get();
-        _charViewerPopup->resize(prefs->getInt("/options/charmap/popup-width", 460),
-                                 prefs->getInt("/options/charmap/popup-height", 320));
+        _charViewerPopup->resize(
+            prefs->getInt("/options/charmap/popup-width", 460),
+            prefs->getInt("/options/charmap/popup-height", 320));
     }
     connect(_charViewerPopup, &PopupMenu::resized, this, [](QSize size) {
         auto prefs = Preferences::get();
@@ -103,8 +108,9 @@ TextPanel::TextPanel(QWidget* parent)
     _editorPopup->setResizable(true, QSize(280, 160), QSize());
     {
         auto prefs = Preferences::get();
-        _editorPopup->resize(prefs->getInt("/options/texteditor/popup-width", 360),
-                             prefs->getInt("/options/texteditor/popup-height", 220));
+        _editorPopup->resize(
+            prefs->getInt("/options/texteditor/popup-width", 360),
+            prefs->getInt("/options/texteditor/popup-height", 220));
     }
     connect(_editorPopup, &PopupMenu::resized, this, [](QSize size) {
         auto prefs = Preferences::get();
@@ -119,14 +125,16 @@ TextPanel::TextPanel(QWidget* parent)
     // The "Typography" section collapses as a unit. The child panel is a
     // single wrapper widget: its children keep binder-managed visibility
     // inside it, so expand can't force-show them.
-    auto isExpanded = setupCollapsibleSection(_ui->typographyExpander, {_ui->typographyPanel},
-                                              "/text-panel/typography_expanded", false);
+    auto isExpanded = setupCollapsibleSection(
+        _ui->typographyExpander, {_ui->typographyPanel}, "/text-panel/typography_expanded",
+        false);
 
     // The panel's grid cell — queried once so the popup can reparent it
     // back without hardcoding row/span here.
     int panelRow = 0, panelCol = 0, panelRowSpan = 1, panelColSpan = 1;
-    _ui->mainGrid->getItemPosition(_ui->mainGrid->indexOf(_ui->typographyPanel), &panelRow, &panelCol, &panelRowSpan,
-                                   &panelColSpan);
+    _ui->mainGrid->getItemPosition(
+        _ui->mainGrid->indexOf(_ui->typographyPanel), &panelRow, &panelCol, &panelRowSpan,
+        &panelColSpan);
 
     // Collapsed: typographyOptionsBtn replaces the section and pops the
     // same panel out inside a PopupMenu — undo the collapse clamps for
@@ -140,16 +148,17 @@ TextPanel::TextPanel(QWidget* parent)
         _typographyPopup->setContent(panel);
         _typographyPopup->showBelowWidget(_ui->typographyOptionsBtn);
     });
-    connect(_typographyPopup, &PopupMenu::popupHidden, this,
-            [this, isExpanded, panelRow, panelCol, panelRowSpan, panelColSpan]() {
-                auto panel = _ui->typographyPanel;
-                if (panel->parentWidget() == this) return;
-                _ui->mainGrid->addWidget(panel, panelRow, panelCol, panelRowSpan, panelColSpan);
-                if (!isExpanded()) {
-                    panel->setMaximumSize(QWIDGETSIZE_MAX, 0);
-                    panel->setVisible(false);
-                }
-            });
+    connect(
+        _typographyPopup, &PopupMenu::popupHidden, this,
+        [this, isExpanded, panelRow, panelCol, panelRowSpan, panelColSpan]() {
+            auto panel = _ui->typographyPanel;
+            if (panel->parentWidget() == this) return;
+            _ui->mainGrid->addWidget(panel, panelRow, panelCol, panelRowSpan, panelColSpan);
+            if (!isExpanded()) {
+                panel->setMaximumSize(QWIDGETSIZE_MAX, 0);
+                panel->setVisible(false);
+            }
+        });
     connect(_ui->typographyExpander, &Expander::clicked, this, [this, isExpanded]() {
         _ui->typographyOptionsBtn->setVisible(!isExpanded());
         if (!isExpanded() && _ui->typographyPanel->parentWidget() != this) {
@@ -163,7 +172,8 @@ TextPanel::TextPanel(QWidget* parent)
     static int four = _ui->fontVariations->measureHeight(4);
     static int five = _ui->fontVariations->measureHeight(5);
     int row = five - four;
-    _variableFontsMaxHeight = four + row * 0.65; // height tweaked to uncover just enough of the last row
+    _variableFontsMaxHeight =
+        four + row * 0.65; // height tweaked to uncover just enough of the last row
 }
 
 TextPanel::~TextPanel() = default;
@@ -201,8 +211,9 @@ void TextPanel::setupUnitTrackers() {
     });
     connect(_tracker_lh, &UnitTracker::unitChanged, [this](const Unit* unit) {
         if (unit) {
-            _ui->lineHeight->setSuffix(unit->abbr.empty() ? QString()
-                                                          : QString(" ") + QString::fromStdString(unit->abbr));
+            _ui->lineHeight->setSuffix(
+                unit->abbr.empty() ? QString()
+                                   : QString(" ") + QString::fromStdString(unit->abbr));
         }
     });
 
@@ -211,7 +222,8 @@ void TextPanel::setupUnitTrackers() {
         _ui->fontSize->setSuffix(QString(" ") + QString::fromStdString(u->abbr));
     }
     if (auto u = _tracker_lh->getActiveUnit()) {
-        _ui->lineHeight->setSuffix(u->abbr.empty() ? QString() : QString(" ") + QString::fromStdString(u->abbr));
+        _ui->lineHeight->setSuffix(
+            u->abbr.empty() ? QString() : QString(" ") + QString::fromStdString(u->abbr));
     }
 
     // Font-size unit change: convert displayed value and save preference
@@ -245,8 +257,8 @@ void TextPanel::setupUnitTrackers() {
             }
         }
 
-        double lh =
-            Linea::convert_lineheight_between_units(_ui->lineHeight->value(), _lineheight_unit, unit, font_size);
+        double lh = Linea::convert_lineheight_between_units(
+            _ui->lineHeight->value(), _lineheight_unit, unit, font_size);
         _lineheight_unit = new_css;
         _ui->lineHeight->setSingleStep(unit->abbr == "%" ? 1.0 : 0.1);
 
@@ -262,7 +274,8 @@ void TextPanel::setupConnections() {
         _fontBrowser->fontList()->setFonts(_font_families);
         if (auto font = getSelectedFont()) {
             auto family = font->ff->get_name();
-            auto face = font->face ? Linea::get_face_style(font->face->describe()) : Glib::ustring();
+            auto face =
+                font->face ? Linea::get_face_style(font->face->describe()) : Glib::ustring();
             auto spec = Linea::get_fontspec(family, face);
             _fontBrowser->setCurrentFont(QString::fromUtf8(spec.c_str()));
         }
@@ -273,8 +286,9 @@ void TextPanel::setupConnections() {
         _fontBrowser->setMinimumWidth(300);
         _fontBrowserPopup->showBesideWidget(_ui->fontBrowserBtn);
     });
-    connect(_fontBrowser, &FontBrowser::fontChanged, this,
-            [this](const QString& fontspec) { selectFontspec(fontspec); });
+    connect(_fontBrowser, &FontBrowser::fontChanged, this, [this](const QString& fontspec) {
+        selectFontspec(fontspec);
+    });
     connect(_fontBrowser, &FontBrowser::fontSelected, this, [this](const QString& fontspec) {
         selectFontspec(fontspec);
         _fontBrowserPopup->hide();
@@ -283,8 +297,11 @@ void TextPanel::setupConnections() {
 
     _ui->charViewerBtn->setFixedSize(defaultButtonSize);
     // Character viewer popup
-    connect(_ui->charViewerBtn, &QToolButton::clicked, this, [this]() { showCharacterViewer(); });
-    connect(_charViewer, &CharacterViewer::insertText, this, [this](const QString& text) { insertCharacters(text); });
+    connect(
+        _ui->charViewerBtn, &QToolButton::clicked, this, [this]() { showCharacterViewer(); });
+    connect(_charViewer, &CharacterViewer::insertText, this, [this](const QString& text) {
+        insertCharacters(text);
+    });
 
     _ui->editorBtn->setFixedSize(defaultButtonSize);
     // Text editor popup
@@ -299,28 +316,30 @@ void TextPanel::setupConnections() {
 }
 
 void TextPanel::setupFontDiscovery() {
-    _font_stream = FontDiscovery::get().connect_to_fonts([this](const FontDiscovery::MessageType& msg) {
-        if (auto r = Async::Msg::get_result(msg)) {
-            _font_families = **r;
-            Linea::sort_font_families(_font_families, true);
-            populateFamilies();
-        } else if (auto p = Async::Msg::get_progress(msg)) {
-            auto&& family = std::get<std::vector<FontInfo>>(*p);
-            if (!family.empty()) {
-                _font_families.push_back(family);
+    _font_stream =
+        FontDiscovery::get().connect_to_fonts([this](const FontDiscovery::MessageType& msg) {
+            if (auto r = Async::Msg::get_result(msg)) {
+                _font_families = **r;
+                Linea::sort_font_families(_font_families, true);
+                populateFamilies();
+            } else if (auto p = Async::Msg::get_progress(msg)) {
+                auto&& family = std::get<std::vector<FontInfo>>(*p);
+                if (!family.empty()) {
+                    _font_families.push_back(family);
+                }
+                auto& name = std::get<Glib::ustring>(*p);
+                if (!name.empty()) {
+                    _ui->fontScanLabel->setText(
+                        tr("Scanning fonts") + " – " + QString::fromStdString(name.raw()));
+                }
+                _ui->fontScanLabel->setVisible(true);
+                _ui->fontScanProgress->setValue(static_cast<int>(std::get<double>(*p) * 100));
+                _ui->fontScanProgress->setVisible(true);
+            } else if (Async::Msg::is_finished(msg)) {
+                _ui->fontScanLabel->setVisible(false);
+                _ui->fontScanProgress->setVisible(false);
             }
-            auto& name = std::get<Glib::ustring>(*p);
-            if (!name.empty()) {
-                _ui->fontScanLabel->setText(tr("Scanning fonts") + " – " + QString::fromStdString(name.raw()));
-            }
-            _ui->fontScanLabel->setVisible(true);
-            _ui->fontScanProgress->setValue(static_cast<int>(std::get<double>(*p) * 100));
-            _ui->fontScanProgress->setVisible(true);
-        } else if (Async::Msg::is_finished(msg)) {
-            _ui->fontScanLabel->setVisible(false);
-            _ui->fontScanProgress->setVisible(false);
-        }
-    });
+        });
 }
 
 // --- Declarative binding (property system) -----------------------------------
@@ -329,11 +348,15 @@ void TextPanel::bind(Props::Binder& binder) {
     _binder = &binder;
 
     // Font size — model is px, convert to/from display unit
-    binder.bind(Props::font_size, Props::UnitEdit{_ui->fontSize, _tracker_fs, Props::UnitStrategy::ConvertFromPx});
+    binder.bind(
+        Props::font_size,
+        Props::UnitEdit{_ui->fontSize, _tracker_fs, Props::UnitStrategy::ConvertFromPx});
 
     // Line height — model carries its own unit (em, %, px, ...), sync tracker
-    binder.bind(Props::line_height,
-                Props::UnitEdit{_ui->lineHeight, _tracker_lh, Props::UnitStrategy::PreserveLineHeightUnit});
+    binder.bind(
+        Props::line_height,
+        Props::UnitEdit{
+            _ui->lineHeight, _tracker_lh, Props::UnitStrategy::PreserveLineHeightUnit});
 
     // Alignment — RadioToggle (int button index 0-3)
     binder.bind(Props::text_align, _ui->alignToggle);
@@ -360,40 +383,47 @@ void TextPanel::bind(Props::Binder& binder) {
     });
 
     // Font variations — push via bindField.
-    binder.bindField(Props::Field::font_variation, [this](const Props::SelectionState& s) { syncFontVariations(s); });
+    binder.bindField(Props::Field::font_variation, [this](const Props::SelectionState& s) {
+        syncFontVariations(s);
+    });
 
     // Font family — write side. apply_font_family resolves the family in the
     // font database and preserves each item's current face where possible;
     // unknown names (combo edit text) are written as-is. The model refresh
     // that follows repopulates the style combo and the variations widget.
-    binder.track(connect(_ui->fontFamily, QOverload<int>::of(&QComboBox::currentIndexChanged),
-                         [this, editor = binder.editor()](int idx) {
-                             if (_update.pending() || editor->busy()) return;
-                             auto family = idx >= 0 && idx < static_cast<int>(_family_names.size())
-                                               ? _family_names[idx]
-                                               : Glib::ustring(_ui->fontFamily->currentText().toUtf8().constData());
-                             if (!family.empty()) {
-                                 editor->set(Props::font_family, family);
-                             }
-                         }));
+    binder.track(connect(
+        _ui->fontFamily, QOverload<int>::of(&QComboBox::currentIndexChanged),
+        [this, editor = binder.editor()](int idx) {
+            if (_update.pending() || editor->busy()) return;
+            auto family =
+                idx >= 0 && idx < static_cast<int>(_family_names.size())
+                    ? _family_names[idx]
+                    : Glib::ustring(_ui->fontFamily->currentText().toUtf8().constData());
+            if (!family.empty()) {
+                editor->set(Props::font_family, family);
+            }
+        }));
 
     // Font variations — write side. User edits to axis sliders/spins are
     // read back via get_variations() and pushed through the editor.
-    binder.track(connect(_ui->fontVariations, &FontVariations::changed, [this, editor = binder.editor()]() {
-        if (_update.pending() || editor->busy()) return;
-        editor->set(Props::font_variation, _ui->fontVariations->get_variations());
-    }));
+    binder.track(connect(
+        _ui->fontVariations, &FontVariations::changed, [this, editor = binder.editor()]() {
+            if (_update.pending() || editor->busy()) return;
+            editor->set(Props::font_variation, _ui->fontVariations->get_variations());
+        }));
 
     // Font style — write side. apply_font_style resolves the face against
     // each item's own family, so mixed-family selections behave sensibly.
-    binder.track(connect(_ui->fontStyle, QOverload<int>::of(&QComboBox::currentIndexChanged),
-                         [this, editor = binder.editor()](int) {
-                             if (_update.pending() || editor->busy()) return;
-                             auto style_name = Glib::ustring(_ui->fontStyle->currentText().toUtf8().constData());
-                             if (!style_name.empty()) {
-                                 editor->set(Props::font_style, style_name);
-                             }
-                         }));
+    binder.track(connect(
+        _ui->fontStyle, QOverload<int>::of(&QComboBox::currentIndexChanged),
+        [this, editor = binder.editor()](int) {
+            if (_update.pending() || editor->busy()) return;
+            auto style_name =
+                Glib::ustring(_ui->fontStyle->currentText().toUtf8().constData());
+            if (!style_name.empty()) {
+                editor->set(Props::font_style, style_name);
+            }
+        }));
 
     // Header text — driven by tool/subselection state from the model.
     binder.bindField(Props::Field::counts, [this](const Props::SelectionState& s) {
@@ -435,7 +465,8 @@ void TextPanel::updateTypographyState(Linea::UI::Tools::TextTool* text_tool) {
     // Justify only applies to flowed text — a per-button enable the binder
     // rules cannot express; drive it from selection counts instead.
     auto state = _binder ? _binder->currentState() : nullptr;
-    bool is_flow = !state || state->element.count.flowtext > 0 || state->element.count.shape_inside > 0;
+    bool is_flow =
+        !state || state->element.count.flowtext > 0 || state->element.count.shape_inside > 0;
     _ui->alignToggle->setButtonEnabled(3, is_flow);
 }
 
@@ -471,7 +502,8 @@ void TextPanel::populateStyles(int family_data_index) {
     _style_names.clear();
     _style_font_indices.clear();
 
-    if (family_data_index >= 0 && family_data_index < static_cast<int>(_font_families.size())) {
+    if (family_data_index >= 0 &&
+        family_data_index < static_cast<int>(_font_families.size())) {
         auto& family = _font_families[family_data_index];
         for (int font_index = 0; font_index < static_cast<int>(family.size()); ++font_index) {
             auto& font = family[font_index];
@@ -483,9 +515,10 @@ void TextPanel::populateStyles(int family_data_index) {
                 _style_names.push_back(style);
                 _style_font_indices.push_back(font_index);
                 _ui->fontStyle->addItem(QString::fromUtf8(style.c_str()));
-                _ui->fontStyle->setItemData(_ui->fontStyle->count() - 1,
-                                            QString::fromUtf8(Linea::get_face_style(font.face->describe()).c_str()),
-                                            Qt::UserRole);
+                _ui->fontStyle->setItemData(
+                    _ui->fontStyle->count() - 1,
+                    QString::fromUtf8(Linea::get_face_style(font.face->describe()).c_str()),
+                    Qt::UserRole);
             }
         }
     } else {
@@ -502,12 +535,51 @@ void TextPanel::syncFontFamily(const Props::SelectionState& s) {
     auto scoped = _update.block();
     if (s.typography.font_family.is_mixed()) {
         _ui->fontFamily->setCurrentIndex(-1);
+        updateMissingFontIndicator({});
         populateStyles(-1);
     } else if (s.typography.font_family.is_single()) {
-        int idx = findFamilyIndex(s.typography.font_family.value());
+        auto& family = s.typography.font_family.value();
+        int idx = findFamilyIndex(family);
         _ui->fontFamily->setCurrentIndex(idx);
+        // A family missing from the font database has no combo entry;
+        // keep the name visible in the editable combo and flag it —
+        // except for generic families (sans-serif, monospace, ...),
+        // which Pango always substitutes.
+        if (idx < 0) {
+            _ui->fontFamily->setCurrentText(QString::fromUtf8(family.c_str()));
+        }
+        bool missing = idx < 0 && !Linea::is_generic_family(
+                                      QString::fromUtf8(family.c_str()).toCaseFolded());
+        updateMissingFontIndicator(missing ? family : Glib::ustring());
         populateStyles(idx);
     }
+}
+
+// Show the name of a font that is not installed in italic, with a warning
+// icon embedded in the combo's line edit and an explanatory tooltip.
+void TextPanel::updateMissingFontIndicator(const Glib::ustring& name) {
+    auto edit = _ui->fontFamily->lineEdit();
+    if (!edit) return;
+
+    const bool missing = !name.empty();
+    if (missing && !_missingFontAction) {
+        _missingFontAction =
+            new QAction(QIcon(":/icons/warning"), tr("Font is not installed"), this);
+    }
+    if (_missingFontAction) {
+        if (missing) {
+            edit->addAction(_missingFontAction, QLineEdit::TrailingPosition);
+        } else {
+            edit->removeAction(_missingFontAction);
+        }
+    }
+    auto font = edit->font();
+    font.setItalic(missing);
+    edit->setFont(font);
+    _ui->fontFamily->setToolTip(
+        missing ? tr("Font \"%1\" is not installed on this system")
+                      .arg(QString::fromUtf8(name.c_str()))
+                : QString());
 }
 
 void TextPanel::syncFontStyle(const Props::SelectionState& s) {
@@ -516,11 +588,14 @@ void TextPanel::syncFontStyle(const Props::SelectionState& s) {
         _ui->fontStyle->setCurrentIndex(-1);
     } else if (s.typography.font_style.is_single()) {
         int idx = -1;
-        auto family_name = s.typography.font_family.is_single() ? s.typography.font_family.value() : Glib::ustring();
+        auto family_name = s.typography.font_family.is_single()
+                               ? s.typography.font_family.value()
+                               : Glib::ustring();
         auto fonts = Linea::FontDiscovery::get().fonts();
         if (fonts && !family_name.empty()) {
             if (auto family = Linea::find_font_family(*fonts, family_name)) {
-                auto target = Pango::FontDescription((family_name + " " + s.typography.font_style.value()).c_str());
+                auto target = Pango::FontDescription(
+                    (family_name + " " + s.typography.font_style.value()).c_str());
                 if (s.typography.font_variation.is_single()) {
                     const auto& axes = s.typography.font_variation.value().axes;
                     if (auto it = axes.find("wght"); it != axes.end()) {
@@ -555,17 +630,21 @@ void TextPanel::syncFontVariations(const Props::SelectionState& s) {
         updateFontVariants({});
         return;
     }
-    const SPIFontVariationSettings* vars =
-        s.typography.font_variation.is_single() ? &s.typography.font_variation.value() : nullptr;
+    const SPIFontVariationSettings* vars = s.typography.font_variation.is_single()
+                                               ? &s.typography.font_variation.value()
+                                               : nullptr;
     auto font = getSelectedFont();
     // Fall back to the raw family name when the font is not in the discovery
     // database; FaceFromFontSpecification may still resolve it.
-    auto fontspec = font ? Linea::get_inkscape_fontspec(font->ff, font->face, font->variations)
-                         : (s.typography.font_family.is_single() ? s.typography.font_family.value() : Glib::ustring());
+    auto fontspec =
+        font ? Linea::get_inkscape_fontspec(font->ff, font->face, font->variations)
+             : (s.typography.font_family.is_single() ? s.typography.font_family.value()
+                                                     : Glib::ustring());
     updateFontVariants(fontspec, vars);
 }
 
-void TextPanel::updateFontVariants(const Glib::ustring& fontspec, const SPIFontVariationSettings* variations) {
+void TextPanel::updateFontVariants(
+    const Glib::ustring& fontspec, const SPIFontVariationSettings* variations) {
     if (fontspec.empty()) {
         _ui->fontVariations->update({});
         _ui->fontVariationsScroll->setVisible(false);
@@ -582,7 +661,8 @@ void TextPanel::selectFontspec(const QString& fontspec) {
     if (!canUpdate()) return;
 
     // strip the variable-font variations suffix, leaving "Family, Face"
-    auto spec = Linea::get_fontspec_without_variants(Glib::ustring(fontspec.toUtf8().constData()));
+    auto spec =
+        Linea::get_fontspec_without_variants(Glib::ustring(fontspec.toUtf8().constData()));
     auto comma = spec.find(", ");
     auto family = comma != Glib::ustring::npos ? spec.substr(0, comma) : spec;
     int idx = findFamilyIndex(family);
@@ -625,7 +705,8 @@ void TextPanel::showCharacterViewer() {
     // description — the DB FontInfo carries the fully-qualified face, unlike
     // the combo text which may be mixed or hand-typed.
     if (auto info = getSelectedFont(); info && info->ff) {
-        auto desc = info->face ? info->face->describe() : Pango::FontDescription(info->ff->get_name());
+        auto desc =
+            info->face ? info->face->describe() : Pango::FontDescription(info->ff->get_name());
         font = FontFactory::get().FaceFromPangoString(desc.to_string().c_str());
         name = Linea::get_full_font_name(info->ff, info->face);
     }
@@ -665,7 +746,8 @@ void TextPanel::insertCharacters(const QString& text) {
     // if (auto layout = te_get_layout(_current_item)) {
     //     sp_te_insert(_current_item, layout->end(), ustr.c_str());
     //     _current_item->updateRepr();
-    //     DocumentUndo::maybeDone(_document, "charmap:insert", RC_("Undo", "Insert character"), "draw-text");
+    //     DocumentUndo::maybeDone(_document, "charmap:insert", RC_("Undo", "Insert
+    //     character"), "draw-text");
     // }
 }
 
@@ -695,7 +777,8 @@ void TextPanel::showTextEditor() {
     _editorItem = item;
     _editorItemRelease = item->connectRelease([this](SPObject*) { _editorItem = nullptr; });
 
-    _editor->setTitle(""); // QString::fromUtf8(item->label() ? item->label() : item->getId()));
+    _editor->setTitle(""); // QString::fromUtf8(item->label() ? item->label() :
+                           // item->getId()));
     _editor->setText(QString::fromUtf8(sp_te_get_string_multiline(item).c_str()));
     _editorPopup->showLeftOfWidget(_ui->editorBtn);
 }
@@ -707,7 +790,8 @@ void TextPanel::applyEditedText() {
 
     auto text = _editor->text().toUtf8();
     sp_te_set_repr_text_multiline(_editorItem, text.constData());
-    DocumentUndo::maybeDone(_document, "texteditor:apply", RC_("Undo", "Apply text"), "draw-text");
+    DocumentUndo::maybeDone(
+        _document, "texteditor:apply", RC_("Undo", "Apply text"), "draw-text");
 }
 
 const FontInfo* TextPanel::getSelectedFont() const {

@@ -19,6 +19,8 @@
 
 class FontInstance;
 
+class QAction;
+
 namespace Linea {
 struct FontInfo;
 }
@@ -96,8 +98,10 @@ private:
     void syncFontFamily(const Props::SelectionState& s);
     void syncFontStyle(const Props::SelectionState& s);
     void syncFontVariations(const Props::SelectionState& s);
-    void updateFontVariants(const Glib::ustring& fontspec, const SPIFontVariationSettings* variations = nullptr);
+    void updateFontVariants(
+        const Glib::ustring& fontspec, const SPIFontVariationSettings* variations = nullptr);
     void selectFontspec(const QString& fontspec);
+    void updateMissingFontIndicator(const Glib::ustring& name);
     int findFamilyIndex(const Glib::ustring& name) const;
     int findStyleIndex(const Glib::ustring& name) const;
     const Linea::FontInfo* getSelectedFont() const;
@@ -124,6 +128,9 @@ private:
     std::vector<Glib::ustring> _family_names;
     std::vector<Glib::ustring> _style_names;
     std::vector<int> _style_font_indices;
+    // Embedded in the family combo's line edit while it shows a font that
+    // is not installed; added/removed on demand, owned by the panel.
+    QAction* _missingFontAction = nullptr;
     int _style_index = -2;
     // Tracks the line-height unit for the unitChanged handler's relative↔absolute
     // conversion. Updated by the handler itself (not by the binder push path).

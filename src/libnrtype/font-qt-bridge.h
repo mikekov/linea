@@ -14,8 +14,14 @@
 #include <glibmm/ustring.h>
 
 class QFont;
+class QString;
 
 namespace Linea {
+
+/// True for CSS/Pango generic family names ("sans-serif", "monospace", ...).
+/// These always resolve through Pango's substitution rules and are never
+/// "missing" fonts. The input must be case-folded.
+bool is_generic_family(const QString& name);
 
 QFont resolve_qfont_families(QFont font);
 

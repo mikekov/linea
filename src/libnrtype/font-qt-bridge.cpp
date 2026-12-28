@@ -27,12 +27,10 @@ namespace {
 constexpr std::array stretches = {50, 62, 75, 87, 100, 112, 125, 150, 200};
 
 // The input is case-folded; generics always use Pango's substitution rules.
-bool is_generic_family(const QString& name) {
-    return name == "sans" || name == "sans-serif" || name == "sans serif" || name == "serif" || name == "monospace" ||
-           name == "cursive" || name == "fantasy" || name == "system-ui" || name == "ui-serif" ||
-           name == "ui-sans-serif" || name == "ui-monospace" || name == "ui-rounded" || name == "emoji" ||
-           name == "math" || name == "fangsong";
-}
+constexpr std::array generic_families = {
+    "sans",       "sans-serif", "sans serif",   "serif",    "monospace",
+    "cursive",    "fantasy",    "system-ui",    "ui-serif", "ui-sans-serif",
+    "ui-rounded", "emoji",      "ui-monospace", "math",     "fangsong"};
 
 // GUI-thread cache of Qt's canonical family names and validated Pango substitutions.
 struct FontCache : QObject {
@@ -71,7 +69,14 @@ struct FontCache : QObject {
 };
 } // namespace
 
-// Store the selected family and point size in Pango syntax; style attributes are not serialized here.
+// The input is case-folded; generics always use Pango's substitution rules.
+bool is_generic_family(const QString& name) {
+    return std::find(generic_families.begin(), generic_families.end(), name) !=
+           generic_families.end();
+}
+
+// Store the selected family and point size in Pango syntax; style attributes are not
+// serialized here.
 Glib::ustring qfont_to_pango_string(const QFont& font) {
     int pt = font.pointSize();
     if (pt <= 0) {
@@ -92,7 +97,8 @@ QFont resolve_qfont_families(QFont font) {
     cache.refresh(serial);
 
     auto name = families.trimmed().toCaseFolded();
-    if (!families.contains(',') && !is_generic_family(name) && cache.families.contains(families.toCaseFolded())) {
+    if (!families.contains(',') && !is_generic_family(name) &&
+        cache.families.contains(families.toCaseFolded())) {
         return font;
     }
 
@@ -105,14 +111,16 @@ QFont resolve_qfont_families(QFont font) {
         Pango::FontDescription desc;
         desc.set_family(families.toStdString());
         auto stretch = font.stretch() ? font.stretch() : QFont::Unstretched;
-        auto closest = std::min_element(stretches.begin(), stretches.end(), [stretch](int a, int b) {
-            return std::abs(a - stretch) < std::abs(b - stretch);
-        });
+        auto closest =
+            std::min_element(stretches.begin(), stretches.end(), [stretch](int a, int b) {
+                return std::abs(a - stretch) < std::abs(b - stretch);
+            });
         desc.set_stretch(static_cast<Pango::Stretch>(closest - stretches.begin()));
         desc.set_weight(static_cast<Pango::Weight>(font.weight()));
-        desc.set_style(font.style() == QFont::StyleItalic    ? Pango::Style::ITALIC
-                       : font.style() == QFont::StyleOblique ? Pango::Style::OBLIQUE
-                                                             : Pango::Style::NORMAL);
+        desc.set_style(
+            font.style() == QFont::StyleItalic    ? Pango::Style::ITALIC
+            : font.style() == QFont::StyleOblique ? Pango::Style::OBLIQUE
+                                                  : Pango::Style::NORMAL);
         if (!font.styleName().isEmpty()) {
             Pango::FontDescription face(font.styleName().toStdString());
             face.unset_fields(Pango::FontMask::FAMILY | Pango::FontMask::SIZE);
@@ -128,7 +136,8 @@ QFont resolve_qfont_families(QFont font) {
     return font;
 }
 
-// Parse a Pango description, transfer its size/style attributes, and resolve its family for Qt.
+// Parse a Pango description, transfer its size/style attributes, and resolve its family for
+// Qt.
 QFont pango_string_to_qfont(const Glib::ustring& spec) {
     QFont font;
     Pango::FontDescription desc(spec);
@@ -143,9 +152,10 @@ QFont pango_string_to_qfont(const Glib::ustring& spec) {
     font.setStretch(stretches[static_cast<std::size_t>(desc.get_stretch())]);
     font.setWeight(static_cast<QFont::Weight>(desc.get_weight()));
     auto style = desc.get_style();
-    font.setStyle(style == Pango::Style::ITALIC    ? QFont::StyleItalic
-                  : style == Pango::Style::OBLIQUE ? QFont::StyleOblique
-                                                   : QFont::StyleNormal);
+    font.setStyle(
+        style == Pango::Style::ITALIC    ? QFont::StyleItalic
+        : style == Pango::Style::OBLIQUE ? QFont::StyleOblique
+                                         : QFont::StyleNormal);
     return resolve_qfont_families(font);
 }
 
