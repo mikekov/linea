@@ -17,8 +17,9 @@
 
 -- Generate gears in SVG.
 
-local document = assert(linea.document(), "no active document")
-local parameters = linea.parameters or {}
+local context = require("linea.extension").context()
+local document = context.document
+local parameters = context.parameters
 
 local function involute_intersect_angle(base_radius, radius)
   return (math.sqrt(radius * radius - base_radius * base_radius) / base_radius) -

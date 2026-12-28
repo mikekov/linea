@@ -12,6 +12,7 @@
 #include <string>
 #include <string_view>
 #include <variant>
+#include <vector>
 
 #include "script-error.h"
 #include "script-registry.h"
@@ -80,7 +81,10 @@ public:
 private:
     static void hook(lua_State* state, lua_Debug* debug);
     static int print(lua_State* state);
+    static int searchModule(lua_State* state);
+    static int requireModule(lua_State* state);
     void initialize();
+    void initializeModules();
     void handleHook(lua_Debug* debug);
     void setParameters(const Parameters& parameters);
     Error makeError(ErrorKind kind, std::string message, std::string_view source) const;
@@ -94,6 +98,7 @@ private:
     int _steps = 0;
     int _callDepth = 0;
     std::string _source;
+    std::vector<std::string> _moduleRoots;
     Output _output;
     EventCallback _events;
     std::set<std::pair<std::string, int>> _breakpoints;

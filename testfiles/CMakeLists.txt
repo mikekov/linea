@@ -104,6 +104,7 @@ set(TEST_SOURCES
     preferences-test
     rebase-hrefs-test
     stream-test
+    script-engine-test
     style-elem-test
     style-test
     svg-affine-test
