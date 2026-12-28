@@ -270,6 +270,9 @@ bool PdfImportDialog::showDialog() {
     QObject::connect(_ui->buttonBox, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     QObject::connect(_ui->buttonBox, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
 
+    // File open holds an app-wide wait cursor; suspend it while the dialog
+    // runs so its surface shows the normal pointer.
+    SuspendOverrideCursor suspend_cursor;
     auto result = dlg.exec();
 
     // Reparent back so we don't get deleted when dlg is destroyed
