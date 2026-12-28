@@ -14,7 +14,6 @@
 
 #include "widget-label.h"
 
-#include <QHBoxLayout>
 #include <QLabel>
 #include <QString>
 #include <glibmm/regex.h>
@@ -104,11 +103,7 @@ QWidget* WidgetLabel::get_widget(sigc::signal<void()>* /*changeSignal*/) {
         label->setMaximumWidth(GUI_MAX_LINE_LENGTH * 8); // approximate char width
     }
 
-    const auto hbox = new QWidget();
-    const auto layout = new QHBoxLayout(hbox);
-    layout->setContentsMargins(0, 0, 0, 0);
-    layout->addWidget(label);
-    return hbox;
+    return label;
 }
 
 } // namespace Linea::Extension

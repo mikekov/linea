@@ -10,8 +10,6 @@
 
 #include "parameter-color.h"
 
-#include <QHBoxLayout>
-#include <QLabel>
 #include <QWidget>
 #include <cstdlib>
 #include <string>
@@ -63,32 +61,23 @@ QWidget* ParamColor::get_widget(sigc::signal<void()>* changeSignal) {
         _changeSignal = std::make_unique<sigc::signal<void()>>(*changeSignal);
     }
 
-    const auto hbox = new QWidget();
-    const auto layout = new QHBoxLayout(hbox);
-    layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
-    layout->setContentsMargins(0, 0, 0, 0);
-
     if (_mode == COLOR_BUTTON) {
-        const auto label = new QLabel(QString::fromUtf8(_text));
-        label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-        layout->addWidget(label, 1);
-
         auto color = _colors->get();
         if (!color) color = Colors::Color::parse("magenta");
         _color_button = new Linea::UI::ColorButton(*color, true);
-        layout->addWidget(_color_button, 0);
 
         QObject::connect(_color_button, &Linea::UI::ColorButton::colorChanged,
                          [this](const Linea::Colors::Color& c) { _onColorButtonChanged(c); });
-    } else {
-        // QT TODO: ColorNotebook not compiled in Qt port
-        g_warning("ColorNotebook not compiled in Qt port");
-        // Gtk::Widget *selector = Gtk::make_managed<Linea::UI::Widget::ColorNotebook>(_colors);
-        // UI::pack_start(*hbox, *selector, true, true);
-        // selector->set_visible(true);
+
+        return _color_button;
     }
 
-    return hbox;
+    // QT TODO: ColorNotebook not compiled in Qt port
+    g_warning("ColorNotebook not compiled in Qt port");
+    // Gtk::Widget *selector = Gtk::make_managed<Linea::UI::Widget::ColorNotebook>(_colors);
+    // UI::pack_start(*hbox, *selector, true, true);
+    // selector->set_visible(true);
+    return nullptr;
 }
 
 void ParamColor::_onColorChanged() {

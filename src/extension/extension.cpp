@@ -884,9 +884,8 @@ public:
     /** \brief  Create an AutoGUI object */
     AutoGUI()
         : QWidget(nullptr) {
-        _layout = new QVBoxLayout(this);
-        _layout->setContentsMargins(InxParameter::GUI_BOX_MARGIN, InxParameter::GUI_BOX_MARGIN,
-                                    InxParameter::GUI_BOX_MARGIN, InxParameter::GUI_BOX_MARGIN);
+        _layout = new QGridLayout(this);
+        _layout->setContentsMargins(0, 0, 0, 0);
         _layout->setSpacing(InxParameter::GUI_BOX_SPACING);
     };
 
@@ -911,8 +910,21 @@ public:
         }
     };
 
+    void addWidget(QWidget* widget, const char* label, const char* tooltip, int indent) {
+        if (!widget) return;
+
+        if (label) {
+            QLabel* label_widget = new QLabel(QString::fromUtf8(label));
+            label_widget->setProperty("class", "panel-label");
+            _layout->addWidget(label_widget, _row++, 0);
+        }
+
+        _layout->addWidget(widget, _row++, 0);
+    }
+
 private:
-    QVBoxLayout* _layout = nullptr;
+    int _row = 0;
+    QGridLayout* _layout = nullptr;
 };
 
 /** \brief  A function to automatically generate a GUI from the extensions' widgets
@@ -938,8 +950,9 @@ QWidget* Extension::autogui(SPDocument* doc, Linea::XML::Node* node, sigc::signa
 
         QWidget* widg = widget->get_widget(changeSignal);
         const char* tip = widget->get_tooltip();
+        const char* label = widget->get_label();
         int indent = widget->get_indent();
-        agui->addWidget(widg, tip, indent);
+        agui->addWidget(widg, label, tip, indent);
     }
 
     return agui;

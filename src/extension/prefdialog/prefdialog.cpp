@@ -22,12 +22,14 @@
 #include <cassert>
 #include <glibmm/i18n.h>
 
+#include "desktop.h"
 #include "document-undo.h"
 #include "document.h"
 #include "extension/effect.h"
 #include "extension/execution-env.h"
 #include "extension/implementation/implementation.h"
 #include "inkscape.h" // Used to get SP_ACTIVE_DESKTOP
+#include "linea-window.h"
 #include "parameter.h"
 #include "xml/repr.h"
 
@@ -48,7 +50,14 @@ PrefDialog::PrefDialog(Glib::ustring name, QWidget* controls, Effect* effect)
     , _button_preview(nullptr)
     , _checkbox_preview(nullptr)
     , _effect(effect) {
-    _popup = new QDialog(nullptr); // no parent for now; callers can re-parent via window()
+    // Parent to the document window and run as a tool window so the dialog
+    // floats above the main window and utility windows like the extension
+    // gallery (itself a Qt::Tool window) instead of opening behind them.
+    QWidget* parent = nullptr;
+    if (auto desktop = SP_ACTIVE_DESKTOP) {
+        parent = desktop->getLineaWindow();
+    }
+    _popup = new QDialog(parent, Qt::Tool);
     _popup->setWindowTitle(QString::fromStdString(_name.raw()));
     const auto main_layout = new QVBoxLayout(_popup);
     main_layout->setContentsMargins(InxWidget::GUI_BOX_MARGIN, InxWidget::GUI_BOX_MARGIN, InxWidget::GUI_BOX_MARGIN,
@@ -114,11 +123,14 @@ PrefDialog::PrefDialog(Glib::ustring name, QWidget* controls, Effect* effect)
             main_layout->addWidget(_button_preview);
         }
 
-        // The preview widget is a QCheckBox inside a layout (from ParamBool::get_widget).
-        // Find the checkbox so we can query its state.
-        const auto checkboxes = _button_preview ? _button_preview->findChildren<QCheckBox*>() : QList<QCheckBox*>();
-        if (!checkboxes.isEmpty()) {
-            _checkbox_preview = checkboxes.first();
+        // The preview widget is the QCheckBox itself (from ParamBool::get_widget);
+        // fall back to a child search in case it is ever wrapped again.
+        _checkbox_preview = qobject_cast<QCheckBox*>(_button_preview);
+        if (!_checkbox_preview && _button_preview) {
+            const auto checkboxes = _button_preview->findChildren<QCheckBox*>();
+            if (!checkboxes.isEmpty()) {
+                _checkbox_preview = checkboxes.first();
+            }
         }
 
         // ParamBool reads its value from preferences, which may have a stale

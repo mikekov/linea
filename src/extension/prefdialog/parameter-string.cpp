@@ -9,12 +9,9 @@
 
 #include "parameter-string.h"
 
-#include <QHBoxLayout>
-#include <QLabel>
 #include <QLineEdit>
 #include <QScrollArea>
 #include <QTextEdit>
-#include <QVBoxLayout>
 #include <QWidget>
 #include <utility>
 #include <glibmm/regex.h>
@@ -91,27 +88,11 @@ void ParamString::string_to_value(const std::string& in) {
 
 /**
  * Creates a text box for the string parameter.
- *
- * Builds a hbox with a label and a text box in it.
  */
 QWidget* ParamString::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
-
-    const auto box = new QWidget();
-    QBoxLayout* layout;
-    if (_mode == MULTILINE) {
-        layout = new QVBoxLayout(box);
-    } else {
-        layout = new QHBoxLayout(box);
-    }
-    layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
-    layout->setContentsMargins(0, 0, 0, 0);
-
-    const auto label = new QLabel(QString::fromUtf8(_text));
-    label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    layout->addWidget(label, 0);
 
     if (_mode == MULTILINE) {
         const auto entry = new QTextEdit();
@@ -131,25 +112,23 @@ QWidget* ParamString::get_widget(sigc::signal<void()>* changeSignal) {
             }
         });
 
-        layout->addWidget(entry, 1);
-    } else {
-        const auto entry = new QLineEdit();
-        entry->setText(QString::fromStdString(_value.raw()));
-        if (_max_length > 0) {
-            entry->setMaxLength(_max_length);
-        }
-
-        QObject::connect(entry, &QLineEdit::textChanged, [this, entry, changeSignal](const QString& data) {
-            set(Glib::ustring(data.toUtf8().constData()));
-            if (changeSignal != nullptr) {
-                changeSignal->emit();
-            }
-        });
-
-        layout->addWidget(entry, 1);
+        return entry;
     }
 
-    return box;
+    const auto entry = new QLineEdit();
+    entry->setText(QString::fromStdString(_value.raw()));
+    if (_max_length > 0) {
+        entry->setMaxLength(_max_length);
+    }
+
+    QObject::connect(entry, &QLineEdit::textChanged, [this, entry, changeSignal](const QString& data) {
+        set(Glib::ustring(data.toUtf8().constData()));
+        if (changeSignal != nullptr) {
+            changeSignal->emit();
+        }
+    });
+
+    return entry;
 }
 
 } // namespace Linea::Extension

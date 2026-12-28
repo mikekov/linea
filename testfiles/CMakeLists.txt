@@ -90,6 +90,7 @@ set(TEST_SOURCES
     attributes-test
     dir-util-test
     datamatrix-test
+    qrcode-test
     sp-item-test
     sp-object-test
     sp-object-lang-test

@@ -49,6 +49,9 @@ public:
         return this->WidgetLabel::get_widget(changeSignal);
     }
 
+    // The widget itself is the text; its "gui-text" is a placeholder.
+    const char* get_label() const override { return nullptr; }
+
     // Well, no, I don't have a value! That's why I should not be an InxParameter!
     std::string value_to_string() const override { return ""; }
 };

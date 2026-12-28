@@ -14,7 +14,6 @@
 
 #include <QFileDialog>
 #include <QHBoxLayout>
-#include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
 #include <QWidget>
@@ -108,9 +107,8 @@ void ParamPath::string_to_value(const std::string& in) {
 }
 
 /**
- * Creates a text box for the string parameter.
- *
- * Builds a hbox with a label and a text box in it.
+ * Creates the file chooser widget for the path parameter: a text entry
+ * with a "…" browse button.
  */
 QWidget* ParamPath::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
@@ -121,10 +119,6 @@ QWidget* ParamPath::get_widget(sigc::signal<void()>* changeSignal) {
     const auto layout = new QHBoxLayout(hbox);
     layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
     layout->setContentsMargins(0, 0, 0, 0);
-
-    const auto label = new QLabel(QString::fromUtf8(_text));
-    label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    layout->addWidget(label, 0);
 
     const auto textbox = new QLineEdit();
     textbox->setText(QString::fromStdString(_value));

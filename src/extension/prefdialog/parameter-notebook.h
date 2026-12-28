@@ -53,6 +53,9 @@ public:
 
     QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
 
+    /** The notebook has no label; its gui-text is a placeholder and page names go on the tabs. */
+    const char* get_label() const override { return nullptr; }
+
     std::string value_to_string() const override;
     void string_to_value(const std::string& in) override;
 

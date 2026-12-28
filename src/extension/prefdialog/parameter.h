@@ -84,6 +84,9 @@ public:
 
     const char* name() const { return _name; }
 
+    /** The parameter's label text (from the gui-text attribute). */
+    const char* get_label() const override { return _text; }
+
     /**
      * Creates a new extension parameter for usage in a prefdialog.
      *

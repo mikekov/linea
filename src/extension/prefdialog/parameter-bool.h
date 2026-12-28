@@ -43,9 +43,11 @@ public:
 
     /**
      * Creates a bool check button for a bool parameter.
-     * Builds a hbox with a label and a check button in it.
      */
     QWidget* get_widget(sigc::signal<void()>* changeSignal) override;
+
+    /** The check button displays the parameter text itself; there is no separate label. */
+    const char* get_label() const override { return nullptr; }
 
     /**
      * Appends 'true' or 'false'.

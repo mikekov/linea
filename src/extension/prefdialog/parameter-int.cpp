@@ -9,8 +9,6 @@
 
 #include "parameter-int.h"
 
-#include <QHBoxLayout>
-#include <QLabel>
 #include <QWidget>
 #include <cstring>
 
@@ -87,22 +85,11 @@ int ParamInt::set(int in) {
 
 /**
  * Creates a Int Adjustment for a int parameter.
- *
- * Builds a hbox with a label and a int adjustment in it.
  */
 QWidget* ParamInt::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
-
-    const auto hbox = new QWidget();
-    const auto layout = new QHBoxLayout(hbox);
-    layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
-    layout->setContentsMargins(0, 0, 0, 0);
-
-    const auto label = new QLabel(QString::fromUtf8(_text));
-    label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    layout->addWidget(label, 1);
 
     if (_mode == FULL) {
         const auto scale = new Linea::UI::SpinScale();
@@ -110,7 +97,6 @@ QWidget* ParamInt::get_widget(sigc::signal<void()>* changeSignal) {
         scale->setDecimals(0);
         scale->numberEdit()->setSingleStep(1.0);
         scale->setValue(_value);
-        layout->addWidget(scale, 0);
 
         QObject::connect(scale, &Linea::UI::SpinScale::valueChanged, [this, changeSignal](double val) {
             set(static_cast<int>(val));
@@ -118,23 +104,24 @@ QWidget* ParamInt::get_widget(sigc::signal<void()>* changeSignal) {
                 changeSignal->emit();
             }
         });
-    } else {
-        const auto spin = new Linea::UI::NumberEdit();
-        spin->setRange(_min, _max);
-        spin->setDecimals(0);
-        spin->setSingleStep(1.0);
-        spin->setValue(_value);
-        layout->addWidget(spin, 0);
 
-        QObject::connect(spin, &Linea::UI::NumberEdit::valueChanged, [this, changeSignal](double val) {
-            set(static_cast<int>(val));
-            if (changeSignal != nullptr) {
-                changeSignal->emit();
-            }
-        });
+        return scale;
     }
 
-    return hbox;
+    const auto spin = new Linea::UI::NumberEdit();
+    spin->setRange(_min, _max);
+    spin->setDecimals(0);
+    spin->setSingleStep(1.0);
+    spin->setValue(_value);
+
+    QObject::connect(spin, &Linea::UI::NumberEdit::valueChanged, [this, changeSignal](double val) {
+        set(static_cast<int>(val));
+        if (changeSignal != nullptr) {
+            changeSignal->emit();
+        }
+    });
+
+    return spin;
 }
 
 std::string ParamInt::value_to_string() const {

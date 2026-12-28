@@ -9,8 +9,6 @@
 
 #include "parameter-float.h"
 
-#include <QHBoxLayout>
-#include <QLabel>
 #include <QWidget>
 #include <iomanip>
 
@@ -103,22 +101,11 @@ void ParamFloat::string_to_value(const std::string& in) {
 
 /**
  * Creates a Float Adjustment for a float parameter.
- *
- * Builds a hbox with a label and a float adjustment in it.
  */
 QWidget* ParamFloat::get_widget(sigc::signal<void()>* changeSignal) {
     if (_hidden) {
         return nullptr;
     }
-
-    const auto hbox = new QWidget();
-    const auto layout = new QHBoxLayout(hbox);
-    layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
-    layout->setContentsMargins(0, 0, 0, 0);
-
-    const auto label = new QLabel(QString::fromUtf8(_text));
-    label->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
-    layout->addWidget(label, 1);
 
     if (_mode == FULL) {
         const auto scale = new Linea::UI::SpinScale();
@@ -126,7 +113,6 @@ QWidget* ParamFloat::get_widget(sigc::signal<void()>* changeSignal) {
         scale->setDecimals(_precision);
         scale->numberEdit()->setSingleStep(0.1);
         scale->setValue(_value);
-        layout->addWidget(scale, 0);
 
         QObject::connect(scale, &Linea::UI::SpinScale::valueChanged, [this, changeSignal](double val) {
             set(val);
@@ -134,23 +120,25 @@ QWidget* ParamFloat::get_widget(sigc::signal<void()>* changeSignal) {
                 changeSignal->emit();
             }
         });
-    } else {
-        const auto spin = new Linea::UI::NumberEdit();
-        spin->setRange(_min, _max);
-        spin->setDecimals(_precision);
-        spin->setSingleStep(0.1);
-        spin->setValue(_value);
-        layout->addWidget(spin, 0);
 
-        QObject::connect(spin, &Linea::UI::NumberEdit::valueChanged, [this, changeSignal](double val) {
-            set(val);
-            if (changeSignal != nullptr) {
-                changeSignal->emit();
-            }
-        });
+        return scale;
     }
 
-    return hbox;
+    const auto spin = new Linea::UI::NumberEdit();
+    spin->setRange(_min, _max);
+    spin->setDecimals(_precision);
+    spin->setKeptFractionDigits(_precision);
+    spin->setSingleStep(0.1);
+    spin->setValue(_value);
+
+    QObject::connect(spin, &Linea::UI::NumberEdit::valueChanged, [this, changeSignal](double val) {
+        set(val);
+        if (changeSignal != nullptr) {
+            changeSignal->emit();
+        }
+    });
+
+    return spin;
 }
 
 } // namespace Linea::Extension

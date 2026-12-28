@@ -10,7 +10,6 @@
 #include "parameter-bool.h"
 
 #include <QCheckBox>
-#include <QHBoxLayout>
 #include <QWidget>
 
 #include "extension/extension.h"
@@ -106,15 +105,7 @@ QWidget* ParamBool::get_widget(sigc::signal<void()>* changeSignal) {
         return nullptr;
     }
 
-    const auto hbox = new QWidget();
-    const auto layout = new QHBoxLayout(hbox);
-    layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
-    layout->setContentsMargins(0, 0, 0, 0);
-
-    const auto checkbox = new ParamBoolCheckButton(this, _text, changeSignal);
-    layout->addWidget(checkbox);
-
-    return hbox;
+    return new ParamBoolCheckButton(this, _text, changeSignal);
 }
 
 } /* namespace Extension */

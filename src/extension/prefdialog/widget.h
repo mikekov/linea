@@ -64,6 +64,7 @@ public:
     virtual QWidget* get_widget(sigc::signal<void()>* changeSignal);
 
     virtual const char* get_tooltip() const { return nullptr; } // tool-tips are exclusive to InxParameters for now
+    virtual const char* get_label() const { return nullptr; }   // labels are exclusive to InxParameters for now
 
     /** Indicates if the widget is hidden or not */
     bool get_hidden() const { return _hidden; }

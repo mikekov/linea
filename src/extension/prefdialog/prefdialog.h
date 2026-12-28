@@ -12,6 +12,7 @@
 #define LINEA_EXTENSION_DIALOG_H__
 
 #include <memory>
+#include <QPointer>
 #include <glibmm/ustring.h>
 #include <sigc++/connection.h>
 #include <sigc++/signal.h>
@@ -68,7 +69,7 @@ class PrefDialog {
     sigc::connection _timersig;
 
     /** \brief  The popup widget that hosts the controls. */
-    QDialog* _popup = nullptr;
+    QPointer<QDialog> _popup;
 
     void preview_toggle();
     void param_change();

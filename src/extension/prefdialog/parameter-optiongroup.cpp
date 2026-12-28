@@ -19,8 +19,6 @@
 
 #include <QButtonGroup>
 #include <QComboBox>
-#include <QHBoxLayout>
-#include <QLabel>
 #include <QRadioButton>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -179,15 +177,6 @@ QWidget* ParamOptionGroup::get_widget(sigc::signal<void()>* changeSignal) {
         return nullptr;
     }
 
-    const auto hbox = new QWidget();
-    const auto layout = new QHBoxLayout(hbox);
-    layout->setSpacing(GUI_PARAM_WIDGETS_SPACING);
-    layout->setContentsMargins(0, 0, 0, 0);
-
-    const auto label = new QLabel(QString::fromUtf8(_text));
-    label->setAlignment(Qt::AlignLeft | Qt::AlignTop);
-    layout->addWidget(label, 1);
-
     if (_mode == COMBOBOX) {
         const auto combo = new QComboBox();
 
@@ -211,8 +200,10 @@ QWidget* ParamOptionGroup::get_widget(sigc::signal<void()>* changeSignal) {
             }
         });
 
-        layout->addWidget(combo, 0);
-    } else if (_mode == RADIOBUTTON) {
+        return combo;
+    }
+
+    if (_mode == RADIOBUTTON) {
         const auto radios = new QWidget();
         const auto radio_layout = new QVBoxLayout(radios);
         radio_layout->setContentsMargins(0, 0, 0, 0);
@@ -238,10 +229,10 @@ QWidget* ParamOptionGroup::get_widget(sigc::signal<void()>* changeSignal) {
             });
         }
 
-        layout->addWidget(radios, 0);
+        return radios;
     }
 
-    return hbox;
+    return nullptr;
 }
 
 ParamOptionGroup::ParamOptionGroupOption::ParamOptionGroupOption(Linea::XML::Node* xml,
