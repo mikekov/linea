@@ -72,6 +72,48 @@ void repolishWithChildren(QWidget* widget) {
     }
 }
 
+void clearFrameHighlight(QWidget* widget) {
+    if (widget && widget->property("hovered").toBool()) {
+        widget->setProperty("hovered", false);
+        repolishWithChildren(widget);
+    }
+}
+
+// Qt does not reliably deliver HoverLeave to item frames: a submenu popup
+// grabs the mouse, and a menu that hides while the cursor is over a frame
+// never sends one. Without cleanup the stale "hovered" property leaves
+// items highlighted forever (notably submenu entries). This filter clears
+// stale highlights on hide: frames in the hiding menu always, and frames in
+// ancestor menus when the cursor is not actually over them.
+class MenuHighlightResetFilter : public QObject {
+public:
+    using QObject::QObject;
+
+    bool eventFilter(QObject* obj, QEvent* event) override {
+        if (event->type() == QEvent::Hide) {
+            // The hiding menu's frames always clear; ancestor menus keep the
+            // highlight only on the frame actually under the cursor.
+            bool hiding = true;
+            for (auto menu = qobject_cast<QMenu*>(obj); menu;
+                 menu = qobject_cast<QMenu*>(menu->parentWidget()), hiding = false) {
+                for (auto frame : menu->findChildren<QFrame*>()) {
+                    if (hiding || !frame->underMouse()) {
+                        clearFrameHighlight(frame);
+                    }
+                }
+            }
+        }
+        return false;
+    }
+};
+
+void installHighlightReset(QMenu* menu) {
+    if (menu && !menu->property("highlightResetInstalled").toBool()) {
+        menu->setProperty("highlightResetInstalled", true);
+        menu->installEventFilter(new MenuHighlightResetFilter(menu));
+    }
+}
+
 // Event filter for custom menu item frames. Mirrors hover state into the
 // "hovered" dynamic property (used by the QSS for highlight colors). When
 // `action` and `rootMenu` are set it also triggers the action and closes the
@@ -107,6 +149,18 @@ public:
             if (auto widget = qobject_cast<QWidget*>(obj)) {
                 widget->setProperty("hovered", event->type() == QEvent::HoverEnter);
                 repolishWithChildren(widget);
+                // If a HoverLeave was lost (e.g. a submenu grabbed the mouse),
+                // entering a sibling is the only signal that the previous item
+                // is no longer hovered.
+                if (event->type() == QEvent::HoverEnter) {
+                    if (auto menu = qobject_cast<QMenu*>(widget->parentWidget())) {
+                        for (auto frame : menu->findChildren<QFrame*>()) {
+                            if (frame != widget) {
+                                clearFrameHighlight(frame);
+                            }
+                        }
+                    }
+                }
             }
         } else if (event->type() == QEvent::MouseButtonRelease && rootMenu) {
             if (action) {
@@ -116,10 +170,7 @@ public:
             }
             // The menu closes while the cursor is over this frame, so no
             // HoverLeave arrives; clear the highlight or it reappears next time.
-            if (auto widget = qobject_cast<QWidget*>(obj); widget && widget->property("hovered").toBool()) {
-                widget->setProperty("hovered", false);
-                repolishWithChildren(widget);
-            }
+            clearFrameHighlight(qobject_cast<QWidget*>(obj));
             rootMenu->close();
             return true;
         }
@@ -360,6 +411,7 @@ void createCustomMenuInto(QMenu* menu, std::span<const CustomMenuItem> items, bo
 
     // Refresh check marks for every menu just before it is shown.
     for (auto m : ctx.menus) {
+        installHighlightReset(m);
         QObject::connect(m, &QMenu::aboutToShow, m, [checkIcons = ctx.checkIcons] {
             for (auto [action, icon] : checkIcons) {
                 icon->setIcon(action->isChecked() ? QIcon(":/icons/check-mark") : QIcon());
@@ -385,6 +437,8 @@ QMenu* appendCustomSubmenu(QMenu* menu, const QString& title) {
 
     auto submenu = new QMenu(title, menu);
     submenu->setObjectName("customToolMenu");
+    installHighlightReset(menu);
+    installHighlightReset(submenu);
 
     // Render the submenu entry as a custom frame so it matches the styling
     // of normal items. The submenu is attached via setMenu(); Qt opens it
