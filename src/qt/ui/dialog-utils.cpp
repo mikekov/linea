@@ -57,7 +57,8 @@ QDialog* openSharedDialog(LineaWindow* win, const SharedDialogParams& params) {
     dialog->setWindowTitle(params.title);
 
     auto layout = new QVBoxLayout(dialog);
-    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setContentsMargins(params.margins);
+    // layout->setContentsMargins(0, 0, 0, 0);
     auto content = params.create(dialog);
     if (!content) {
         delete dialog;

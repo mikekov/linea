@@ -137,6 +137,7 @@ void open_symbols(LineaWindow* win) {
                  .prefsPath = "/dialogs/symbols",
                  .title = QObject::tr("Symbols"),
                  .defaultSize = {480, 600},
+                 .margins = {8, 8, 8, 8},
                  .create =
                      [](QDialog* parent) {
                          auto widget = new Linea::UI::SymbolsWidget(parent);

@@ -281,9 +281,10 @@ void createMainMenu(QMenuBar* bar) {
     build(bar->addMenu("&Path"), path_menu, true);
 
     static auto plugins_menu = std::initializer_list<Item>{
-        {"dialog-open-extension-gallery"},
-        {"last-effect"},
-        {"last-effect-pref"},
+        // {"dialog-open-extension-gallery"},
+        // {"last-effect"},
+        // {"last-effect-pref"},
+        {"dialog-open-symbols"},
         {},
         {"dialog-open-filter-gallery"},
         {"dialog-open-filter-editor"},
@@ -291,7 +292,7 @@ void createMainMenu(QMenuBar* bar) {
         {"dialog-open-scripting"},
     };
 
-    build(bar->addMenu("&Plug-ins"), plugins_menu);
+    build(bar->addMenu("E&xtras"), plugins_menu);
 
     static auto help_menu = std::initializer_list<Item>{
         {"about-linea"},

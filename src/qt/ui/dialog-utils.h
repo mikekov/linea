@@ -23,6 +23,7 @@ struct SharedDialogParams {
     const char* prefsPath = nullptr;
     QString title;
     QSize defaultSize;
+    QMargins margins;
     /// Builds the content widget; it will be reparented into the dialog.
     std::function<QWidget*(QDialog*)> create;
     /// Optional: retarget the content to the current desktop — called at
