@@ -13,6 +13,7 @@
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPushButton>
+#include <cmath>
 #include <numeric>
 #include <sstream>
 
@@ -353,7 +354,9 @@ QString DashSelector::formatDashPattern(const std::vector<double>& pattern) {
     Linea::CSSOStringStream ost;
     for (size_t i = 0; i < pattern.size(); ++i) {
         if (i > 0) ost << " ";
-        ost << pattern[i];
+        // Trim float dust left by dash rescaling after stroke width changes
+        // (2.9999999999 for what was 3); the stored value keeps full precision
+        ost << std::round(pattern[i] * 1e6) / 1e6;
     }
     return QString::fromStdString(ost.str());
 }
