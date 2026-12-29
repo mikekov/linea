@@ -69,9 +69,7 @@ QString build_qt_open_filters() {
         return QObject::tr("All Files (*)");
     }
 
-    QString combined = QStringLiteral("All Supported Files");
-    // QString combined = QStringLiteral("All Supported Files (%1)").arg(all_patterns.join(' '));
-    // // QString combined = QStringLiteral("All Supported Files");
+    QString combined = QStringLiteral("All Supported Files (%1)").arg(all_patterns.join(' '));
     combined += QStringLiteral(";;All Files (*)");
     combined += QStringLiteral(";;") + per_format.join(QStringLiteral(";;"));
     return combined;
@@ -107,7 +105,8 @@ QString create_export_filters(bool for_save) {
         std::string extension(raw + 1);
         std::string extension_lower = extension;
         // De-duplicate by lower-case extension.
-        if (std::find(seen_extensions.begin(), seen_extensions.end(), extension_lower) != seen_extensions.end()) {
+        if (std::find(seen_extensions.begin(), seen_extensions.end(), extension_lower) !=
+            seen_extensions.end()) {
             continue;
         }
         seen_extensions.push_back(extension_lower);
@@ -139,9 +138,7 @@ QString create_export_filters(bool for_save) {
     }
 
     QString combined = QStringLiteral("All Files (*)");
-    combined += QStringLiteral(";;All Supported Files");
-    // combined += QStringLiteral(";;All Supported Files (%1)").arg(all_patterns.join(' '));
-    // combined += QStringLiteral(";;All Supported Files");
+    combined += QStringLiteral(";;All Supported Files (%1)").arg(all_patterns.join(' '));
     combined += QStringLiteral(";;") + per_format.join(QStringLiteral(";;"));
     return combined;
 }
@@ -152,9 +149,9 @@ bool file_dialog_open() {
     return g_file_dialogs_open > 0;
 }
 
-std::vector<Glib::RefPtr<Gio::File>> choose_file_open_images(const Glib::ustring& title, LineaWindow* parent,
-                                                             const std::string& pref_path,
-                                                             const Glib::ustring& accept) {
+std::vector<Glib::RefPtr<Gio::File>> choose_file_open_images(
+    const Glib::ustring& title, LineaWindow* parent, const std::string& pref_path,
+    const Glib::ustring& accept) {
     const FileDialogGuard guard;
 
     // Resolve starting directory: check prefs, fall back to Documents then home.
@@ -169,8 +166,9 @@ std::vector<Glib::RefPtr<Gio::File>> choose_file_open_images(const Glib::ustring
         start_dir = Glib::get_home_dir();
     }
 
-    QStringList paths = QFileDialog::getOpenFileNames(parent, QString::fromUtf8(title.c_str()),
-                                                      QString::fromStdString(start_dir), build_qt_open_filters());
+    QStringList paths = QFileDialog::getOpenFileNames(
+        parent, QString::fromUtf8(title.c_str()), QString::fromStdString(start_dir),
+        build_qt_open_filters(), nullptr, QFileDialog::HideNameFilterDetails);
 
     if (paths.isEmpty()) {
         return {};
@@ -225,8 +223,9 @@ QString mime_type_to_filter(const Glib::ustring& mime_type) {
 
 } // namespace
 
-Glib::RefPtr<Gio::File> choose_file_save(const Glib::ustring& title, LineaWindow* parent, const QString& filters,
-                                         const std::string& file_name, std::string& current_folder) {
+Glib::RefPtr<Gio::File> choose_file_save(
+    const Glib::ustring& title, LineaWindow* parent, const QString& filters,
+    const std::string& file_name, std::string& current_folder) {
     if (!parent) {
         return {};
     }
@@ -236,8 +235,9 @@ Glib::RefPtr<Gio::File> choose_file_save(const Glib::ustring& title, LineaWindow
     const QDir dir(QString::fromStdString(start_dir));
     const QString initial_path = dir.filePath(QString::fromStdString(file_name));
 
-    const QString path = QFileDialog::getSaveFileName(parent, QString::fromUtf8(title.c_str()), initial_path,
-                                                      filters.isEmpty() ? QObject::tr("All Files (*)") : filters);
+    const QString path = QFileDialog::getSaveFileName(
+        parent, QString::fromUtf8(title.c_str()), initial_path,
+        filters.isEmpty() ? QObject::tr("All Files (*)") : filters);
 
     if (path.isEmpty()) {
         return {};
@@ -247,10 +247,11 @@ Glib::RefPtr<Gio::File> choose_file_save(const Glib::ustring& title, LineaWindow
     return Gio::File::create_for_path(path.toStdString());
 }
 
-Glib::RefPtr<Gio::File> choose_file_save(const Glib::ustring& title, LineaWindow* parent,
-                                         const Glib::ustring& mime_type, const std::string& file_name,
-                                         std::string& current_folder) {
-    return choose_file_save(title, parent, mime_type_to_filter(mime_type), file_name, current_folder);
+Glib::RefPtr<Gio::File> choose_file_save(
+    const Glib::ustring& title, LineaWindow* parent, const Glib::ustring& mime_type,
+    const std::string& file_name, std::string& current_folder) {
+    return choose_file_save(
+        title, parent, mime_type_to_filter(mime_type), file_name, current_folder);
 }
 
 } // namespace Linea
