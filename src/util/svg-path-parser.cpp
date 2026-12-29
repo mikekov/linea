@@ -15,13 +15,13 @@
 namespace Linea {
 
 /** @brief Reformat a path 'd' attibute for better readability. */
-Glib::ustring SvgPathParser::prettify_svgd(const Glib::ustring& d) {
+std::string SvgPathParser::prettify_svgd(const std::string& d) {
     if (d.empty()) {
         return {};
     }
 
     // Reserve 25% extra space to avoid reallocations
-    Glib::ustring out;
+    std::string out;
     out.reserve(d.size() * 5 / 4);
 
     int args_needed = 0;
@@ -45,7 +45,7 @@ Glib::ustring SvgPathParser::prettify_svgd(const Glib::ustring& d) {
     };
 
     // Actions to perform on encountering a number (floating or integer)
-    auto on_number = [&](const Glib::ustring& num) {
+    auto on_number = [&](const std::string& num) {
         if (args_seen > 0) {
             if (args_seen == args_needed) {
                 out.append("\n  ");
@@ -58,20 +58,35 @@ Glib::ustring SvgPathParser::prettify_svgd(const Glib::ustring& d) {
         ++args_seen;
     };
 
-    const auto command = boost::spirit::x3::char_("A-Za-z")[([&](auto& ctx) { on_command(_attr(ctx)); })];
-
-    const auto number =
-        boost::spirit::x3::raw[boost::spirit::x3::double_]
-                              [([&](auto& ctx) { on_number(Glib::ustring(_attr(ctx).begin(), _attr(ctx).end())); })];
-
-    // Characters to skip
-    constexpr auto skipper = boost::spirit::x3::space | boost::spirit::x3::char_(',');
-
-    const auto grammar = *(command | number);
-
-    boost::spirit::x3::phrase_parse(d.begin(), d.end(), grammar, skipper);
+    scan_svgd(d, on_command, on_number, [](const std::string&) {});
 
     return out;
+}
+
+void SvgPathParser::scan_svgd(const std::string& d,
+                              const std::function<void(char)>& on_command,
+                              const std::function<void(const std::string&)>& on_number,
+                              const std::function<void(const std::string&)>& on_separator) {
+    namespace x3 = boost::spirit::x3;
+
+    const auto command = x3::char_("A-Za-z")[([&](auto& ctx) { on_command(x3::_attr(ctx)); })];
+
+    const auto number = x3::raw[x3::double_][([&](auto& ctx) {
+        on_number(std::string(x3::_attr(ctx).begin(), x3::_attr(ctx).end()));
+    })];
+
+    const auto separator = x3::raw[+x3::char_(" \t\r\n,")][([&](auto& ctx) {
+        on_separator(std::string(x3::_attr(ctx).begin(), x3::_attr(ctx).end()));
+    })];
+
+    // Any other stray character is reported like a separator, so every byte
+    // of the input reaches a callback and nothing is silently dropped.
+    const auto stray = x3::raw[x3::char_][([&](auto& ctx) {
+        on_separator(std::string(x3::_attr(ctx).begin(), x3::_attr(ctx).end()));
+    })];
+
+    const auto grammar = *(command | number | separator | stray);
+    x3::parse(d.begin(), d.end(), grammar);
 }
 
 int SvgPathParser::get_command_arg_count(char cmd) {

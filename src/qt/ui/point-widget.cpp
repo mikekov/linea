@@ -13,15 +13,22 @@
 #include <QTextCursor>
 #include <algorithm>
 #include <glibmm/ustring.h>
+#include <2geom/transforms.h>
+#include <2geom/utils.h>
 
 #include "document-undo.h"
+#include "document.h"
 #include "object/sp-object.h"
 #include "object/sp-path.h"
 #include "object/sp-polygon.h"
 #include "object/sp-polyline.h"
 #include "object/sp-shape.h"
+#include "svg/svg.h"
 #include "ui/util.h"
 #include "ui_point-widget.h"
+#include "util/units.h"
+
+using Linea::Util::Quantity;
 
 namespace Linea::UI {
 
@@ -41,9 +48,12 @@ PointWidget::PointWidget(QWidget* parent)
 
     connect(_ui->commitButton, &QPushButton::clicked, this, &PointWidget::onCommit);
     connect(_ui->roundButton, &QPushButton::clicked, this, &PointWidget::roundNumbers);
-    connect(_ui->precisionCombo, qOverload<int>(&QComboBox::currentIndexChanged), this, &PointWidget::setPrecision);
-    connect(&_editor->getEditor(), &QPlainTextEdit::textChanged, this,
-            [this] { _ui->commitButton->setEnabled(!_updating && _object != nullptr); });
+    connect(
+        _ui->precisionCombo, qOverload<int>(&QComboBox::currentIndexChanged), this,
+        &PointWidget::setPrecision);
+    connect(&_editor->getEditor(), &QPlainTextEdit::textChanged, this, [this] {
+        _ui->commitButton->setEnabled(!_updating && _object != nullptr);
+    });
 
     _ui->precisionCombo->setCurrentIndex(_precision);
     _ui->commitButton->setEnabled(false);
@@ -58,8 +68,8 @@ void PointWidget::setObject(SPObject* object) {
     _release.disconnect();
     _object = isSupportedObject(object) ? object : nullptr;
 
-    const auto mode =
-        dynamic_cast<SPPath*>(_object) ? Syntax::SyntaxMode::SvgPathData : Syntax::SyntaxMode::SvgPolyPoints;
+    const auto mode = dynamic_cast<SPPath*>(_object) ? Syntax::SyntaxMode::SvgPathData
+                                                     : Syntax::SyntaxMode::SvgPolyPoints;
     setSyntaxMode(mode);
 
     if (!_object) {
@@ -98,14 +108,20 @@ void PointWidget::updateEditor() {
         _pathOriginal = path->hasPathEffect() && original != nullptr;
     }
     const auto value = _object->getAttribute(attributeName().toUtf8().constData());
+    const auto scaled = value ? scaleAttrData(value.data(), displayScale()) : std::nullopt;
     _updating = true;
-    _editor->setText(value ? QString::fromUtf8(value.data()) : QString());
+    _editor->setText(QString::fromUtf8(scaled ? *scaled : (value ? value.data() : "")));
     _updating = false;
 
     const auto path = dynamic_cast<SPPath*>(_object);
-    const QString type = path ? tr("Path data") : tr("Points");
+    const auto unit = _object->document ? _object->document->getDisplayUnit() : nullptr;
+    const auto unitAbbr =
+        unit ? QString::fromStdString(unit->abbr.raw()) : QStringLiteral("px");
+    const QString type =
+        path ? tr("Path data (%1)").arg(unitAbbr) : tr("Points (%1)").arg(unitAbbr);
     const int nodes = nodeCount();
-    _ui->infoLabel->setText(path && nodes > 0 ? tr("%1 — %2 nodes").arg(type).arg(nodes) : type);
+    _ui->infoLabel->setText(
+        path && nodes > 0 ? tr("%1 — %2 nodes").arg(type).arg(nodes) : type);
     _ui->commitButton->setEnabled(true);
 }
 
@@ -121,12 +137,38 @@ void PointWidget::commitValue() {
 
     const auto value = _editor->getText();
     const auto attribute = attributeName();
+    // Edited text is in display units; convert back to document user units.
+    // Unparsable input is stored as-is, matching SVG error handling.
+    const auto utf8 = value.toUtf8();
+    const auto scaled = scaleAttrData(utf8.constData(), displayScale().inverse());
     _updating = true;
-    _object->setAttribute(attribute.toUtf8().constData(), value.toUtf8().constData());
+    _object->setAttribute(
+        attribute.toUtf8().constData(), scaled ? scaled->c_str() : utf8.constData());
     _updating = false;
-    Linea::DocumentUndo::maybeDone(_object->document, undoKey().toUtf8().constData(),
-                                      Linea::Util::Internal::ContextString(undoLabel().toUtf8().constData()), "");
+    Linea::DocumentUndo::maybeDone(
+        _object->document, undoKey().toUtf8().constData(),
+        Linea::Util::Internal::ContextString(undoLabel().toUtf8().constData()), "");
     updateUi();
+}
+
+// "d" and "points" attributes store coordinates in document user units;
+// the editor shows them converted to the document's display unit.
+Geom::Scale PointWidget::displayScale() const {
+    if (!_object || !_object->document) return {};
+    const auto unit = _object->document->getDisplayUnit();
+    const auto scale = _object->document->getDocumentScale();
+    const auto px2unit = Quantity::convert(1.0, "px", unit);
+    return {scale[Geom::X] * px2unit, scale[Geom::Y] * px2unit};
+}
+
+std::optional<std::string>
+PointWidget::scaleAttrData(const char* value, const Geom::Scale& scale) const {
+    if (!value) return std::nullopt;
+    if (Geom::are_near(scale[Geom::X], 1.0) && Geom::are_near(scale[Geom::Y], 1.0)) {
+        return std::string(value);
+    }
+    return dynamic_cast<SPPath*>(_object) ? sp_svg_scale_path_data(value, scale)
+                                          : sp_svg_scale_points(value, scale);
 }
 
 void PointWidget::roundNumbers() {
@@ -143,7 +185,6 @@ void PointWidget::roundNumbers() {
     } else {
         editor.setPlainText(QString::fromUtf8(rounded.c_str()));
     }
-    commitValue();
 }
 
 bool PointWidget::eventFilter(QObject* watched, QEvent* event) {
@@ -187,7 +228,8 @@ QString PointWidget::attributeName() const {
 }
 
 QString PointWidget::undoKey() const {
-    return dynamic_cast<SPPath*>(_object) ? QStringLiteral("path-data") : QStringLiteral("polyline-data");
+    return dynamic_cast<SPPath*>(_object) ? QStringLiteral("path-data")
+                                          : QStringLiteral("polyline-data");
 }
 
 QString PointWidget::undoLabel() const {
@@ -198,7 +240,8 @@ QString PointWidget::undoLabel() const {
 }
 
 bool PointWidget::isSupportedObject(SPObject* object) const {
-    return dynamic_cast<SPPath*>(object) || dynamic_cast<SPPolyLine*>(object) || dynamic_cast<SPPolygon*>(object);
+    return dynamic_cast<SPPath*>(object) || dynamic_cast<SPPolyLine*>(object) ||
+           dynamic_cast<SPPolygon*>(object);
 }
 
 int PointWidget::nodeCount() const {

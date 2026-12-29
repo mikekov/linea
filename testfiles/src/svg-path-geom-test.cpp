@@ -10,6 +10,7 @@
 #include <2geom/coord.h>
 #include <2geom/curves.h>
 #include <2geom/pathvector.h>
+#include <2geom/transforms.h>
 #include <glib.h>
 #include <gtest/gtest.h>
 #include <vector>
@@ -480,6 +481,92 @@ TEST_F(SvgPathGeomTest, testRoundTrip)
     pv = sp_svg_read_pathv(org_path_str.c_str());
     path_str = sp_svg_write_path(pv, true);
     ASSERT_TRUE(path_str == "M 2,3 L 22,3 L 32,3 L 32,13 C 65.33,19.67 78.67,28 72,38 C 65.33,48 88.67,56.33 142,63 L 142,73 C 147,79 152,78 152,83 C 152,88 162,103 157,89 Z");
+}
+
+TEST_F(SvgPathGeomTest, testScalePathData)
+{
+    // px -> mm display conversion: converted coordinates are rounded, so
+    // 302.3622047 px comes out as 80 mm, not 79.99999999
+    const Geom::Scale px_to_mm(25.4 / 96, 25.4 / 96);
+    const char* path_str =
+        "M 37.79527559,302.3622047 H 359.0551181 v 18.8976378 L 188.976378,340.1574803 37.79527559,321.2598425 Z";
+
+    auto mm = sp_svg_scale_path_data(path_str, px_to_mm);
+    ASSERT_TRUE(mm.has_value());
+    // Only the numbers changed: commands, separators and relative form
+    // are preserved verbatim
+    EXPECT_EQ(*mm, "M 10,80 H 95 v 5 L 50,90 10,85 Z");
+
+    // Scaling back reproduces the original coordinates
+    auto back = sp_svg_scale_path_data(mm->c_str(), px_to_mm.inverse());
+    ASSERT_TRUE(back.has_value());
+    Geom::PathVector pv_back = sp_svg_read_pathv(back->c_str());
+    Geom::PathVector pv_orig = sp_svg_read_pathv(path_str);
+    EXPECT_TRUE(bpathEqual(pv_back, pv_orig, 1e-5)) << back->c_str();
+}
+
+TEST_F(SvgPathGeomTest, testScalePathDataPreservesStructure)
+{
+    // Relative commands, single-axis commands and arcs keep their exact
+    // form; non-coordinate args (arc rotation/flags) are not touched
+    const Geom::Scale scale2(2, 2);
+
+    auto scaled = sp_svg_scale_path_data("M 10,20 l 5,5 v 10 h -5 Z", scale2);
+    ASSERT_TRUE(scaled.has_value());
+    EXPECT_EQ(*scaled, "M 20,40 l 10,10 v 20 h -10 Z");
+
+    scaled = sp_svg_scale_path_data("m .5,-.25 a 1 1 30 0 1 2.5,.5", scale2);
+    ASSERT_TRUE(scaled.has_value());
+    EXPECT_EQ(*scaled, "m 1,-0.5 a 2 2 30 0 1 5,1");
+}
+
+TEST_F(SvgPathGeomTest, testScalePathDataArc)
+{
+    // Arc rotation and flags are not coordinates: they pass through unmodified
+    const Geom::Scale px_to_mm(25.4 / 96, 25.4 / 96);
+    auto mm = sp_svg_scale_path_data("M 0,0 a 5 5 30 0 1 10 10", px_to_mm);
+    ASSERT_TRUE(mm.has_value());
+    EXPECT_NE(mm->find(" 30 0 1 "), std::string::npos) << mm->c_str();
+
+    Geom::PathVector pv = sp_svg_read_pathv(mm->c_str());
+    ASSERT_FALSE(pv.empty());
+    EXPECT_TRUE(Geom::are_near(pv.back().finalPoint(), Geom::Point(2.645833, 2.645833), 1e-9))
+        << mm->c_str();
+}
+
+TEST_F(SvgPathGeomTest, testScalePathDataErrors)
+{
+    const Geom::Scale scale(2, 2);
+    EXPECT_FALSE(sp_svg_scale_path_data(nullptr, scale).has_value());
+    // Incomplete or malformed commands are not an error: the text passes
+    // through with only parseable numbers scaled
+    auto partial = sp_svg_scale_path_data("M 10,10 L", scale);
+    ASSERT_TRUE(partial.has_value());
+    EXPECT_EQ(*partial, "M 20,20 L");
+    auto stray = sp_svg_scale_path_data("M 10,10,- 20", scale);
+    ASSERT_TRUE(stray.has_value());
+    EXPECT_EQ(*stray, "M 20,20,- 40");
+}
+
+TEST_F(SvgPathGeomTest, testScalePoints)
+{
+    const Geom::Scale px_to_mm(25.4 / 96, 25.4 / 96);
+    auto mm = sp_svg_scale_points("37.79527559,302.3622047 359.0551181,302.3622047", px_to_mm);
+    ASSERT_TRUE(mm.has_value());
+    EXPECT_EQ(*mm, "10,80 95,80");
+
+    auto back = sp_svg_scale_points(mm->c_str(), px_to_mm.inverse());
+    ASSERT_TRUE(back.has_value());
+    EXPECT_EQ(*back, "37.795276,302.362205 359.055118,302.362205");
+
+    auto scaled = sp_svg_scale_points("1,1 2,2", Geom::Scale(2, 3));
+    ASSERT_TRUE(scaled.has_value());
+    EXPECT_EQ(*scaled, "2,3 4,6");
+
+    EXPECT_FALSE(sp_svg_scale_points("10,20 30", px_to_mm).has_value());
+    EXPECT_FALSE(sp_svg_scale_points("junk", px_to_mm).has_value());
+    EXPECT_FALSE(sp_svg_scale_points("", px_to_mm).has_value());
+    EXPECT_FALSE(sp_svg_scale_points(nullptr, px_to_mm).has_value());
 }
 
 TEST(PathVectorToBeziersTest, random)

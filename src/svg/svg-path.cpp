@@ -16,7 +16,9 @@
  * Released under GNU GPL v2+, read the file 'COPYING' for more information.
  */
 
+#include <cmath>
 #include <cstring>
+#include <optional>
 #include <string>
 #include <glib.h> // g_assert()
 #include <2geom/curves.h>
@@ -24,9 +26,11 @@
 #include <2geom/pathvector.h>
 #include <2geom/sbasis-to-bezier.h>
 #include <2geom/svg-path-parser.h>
+#include <2geom/transforms.h>
 
 #include "svg/path-string.h"
 #include "svg/svg.h"
+#include "util/svg-path-parser.h"
 
 /*
  * Parses the path in str. When an error is found in the pathstring, this method
@@ -131,4 +135,97 @@ std::string sp_svg_write_path(const Geom::Path& p) {
     sp_svg_write_path(str, p);
 
     return str;
+}
+
+namespace {
+
+// Decimal places kept for converted coordinates: fine enough to preserve real
+// values while trimming float dust unit conversion leaves (e.g. 79.99999999).
+constexpr double kScaledCoordFactor = 1e6;
+
+// Is the arg at "pos" within a command's argument group a coordinate, and on
+// which axis? Arc rotation and flags are not coordinates.
+enum class PathArg { XCoord, YCoord, Other };
+PathArg path_arg_kind(char cmd, int pos) {
+    switch (cmd) {
+        case 'H': case 'h': return PathArg::XCoord;
+        case 'V': case 'v': return PathArg::YCoord;
+        case 'A': case 'a':
+            if (pos == 0 || pos == 5) return PathArg::XCoord;
+            if (pos == 1 || pos == 6) return PathArg::YCoord;
+            return PathArg::Other;
+        default: return pos & 1 ? PathArg::YCoord : PathArg::XCoord;
+    }
+}
+
+std::string write_scaled_number(double value) {
+    const double rounded = std::round(value * kScaledCoordFactor) / kScaledCoordFactor;
+    return sp_svg_number_write_de(rounded, 12, -6);
+}
+
+} // namespace
+
+/*
+ * Scale the coordinates in an SVG path data string per axis, rounding the
+ * converted values to kScaledCoordFactor decimals. The text is rewritten
+ * in place: command letters, separators and non-coordinate arguments (arc
+ * rotation/flags) are copied verbatim, so absolute/relative command forms
+ * are preserved. Returns std::nullopt when a number cannot be parsed.
+ */
+std::optional<std::string> sp_svg_scale_path_data(const char* str, const Geom::Scale& scale) {
+    if (!str) return std::nullopt;
+
+    std::string out;
+    out.reserve(std::strlen(str) + 16);
+
+    char cmd = 0;
+    int args = 0;
+    Linea::SvgPathParser::scan_svgd(
+        str,
+        [&](char c) {
+            cmd = c;
+            args = 0;
+            out += c;
+        },
+        [&](const std::string& num) {
+            const int group = Linea::SvgPathParser::get_command_arg_count(cmd);
+            const PathArg kind = group ? path_arg_kind(cmd, args % group) : PathArg::Other;
+            if (kind == PathArg::Other) {
+                out += num;
+            } else {
+                const double v = g_ascii_strtod(num.c_str(), nullptr);
+                out += write_scaled_number(v * scale[kind == PathArg::XCoord ? Geom::X : Geom::Y]);
+            }
+            ++args;
+        },
+        [&](const std::string& sep) { out += sep; });
+    return out;
+}
+
+/*
+ * Scale a "points" attribute list (x,y pairs) per axis with the same
+ * structure-preserving rewrite. Returns std::nullopt on a lone value or
+ * empty input.
+ */
+std::optional<std::string> sp_svg_scale_points(const char* str, const Geom::Scale& scale) {
+    if (!str) return std::nullopt;
+
+    std::string out;
+    out.reserve(std::strlen(str) + 16);
+
+    bool x_coord = true;
+    bool any = false;
+    Linea::SvgPathParser::scan_svgd(
+        str,
+        [&](char c) { out += c; },
+        [&](const std::string& num) {
+            const double v = g_ascii_strtod(num.c_str(), nullptr);
+            out += write_scaled_number(v * scale[x_coord ? Geom::X : Geom::Y]);
+            x_coord = !x_coord;
+            any = true;
+        },
+        [&](const std::string& sep) { out += sep; });
+    if (!any || !x_coord) return std::nullopt;
+
+    return out;
 }

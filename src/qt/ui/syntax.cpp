@@ -795,8 +795,7 @@ QString minifySvgd(const QString& d) {
 }
 
 QString prettifySvgd(const QString& d) {
-    Glib::ustring u = Linea::SvgPathParser::prettify_svgd(Glib::ustring(d.toStdString()));
-    return QString::fromStdString(u.raw());
+    return QString::fromStdString(Linea::SvgPathParser::prettify_svgd(d.toStdString()));
 }
 
 class PlainTextEditView : public TextEditView {

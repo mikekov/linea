@@ -10,7 +10,11 @@
 #include <QPointer>
 #include <QWidget>
 #include <memory>
+#include <optional>
+#include <string>
 #include <sigc++/connection.h>
+
+#include <2geom/forward.h>
 
 #include "syntax.h"
 
@@ -58,6 +62,8 @@ private:
     QString undoLabel() const;
     bool isSupportedObject(SPObject* object) const;
     int nodeCount() const;
+    Geom::Scale displayScale() const;
+    std::optional<std::string> scaleAttrData(const char* value, const Geom::Scale& scale) const;
 
     std::unique_ptr<Ui::PointWidget> _ui;
     std::unique_ptr<Syntax::TextEditView> _editor;

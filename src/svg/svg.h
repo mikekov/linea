@@ -14,6 +14,7 @@
  */
 
 #include <cstring>
+#include <optional>
 #include <string>
 #include <vector>
 #include <2geom/forward.h>
@@ -70,5 +71,14 @@ Geom::PathVector sp_svg_read_pathv(const char* str);
 std::string sp_svg_write_path(const Geom::PathVector& p, bool normalize = false);
 void sp_svg_write_path(Linea::SVG::PathString& str, const Geom::PathVector& p, bool normalize = false);
 std::string sp_svg_write_path(const Geom::Path& p);
+
+/* Scale the coordinates in an SVG "d" path string or a "points" list per
+   axis, rounding the converted values to a sane decimal precision. The
+   rewrite preserves the original text: command letters, separators and
+   non-coordinate arguments (arc rotation/flags) are copied verbatim.
+   Returns std::nullopt for null input; sp_svg_scale_points also returns
+   std::nullopt for empty input or a trailing lone coordinate. */
+std::optional<std::string> sp_svg_scale_path_data(const char* str, const Geom::Scale& scale);
+std::optional<std::string> sp_svg_scale_points(const char* str, const Geom::Scale& scale);
 
 #endif // SEEN_SP_SVG_H
