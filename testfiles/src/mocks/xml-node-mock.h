@@ -25,8 +25,8 @@ namespace Linea::XML::Mock {
 struct Node : public XML::Node
 {
     MOCK_CONST_METHOD0(type, NodeType());
-    MOCK_CONST_METHOD0(name, char const *());
-    MOCK_CONST_METHOD0(content, char const *());
+    MOCK_CONST_METHOD0(name, Linea::Util::NullableString());
+    MOCK_CONST_METHOD0(content, Linea::Util::NullableString());
     MOCK_CONST_METHOD1(attribute, Linea::Util::NullableString(char const *));
     MOCK_CONST_METHOD0(code, int());
     MOCK_CONST_METHOD0(position, unsigned());

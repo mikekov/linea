@@ -90,7 +90,7 @@ TEST_F(ColorDocumentCMSObjsTest, updateIntent)
     tr.setRenderingIntent("grb", RenderingIntent::PERCEPTUAL);
     ASSERT_EQ(space->getIntent(), RenderingIntent::PERCEPTUAL);
     ASSERT_EQ(cp->getRenderingIntent(), RenderingIntent::PERCEPTUAL);
-    ASSERT_EQ(std::string(cp->getAttribute("rendering-intent")), "perceptual");
+    ASSERT_EQ(cp->getAttribute("rendering-intent"), "perceptual");
 
     space = tr.getSpaceByName("cmyk-acm");
     ASSERT_EQ(space->getIntent(), RenderingIntent::ABSOLUTE_COLORIMETRIC);

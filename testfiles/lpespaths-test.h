@@ -91,14 +91,14 @@ protected:
                 layer = parentobj;
                 parentobj = parentobj->parent;
             }
-            if (!g_strcmp0(obj->getAttribute("d"), "M 0,0")) {
+            if (!g_strcmp0(obj->getAttribute("d").data(), "M 0,0")) {
                 if (obj->getAttribute("id")) {
-                    std::cout << "[ WARN     ] Item with id:" << obj->getAttribute("id") << " has empty path data" << std::endl;
+                    std::cout << "[ WARN     ] Item with id:" << obj->getAttribute("id").c_str() << " has empty path data" << std::endl;
                 }
             } else if (!layer->getAttribute("inkscape:test-ignore") && obj->getAttribute("d") && obj->getAttribute("id"))  {
-                ds.push_back(Glib::ustring(obj->getAttribute("d")));
-                ids.push_back(Glib::ustring(obj->getAttribute("id")));
-                lpes.push_back(Glib::ustring(layer->getAttribute("inkscape:label") ? layer->getAttribute("inkscape:label") : layer->getAttribute("id")));
+                ds.push_back(Glib::ustring(obj->getAttribute("d").c_str()));
+                ids.push_back(Glib::ustring(obj->getAttribute("id").c_str()));
+                lpes.push_back(Glib::ustring((layer->getAttribute("inkscape:label") ? layer->getAttribute("inkscape:label") : layer->getAttribute("id")).c_str()));
             }
         }
         sp_file_fix_lpe(doc.get());
@@ -111,11 +111,11 @@ protected:
             SPObject *obj = doc->getObjectById(id);
             if (obj) {
                 if (!obj->getAttribute("inkscape:test-ignore")) {
-                    Glib::ustring idandlayer = obj->getAttribute("id"); 
+                    Glib::ustring idandlayer = obj->getAttribute("id").c_str(); 
                     idandlayer += Glib::ustring("(") + lpes[index] + ")"; // top layers has the LPE name tested in in id
-                    pathCompare(ds[index].c_str(), obj->getAttribute("d"), idandlayer, svg, getPrecision(lpeitem, obj));
+                    pathCompare(ds[index].c_str(), obj->getAttribute("d").data(), idandlayer, svg, getPrecision(lpeitem, obj));
                 } else {
-                    std::cout << "[ WARN     ] Item with id:" << obj->getAttribute("id") << " ignored by inkscape:test-ignore" << std::endl;
+                    std::cout << "[ WARN     ] Item with id:" << obj->getAttribute("id").c_str() << " ignored by inkscape:test-ignore" << std::endl;
                 }
             } else {
                 std::cout << "[ WARN     ] Item with id:" << id << " removed on apply LPE" << std::endl;

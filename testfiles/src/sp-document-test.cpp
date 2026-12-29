@@ -186,7 +186,7 @@ TEST_P(SPDocumentTestSVGPairGroupFixture, ImportParentAlwaysGroup)
     std::vector<Node *> result;
     target_doc->import(*source_doc, nullptr, nullptr, Geom::Affine(), &result, SPDocument::ImportRoot::AlwaysGroup);
     ASSERT_EQ(result.size(), 1);
-    EXPECT_STREQ(result[0]->name(), "svg:g");
+    EXPECT_STREQ(result[0]->name().data(), "svg:g");
     auto id = result[0]->attribute("id").data();
     EXPECT_STRNE(id, "g5");
     EXPECT_STRNE(id, "g4");
@@ -224,7 +224,7 @@ TEST_F(SPDocumentTestSVGPair, ImportParentGroupUngroup)
         if (subcase.count > 1) {
             continue;
         }
-        EXPECT_STREQ(result[0]->name(), subcase.tag) << subcase.source;
+        EXPECT_STREQ(result[0]->name().data(), subcase.tag) << subcase.source;
         if (subcase.id) {
             EXPECT_STREQ(result[0]->attribute("id").data(), subcase.id) << subcase.source;
         }

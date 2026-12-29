@@ -221,7 +221,7 @@ TEST_F(ObjectTest, UngroupClonedTransformedGroup) {
 
     auto unlinkedclone = cast<SPGroup>(doc->getObjectById("clone"));
     ASSERT_TRUE(unlinkedclone);
-    ASSERT_STREQ(unlinkedclone->getAttribute("transform"), "matrix(0.3,0,0,0.15,0,20)");
+    ASSERT_STREQ(unlinkedclone->getAttribute("transform").data(), "matrix(0.3,0,0,0.15,0,20)");
     ASSERT_EQ(unlinkedclone->children.size(), 1);
     auto unlinkedrect = cast<SPRect>(unlinkedclone->firstChild());
     ASSERT_TRUE(unlinkedrect);

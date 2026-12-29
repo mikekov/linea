@@ -34,6 +34,7 @@
 #include "display/drawing-context.h"
 #include "display/drawing-surface.h"
 #include "display/nr-filter-types.h"
+#include "util/filter-display-info.h"
 #include "util/filter-shadow.h"
 
 namespace Linea {
@@ -382,7 +383,7 @@ TEST(DrawingFilterTest, FilterDisplayInfoPrefersUid)
     ASSERT_TRUE(mixed);
 
     // The authored filter contains a blur but is compound: no blur controls.
-    auto info = Linea::FilterShadow::get_filter_display_info(item, mixed);
+    auto info = Linea::get_filter_display_info(item, mixed);
     EXPECT_EQ(info.filter, mixed);
     EXPECT_FALSE(info.is_gaussian_blur);
     EXPECT_FALSE(info.is_drop_shadow);
@@ -396,7 +397,7 @@ TEST(DrawingFilterTest, FilterDisplayInfoPrefersUid)
     append_filter_url(item, blur);
     d.doc->ensureUpToDate();
 
-    info = Linea::FilterShadow::get_filter_display_info(item, blur);
+    info = Linea::get_filter_display_info(item, blur);
     EXPECT_EQ(info.filter, blur);
     EXPECT_TRUE(info.is_gaussian_blur);
     EXPECT_EQ(info.label, "Gaussian Blur");
@@ -427,7 +428,7 @@ TEST(DrawingFilterTest, PerFilterBlurEditTargetsThatFilter)
 
     auto std_dev_of = [](SPFilter* filter) {
         for (auto p = filter->getRepr()->firstChild(); p; p = p->next()) {
-            if (std::strcmp("svg:feGaussianBlur", p->name()) == 0) {
+            if (std::strcmp("svg:feGaussianBlur", p->name().c_str()) == 0) {
                 return std::atof(p->attribute("stdDeviation") ? p->attribute("stdDeviation").c_str() : "0");
             }
         }
@@ -462,7 +463,7 @@ TEST(DrawingFilterTest, BlurEditLeavesCompoundFilterUntouched)
     double stddev = -1;
     for (auto p = mixed->getRepr()->firstChild(); p; p = p->next()) {
         ++primitives;
-        if (std::strcmp("svg:feGaussianBlur", p->name()) == 0) {
+        if (std::strcmp("svg:feGaussianBlur", p->name().c_str()) == 0) {
             stddev = std::atof(p->attribute("stdDeviation").c_str());
         }
     }

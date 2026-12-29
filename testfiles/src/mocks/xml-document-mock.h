@@ -31,12 +31,12 @@ struct Document
     XML::Node *root() override { return Mock::Node::root(); }
     XML::Node const *root() const override { return Mock::Node::root(); }
     NodeType type() const override { return Mock::Node::type(); }
-    char const *name() const override { return Mock::Node::name(); }
+    Linea::Util::NullableString name() const override { return Mock::Node::name(); }
 
     int code() const override { return Mock::Node::code(); }
     unsigned position() const override { return Mock::Node::position(); }
     unsigned childCount() const override { return Mock::Node::childCount(); }
-    char const *content() const override { return Mock::Node::content(); }
+    Linea::Util::NullableString content() const override { return Mock::Node::content(); }
     Linea::Util::NullableString attribute(char const *key) const override { return Mock::Node::attribute(key); }
     AttributeVector const &attributeList() const override { return Mock::Node::attributeList(); }
     bool matchAttributeName(char const *partial_name) const override

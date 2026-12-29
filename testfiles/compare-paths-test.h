@@ -181,10 +181,10 @@ protected:
     
     double getPrecision(SPObject *root, SPObject *current) {
         if (auto threshold = root->getAttribute("inkscape:test-threshold")) {
-            return Util::read_number(threshold);
+            return Util::read_number(threshold.data());
         }
         if (auto threshold = current->getAttribute("inkscape:test-threshold")) {
-            return Util::read_number(threshold);
+            return Util::read_number(threshold.data());
         }
         return 0.001;
     }

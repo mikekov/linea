@@ -71,5 +71,5 @@ TEST_F(BoolopAttrTest, Union)
 
     auto combined = object_set.single();
     ASSERT_TRUE(combined);
-    ASSERT_STREQ(combined->getAttribute("d"), d_combined);
+    ASSERT_STREQ(combined->getAttribute("d").data(), d_combined);
 }
