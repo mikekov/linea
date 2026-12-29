@@ -524,7 +524,9 @@ void SPDesktopWidget::updateEmptyStateVisibility() {
     // Idempotent: re-evaluates strip visibility when entering/leaving the
     // home state (single-document strips are only shown while home).
     showTabStrip();
-    // Ruler visibility follows _desktop, so margins must be recomputed too.
+    // Ruler visibility follows _desktop: the toolbar's panel mode (margins
+    // only apply while it is floating) and margins must be recomputed too.
+    _overlayLayout->setPanelMode(_toolbar, toolbarPanelMode());
     updatePanelMargins();
 }
 
@@ -950,8 +952,7 @@ void SPDesktopWidget::dockPanels(bool dock) {
     _overlayLayout->setPanelMode(_leftPanel, mode);
     _overlayLayout->setPanelMode(_rightPanel, mode);
     // Toolbar is always floating when rulers or tabstrip are visible
-    bool visible = _rulersShown() || _tabStrip->isVisible();
-    _overlayLayout->setPanelMode(_toolbar, visible ? OverlayLayout::Mode::Floating : mode);
+    _overlayLayout->setPanelMode(_toolbar, toolbarPanelMode());
     _overlayLayout->activate();
     _leftPanel->setRounded(!dock);
     _rightPanel->setRounded(!dock);
@@ -1238,6 +1239,15 @@ bool SPDesktopWidget::eventFilter(QObject* watched, QEvent* event) {
 // so margin math must not use it.
 bool SPDesktopWidget::_rulersShown() const {
     return _canvasFrame->rulersVisible() && _desktop != nullptr;
+}
+
+// The toolbar floats whenever rulers or the tab strip take space at the top
+// of the canvas, so its floating-only margins can clear them; docked panels
+// have no margins (OverlayLayout) and would be laid out over the ruler.
+Linea::UI::OverlayLayout::Mode SPDesktopWidget::toolbarPanelMode() const {
+    const bool overlap = _rulersShown() || _tabStrip->isVisible();
+    return overlap || !dialogsDocked() ? Linea::UI::OverlayLayout::Mode::Floating
+                                       : Linea::UI::OverlayLayout::Mode::Docked;
 }
 
 } // namespace Linea::UI

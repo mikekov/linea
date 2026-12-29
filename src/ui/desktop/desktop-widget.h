@@ -169,6 +169,7 @@ private:
     void dockPanels(bool dock);
     void showTabStrip();
     void updateEmptyStateVisibility();
+    Linea::UI::OverlayLayout::Mode toolbarPanelMode() const;
 
     Ui::SPDesktopWidget* _ui = nullptr;
     LineaWindow* _window = nullptr;
