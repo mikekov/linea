@@ -213,4 +213,8 @@ private:
 /// Convenience macro — analogous to INKSCAPE for Linea::Application.
 #define LINEA_APP (LineaApplication::instance())
 
+/// Armed by the settings dialog's reset button: wipe stored preferences on exit
+/// instead of saving, so the next launch starts from skeleton defaults.
+extern bool reset_preferences_on_exit;
+
 #endif // LINEA_APPLICATION_H

@@ -30,7 +30,7 @@ public:
     explicit XmlSettingsDialog(QWidget* parent = nullptr);
     ~XmlSettingsDialog() override;
 
-    bool load(const QString& filePath);
+    bool loadPreferences();
     bool save(const QString& filePath = QString());
 
 private Q_SLOTS:

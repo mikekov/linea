@@ -115,7 +115,7 @@ void Preferences::_load() {
         _reportError(_("Stored preferences are not a valid XML document."), "");
         return;
     }
-    if (prefs_read->root()->name() != "inkscape") {
+    if (prefs_read->root()->name() != "linea") {
         Linea::GC::release(prefs_read);
         _reportError(_("Stored preferences are not a valid preferences document."), "");
         return;
@@ -174,6 +174,13 @@ void Preferences::save() {
 /**
  * Deletes the preferences.xml file
  */
+Glib::ustring Preferences::serializeDocument() {
+    if (!_prefs_doc) {
+        return {};
+    }
+    return sp_repr_save_buf(_prefs_doc);
+}
+
 void Preferences::reset() {
     QSettings settings(QSettings::UserScope, "Linea", "LineaDraw");
     settings.remove("preferences/xml");

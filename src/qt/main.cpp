@@ -240,7 +240,11 @@ int main(int argc, char* argv[]) {
 
         int result = app.exec();
 
-        Linea::Preferences::get()->save();
+        if (reset_preferences_on_exit) {
+            Linea::Preferences::get()->reset();
+        } else {
+            Linea::Preferences::get()->save();
+        }
         Linea::Util::Statics::destroy();
 
         return result;

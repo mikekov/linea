@@ -364,6 +364,12 @@ public:
      * Deletes the preferences.xml file.
      */
     void reset();
+
+    /**
+     * Serialize the live preferences document to an XML string — the skeleton
+     * merged with stored and runtime values.
+     */
+    Glib::ustring serializeDocument();
     /**
      * Check whether saving the preferences will have any effect.
      */

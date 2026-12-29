@@ -95,6 +95,8 @@ LineaApplication::LineaApplication() {
 
 LineaApplication::~LineaApplication() = default;
 
+bool reset_preferences_on_exit = false;
+
 Linea::Script::Engine& LineaApplication::scriptEngine() {
     return *_script_engine;
 }

@@ -10,18 +10,19 @@
 - cmd+a selects all objects even if i'm in a popup with line edit
 - Enter should go to focus number edit first, active text frame next
 - navigating virtual nodes - something is stealing focus
-- Align buttons do not work
+- Align buttons do not work?
+- allign/distribute buttons - options are missing (but do they make much sense?)
 - add spell checker (including in context menu)
 - have modes of operation? so the main toolbar can adjust automatically
 - node tool buttons operate on paths but ignore other 'nodes' in shapes; add enableWhen rule to them
-- separate tools ui from object ui somehow, label maybe, like Appearance
+x separate tools ui from object ui somehow, label maybe, like Appearance
 - spray tool - add reset to defaults btn
 - tool panels: pass null desk and doc to hidden ones, only init visible
 - disable qactions that need document when there isn't one anymore
 - Esc to dismiss notification bar!
 - add Blender-like shortcuts (for object manipulation)
 - implement add/remove scripts, read them from local files
-- undo/redo is buggy
+- undo/redo is buggy (with lpes)
 - add color fonts entry in a font browser categories
 - add support for color fonts
 - editing gradient after copying an object - gradient stops don't update
@@ -39,8 +40,9 @@ x drop shadow filter region is not Auto and it is wrong for an inner shadow on a
 - make version number clickable to show more version details
 x add a landing page on github showcasing the app
 - fix list of actions, eliminate some that are not needed
-- move actions to correct sections
-- find space for display mode indicator (no filters)
+x move actions to correct sections
+x find space for display mode indicator (no filters)
+x clean up prefs skeleton, there's ton of garbage there that doesn't apply
 
 ## Missing features
 
@@ -53,6 +55,8 @@ x add a landing page on github showcasing the app
 - linux build to AppImage + linux-specific workarounds (clipboard, etc.)
 - windows build and win-specific workarounds
 - where and how to present various tool hints that typically appear in a statusbar
+- clear recent files list
+- reset settings
 
 ## UI Panels & Dialogs, widgets
 
@@ -122,15 +126,15 @@ x cannot assign new stroke mixed thickness selection
 
 ## Items, Objects & Extensions
 
-- support adding filters on top of existing filter (merging), not one at a time
+x support adding filters on top of existing filter (merging), not one at a time
 - ideally support editing filters (pref dialog is one way ticket, doesn't read existing filters)
-- host filter editor in a dialog, not popup
-- filter editor connection editing does not work
+x host filter editor in a dialog, not popup
+x filter editor connection editing does not work
 - impl extension run btn
 - add missing extension icons
-- impl open extension gallery (open does nothing); same for filter gallery
-- make pref dialog use PopupMenu instead of or in addition to dialog window
-- click on marker clear when none is assigned, and the list of markers disappears
+x impl open extension gallery (open does nothing); same for filter gallery
+- make pref dialog use PopupMenu instead of or in addition to dialog window?
+x click on marker clear when none is assigned, and the list of markers disappears
 - 'corners' lpe in rect panel doesn't work
 - triangle knot is not pixel aligned (the one used in 'corners' lpe)
 
@@ -154,3 +158,4 @@ x hatch preview doesn't update when changing hatch parameters (like scale)
 - consider adding ruler units to 'Display' section?
 - add guide and grid default colors to css file; rename node-handles.css or add a new one?
 - display units -> option to use doc units (default to doc instead of explicit choice)
+- dash pattern: add a popup to scale the pattern (squash - stretch)

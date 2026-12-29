@@ -108,22 +108,23 @@ void XmlSettingsDialog::buildUi() {
     grid->setColumnStretch(1, 2);
 }
 
-bool XmlSettingsDialog::load(const QString& filePath) {
-    QFile file(filePath);
-    if (!file.open(QIODevice::ReadOnly)) {
-        QMessageBox::critical(this, tr("Error"), tr("Cannot open file:\n%1").arg(filePath));
+bool XmlSettingsDialog::loadPreferences() {
+    // Show the live prefs doc — skeleton merged with stored and runtime values.
+    // The on-disk preferences.xml is a legacy artifact nothing else reads;
+    // loading it here surfaced fossil groups (palette/dashes) as if they were live.
+    const auto xml = Linea::Preferences::get()->serializeDocument();
+    if (xml.empty()) {
+        QMessageBox::critical(this, tr("Error"), tr("No preferences document is loaded."));
         return false;
     }
 
-    auto result = _doc.setContent(&file);
+    auto result = _doc.setContent(QString::fromUtf8(xml.c_str(), xml.bytes()));
     if (!result) {
         QMessageBox::critical(this, tr("XML Error"),
                               tr("Parse error at line %1: %2").arg(result.errorLine).arg(result.errorMessage));
         return false;
     }
-    file.close();
 
-    _filePath = filePath;
     _treeModel->clear();
     _elements.clear();
     _currentElement = QDomElement();
@@ -133,7 +134,7 @@ bool XmlSettingsDialog::load(const QString& filePath) {
     populateTree(nullptr, root);
     _treeView->expandToDepth(1);
 
-    setStatus(tr("Loaded %1").arg(filePath));
+    setStatus(tr("Loaded live preferences"));
     return true;
 }
 
@@ -256,7 +257,6 @@ void XmlSettingsDialog::onAttrCellChanged(int row, int column) {
                                                 Glib::ustring(valueItem->text().toUtf8().constData()));
         Linea::Preferences::get()->save();
     }
-    save();
     setStatus(tr("Updated '%1' = '%2'").arg(name, valueItem->text()));
 }
 
@@ -282,7 +282,6 @@ void XmlSettingsDialog::addAttribute() {
                                                 Glib::ustring(""));
         Linea::Preferences::get()->save();
     }
-    save();
     refreshAttrTable();
 
     for (int row = 0; row < _attrTable->rowCount(); ++row) {
@@ -323,7 +322,6 @@ void XmlSettingsDialog::removeAttribute() {
         Linea::Preferences::get()->remove(Glib::ustring((_currentPrefPath + "/" + name).toUtf8().constData()));
         Linea::Preferences::get()->save();
     }
-    save();
     refreshAttrTable();
 }
 

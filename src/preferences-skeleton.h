@@ -24,7 +24,7 @@
  * obsolete versions the user might have. */
 static const char preferences_skeleton[] =
     R"=====(
-<inkscape version="1">
+<linea version="1">
   <group id="window">
   </group>
   <group id="fullscreen">
@@ -279,7 +279,7 @@ static const char preferences_skeleton[] =
   <group
      id="theme" />
 
-</inkscape>
+</linea>
 )=====";
 
 #define PREFERENCES_SKELETON_SIZE (sizeof(preferences_skeleton) - 1)

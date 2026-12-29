@@ -345,7 +345,7 @@ SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow*
     auto settings_action = registry.createAction(
         ActionSpec<>{"open-settings", "Open Advanced Settings", "Dialog", "Open the settings dialog", "settings"}, [this] {
             auto dialog = std::make_unique<Linea::UI::XmlSettingsDialog>(this);
-            dialog->load(QDir::homePath() + "/.config/linea/preferences.xml");
+            dialog->loadPreferences();
             dialog->exec();
         });
     window()->addAction(settings_action);
