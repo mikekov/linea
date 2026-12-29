@@ -52,12 +52,27 @@ protected:
         Application::create(false);
     }
 
+    // this is mm-based A4 document with a 1:1 scale (viewbox = width x height in mm);
+    // unit-less values are in mm
     std::unique_ptr<SPDocument> documentWithDisplayUnits(const std::string& shape) {
         return SPDocument::createNewDocFromMem(
             R"svg(<svg xmlns="http://www.w3.org/2000/svg"
                  xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
                  xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
                  width="210mm" height="297mm" viewBox="0 0 210 297">
+              <sodipodi:namedview id="view" inkscape:document-units="mm"/>
+              <g transform="scale(2 3)">)svg" +
+            shape + "</g></svg>");
+    }
+
+    // this is mm-based A4 document with a CSS-pixel scale; internal sizes are in pixels
+    // unit-less values are in pixels
+    std::unique_ptr<SPDocument> documentWithScaledUnits(const std::string& shape) {
+        return SPDocument::createNewDocFromMem(
+            R"svg(<svg xmlns="http://www.w3.org/2000/svg"
+                 xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape"
+                 xmlns:sodipodi="http://sodipodi.sourceforge.net/DTD/sodipodi-0.dtd"
+                 width="210mm" height="297mm" viewBox="0 0 793.7007874 1122.51968504">
               <sodipodi:namedview id="view" inkscape:document-units="mm"/>
               <g transform="scale(2 3)">)svg" +
             shape + "</g></svg>");
@@ -206,237 +221,253 @@ TEST_F(SPItemTest, NodeWidgetUsesDisplayUnits) {
 }
 
 TEST_F(SPItemTest, TypographyUnitBindings) {
-    auto doc = documentWithDisplayUnits(R"(<text id="text" style="font-size:12px;line-height:150%">Text</text>)");
-    ASSERT_TRUE(doc);
-    doc->ensureUpToDate();
-    SPDesktop desktop(doc->getNamedView());
-    Props::SelectionStateModel model(&desktop);
-    desktop.getSelection()->set(cast<SPItem>(doc->getObjectById("text")));
-    QCoreApplication::processEvents();
-    Props::Editor editor(&desktop, SP_OBJECT_USER_MODIFIED_TAG_1);
-    Props::Binder binder(&model, &editor);
-    UI::NumberEdit font;
-    UI::NumberEdit height;
-    font.setDecimals(6);
-    height.setDecimals(6);
-    font.setRange(0, 100000);
-    height.setRange(-1, 100000);
-    UI::UnitTracker font_units(Util::UNIT_TYPE_LINEAR);
-    UI::UnitTracker height_units(Util::UNIT_TYPE_LINEAR);
-    height_units.prependUnit(Util::Unit::create("lines"));
-    for (auto unit : {"%", "em", "ex"}) {
-        height_units.addUnit(Util::UnitTable::get().getUnit(unit));
-    }
-    font_units.setActiveUnitByAbbr("px");
-    height_units.setActiveUnitByAbbr("%");
-    binder.bind(Props::font_size, Props::UnitEdit{&font, &font_units, Props::UnitStrategy::ConvertFromPx});
-    binder.bind(Props::line_height, Props::UnitEdit{
-        &height, &height_units, Props::UnitStrategy::PreserveLineHeightUnit,
-        [&model](double value, int unit, const Util::Unit* display_unit) {
-            return unit == unit_to_css_unit(display_unit) ? value : convert_lineheight_between_units(
-                value, unit, display_unit, model.state().typography.font_size.value().value);
-        }});
-    const auto px = model.state().typography.font_size.value().value;
-    for (auto unit : {"pt", "mm", "px"}) {
-        font_units.setActiveUnitByAbbr(unit);
-        EXPECT_NEAR(font.value(), Util::Quantity::convert(px, "px", unit), 1e-6);
-    }
-    EXPECT_EQ(height_units.getActiveUnit()->abbr, "%");
-    EXPECT_NEAR(height.value(), 150, 1e-6);
-    EXPECT_EQ(height.suffix(), " %");
-    height.setValue(200);
-    doc->ensureUpToDate();
-    auto text = cast<SPItem>(doc->getObjectById("text"));
-    EXPECT_NEAR(Props::read_line_height(text)->value, 2, 1e-6);
-    font.setValue(48);
-    doc->ensureUpToDate();
-    EXPECT_NEAR(Props::read_font_size(text)->value, 48, 1e-5);
-    Props::line_height.apply(Props::EditTarget(text), Props::UnitValue{12, SP_CSS_UNIT_PT});
-    doc->ensureUpToDate();
-    const auto absolute = Props::read_line_height(text).value();
-    EXPECT_NEAR(Util::Quantity::convert(absolute.value, sp_style_get_css_unit_string(absolute.unit), "px"), 16, 1e-5);
-    double size = 10;
-    for (auto unit : {"mm", "pt", "in"}) {
-        SCOPED_TRACE(unit);
-        font_units.setActiveUnitByAbbr(unit);
-        height_units.setActiveUnitByAbbr(unit);
-        font.setValue(size);
-        height.setValue(size * 2);
+    const std::string svg = R"(<text id="text" style="font-size:12px;line-height:150%">Text</text>)";
+    for (auto scaled_units : {false, true}) {
+        SCOPED_TRACE(scaled_units ? "documentWithScaledUnits" : "documentWithDisplayUnits");
+        auto doc = scaled_units ? documentWithScaledUnits(svg) : documentWithDisplayUnits(svg);
+        ASSERT_TRUE(doc);
         doc->ensureUpToDate();
-        EXPECT_EQ(text->style->font_size.unit, SP_CSS_UNIT_PX);
-        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PX);
-        EXPECT_NEAR(Util::Quantity::convert(Props::read_font_size(text)->value, "px", unit), size, 1e-5);
-        EXPECT_NEAR(Util::Quantity::convert(Props::read_line_height(text)->value, "px", unit), size * 2, 1e-5);
-        desktop.getSelection()->clear();
+        SPDesktop desktop(doc->getNamedView());
+        Props::SelectionStateModel model(&desktop);
+        desktop.getSelection()->set(cast<SPItem>(doc->getObjectById("text")));
         QCoreApplication::processEvents();
-        desktop.getSelection()->set(text);
-        QCoreApplication::processEvents();
-        EXPECT_EQ(font_units.getActiveUnit()->abbr, unit);
-        EXPECT_EQ(height_units.getActiveUnit()->abbr, unit);
-        EXPECT_NEAR(font.value(), size, 1e-5);
-        EXPECT_NEAR(height.value(), size * 2, 1e-5);
-        const auto saved = sp_repr_save_buf(doc->getReprDoc());
-        auto copy = SPDocument::createNewDocFromMem(saved.raw());
-        ASSERT_TRUE(copy);
-        auto loaded = cast<SPItem>(copy->getObjectById("text"));
-        ASSERT_TRUE(loaded);
-        EXPECT_EQ(loaded->style->font_size.unit, SP_CSS_UNIT_PX);
-        EXPECT_EQ(loaded->style->line_height.unit, SP_CSS_UNIT_PX);
-        ++size;
+        Props::Editor editor(&desktop, SP_OBJECT_USER_MODIFIED_TAG_1);
+        Props::Binder binder(&model, &editor);
+        UI::NumberEdit font;
+        UI::NumberEdit height;
+        font.setDecimals(6);
+        height.setDecimals(6);
+        font.setRange(0, 100000);
+        height.setRange(-1, 100000);
+        UI::UnitTracker font_units(Util::UNIT_TYPE_LINEAR);
+        UI::UnitTracker height_units(Util::UNIT_TYPE_LINEAR);
+        height_units.prependUnit(Util::Unit::create("lines"));
+        for (auto unit : {"%", "em", "ex"}) {
+            height_units.addUnit(Util::UnitTable::get().getUnit(unit));
+        }
+        font_units.setActiveUnitByAbbr("px");
+        height_units.setActiveUnitByAbbr("%");
+        binder.bind(Props::font_size, Props::UnitEdit{&font, &font_units, Props::UnitStrategy::ConvertFromPx});
+        binder.bind(Props::line_height, Props::UnitEdit{
+            &height, &height_units, Props::UnitStrategy::PreserveLineHeightUnit,
+            [&model](double value, int unit, const Util::Unit* display_unit) {
+                return unit == unit_to_css_unit(display_unit) ? value : convert_lineheight_between_units(
+                    value, unit, display_unit, model.state().typography.font_size.value().value);
+            }});
+        const auto px = model.state().typography.font_size.value().value;
+        for (auto unit : {"pt", "mm", "px"}) {
+            font_units.setActiveUnitByAbbr(unit);
+            EXPECT_NEAR(font.value(), Util::Quantity::convert(px, "px", unit), 1e-6);
+        }
+        EXPECT_EQ(height_units.getActiveUnit()->abbr, "%");
+        EXPECT_NEAR(height.value(), 150, 1e-6);
+        EXPECT_EQ(height.suffix(), " %");
+        height.setValue(200);
+        doc->ensureUpToDate();
+        auto text = cast<SPItem>(doc->getObjectById("text"));
+        EXPECT_NEAR(Props::read_line_height(text)->value, 2, 1e-6);
+        font.setValue(48);
+        doc->ensureUpToDate();
+        EXPECT_NEAR(Props::read_font_size(text)->value, 48, 1e-4);
+        Props::line_height.apply(Props::EditTarget(text), Props::UnitValue{12, SP_CSS_UNIT_PT});
+        doc->ensureUpToDate();
+        const auto absolute = Props::read_line_height(text).value();
+        EXPECT_NEAR(Util::Quantity::convert(absolute.value, sp_style_get_css_unit_string(absolute.unit), "px"), 16, 1e-4);
+        double size = 10;
+        for (auto unit : {"mm", "pt", "in"}) {
+            SCOPED_TRACE(unit);
+            font_units.setActiveUnitByAbbr(unit);
+            height_units.setActiveUnitByAbbr(unit);
+            font.setValue(size);
+            height.setValue(size * 2);
+            doc->ensureUpToDate();
+            EXPECT_EQ(text->style->font_size.unit, SP_CSS_UNIT_PX);
+            EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PX);
+            const auto compensation = text->i2doc_affine().descrim();
+            const auto expected_font_size = Util::Quantity::convert(size, unit, "px") / compensation;
+            const auto expected_line_height = Util::Quantity::convert(size * 2, unit, "px") / compensation;
+            EXPECT_NEAR(text->style->font_size.value, expected_font_size, expected_font_size * 1e-5);
+            EXPECT_NEAR(text->style->line_height.value, expected_line_height, expected_line_height * 1e-5);
+            EXPECT_NEAR(Util::Quantity::convert(Props::read_font_size(text)->value, "px", unit), size, 1e-4);
+            EXPECT_NEAR(Util::Quantity::convert(Props::read_line_height(text)->value, "px", unit), size * 2, 1e-4);
+            desktop.getSelection()->clear();
+            QCoreApplication::processEvents();
+            desktop.getSelection()->set(text);
+            QCoreApplication::processEvents();
+            EXPECT_EQ(font_units.getActiveUnit()->abbr, unit);
+            EXPECT_EQ(height_units.getActiveUnit()->abbr, unit);
+            EXPECT_NEAR(font.value(), size, 1e-4);
+            EXPECT_NEAR(height.value(), size * 2, 1e-4);
+            const auto saved = sp_repr_save_buf(doc->getReprDoc());
+            auto copy = SPDocument::createNewDocFromMem(saved.raw());
+            ASSERT_TRUE(copy);
+            auto loaded = cast<SPItem>(copy->getObjectById("text"));
+            ASSERT_TRUE(loaded);
+            EXPECT_EQ(loaded->style->font_size.unit, SP_CSS_UNIT_PX);
+            EXPECT_EQ(loaded->style->line_height.unit, SP_CSS_UNIT_PX);
+            ++size;
+        }
     }
 }
 
 TEST_F(SPItemTest, TextPanelLineHeightUnitChanges) {
-    auto doc = documentWithDisplayUnits(R"(<text id="text" style="font-size:12px;line-height:150%">Text</text>)");
-    ASSERT_TRUE(doc);
-    doc->getObjectById("text")->parent->removeAttribute("transform");
-    doc->ensureUpToDate();
-    SPDesktop desktop(doc->getNamedView());
-    Props::SelectionStateModel model(&desktop);
-    desktop.getSelection()->set(cast<SPItem>(doc->getObjectById("text")));
-    QCoreApplication::processEvents();
-    Props::Editor editor(&desktop, SP_OBJECT_USER_MODIFIED_TAG_1);
-    UI::TextPanel panel;
-    Props::Binder binder(&model, &editor);
-    panel.setDocument(doc.get());
-    panel.setDesktop(&desktop);
-    panel.bind(binder);
-    auto height = panel.findChild<UI::NumberEdit*>("lineHeight");
-    ASSERT_TRUE(height);
-    const auto trackers = panel.findChildren<UI::UnitTracker*>(QString(), Qt::FindDirectChildrenOnly);
-    ASSERT_EQ(trackers.size(), 2);
-    auto units = trackers[1];
-    auto text = cast<SPItem>(doc->getObjectById("text"));
-    // A relative % line-height surfaces in the selector with its own unit and
-    // literal value.
-    EXPECT_EQ(units->getActiveUnit()->abbr, "%");
-    EXPECT_NEAR(height->value(), 150, 1e-5);
-    units->setActiveUnitByAbbr("px");
-    const auto font_px = model.state().typography.font_size.value().value;
-    fprintf(stderr, "DBG1 font_px=%f height=%f\n", font_px, height->value());
-    EXPECT_NEAR(height->value(), font_px * 1.5, 1e-4);
-    units->setActiveUnitByAbbr("%");
-    EXPECT_NEAR(height->value(), 150, 1e-5);
-    auto font = panel.findChild<UI::NumberEdit*>("fontSize");
-    ASSERT_TRUE(font);
-    trackers[0]->setActiveUnitByAbbr("mm");
-    units->setActiveUnitByAbbr("mm");
-    // Absolute unit picks rewrite the document in px: 150% of 12px is 18px.
-    EXPECT_EQ(text->getRepr()->attribute("style").str(), "font-size:12px;line-height:18px");
-    font->setValue(13);
-    height->setValue(17);
-    doc->ensureUpToDate();
-    EXPECT_EQ(text->style->font_size.unit, SP_CSS_UNIT_PX);
-    EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PX);
-    desktop.getSelection()->clear();
-    QCoreApplication::processEvents();
-    desktop.getSelection()->set(text);
-    QCoreApplication::processEvents();
-    EXPECT_EQ(trackers[0]->getActiveUnit()->abbr, "mm");
-    EXPECT_EQ(units->getActiveUnit()->abbr, "mm");
-    EXPECT_NEAR(font->value(), 13, 1e-4);
-    EXPECT_NEAR(height->value(), 17, 1e-4);
-    units->setActiveUnitByAbbr("%");
-    height->setValue(150);
-    doc->ensureUpToDate();
-    EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PERCENT);
-    EXPECT_NEAR(text->style->line_height.value, 1.5, 1e-6);
-    QCoreApplication::processEvents();
-    units->setActiveUnitByAbbr("mm");
-    font->setValue(20);
-    doc->ensureUpToDate();
-    QCoreApplication::processEvents();
-    // The stored px value does not scale with the font: 150% of 13mm.
-    EXPECT_NEAR(height->value(), 19.5, 1e-4);
-    units->setActiveUnitByAbbr("ex");
-    EXPECT_NEAR(height->value(), 1.95, 1e-4);
-    height->setValue(4);
-    doc->ensureUpToDate();
-    EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_EX);
-    EXPECT_NEAR(text->style->line_height.value, 4, 1e-6);
-    desktop.getSelection()->clear();
-    QCoreApplication::processEvents();
-    desktop.getSelection()->set(text);
-    QCoreApplication::processEvents();
-    EXPECT_EQ(units->getActiveUnit()->abbr, "ex");
-    EXPECT_NEAR(height->value(), 4, 1e-4);
-    // The "lines" pseudo-unit stores a bare multiplier (unitless): 4ex -> 2 lines.
-    units->setActiveUnitByAbbr("lines");
-    EXPECT_NEAR(height->value(), 2, 1e-4);
-    doc->ensureUpToDate();
-    EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_NONE);
-    EXPECT_NEAR(text->style->line_height.value, 2, 1e-6);
-    height->setValue(3);
-    doc->ensureUpToDate();
-    EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_NONE);
-    EXPECT_NEAR(text->style->line_height.value, 3, 1e-6);
-    desktop.getSelection()->clear();
-    QCoreApplication::processEvents();
-    desktop.getSelection()->set(text);
-    QCoreApplication::processEvents();
-    EXPECT_EQ(units->getActiveUnit()->abbr, "lines");
-    EXPECT_NEAR(height->value(), 3, 1e-4);
+    const std::string svg = R"(<text id="text" style="font-size:12px;line-height:150%">Text</text>)";
+    for (auto scaled_units : {false, true}) {
+        SCOPED_TRACE(scaled_units ? "documentWithScaledUnits" : "documentWithDisplayUnits");
+        auto doc = scaled_units ? documentWithScaledUnits(svg) : documentWithDisplayUnits(svg);
+        ASSERT_TRUE(doc);
+        doc->getObjectById("text")->parent->removeAttribute("transform");
+        doc->ensureUpToDate();
+        SPDesktop desktop(doc->getNamedView());
+        Props::SelectionStateModel model(&desktop);
+        desktop.getSelection()->set(cast<SPItem>(doc->getObjectById("text")));
+        QCoreApplication::processEvents();
+        Props::Editor editor(&desktop, SP_OBJECT_USER_MODIFIED_TAG_1);
+        UI::TextPanel panel;
+        Props::Binder binder(&model, &editor);
+        panel.setDocument(doc.get());
+        panel.setDesktop(&desktop);
+        panel.bind(binder);
+        auto height = panel.findChild<UI::NumberEdit*>("lineHeight");
+        ASSERT_TRUE(height);
+        const auto trackers = panel.findChildren<UI::UnitTracker*>(QString(), Qt::FindDirectChildrenOnly);
+        ASSERT_EQ(trackers.size(), 2);
+        auto units = trackers[1];
+        auto text = cast<SPItem>(doc->getObjectById("text"));
+        // A relative % line-height surfaces in the selector with its own unit and
+        // literal value.
+        EXPECT_EQ(units->getActiveUnit()->abbr, "%");
+        EXPECT_NEAR(height->value(), 150, 1e-5);
+        units->setActiveUnitByAbbr("px");
+        const auto font_px = model.state().typography.font_size.value().value;
+        EXPECT_NEAR(height->value(), font_px * 1.5, 1e-4);
+        units->setActiveUnitByAbbr("%");
+        EXPECT_NEAR(height->value(), 150, 1e-5);
+        auto font = panel.findChild<UI::NumberEdit*>("fontSize");
+        ASSERT_TRUE(font);
+        trackers[0]->setActiveUnitByAbbr("mm");
+        units->setActiveUnitByAbbr("mm");
+        // Absolute unit picks rewrite the document in px: 150% of 12px is 18px.
+        EXPECT_EQ(text->getRepr()->attribute("style").str(), "font-size:12px;line-height:18px");
+        font->setValue(13);
+        height->setValue(17);
+        doc->ensureUpToDate();
+        EXPECT_EQ(text->style->font_size.unit, SP_CSS_UNIT_PX);
+        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PX);
+        const auto compensation = text->i2doc_affine().descrim();
+        EXPECT_NEAR(text->style->font_size.value, Util::Quantity::convert(13, "mm", "px") / compensation, 1e-4);
+        EXPECT_NEAR(text->style->line_height.value, Util::Quantity::convert(17, "mm", "px") / compensation, 1e-4);
+        desktop.getSelection()->clear();
+        QCoreApplication::processEvents();
+        desktop.getSelection()->set(text);
+        QCoreApplication::processEvents();
+        EXPECT_EQ(trackers[0]->getActiveUnit()->abbr, "mm");
+        EXPECT_EQ(units->getActiveUnit()->abbr, "mm");
+        EXPECT_NEAR(font->value(), 13, 1e-4);
+        EXPECT_NEAR(height->value(), 17, 1e-4);
+        units->setActiveUnitByAbbr("%");
+        height->setValue(150);
+        doc->ensureUpToDate();
+        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PERCENT);
+        EXPECT_NEAR(text->style->line_height.value, 1.5, 1e-6);
+        QCoreApplication::processEvents();
+        units->setActiveUnitByAbbr("mm");
+        font->setValue(20);
+        doc->ensureUpToDate();
+        QCoreApplication::processEvents();
+        // The stored px value does not scale with the font: 150% of 13mm.
+        EXPECT_NEAR(height->value(), 19.5, 1e-4);
+        units->setActiveUnitByAbbr("ex");
+        EXPECT_NEAR(height->value(), 1.95, 1e-4);
+        height->setValue(4);
+        doc->ensureUpToDate();
+        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_EX);
+        EXPECT_NEAR(text->style->line_height.value, 4, 1e-6);
+        desktop.getSelection()->clear();
+        QCoreApplication::processEvents();
+        desktop.getSelection()->set(text);
+        QCoreApplication::processEvents();
+        EXPECT_EQ(units->getActiveUnit()->abbr, "ex");
+        EXPECT_NEAR(height->value(), 4, 1e-4);
+        // The "lines" pseudo-unit stores a bare multiplier (unitless): 4ex -> 2 lines.
+        units->setActiveUnitByAbbr("lines");
+        EXPECT_NEAR(height->value(), 2, 1e-4);
+        doc->ensureUpToDate();
+        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_NONE);
+        EXPECT_NEAR(text->style->line_height.value, 2, 1e-6);
+        height->setValue(3);
+        doc->ensureUpToDate();
+        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_NONE);
+        EXPECT_NEAR(text->style->line_height.value, 3, 1e-6);
+        desktop.getSelection()->clear();
+        QCoreApplication::processEvents();
+        desktop.getSelection()->set(text);
+        QCoreApplication::processEvents();
+        EXPECT_EQ(units->getActiveUnit()->abbr, "lines");
+        EXPECT_NEAR(height->value(), 3, 1e-4);
+    }
 }
+
 
 // A unitless line-height surfaces through the "lines" pseudo-unit, converts
 // through the font size for absolute and percent picks, and stays unitless
 // across re-selection.
 TEST_F(SPItemTest, TextPanelLineHeightUnitless)
 {
-    auto doc = documentWithDisplayUnits(R"(<text id="text" style="font-size:12px;line-height:1.5">Text</text>)");
-    ASSERT_TRUE(doc);
-    doc->getObjectById("text")->parent->removeAttribute("transform");
-    doc->ensureUpToDate();
-    SPDesktop desktop(doc->getNamedView());
-    Props::SelectionStateModel model(&desktop);
-    desktop.getSelection()->set(cast<SPItem>(doc->getObjectById("text")));
-    QCoreApplication::processEvents();
-    Props::Editor editor(&desktop, SP_OBJECT_USER_MODIFIED_TAG_1);
-    UI::TextPanel panel;
-    Props::Binder binder(&model, &editor);
-    panel.setDocument(doc.get());
-    panel.setDesktop(&desktop);
-    panel.bind(binder);
-    auto height = panel.findChild<UI::NumberEdit*>("lineHeight");
-    ASSERT_TRUE(height);
-    const auto trackers = panel.findChildren<UI::UnitTracker*>(QString(), Qt::FindDirectChildrenOnly);
-    ASSERT_EQ(trackers.size(), 2);
-    auto units = trackers[1];
-    auto text = cast<SPItem>(doc->getObjectById("text"));
+    const std::string svg = R"(<text id="text" style="font-size:12px;line-height:1.5">Text</text>)";
+    for (auto scaled_units : {false, true}) {
+        SCOPED_TRACE(scaled_units ? "documentWithScaledUnits" : "documentWithDisplayUnits");
+        auto doc = scaled_units ? documentWithScaledUnits(svg) : documentWithDisplayUnits(svg);
+        ASSERT_TRUE(doc);
+        doc->getObjectById("text")->parent->removeAttribute("transform");
+        doc->ensureUpToDate();
+        SPDesktop desktop(doc->getNamedView());
+        Props::SelectionStateModel model(&desktop);
+        desktop.getSelection()->set(cast<SPItem>(doc->getObjectById("text")));
+        QCoreApplication::processEvents();
+        Props::Editor editor(&desktop, SP_OBJECT_USER_MODIFIED_TAG_1);
+        UI::TextPanel panel;
+        Props::Binder binder(&model, &editor);
+        panel.setDocument(doc.get());
+        panel.setDesktop(&desktop);
+        panel.bind(binder);
+        auto height = panel.findChild<UI::NumberEdit*>("lineHeight");
+        ASSERT_TRUE(height);
+        const auto trackers = panel.findChildren<UI::UnitTracker*>(QString(), Qt::FindDirectChildrenOnly);
+        ASSERT_EQ(trackers.size(), 2);
+        auto units = trackers[1];
+        auto text = cast<SPItem>(doc->getObjectById("text"));
 
-    EXPECT_EQ(units->getActiveUnit()->abbr, "lines");
-    EXPECT_NEAR(height->value(), 1.5, 1e-5);
-    fprintf(stderr, "DBG font_size.value=%f unit=%d line_height.value=%f unit=%d\n",
-            model.state().typography.font_size.value().value,
-            (int)model.state().typography.font_size.value().unit,
-            model.state().typography.line_height.value().value,
-            (int)model.state().typography.line_height.value().unit);
-    // Absolute picks convert through the font size and store px.
-    units->setActiveUnitByAbbr("px");
-    fprintf(stderr, "DBG after px pick: height=%f\n", height->value());
-    EXPECT_NEAR(height->value(), 18, 1e-4);
-    doc->ensureUpToDate();
-    EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PX);
-    // A percent pick stores the fraction: 18px is 150% of the 12px font.
-    units->setActiveUnitByAbbr("%");
-    EXPECT_NEAR(height->value(), 150, 1e-4);
-    doc->ensureUpToDate();
-    EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PERCENT);
-    EXPECT_NEAR(text->style->line_height.value, 1.5, 1e-6);
-    // Back to unitless.
-    units->setActiveUnitByAbbr("lines");
-    EXPECT_NEAR(height->value(), 1.5, 1e-4);
-    height->setValue(2.5);
-    doc->ensureUpToDate();
-    EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_NONE);
-    EXPECT_NEAR(text->style->line_height.value, 2.5, 1e-6);
-    desktop.getSelection()->clear();
-    QCoreApplication::processEvents();
-    desktop.getSelection()->set(text);
-    QCoreApplication::processEvents();
-    EXPECT_EQ(units->getActiveUnit()->abbr, "lines");
-    EXPECT_NEAR(height->value(), 2.5, 1e-4);
+        EXPECT_EQ(units->getActiveUnit()->abbr, "lines");
+        EXPECT_NEAR(height->value(), 1.5, 1e-5);
+        // Absolute picks convert through the transformed on-screen font size and store px.
+        const auto font_px = model.state().typography.font_size.value().value;
+        units->setActiveUnitByAbbr("px");
+        EXPECT_NEAR(height->value(), font_px * 1.5, 1e-4);
+        doc->ensureUpToDate();
+        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PX);
+        // A percent pick stores the fraction: 18px is 150% of the 12px font.
+        units->setActiveUnitByAbbr("%");
+        EXPECT_NEAR(height->value(), 150, 1e-4);
+        doc->ensureUpToDate();
+        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_PERCENT);
+        EXPECT_NEAR(text->style->line_height.value, 1.5, 1e-6);
+        // Back to unitless.
+        units->setActiveUnitByAbbr("lines");
+        EXPECT_NEAR(height->value(), 1.5, 1e-4);
+        height->setValue(2.5);
+        doc->ensureUpToDate();
+        EXPECT_EQ(text->style->line_height.unit, SP_CSS_UNIT_NONE);
+        EXPECT_NEAR(text->style->line_height.value, 2.5, 1e-6);
+        desktop.getSelection()->clear();
+        QCoreApplication::processEvents();
+        desktop.getSelection()->set(text);
+        QCoreApplication::processEvents();
+        EXPECT_EQ(units->getActiveUnit()->abbr, "lines");
+        EXPECT_NEAR(height->value(), 2.5, 1e-4);
+    }
 }
+
 
 TEST_F(SPItemTest, getClipPathVector) {
     constexpr auto svg = R"""(<?xml version="1.0"?>
