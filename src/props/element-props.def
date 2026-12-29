@@ -24,12 +24,12 @@
 
 // --- rectangle ---------------------------------------------------------
 LINEA_PROP(double, rect_rx,
-           (fn_get<SPRect, &SPRect::getVisibleRx>),
+           (display_length_get<SPRect, &SPRect::getVisibleRx>),
            (rect_radius_set<&SPRect::setVisibleRx, "rx">),
            "rect-corner-change", RC_("Undo", "Set rectangle corner radius"))
 
 LINEA_PROP(double, rect_ry,
-           (fn_get<SPRect, &SPRect::getVisibleRy>),
+           (display_length_get<SPRect, &SPRect::getVisibleRy>),
            (rect_radius_set<&SPRect::setVisibleRy, "ry">),
            "rect-corner-change", RC_("Undo", "Set rectangle corner radius"))
 
@@ -40,22 +40,22 @@ LINEA_PROP_RO(bool, rect_round_corners, (read_rect_round_corners))
 // All rows share one undo key: consecutive edits to any ellipse property
 // coalesce into a single undo step (matches the old EllipseSource).
 LINEA_PROP(double, ellipse_cx,
-           (fn_get<SPGenericEllipse, &SPGenericEllipse::getVisibleCx>),
-           (fn_set<SPGenericEllipse, &SPGenericEllipse::setVisibleCx>),
+           (display_length_get<SPGenericEllipse, &SPGenericEllipse::getVisibleCx>),
+           (display_length_set<SPGenericEllipse, &SPGenericEllipse::setVisibleCx>),
            "ellipse-change", RC_("Undo", "Set ellipse properties"))
 
 LINEA_PROP(double, ellipse_cy,
-           (fn_get<SPGenericEllipse, &SPGenericEllipse::getVisibleCy>),
-           (fn_set<SPGenericEllipse, &SPGenericEllipse::setVisibleCy>),
+           (display_length_get<SPGenericEllipse, &SPGenericEllipse::getVisibleCy>),
+           (display_length_set<SPGenericEllipse, &SPGenericEllipse::setVisibleCy>),
            "ellipse-change", RC_("Undo", "Set ellipse properties"))
 
 LINEA_PROP(double, ellipse_rx,
-           (fn_get<SPGenericEllipse, &SPGenericEllipse::getVisibleRx>),
+           (display_length_get<SPGenericEllipse, &SPGenericEllipse::getVisibleRx>),
            (ellipse_radius_set<&SPGenericEllipse::setVisibleRx>),
            "ellipse-change", RC_("Undo", "Set ellipse properties"))
 
 LINEA_PROP(double, ellipse_ry,
-           (fn_get<SPGenericEllipse, &SPGenericEllipse::getVisibleRy>),
+           (display_length_get<SPGenericEllipse, &SPGenericEllipse::getVisibleRy>),
            (ellipse_radius_set<&SPGenericEllipse::setVisibleRy>),
            "ellipse-change", RC_("Undo", "Set ellipse properties"))
 

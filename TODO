@@ -43,6 +43,7 @@ x add a landing page on github showcasing the app
 x move actions to correct sections
 x find space for display mode indicator (no filters)
 x clean up prefs skeleton, there's ton of garbage there that doesn't apply
+- test mm-based document and fix all places that use pixels
 
 ## Missing features
 

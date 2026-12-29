@@ -23,6 +23,8 @@
 #include <glibmm/ustring.h>
 
 #include "colors/color.h"
+#include "document.h"
+#include "util/units.h"
 #include "object/sp-ellipse.h"
 #include "object/sp-item.h"
 #include "object/sp-rect.h"
@@ -116,14 +118,28 @@ void css_set(const EditTarget& target, const auto& value) {
 // Tier 2: shared helpers for property families
 // ---------------------------------------------------------------------------
 
+template <typename Obj, auto Getter>
+std::optional<double> display_length_get(SPItem* item) {
+    const auto value = fn_get<Obj, Getter>(item);
+    if (!value || !item->document) return std::nullopt;
+    return Util::Quantity::convert(*value, "px", item->document->getDisplayUnit());
+}
+
+template <typename Obj, auto Setter>
+void display_length_set(const EditTarget& target, const double& value) {
+    auto item = target.item();
+    if (!item || !item->document) return;
+    fn_set<Obj, Setter>(target, Util::Quantity::convert(value, item->document->getDisplayUnit(), "px"));
+}
+
 // Rect corner radius: zero removes the attribute instead of writing "0".
 // Shared by rect_rx and rect_ry rows; only the setter/attribute differ.
 template <auto Setter, FixedString Attr>
 void rect_radius_set(const EditTarget& target, const double& value) {
     auto rect = cast<SPRect>(target.item());
-    if (!rect) return;
+    if (!rect || !rect->document) return;
     if (value > 0) {
-        (rect->*Setter)(value);
+        display_length_set<SPRect, Setter>(target, value);
     } else {
         rect->removeAttribute(Attr.c_str());
     }
@@ -132,8 +148,9 @@ void rect_radius_set(const EditTarget& target, const double& value) {
 // Ellipse radius: only positive values are applied (zero would degenerate).
 template <auto Setter>
 void ellipse_radius_set(const EditTarget& target, const double& value) {
-    auto ellipse = cast<SPGenericEllipse>(target.item());
-    if (ellipse && value > 0) (ellipse->*Setter)(value);
+    if (value > 0) {
+        display_length_set<SPGenericEllipse, Setter>(target, value);
+    }
 }
 
 // Ellipse arc angles: exposed in degrees, stored in radians.
@@ -273,6 +290,20 @@ void apply_font_size(const EditTarget& target, const UnitValue& px);
 
 std::optional<UnitValue> read_line_height(SPItem* item);
 void apply_line_height(const EditTarget& target, const UnitValue& lh);
+
+// Pack a displayed line-height value in the given CSS unit into the stored
+// UnitValue: relative units keep their literal unit (lines -> unitless,
+// percent stored as a fraction of 1), absolute units are always stored as px.
+// Shared by the value write path and the unit-change rewrite, mirroring the
+// GTK text toolbar.
+UnitValue lineheight_from_display(double display, int css_unit, const Util::Unit* unit);
+
+// Pick the line-height display unit for a recorded CSS unit, mirroring the
+// GTK text toolbar: relative units recorded in the document (unitless, em,
+// ex, %) surface in the unit selector as-is. Absolute values are stored as
+// px and display in the unit the user last picked, remembered in the
+// display_unit preference.
+int lineheight_display_css_unit(int recorded_unit);
 
 std::optional<double> read_letter_spacing(SPItem* item);
 void apply_letter_spacing(const EditTarget& target, const double& value);

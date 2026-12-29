@@ -26,6 +26,7 @@
 #include "ui/tools/node-tool.h"
 #include "ui/widget/custom-menu.h"
 #include "ui_node-widget.h"
+#include "util/units.h"
 #include "widget-utils.h"
 
 namespace Linea::UI {
@@ -118,6 +119,12 @@ void NodeWidget::updateNodeControls(Linea::UI::ControlPointSelection* selectedNo
     const QSignalBlocker xBlocker(_ui->nodeXEdit);
     const QSignalBlocker yBlocker(_ui->nodeYEdit);
     const QSignalBlocker distanceBlocker(_ui->distanceEdit);
+
+    const auto unit = _desktop ? _desktop->getDocument()->getDisplayUnit() : nullptr;
+    const auto factor = unit ? Util::Quantity::convert(1, "px", unit) : 1.0;
+    for (auto edit : {_ui->nodeXEdit, _ui->nodeYEdit, _ui->distanceEdit}) {
+        edit->setFactor(factor);
+    }
 
     const bool hasNodes = selectedNodes && !selectedNodes->empty();
     _ui->nodeXEdit->setEnabled(hasNodes);

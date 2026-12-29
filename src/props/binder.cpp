@@ -62,10 +62,22 @@ void Binder::switchTo(QStackedWidget* stack, std::vector<SwitchCase> cases) {
 }
 
 void Binder::bind(const PropertyDef<UnitValue>& def, UnitEdit edit) {
-    // model -> widget
-    _bindings.emplace_back(def.field, true, [edit, &def](const SelectionState& s, unsigned) {
+    const auto push = [edit, &def](const SelectionState& s, unsigned) {
         WidgetTraits<UnitEdit>::push(edit, def.get(s));
-    });
+    };
+    // Re-push on unit change only when the display derives purely from the
+    // model (ConvertFromPx). PreserveUnit syncs the tracker from the model
+    // on push, and PreserveLineHeightUnit refreshes through the document
+    // rewrite echo — a raw re-push of stale state would snap the unit back.
+    if (edit.strategy == UnitStrategy::ConvertFromPx) {
+        _widgetConns.emplace_back(QObject::connect(edit.tracker, &UI::UnitTracker::unitChanged, edit.widget,
+                                                  [this, push](const Util::Unit*) {
+            auto scoped = _updating.block();
+            push(_model->state(), 0);
+        }));
+    }
+    // model -> widget
+    _bindings.emplace_back(def.field, true, push);
     // widget -> document
     _widgetConns.emplace_back(WidgetTraits<UnitEdit>::on_changed(edit, [this, &def](UnitValue value) {
         if (!_updating.pending() && !_editor->busy()) {

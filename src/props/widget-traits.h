@@ -91,7 +91,8 @@ struct WidgetTraits<UI::NumberEdit> {
         }
     }
 
-    static QMetaObject::Connection on_changed(UI::NumberEdit* w, std::function<void(double)> fn) {
+    static QMetaObject::Connection
+    on_changed(UI::NumberEdit* w, std::function<void(double)> fn) {
         return QObject::connect(w, &UI::NumberEdit::valueChanged, w, std::move(fn));
     }
 };
@@ -124,6 +125,7 @@ struct UnitEdit {
     UI::NumberEdit* widget;
     UI::UnitTracker* tracker;
     UnitStrategy strategy;
+    std::function<double(double, int, const Linea::Util::Unit*)> convert_display = {};
 };
 
 template <>
@@ -131,39 +133,63 @@ struct WidgetTraits<UnitEdit> {
     using value_type = UnitValue;
 
     static void push(const UnitEdit& w, const mixed_property<UnitValue>& v) {
+        const QSignalBlocker blocker(w.widget);
         if (!v.is_single()) {
             w.widget->setMixedMode(true);
             return;
         }
         auto& prop = v.value();
-        if (w.strategy == UnitStrategy::PreserveUnit || w.strategy == UnitStrategy::PreserveLineHeightUnit) {
-            auto unit = w.strategy == UnitStrategy::PreserveLineHeightUnit && prop.unit == SP_CSS_UNIT_NONE
-                            ? "lines"
-                            : sp_style_get_css_unit_string(prop.unit);
-            w.tracker->setActiveUnitByAbbr(unit, false); // don't notify about the change, we set numeric value too
+        if (w.strategy == UnitStrategy::PreserveUnit) {
+            auto unit = sp_style_get_css_unit_string(prop.unit);
+            w.tracker->setActiveUnitByAbbr(unit, false); // don't notify about the change, we
+                                                         // set numeric value too
+        }
+        if (w.strategy == UnitStrategy::PreserveLineHeightUnit) {
+            int display_css = lineheight_display_css_unit(prop.unit);
+            // sp_style_get_css_unit_string returns "px" for unitless, so the
+            // unitless pseudo-unit needs its own selector entry.
+            auto abbr = display_css == SP_CSS_UNIT_NONE ? "lines"
+                                                        : sp_style_get_css_unit_string(display_css);
+            w.tracker->setActiveUnitByAbbr(abbr, false);
+        }
+        if (auto unit = w.tracker->getActiveUnit()) {
+            w.widget->setSuffix(QString(" %1").arg(QString::fromStdString(unit->abbr.raw())));
+            if (w.strategy == UnitStrategy::PreserveLineHeightUnit) {
+                w.widget->setSingleStep(unit->abbr == "%" ? 1.0 : 0.1);
+            }
         }
         double display = prop.value;
-        if (w.strategy == UnitStrategy::ConvertFromPx) {
-            if (auto u = w.tracker->getActiveUnit()) {
-                display = Linea::Util::Quantity::convert(prop.value, "px", u);
+        if (w.strategy != UnitStrategy::ConvertFromPx && prop.unit == SP_CSS_UNIT_PERCENT) {
+            display *= 100;
+        }
+        if (auto unit = w.tracker->getActiveUnit()) {
+            if (w.convert_display) {
+                display = w.convert_display(display, prop.unit, unit);
+            } else if (w.strategy == UnitStrategy::ConvertFromPx) {
+                display = Linea::Util::Quantity::convert(prop.value, "px", unit);
             }
         }
         w.widget->setMixedMode(false);
         w.widget->setValue(display);
     }
 
-    static QMetaObject::Connection on_changed(const UnitEdit& w, std::function<void(UnitValue)> fn) {
-        return QObject::connect(w.widget, &UI::NumberEdit::valueChanged, w.widget,
-                                [tracker = w.tracker, strategy = w.strategy, fn = std::move(fn)](double display) {
-                                    auto u = tracker->getActiveUnit();
-                                    int css_unit = u ? Linea::unit_to_css_unit(u) : SP_CSS_UNIT_PX;
-                                    if (strategy == UnitStrategy::ConvertFromPx) {
-                                        double px = u ? Linea::Util::Quantity::convert(display, u, "px") : display;
-                                        fn({px, SP_CSS_UNIT_PX});
-                                    } else {
-                                        fn({display, css_unit});
-                                    }
-                                });
+    static QMetaObject::Connection
+    on_changed(const UnitEdit& w, std::function<void(UnitValue)> fn) {
+        return QObject::connect(
+            w.widget, &UI::NumberEdit::valueChanged, w.widget,
+            [tracker = w.tracker, strategy = w.strategy, fn = std::move(fn)](double display) {
+                auto u = tracker->getActiveUnit();
+                int css_unit = u ? Linea::unit_to_css_unit(u) : SP_CSS_UNIT_PX;
+                if (strategy == UnitStrategy::ConvertFromPx) {
+                    fn({u ? Linea::Util::Quantity::convert(display, u, "px") : display,
+                        SP_CSS_UNIT_PX});
+                } else if (strategy == UnitStrategy::PreserveLineHeightUnit) {
+                    fn(lineheight_from_display(display, css_unit, u));
+                } else {
+                    fn({css_unit == SP_CSS_UNIT_PERCENT ? display / 100.0 : display,
+                        css_unit});
+                }
+            });
     }
 };
 
@@ -182,7 +208,8 @@ struct WidgetTraits<UI::RadioToggle> {
         }
     }
 
-    static QMetaObject::Connection on_changed(UI::RadioToggle* w, std::function<void(int)> fn) {
+    static QMetaObject::Connection
+    on_changed(UI::RadioToggle* w, std::function<void(int)> fn) {
         return QObject::connect(w, &UI::RadioToggle::valueChanged, w, std::move(fn));
     }
 };
@@ -202,7 +229,8 @@ struct WidgetTraits<UI::RadioButtonGroup> {
         }
     }
 
-    static QMetaObject::Connection on_changed(UI::RadioButtonGroup* w, std::function<void(int)> fn) {
+    static QMetaObject::Connection
+    on_changed(UI::RadioButtonGroup* w, std::function<void(int)> fn) {
         return QObject::connect(w, &UI::RadioButtonGroup::valueChanged, w, std::move(fn));
     }
 };
@@ -223,7 +251,8 @@ struct WidgetTraits<UI::SpinScale> {
         }
     }
 
-    static QMetaObject::Connection on_changed(UI::SpinScale* w, std::function<void(double)> fn) {
+    static QMetaObject::Connection
+    on_changed(UI::SpinScale* w, std::function<void(double)> fn) {
         return QObject::connect(w, &UI::SpinScale::valueChanged, w, std::move(fn));
     }
 };
@@ -243,7 +272,8 @@ struct WidgetTraits<UI::IconComboBox> {
         }
     }
 
-    static QMetaObject::Connection on_changed(UI::IconComboBox* w, std::function<void(int)> fn) {
+    static QMetaObject::Connection
+    on_changed(UI::IconComboBox* w, std::function<void(int)> fn) {
         return QObject::connect(w, &UI::IconComboBox::currentChanged, w, std::move(fn));
     }
 };
@@ -263,7 +293,8 @@ struct WidgetTraits<UI::BlendModeCombo> {
         }
     }
 
-    static QMetaObject::Connection on_changed(UI::BlendModeCombo* w, std::function<void(SPBlendMode)> fn) {
+    static QMetaObject::Connection
+    on_changed(UI::BlendModeCombo* w, std::function<void(SPBlendMode)> fn) {
         return QObject::connect(w, &UI::BlendModeCombo::modeChanged, w, std::move(fn));
     }
 };
@@ -288,9 +319,11 @@ struct WidgetTraits<QLineEdit> {
         }
     }
 
-    static QMetaObject::Connection on_changed(QLineEdit* w, std::function<void(std::string)> fn) {
-        return QObject::connect(w, &QLineEdit::editingFinished, w,
-                                [w, fn = std::move(fn)]() { fn(w->text().toStdString()); });
+    static QMetaObject::Connection
+    on_changed(QLineEdit* w, std::function<void(std::string)> fn) {
+        return QObject::connect(w, &QLineEdit::editingFinished, w, [w, fn = std::move(fn)]() {
+            fn(w->text().toStdString());
+        });
     }
 };
 
@@ -316,7 +349,8 @@ struct WidgetTraits<QPlainTextEdit> {
         }
     }
 
-    static QMetaObject::Connection on_changed(QPlainTextEdit* w, std::function<void(std::string)> fn) {
+    static QMetaObject::Connection
+    on_changed(QPlainTextEdit* w, std::function<void(std::string)> fn) {
         // Use a lambda capturing the last committed value so we only fire
         // on focus-out when the text actually changed.
         auto last = std::make_shared<QString>(w->toPlainText());
@@ -356,8 +390,9 @@ struct WidgetTraits<QComboBox> {
     }
 
     static QMetaObject::Connection on_changed(QComboBox* w, std::function<void(int)> fn) {
-        return QObject::connect(w, QOverload<int>::of(&QComboBox::currentIndexChanged), w,
-                                [w, fn = std::move(fn)](int) { fn(w->currentData().toInt()); });
+        return QObject::connect(
+            w, QOverload<int>::of(&QComboBox::currentIndexChanged), w,
+            [w, fn = std::move(fn)](int) { fn(w->currentData().toInt()); });
     }
 };
 

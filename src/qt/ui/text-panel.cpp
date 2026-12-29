@@ -234,18 +234,14 @@ void TextPanel::setupUnitTrackers() {
         updateTypographyState();
     });
 
-    // Line-height unit change: convert displayed value between old/new units.
-    //
-    // TODO: When the binder pushes a new line_height value, it calls
-    // tracker->setActiveUnitByAbbr() which triggers this handler. The handler
-    // does a wasteful conversion using a stale _lineheight_unit, but the
-    // binder's setValue() immediately overwrites the result — so the final
-    // widget value is correct. _lineheight_unit is updated on line 175 below,
-    // so it ends up in sync. A proper fix would distinguish user-initiated
-    // unit changes from binder-initiated ones (e.g. via a flag or by checking
-    // tracker->isUpdating() before the signal is emitted).
+    // Line-height unit change: convert the displayed value between old/new
+    // units, remember the pick in the display_unit preference and rewrite
+    // line-height in the document. Mirroring the GTK toolbar, the rewrite is
+    // what makes the picked unit stick: absolute values are stored as px and
+    // presented in the remembered unit, while relative values surface their
+    // own recorded unit in the selector.
     connect(_tracker_lh, &UnitTracker::unitChanged, [this](const Unit* unit) {
-        if (!unit || !canUpdate()) return;
+        if (!unit) return;
 
         int new_css = unit_to_css_unit(unit);
         if (_lineheight_unit == new_css) return;
@@ -257,13 +253,32 @@ void TextPanel::setupUnitTrackers() {
             }
         }
 
+        // Remember absolute picks only: px-stored line heights are presented
+        // in this unit. Relative picks rewrite the document and surface
+        // through the recorded unit instead — writing them here would
+        // clobber the remembered absolute unit.
+        if (!Linea::is_relative_unit(new_css)) {
+            Preferences::get()->setInt("/tools/text/lineheight/display_unit", new_css);
+        }
+
         double lh = Linea::convert_lineheight_between_units(
             _ui->lineHeight->value(), _lineheight_unit, unit, font_size);
         _lineheight_unit = new_css;
         _ui->lineHeight->setSingleStep(unit->abbr == "%" ? 1.0 : 0.1);
 
-        QSignalBlocker b(_ui->lineHeight);
-        _ui->lineHeight->setValue(lh);
+        // A negative value is the "normal" sentinel, not a length — there is
+        // nothing meaningful to convert or rewrite.
+        if (lh < 0) return;
+
+        {
+            QSignalBlocker b(_ui->lineHeight);
+            _ui->lineHeight->setValue(lh);
+        }
+
+        if (canUpdate() && _binder) {
+            _binder->editor()->set(
+                Props::line_height, Props::lineheight_from_display(lh, new_css, unit));
+        }
     });
 }
 
@@ -353,10 +368,24 @@ void TextPanel::bind(Props::Binder& binder) {
         Props::UnitEdit{_ui->fontSize, _tracker_fs, Props::UnitStrategy::ConvertFromPx});
 
     // Line height — model carries its own unit (em, %, px, ...), sync tracker
-    binder.bind(
-        Props::line_height,
-        Props::UnitEdit{
-            _ui->lineHeight, _tracker_lh, Props::UnitStrategy::PreserveLineHeightUnit});
+    const Props::UnitEdit line_height{
+        _ui->lineHeight, _tracker_lh, Props::UnitStrategy::PreserveLineHeightUnit,
+        [this](double value, int unit, const Unit* display_unit) {
+            // Pushes re-sync the tracker silently (notify=false); shadow the
+            // display unit here so the user-driven unit-change conversion
+            // base stays correct.
+            _lineheight_unit = unit_to_css_unit(display_unit);
+            if (value < 0 || unit == _lineheight_unit) {
+                return value;
+            }
+            const auto& font_size = _binder->currentState()->typography.font_size;
+            return Linea::convert_lineheight_between_units(
+                value, unit, display_unit, font_size.is_single() ? font_size.value().value : 20);
+        }};
+    binder.bind(Props::line_height, line_height);
+    binder.bindField(Props::Field::font_size, [line_height](const Props::SelectionState& state) {
+        Props::WidgetTraits<Props::UnitEdit>::push(line_height, state.typography.line_height);
+    });
 
     // Alignment — RadioToggle (int button index 0-3)
     binder.bind(Props::text_align, _ui->alignToggle);

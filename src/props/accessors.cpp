@@ -26,6 +26,7 @@
 #include "object/sp-text.h"
 #include "object/sp-use.h"
 #include "page-manager.h"
+#include "preferences.h"
 #include "props/selection-state.h"
 #include "svg/css-ostringstream.h"
 #include "svg/svg-box.h"
@@ -847,6 +848,29 @@ std::optional<UnitValue> read_line_height(SPItem* item) {
                      lh.unit == SP_CSS_UNIT_EX);
     double scale = relative ? 1.0 : item->i2dt_affine().descrim();
     return UnitValue{lh.value * scale, lh.unit};
+}
+
+UnitValue lineheight_from_display(double display, int css_unit, const Util::Unit* unit) {
+    if (!Linea::is_relative_unit(css_unit)) {
+        return {unit ? Linea::Util::Quantity::convert(display, unit, "px") : display,
+                SP_CSS_UNIT_PX};
+    }
+    return {css_unit == SP_CSS_UNIT_PERCENT ? display / 100.0 : display, css_unit};
+}
+
+int lineheight_display_css_unit(int recorded_unit) {
+    if (Linea::is_relative_unit(recorded_unit)) {
+        return recorded_unit;
+    }
+    auto prefs = Preferences::get();
+    int display_css = prefs->getInt("/tools/text/lineheight/display_unit", SP_CSS_UNIT_PX);
+    // For backwards compatibility: a relative value in the preference is
+    // meaningless for absolute line heights, clamp to px.
+    if (Linea::is_relative_unit(display_css)) {
+        prefs->setInt("/tools/text/lineheight/display_unit", SP_CSS_UNIT_PX);
+        display_css = SP_CSS_UNIT_PX;
+    }
+    return display_css;
 }
 
 void apply_line_height(const EditTarget& target, const UnitValue& lh) {

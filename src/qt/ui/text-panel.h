@@ -132,9 +132,9 @@ private:
     // is not installed; added/removed on demand, owned by the panel.
     QAction* _missingFontAction = nullptr;
     int _style_index = -2;
-    // Tracks the line-height unit for the unitChanged handler's relative↔absolute
-    // conversion. Updated by the handler itself (not by the binder push path).
-    // See the TODO comment at the unitChanged handler in text-panel.cpp.
+    // Tracks the line-height display unit for the unitChanged handler's
+    // relative↔absolute conversion. Updated by the handler itself on user
+    // picks and shadowed from the tracker's active unit on binder pushes.
     int _lineheight_unit = 0;
 
     sigc::scoped_connection _font_stream;
