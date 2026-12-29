@@ -40,9 +40,6 @@ static const char preferences_skeleton[] =
        pagecheckerboard="0"
        bordercolor="#000000"
        borderopacity="0.1"
-       objecttolerance="10.0"
-       gridtolerance="10.0"
-       guidetolerance="10.0"
        pageshadow="2" />
   </group>
 
@@ -77,29 +74,27 @@ static const char preferences_skeleton[] =
     </eventcontext>
 
     <eventcontext id="eraser" mode="1" style="fill:#ff0000;fill-opacity:1;fill-rule:nonzero;stroke:none;"
-                       mass="3.00" drag="1" angle="30" width="10" thinning="0.1" flatness="0.0" cap_rounding="1.4" usecurrent="0"
-                       tracebackground="0" usepressure="1" usetilt="0" selcue="1">
+                       mass="3.00" angle="30" width="10" thinning="0.1" flatness="0.0" cap_rounding="1.4" usecurrent="0"
+                       tracebackground="0" usepressure="1" usetilt="0">
     </eventcontext>
 
     <eventcontext id="lpetool" mode="drag" style="fill:#ff0000;fill-opacity:1;fill-rule:nonzero;stroke:none;">
     </eventcontext>
 
-    <eventcontext id="text"  usecurrent="text" gradientdrag="1"
-                       font_sample="AaBbCcIiPpQq12369$€¢?.;/()"
-                       show_sample_in_list="1" use_svg2="1"
+    <eventcontext id="text"  usecurrent="text" gradientdrag="1" use_svg2="1"
                   style="fill:black;fill-opacity:1;line-height:1.25;stroke:none;font-family:sans-serif;font-style:normal;font-weight:normal;font-size:40px;" selcue="1"/>
 
-    <eventcontext id="nodes" selcue="1" gradientdrag="1" changelayer="0" changepage="0"
-      pathflash_enabled="1" pathflash_unselected="0" pathflash_timeout="500" show_handles="1" show_outline="0"
-      sculpting_profile="1" single_node_transform_handles="0" show_transform_handles="0" live_outline="1" live_objects="1" show_helperpath="0" edit_clipping_paths="0" edit_masks="0" />
+    <eventcontext id="nodes" selcue="1" gradientdrag="1"
+      pathflash_enabled="1" pathflash_timeout="500" show_handles="1" show_outline="0"
+      single_node_transform_handles="0" show_transform_handles="0" live_outline="1" live_objects="1" edit_clipping_paths="0" edit_masks="0" />
     <eventcontext id="marker" selcue="1" gradientdrag="1" />
-    <eventcontext id="tweak" selcue="0" gradientdrag="0" show_handles="0" width="0.2" force="0.2" fidelity="0.5" usepressure="1" style="fill:red;stroke:none;" usecurrent="1"/>
+    <eventcontext id="tweak" selcue="0" gradientdrag="0" width="0.2" force="0.2" fidelity="0.5" usepressure="1" style="fill:red;stroke:none;" usecurrent="1"/>
     <eventcontext id="spray" selcue="1" gradientdrag="0" usepressure="1" width="15" population="70" mode="1" rotation_variation="0" scale_variation="0" standard_deviation="70" mean="0"/>
     <eventcontext id="gradient" selcue="1"/>
     <eventcontext id="mesh" selcue="1"/>
     <eventcontext id="zoom" selcue="1" gradientdrag="0"/>
     <eventcontext id="dropper" selcue="1" gradientdrag="1" pick="1" setalpha="1"/>
-    <eventcontext id="select" selcue="1" gradientdrag="0" changelayer="1" changepage="1" />
+    <eventcontext id="select" gradientdrag="0" />
     <eventcontext id="connector" style="fill:none;fill-rule:evenodd;stroke:black;stroke-opacity:1;stroke-linejoin:miter;stroke-width:1px;stroke-linecap:butt;" selcue="1"/>
     <eventcontext id="paintbucket" style="fill:#a0a0a0;stroke:none;" usecurrent="1"/>
     <group
@@ -107,82 +102,25 @@ static const char preferences_skeleton[] =
        mode="drag" />
   </group>
 
-  <group id="colorselector" page="HSL" switcher="1">
-    <group id="RGB"
-      visible="1" />
-    <group id="HSL"
-      visible="1" />
-    <group id="CMYK"
-      visible="1" />
-    <group id="HSV"
-      visible="1" />
-    <group id="HSLuv"
-      visible="1" />
-    <group id="OKLAB"
-      visible="1" />
-    <group id="CMS"
-      visible="1" />
+  <group id="colorselector" page="HSL">
     <group id="plate" gamut="p3" srgb-line="1" p3-line="1" />
   </group>
 
-  <group id="embedded">
-    <group id="swatches"
-      panel_size="1"
-      panel_mode="1"
-      panel_ratio="100"
-      panel_wrap="0"
-      palette="Inkscape default">
-      <group id="pinned"
-         none="1"
-         rgb000000="1" black="1"
-         rgb808080="1" gray-50="1"
-         rgbffffff="1" white="1" />
-    </group>
-  </group>
-
   <group id="dialogs">
-    <group id="toolbox"/>
-    <group id="fillstroke"/>
-    <group id="filtereffects"/>
-    <group id="textandfont"/>
-    <group id="transformation" applyseparately="0"/>
     <group id="align"/>
-    <group id="xml" h="500" w="300" />
-    <group id="find"/>
-    <group id="spellcheck" w="200" h="250" ignorenumbers="1"/>
-    <group id="documentoptions" state="1"/>
-    <group id="preferences" state="1"/>
+    <group id="xml" />
+    <group id="preferences"/>
     <group id="gradienteditor"/>
-    <group id="object"/>
-    <group id="export" default="" append_extension="1" path="">
+    <group id="export" default="">
       <group id="exportarea"/>
       <group id="defaultxdpi"/>
     </group>
-    <group id="save_as" default="" append_extension="1" enable_preview="1" path="" use_current_dir="1"/>
-    <group id="save_copy" default="" append_extension="1" enable_preview="1" path=""/>
-    <group id="open" enable_preview="1" path=""/>
-    <group id="import" enable_preview="1" forcexdpi="1" path="" ask="1" ask_svg="1" link="link" scale="optimizeSpeed">
+    <group id="save_as" default="" path="" use_current_dir="1"/>
+    <group id="save_copy" default="" path=""/>
+    <group id="import" forcexdpi="1" ask="1" ask_svg="1" link="link" scale="optimizeSpeed">
       <group id="defaultxdpi" value="0"/>
     </group>
     <group id="clonetiler" dotrace="0" />
-    <group id="gridtiler" />
-    <group id="extension-error" show-on-startup="0"/>
-    <group id="memory" />
-    <group id="messages" />
-    <group id="swatches" palette="Auto"/>
-    <group id="iconpreview" />
-    <group id="aboutextensions" />
-    <group id="treeeditor" />
-    <group id="layers" maxDepth="20" w="200" h="300" />
-    <group id="trace" state="1" />
-    <group id="script" />
-    <group id="input" />
-    <group id="colorpickerwindow" />
-    <group id="undo-history" />
-  </group>
-  <group id="printing">
-    <settings id="ps"/>
-    <group id="debug" add-label-comments="0"/>
   </group>
 
   <group id="options"
@@ -191,7 +129,6 @@ static const char preferences_skeleton[] =
     <group id="renderingcache" size="64" />
     <group id="rendering" request_opengl="1"  />
     <group id="threading" numthreads="0"  />
-    <group id="useoldpdfexporter" value="0" />
     <group id="highlightoriginal" value="1" />
     <group id="relinkclonesonduplicate" value="0" />
     <group id="switchonextinput" value="0" />
@@ -205,27 +142,17 @@ static const char preferences_skeleton[] =
        id="displayprofile"
        colorspace=""
        enable="0"
-       from_display="0"
        intent="0"
-       uri="" />
-    <group
-       id="softproof"
-       enable="0"
-       intent="0"
-       gamutcolor="#808080"
-       gamutwarn="0"
-       bpc="0"
        uri="" />
     <group id="savewindowgeometry" value="0"/>
     <group id="defaultoffsetwidth" value="1px"/>
     <group id="defaultscale" value="1px"/>
     <group id="maxrecentdocuments" value="36"/>
     <group id="zoomincrement" value="1.414213562"/>
-    <group id="zoomcorrection" value="1.0" unit="mm"/>
+    <group id="zoomcorrection" value="1.0" />
     <group id="keyscroll" value="15"/>
     <group id="wheelscroll" value="40"/>
     <group id="spacebarpans" value="1"/>
-    <group id="transientpolicy" value="1"/>
     <group id="scrollingacceleration" value="0.4"/>
     <group id="snapdelay" value="0"/>
     <group id="snapweight" value="0.5"/>
@@ -236,9 +163,6 @@ static const char preferences_skeleton[] =
     <group id="simplifythreshold" value="0.002"/>
     <group id="bitmapeditor" value="gimp"/>
     <group id="svgeditor" value="linea"/>
-    <group id="bitmapautoreload" value="1"/>
-    <group id="dialogtype" value="1"/>
-    <group id="dialogsskiptaskbar" value="1"/>
     <group id="defaultwindowsize" value="2" />
     <group id="preservetransform" value="0"/>
     <group id="defaulttemplate" value="1"/>
@@ -256,8 +180,7 @@ static const char preferences_skeleton[] =
     <group id="maskobject" topmost="1" remove="1"/>
     <group id="blurquality" value="0"/>
     <group id="filterquality" value="1"/>
-    <group id="startmode" outline="0"/>
-    <group id="outlinemode" value="0"/>
+    <group id="autosave" enable="1" interval="10" path="" max="50"/>
 
     <group id="wireframecolors"
            default="#000000ff"
@@ -269,7 +192,6 @@ static const char preferences_skeleton[] =
     <group id="svgoutput"
            disable_optimizations="0"
            rgb_hex_colors="1"
-           usenamedcolors="0"
            numericprecision="10"
            minimumexponent="-8"
            inlineattrs="1"
@@ -291,7 +213,6 @@ static const char preferences_skeleton[] =
            allow_net_access="0"/>
     </group>
     <group id="forkgradientvectors" value="1"/>
-    <group id="autosave" enable="1" interval="10" path="" max="50"/>
     <group id="grids"
       no_emphasize_when_zoomedout="0">
       <group id="xy"
@@ -319,14 +240,9 @@ static const char preferences_skeleton[] =
              marginy="0"
              />
     </group>
-    <group id="workarounds"
-           partialdynamic="0"/>
     <group
        id="font"
        unitType="2" />
-    <group
-       id="boot"
-       theme="colorful" />
   </group>
 
   <group
@@ -347,10 +263,7 @@ static const char preferences_skeleton[] =
   </group>
 
   <group
-     id="toolbox"
-     icononly="1"
-     secondary="1"
-     small="1">
+     id="toolbox">
     <!--  simplesnap="1" commented out to let initial setup run -->
   </group>
 
@@ -361,8 +274,7 @@ static const char preferences_skeleton[] =
     language=""/>
 
   <group
-     id="live_effects"
-     flattening="0" />
+     id="live_effects" />
 
   <group
      id="theme" />
