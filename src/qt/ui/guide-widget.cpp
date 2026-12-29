@@ -12,6 +12,7 @@
 #include "color-button.h"
 #include "number-edit.h"
 #include "ui_guide-widget.h"
+#include "util/units.h"
 #include "widget-utils.h"
 
 namespace Linea::UI {
@@ -84,6 +85,12 @@ void GuideWidget::setX(double x) {
 
 void GuideWidget::setY(double y) {
     _ui->yEdit->setValue(y);
+}
+
+void GuideWidget::setUnit(const Linea::Util::Unit* unit) {
+    auto suffix = unit ? QString(" %1").arg(QString::fromStdString(unit->abbr.raw())) : QString();
+    _ui->xEdit->setSuffix(suffix);
+    _ui->yEdit->setSuffix(suffix);
 }
 
 double GuideWidget::angle() const {

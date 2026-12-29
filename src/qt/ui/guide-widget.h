@@ -21,6 +21,10 @@ QT_END_NAMESPACE
 
 class SPGuide;
 
+namespace Linea::Util {
+class Unit;
+}
+
 namespace Linea::UI {
 
 class ColorButton;
@@ -60,6 +64,7 @@ public:
     void setPosition(double x, double y);
     void setX(double x);
     void setY(double y);
+    void setUnit(const Linea::Util::Unit* unit);
 
     // Angle accessor
     double angle() const;
