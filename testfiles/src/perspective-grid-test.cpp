@@ -157,6 +157,24 @@ TEST_F(PerspectiveGridDocument, SvgRoundTripAndLiveUpdates) {
     EXPECT_DOUBLE_EQ(grid->getPerspective().radius, 4);
 }
 
+TEST_F(PerspectiveGridDocument, SavedUnitsSurviveReload) {
+    auto doc = SPDocument::createNewDocFromMem(
+        "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"800\" height=\"600\"/>");
+    ASSERT_TRUE(doc);
+    SPGrid::create_new(doc.get(), doc->getNamedView()->getRepr(), GridType::RECTANGULAR);
+    auto grid = doc->getNamedView()->grids.front();
+    for (auto unit : {"mm", "in", "px"}) {
+        grid->setUnit(unit);
+        const auto saved = sp_repr_save_buf(doc->getReprDoc());
+        auto copy = SPDocument::createNewDocFromMem(saved.raw());
+        ASSERT_TRUE(copy);
+        ASSERT_FALSE(copy->getNamedView()->grids.empty());
+        auto loaded = copy->getNamedView()->grids.front();
+        ASSERT_TRUE(loaded->getUnit());
+        EXPECT_EQ(loaded->getUnit()->abbr, unit);
+    }
+}
+
 TEST_F(PerspectiveGridDocument, CanvasRendering) {
     UI::Widget::Canvas canvas;
     auto context = canvas.canvasItemContext();
@@ -377,6 +395,7 @@ TEST_F(PerspectiveGridWidgetTest, ModeVisibilityAndEnabledState) {
 TEST_F(PerspectiveGridWidgetTest, ParametersUnitsAndUndo) {
     using Parameter = PerspectiveGridParameter;
     EXPECT_EQ(grid->getUnit()->abbr, "mm");
+    const auto initial_divisions = grid->getPerspective().angular_divisions;
     const auto mm = Util::UnitTable::get().getUnit("mm");
     const auto scale = doc->getDocumentScale();
     const auto names = std::array{"vp1X", "vp1Y", "vp2X", "vp2Y", "vp3X", "vp3Y"};
@@ -395,7 +414,7 @@ TEST_F(PerspectiveGridWidgetTest, ParametersUnitsAndUndo) {
     EXPECT_DOUBLE_EQ(grid->getPerspective().radius, 12);
     EXPECT_TRUE(DocumentUndo::undo(doc.get()));
     doc->ensureUpToDate();
-    EXPECT_DOUBLE_EQ(number("angularDivisions")->value(), 18);
+    EXPECT_DOUBLE_EQ(number("angularDivisions")->value(), initial_divisions);
     EXPECT_TRUE(DocumentUndo::redo(doc.get()));
     doc->ensureUpToDate();
     EXPECT_DOUBLE_EQ(number("angularDivisions")->value(), 24);
@@ -411,6 +430,81 @@ TEST_F(PerspectiveGridWidgetTest, ParametersUnitsAndUndo) {
     EXPECT_EQ(number("vp1X")->suffix(), " px");
     change_perspective_grid_parameter(grid, Parameter::ANGULAR_DIVISIONS, Geom::infinity());
     EXPECT_EQ(grid->getPerspective().angular_divisions, 24);
+}
+
+TEST_F(PerspectiveGridWidgetTest, DimensionsUseDocumentScale) {
+    doc->getReprRoot()->setAttribute("viewBox", "0 0 400 200");
+    doc->getReprRoot()->setAttribute("preserveAspectRatio", "none");
+    doc->ensureUpToDate();
+    EXPECT_NE(doc->getDocumentScale()[Geom::X], doc->getDocumentScale()[Geom::Y]);
+    for (auto type : {GridType::RECTANGULAR, GridType::AXONOMETRIC, GridType::MODULAR,
+                      GridType::PERSPECTIVE}) {
+        change_grid_type(grid, type);
+        grid->setSpacing(Geom::Point(30, 40));
+        grid->setOrigin(Geom::Point(10, 20));
+        grid->getRepr()->setAttribute("gapx", "12");
+        grid->getRepr()->setAttribute("gapy", "16");
+        grid->getRepr()->setAttribute("marginx", "4");
+        grid->getRepr()->setAttribute("marginy", "6");
+        doc->ensureUpToDate();
+        const auto scale = doc->getDocumentScale();
+        for (auto unit : {"mm", "px", "in", "mm"}) {
+            auto tracker = widget->findChild<Linea::UI::UnitTracker*>();
+            tracker->setActiveUnitByAbbr(unit);
+            const auto factor = Util::Quantity::convert(1, "px", unit);
+            EXPECT_NEAR(number("spacingX")->value(), 30 * scale[Geom::X] * factor, 1e-6);
+            EXPECT_NEAR(number("spacingY")->value(), 40 * scale[Geom::Y] * factor, 1e-6);
+            if (type != GridType::PERSPECTIVE) {
+                EXPECT_NEAR(number("originX")->value(), 10 * scale[Geom::X] * factor, 1e-6);
+                EXPECT_NEAR(number("originY")->value(), 20 * scale[Geom::Y] * factor, 1e-6);
+            }
+            if (type == GridType::MODULAR) {
+                EXPECT_NEAR(number("gapX")->value(), 12 * scale[Geom::X] * factor, 1e-6);
+                EXPECT_NEAR(number("gapY")->value(), 16 * scale[Geom::Y] * factor, 1e-6);
+                EXPECT_NEAR(number("marginX")->value(), 4 * scale[Geom::X] * factor, 1e-6);
+                EXPECT_NEAR(number("marginY")->value(), 6 * scale[Geom::Y] * factor, 1e-6);
+                EXPECT_NEAR(number("gapX")->minimum(), -15 * scale[Geom::X] * factor, 1e-6);
+            }
+        }
+        number("spacingX")->setValue(25.4);
+        number("spacingY")->setValue(12.7);
+        EXPECT_NEAR(grid->getSpacing().x() * scale[Geom::X], 96, 1e-5);
+        EXPECT_NEAR(grid->getSpacing().y() * scale[Geom::Y], 48, 1e-5);
+        if (type != GridType::PERSPECTIVE) {
+            number("originX")->setValue(-25.4);
+            number("originY")->setValue(12.7);
+            EXPECT_NEAR(grid->getOrigin().x() * scale[Geom::X], -96, 1e-5);
+            EXPECT_NEAR(grid->getOrigin().y() * scale[Geom::Y], 48, 1e-5);
+        }
+        if (type == GridType::MODULAR) {
+            number("gapX")->setValue(25.4);
+            number("gapY")->setValue(12.7);
+            doc->ensureUpToDate();
+            number("marginX")->setValue(-2.54);
+            number("marginY")->setValue(1.27);
+            EXPECT_NEAR(grid->get_gap().x() * scale[Geom::X], 96, 1e-5);
+            EXPECT_NEAR(grid->get_gap().y() * scale[Geom::Y], 48, 1e-5);
+            EXPECT_NEAR(grid->get_margin().x() * scale[Geom::X], -9.6, 1e-5);
+            EXPECT_NEAR(grid->get_margin().y() * scale[Geom::Y], 4.8, 1e-5);
+        }
+    }
+}
+
+TEST_F(PerspectiveGridWidgetTest, UnitChangesAreUndoableWithoutChangingGeometry) {
+    const auto spacing = grid->getSpacing();
+    const auto definition = grid->getPerspective();
+    auto tracker = widget->findChild<Linea::UI::UnitTracker*>();
+    tracker->setActiveUnitByAbbr("in");
+    EXPECT_EQ(grid->getUnit()->abbr, "in");
+    EXPECT_EQ(grid->getSpacing(), spacing);
+    EXPECT_EQ(grid->getPerspective(), definition);
+    EXPECT_TRUE(DocumentUndo::undo(doc.get()));
+    doc->ensureUpToDate();
+    EXPECT_EQ(grid->getUnit()->abbr, "mm");
+    EXPECT_EQ(tracker->getActiveUnit()->abbr, "mm");
+    EXPECT_TRUE(DocumentUndo::redo(doc.get()));
+    doc->ensureUpToDate();
+    EXPECT_EQ(tracker->getActiveUnit()->abbr, "in");
 }
 
 TEST_F(PerspectiveGridWidgetTest, TypeSelectionAndUndo) {

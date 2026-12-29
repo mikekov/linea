@@ -204,6 +204,9 @@
           <property name="toolTip">
             <string>Distance between vertical grid lines</string>
           </property>
+          <property name="keptFractionDigits">
+            <number>6</number>
+          </property>
         </widget>
       </item>
       <item row="5" column="1">
@@ -225,6 +228,9 @@
           </property>
           <property name="toolTip">
             <string>Distance between horizontal grid lines</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>6</number>
           </property>
         </widget>
       </item>
@@ -383,6 +389,9 @@
           <property name="toolTip">
             <string>Horizontal distance between blocks</string>
           </property>
+          <property name="keptFractionDigits">
+            <number>6</number>
+          </property>
         </widget>
       </item>
       <item row="9" column="1">
@@ -404,6 +413,9 @@
           </property>
           <property name="toolTip">
             <string>Vertical distance between blocks</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>6</number>
           </property>
         </widget>
       </item>
@@ -528,6 +540,9 @@
           <property name="toolTip">
             <string>X coordinate of grid origin</string>
           </property>
+          <property name="keptFractionDigits">
+            <number>6</number>
+          </property>
         </widget>
       </item>
       <item row="15" column="1">
@@ -549,6 +564,9 @@
           </property>
           <property name="toolTip">
             <string>Y coordinate of grid origin</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>6</number>
           </property>
         </widget>
       </item>
@@ -619,6 +637,9 @@
           <property name="toolTip">
             <string>Right and left margins</string>
           </property>
+          <property name="keptFractionDigits">
+            <number>6</number>
+          </property>
         </widget>
       </item>
       <item row="17" column="1">
@@ -640,6 +661,9 @@
           </property>
           <property name="toolTip">
             <string>Top and bottom margins</string>
+          </property>
+          <property name="keptFractionDigits">
+            <number>6</number>
           </property>
         </widget>
       </item>

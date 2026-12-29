@@ -33,6 +33,7 @@ class GridOptionsForm;
 QT_END_NAMESPACE
 
 class SPGrid;
+enum class SPAttr;
 namespace Linea::XML {
 class Node;
 }
@@ -78,7 +79,7 @@ private:
     void setSpinValue(NumberEdit* spin, double value_px);
     Linea::XML::Node* repr();
 
-    void connectSpin(NumberEdit* spin, const char* prop, bool unitless = false);
+    void connectSpin(NumberEdit* spin, SPAttr prop, bool unitless = false);
 
     struct PerspectiveControl {
         NumberEdit* widget;

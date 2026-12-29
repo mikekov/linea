@@ -32,6 +32,7 @@
 #include <glibmm/i18n.h>
 
 #include "alignment-selector.h"
+#include "attributes.h"
 #include "color-button.h"
 #include "document-undo.h"
 #include "document.h"
@@ -89,7 +90,7 @@ GridWidget::GridWidget(SPGrid* grid, QWidget* parent)
 
 GridWidget::~GridWidget() = default;
 
-void GridWidget::connectSpin(NumberEdit* spin, const char* prop, bool unitless) {
+void GridWidget::connectSpin(NumberEdit* spin, SPAttr prop, bool unitless) {
     connect(spin, &NumberEdit::valueChanged, this, [this, spin, prop, unitless](double value) {
         if (_update.pending() || !_grid) return;
 
@@ -100,8 +101,7 @@ void GridWidget::connectSpin(NumberEdit* spin, const char* prop, bool unitless) 
                 value_in_px = Quantity::convert(value, current_unit, "px");
             }
         }
-        repr()->setAttributeCssDouble(prop, value_in_px);
-        Linea::DocumentUndo::done(_grid->document, RC_("Undo", "Change grid dimensions"), "");
+        Linea::change_grid_dimension(_grid, prop, value_in_px);
     });
 }
 
@@ -313,17 +313,17 @@ void GridWidget::connectSignals() {
     });
 
     // Spin buttons
-    connectSpin(_ui->originX, "originx");
-    connectSpin(_ui->originY, "originy");
-    connectSpin(_ui->spacingX, "spacingx");
-    connectSpin(_ui->spacingY, "spacingy");
-    connectSpin(_ui->angleX, "gridanglex", true);
-    connectSpin(_ui->angleZ, "gridanglez", true);
-    connectSpin(_ui->noOfLines, "empspacing", true);
-    connectSpin(_ui->gapX, "gapx");
-    connectSpin(_ui->gapY, "gapy");
-    connectSpin(_ui->marginX, "marginx");
-    connectSpin(_ui->marginY, "marginy");
+    connectSpin(_ui->originX, SPAttr::ORIGINX);
+    connectSpin(_ui->originY, SPAttr::ORIGINY);
+    connectSpin(_ui->spacingX, SPAttr::SPACINGX);
+    connectSpin(_ui->spacingY, SPAttr::SPACINGY);
+    connectSpin(_ui->angleX, SPAttr::ANGLE_X, true);
+    connectSpin(_ui->angleZ, SPAttr::ANGLE_Z, true);
+    connectSpin(_ui->noOfLines, SPAttr::MAJOR_LINE_INTERVAL, true);
+    connectSpin(_ui->gapX, SPAttr::GAP_X);
+    connectSpin(_ui->gapY, SPAttr::GAP_Y);
+    connectSpin(_ui->marginX, SPAttr::MARGIN_X);
+    connectSpin(_ui->marginY, SPAttr::MARGIN_Y);
 
     // Color button
     _ui->colorButton->setTitle(tr("Grid lines"));
@@ -406,7 +406,7 @@ void GridWidget::connectSignals() {
     connect(_tracker, &UnitTracker::unitChanged, this, [this](const Linea::Util::Unit* unit) {
         if (_update.pending()) return;
         if (_grid && unit) {
-            _grid->setUnit(unit->abbr);
+            Linea::change_grid_unit(_grid, unit);
             update();
         }
         updateSpinUnits();
@@ -496,12 +496,13 @@ void GridWidget::update() {
     }
 
     // Origin (getOrigin returns px; setSpinValue converts px → display unit)
-    auto origin = _grid->getOrigin();
+    const auto dimensions = Linea::grid_dimensions_in_px(_grid);
+    auto origin = dimensions.origin;
     setSpinValue(_ui->originX, origin[Geom::X]);
     setSpinValue(_ui->originY, origin[Geom::Y]);
 
     // Spacing (getSpacing returns px; setSpinValue converts px → display unit)
-    auto spacing = _grid->getSpacing();
+    auto spacing = dimensions.spacing;
     setSpinValue(_ui->spacingX, spacing[Geom::X]);
     setSpinValue(_ui->spacingY, spacing[Geom::Y]);
 
@@ -541,12 +542,8 @@ void GridWidget::update() {
     _ui->marginLabel->setVisible(modular);
 
     if (modular) {
-        auto gap = _grid->get_gap();
-        auto margin = _grid->get_margin();
-        setSpinValue(_ui->gapX, gap.x());
-        setSpinValue(_ui->gapY, gap.y());
-        setSpinValue(_ui->marginX, margin.x());
-        setSpinValue(_ui->marginY, margin.y());
+        auto gap = dimensions.gap;
+        auto margin = dimensions.margin;
 
         // Set limits based on other values
         auto to_display = [this](double v_px) {
@@ -557,6 +554,10 @@ void GridWidget::update() {
         _ui->gapY->setRange(to_display(-spacing.y() / 2.0), 1000000);
         _ui->marginX->setRange(to_display(-spacing.x() / 2.0), to_display(gap.x() / 2.0));
         _ui->marginY->setRange(to_display(-spacing.y() / 2.0), to_display(gap.y() / 2.0));
+        setSpinValue(_ui->gapX, gap.x());
+        setSpinValue(_ui->gapY, gap.y());
+        setSpinValue(_ui->marginX, margin.x());
+        setSpinValue(_ui->marginY, margin.y());
     }
 
     // Color button — update swatch

@@ -402,15 +402,17 @@ void SPGrid::_checkOldGrid(SPDocument* doc, Linea::XML::Node* repr) {
                 break;
         }
 
-        auto prefs = Linea::Preferences::get();
-        std::string prefpath = "/options/grids/" + std::string(getSVGType()) + "/units";
-        Glib::ustring unit = prefs->getString(prefpath);
-        if (unit.empty()) {
-            setUnit("px");
-            fix(SPAttr::UNITS, "px");
-        } else {
-            setUnit(unit);
-            fix(SPAttr::UNITS, unit.c_str());
+        if (repr->attribute("units").missing()) {
+            auto prefs = Linea::Preferences::get();
+            std::string prefpath = "/options/grids/" + std::string(getSVGType()) + "/units";
+            Glib::ustring unit = prefs->getString(prefpath);
+            if (unit.empty()) {
+                setUnit("px");
+                fix(SPAttr::UNITS, "px");
+            } else {
+                setUnit(unit);
+                fix(SPAttr::UNITS, unit.c_str());
+            }
         }
     }
 }

@@ -3,11 +3,56 @@
 #include <algorithm>
 #include <cmath>
 
+#include "attributes.h"
 #include "document-undo.h"
 #include "document.h"
 #include "object/sp-grid.h"
+#include "util/units.h"
+#include "xml/node.h"
 
 namespace Linea {
+
+GridDimensions grid_dimensions_in_px(const SPGrid* grid) {
+    if (!grid || !grid->document) return {};
+    const auto scale = grid->document->getDocumentScale();
+    return {grid->getOrigin() * scale, grid->getSpacing() * scale,
+            grid->get_gap() * scale, grid->get_margin() * scale};
+}
+
+void change_grid_dimension(SPGrid* grid, SPAttr parameter, double value) {
+    if (!grid || !grid->document || !std::isfinite(value)) return;
+    const auto scale = grid->document->getDocumentScale();
+    switch (parameter) {
+        case SPAttr::ORIGINX:
+        case SPAttr::SPACINGX:
+        case SPAttr::GAP_X:
+        case SPAttr::MARGIN_X:
+            value /= scale[Geom::X];
+            break;
+        case SPAttr::ORIGINY:
+        case SPAttr::SPACINGY:
+        case SPAttr::GAP_Y:
+        case SPAttr::MARGIN_Y:
+            value /= scale[Geom::Y];
+            break;
+        case SPAttr::ANGLE_X:
+        case SPAttr::ANGLE_Z:
+        case SPAttr::MAJOR_LINE_INTERVAL:
+            break;
+        default:
+            return;
+    }
+    if (!std::isfinite(value)) return;
+    grid->getRepr()->setAttributeCssDouble(sp_attribute_name(parameter), value);
+    DocumentUndo::done(grid->document, RC_("Undo", "Change grid dimensions"), "");
+}
+
+void change_grid_unit(SPGrid* grid, const Util::Unit* unit) {
+    if (!grid || !grid->document || !unit || unit->type != Util::UNIT_TYPE_LINEAR ||
+        grid->getUnit() == unit) return;
+    grid->setUnit(unit->abbr);
+    DocumentUndo::done(grid->document, RC_("Undo", "Change grid units"), "");
+}
 
 void change_grid_type(SPGrid* grid, GridType type) {
     if (!grid || !grid->document || grid->getType() == type) return;
