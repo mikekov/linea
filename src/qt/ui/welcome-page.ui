@@ -10,7 +10,10 @@
         <height>480</height>
       </rect>
     </property>
-    <layout class="QGridLayout" name="gridLayout" rowstretch="0,1,0,1" columnstretch="1,1">
+    <property name="styleSheet">
+      <string>QPushButton#openDocumentButton, QPushButton#newDocumentButton { min-height: 30px; max-height: 30px; }</string>
+    </property>
+    <layout class="QGridLayout" name="gridLayout" rowstretch="0,0,0,1,0,1" columnstretch="1,1">
       <property name="horizontalSpacing">
         <number>12</number>
       </property>
@@ -19,6 +22,53 @@
       </property>
 
       <item row="0" column="0">
+        <layout class="QHBoxLayout" name="documentActionsLayout">
+          <property name="spacing">
+            <number>6</number>
+          </property>
+          <item>
+            <widget class="QPushButton" name="openDocumentButton">
+              <property name="text">
+                <string>Open…</string>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/document-open</normaloff>
+                </iconset>
+              </property>
+            </widget>
+          </item>
+          <item>
+            <widget class="QPushButton" name="newDocumentButton">
+              <property name="text">
+                <string>New</string>
+              </property>
+              <property name="icon">
+                <iconset>
+                  <normaloff>:/icons/document-new</normaloff>
+                </iconset>
+              </property>
+            </widget>
+          </item>
+        </layout>
+      </item>
+      <item row="1" column="0" colspan="2">
+        <spacer name="documentActionsSpacer">
+          <property name="orientation">
+            <enum>Qt::Vertical</enum>
+          </property>
+          <property name="sizeType">
+            <enum>QSizePolicy::Fixed</enum>
+          </property>
+          <property name="sizeHint" stdset="0">
+            <size>
+              <width>0</width>
+              <height>8</height>
+            </size>
+          </property>
+        </spacer>
+      </item>
+      <item row="2" column="0">
         <widget class="QWidget" name="topLeftHeader">
           <layout class="QHBoxLayout" name="topLeftHeaderLayout">
             <property name="leftMargin">
@@ -73,7 +123,7 @@
         </widget>
       </item>
 
-      <item row="1" column="0" rowspan="3">
+      <item row="3" column="0" rowspan="3">
         <widget class="QWidget" name="topLeftPanel">
           <property name="class" stdset="0">
             <string>welcome-panel</string>
@@ -105,7 +155,7 @@
         </widget>
       </item>
 
-      <item row="0" column="1">
+      <item row="2" column="1">
         <widget class="QLabel" name="topRightLabel">
           <property name="text">
             <string>New document</string>
@@ -115,7 +165,7 @@
           </property>
         </widget>
       </item>
-      <item row="1" column="1">
+      <item row="3" column="1">
         <widget class="QWidget" name="topRightPanel">
           <property name="class" stdset="0">
             <string>welcome-panel</string>
@@ -144,7 +194,7 @@
         </widget>
       </item>
 
-      <item row="2" column="1">
+      <item row="4" column="1">
         <widget class="QWidget" name="bottomHeader">
           <layout class="QHBoxLayout" name="bottomHeaderLayout">
             <property name="leftMargin">
@@ -172,7 +222,7 @@
           </layout>
         </widget>
       </item>
-      <item row="3" column="1">
+      <item row="5" column="1">
         <widget class="QWidget" name="bottomPanel">
           <property name="class" stdset="0">
             <string>welcome-panel</string>

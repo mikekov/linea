@@ -223,7 +223,7 @@ SPDesktopWidget::SPDesktopWidget(Linea::UI::Widget::Canvas* canvas, LineaWindow*
     _welcomePage->setMinimumWidth(400);
     _welcomePage->setMaximumWidth(800);
     _welcomePage->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::MinimumExpanding);
-    _welcomePage->layout()->setContentsMargins(10, 55, 10, 50);
+    _welcomePage->layout()->setContentsMargins(10, 35, 10, 50);
     _overlayLayout->setPanelPosition(_welcomePage, OverlayLayout::Position::Center, QSize(640, 480), true,
                                      {PANEL_MARGIN, PANEL_MARGIN, PANEL_MARGIN, PANEL_MARGIN});
 

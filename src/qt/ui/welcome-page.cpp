@@ -18,6 +18,7 @@
 #include <QListWidgetItem>
 #include <QMenu>
 #include <QPropertyAnimation>
+#include <QPushButton>
 #include <QVBoxLayout>
 #include <giomm.h>
 
@@ -48,6 +49,18 @@ WelcomePage::WelcomePage(QWidget* parent)
     _searchAnimation->setDuration(180);
     _searchAnimation->setEasingCurve(QEasingCurve::OutCubic);
     setSearchExpanded(false);
+
+    auto bindAction = [this](QPushButton* button, const char* id) {
+        auto action = ActionRegistry::get().action(id);
+        auto tooltip = action->toolTip();
+        if (!action->shortcut().isEmpty()) {
+            tooltip += QString(" (%1)").arg(action->shortcut().toString(QKeySequence::NativeText));
+        }
+        button->setToolTip(tooltip);
+        connect(button, &QPushButton::clicked, action, &QAction::trigger);
+    };
+    bindAction(_ui->openDocumentButton, "document-open");
+    bindAction(_ui->newDocumentButton, "document-new");
 
     _ui->recentFilesList->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     _ui->recentFilesList->setMouseTracking(true);
