@@ -44,6 +44,7 @@
 #include "object/sp-path.h"
 #include "object/sp-pattern.h"
 #include "object/sp-radial-gradient.h"
+#include "object/sp-text.h"
 #include "object/sp-textpath.h"
 #include "object/sp-tref.h"
 #include "object/sp-tspan.h"
@@ -53,6 +54,7 @@
 #include "style.h"
 #include "svg/css-ostringstream.h"
 #include "svg/svg.h"
+#include "text-editing.h"
 #include "ui/tools/tool-base.h"
 #include "ui/tools/tool-data.h"
 #include "util/style-utils.h"
@@ -142,6 +144,14 @@ void sp_desktop_apply_css_recursive(SPObject* o, SPCSSAttr* css, bool skip_lines
             sp_desktop_apply_css_recursive(&child, css, skip_lines);
         }
     }
+
+    // Style changes (line-height, font-size, ...) can move the layout's
+    // computed line anchors; rebuild and write them back to the repr so
+    // serialized tspan x/y positions stay in sync — the same post-condition
+    // sp_te_apply_style maintains via te_update_layout_now_recursive.
+    if (is<SPText>(o) || is<SPFlowtext>(o)) {
+        te_update_layout_now_recursive(item);
+    }
 }
 
 /**
@@ -171,12 +181,12 @@ void sp_desktop_set_style(Linea::ObjectSet* set, SPDesktop* desktop, SPCSSAttr* 
         std::unordered_set<const char*> selected_item_types;
         auto itemlist = set->items();
         for (auto obj : itemlist) {
-            if (auto* side = cast<Box3DSide>(obj)) {
+            if (auto side = cast<Box3DSide>(obj)) {
                 selected_item_types.emplace(side->axes_string().data());
-            } else if (auto* box = cast<SPBox3D>(obj)) {
+            } else if (auto box = cast<SPBox3D>(obj)) {
                 // Applied a style to an entire box. Update the box and all faces of the box.
-                for (auto* maybe_side : box->item_list()) {
-                    if (auto* side = cast<Box3DSide>(maybe_side)) {
+                for (auto maybe_side : box->item_list()) {
+                    if (auto side = cast<Box3DSide>(maybe_side)) {
                         selected_item_types.emplace(side->axes_string().data());
                     }
                 }
