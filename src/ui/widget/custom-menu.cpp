@@ -37,7 +37,8 @@ namespace Linea::UI {
 namespace {
 
 // std::string normalizeActionId(std::string_view action_id) {
-//     for (auto prefix : {std::string_view{"app."}, std::string_view{"win."}, std::string_view{"doc."},
+//     for (auto prefix : {std::string_view{"app."}, std::string_view{"win."},
+//     std::string_view{"doc."},
 //                         std::string_view{"ctx."}}) {
 //         if (action_id.starts_with(prefix)) {
 //             return std::string(action_id.substr(prefix.size()));
@@ -125,7 +126,8 @@ class MenuItemEventFilter : public QObject {
     std::function<void()> onTrigger;
 
 public:
-    MenuItemEventFilter(QAction* a, QMenu* root, QObject* parent = nullptr, std::function<void()> trigger = {})
+    MenuItemEventFilter(
+        QAction* a, QMenu* root, QObject* parent = nullptr, std::function<void()> trigger = {})
         : QObject(parent)
         , action(a)
         , rootMenu(root)
@@ -198,8 +200,9 @@ public:
             if (button) {
                 QPoint br = button->mapToGlobal(QPoint(button->width(), button->height()));
 
-                int x = align == MenuXAlign::Center ? br.x() - (button->width() + menu->width()) / 2
-                                                    : br.x() - menu->width() + offset;
+                int x = align == MenuXAlign::Center
+                            ? br.x() - (button->width() + menu->width()) / 2
+                            : br.x() - menu->width() + offset;
                 int y = br.y() + 1;
 
                 if (auto screen = button->screen()) {
@@ -278,10 +281,10 @@ struct MenuItemFrame {
 // cursor/hover/class styling, click event filter, hbox layout, and leading
 // check mark, icon, and text. Adds the action to `menu` and returns the
 // frame components for further customization (e.g. submenu arrow, shortcut).
-MenuItemFrame createStyledMenuItemFrame(QMenu* menu, QMenu* rootMenu, bool supportCheckMarks, QAction* action,
-                                        const QIcon& icon, QSize iconSize, const QString& title,
-                                        const QString& description, std::function<void()> onTrigger = {},
-                                        bool enabled = true) {
+MenuItemFrame createStyledMenuItemFrame(
+    QMenu* menu, QMenu* rootMenu, bool supportCheckMarks, QAction* action, const QIcon& icon,
+    QSize iconSize, const QString& title, const QString& description,
+    std::function<void()> onTrigger = {}, bool enabled = true) {
     auto widgetAction = new QWidgetAction(menu);
     widgetAction->setEnabled(enabled);
     auto frame = new QFrame(menu);
@@ -289,7 +292,8 @@ MenuItemFrame createStyledMenuItemFrame(QMenu* menu, QMenu* rootMenu, bool suppo
     frame->setCursor(enabled ? Qt::PointingHandCursor : Qt::ArrowCursor);
     frame->setAttribute(Qt::WA_Hover);
     frame->setProperty("class", "custom-tool-item");
-    frame->installEventFilter(new MenuItemEventFilter(action, rootMenu, frame, std::move(onTrigger)));
+    frame->installEventFilter(
+        new MenuItemEventFilter(action, rootMenu, frame, std::move(onTrigger)));
 
     auto hbox = new QHBoxLayout(frame);
     hbox->setContentsMargins(8, 6, 12, 6);
@@ -336,7 +340,8 @@ MenuItemFrame createStyledMenuItemFrame(QMenu* menu, QMenu* rootMenu, bool suppo
 // Adds items to `menu` starting at index `i`, recursing into submenus.
 // Returns the index of the next item to process (just past a matching
 // submenuEnd marker, or items.size() when the input runs out).
-size_t buildMenuItems(QMenu* menu, std::span<const CustomMenuItem> items, size_t i, MenuBuildContext& ctx) {
+size_t buildMenuItems(
+    QMenu* menu, std::span<const CustomMenuItem> items, size_t i, MenuBuildContext& ctx) {
     auto& registry = ActionRegistry::get();
 
     while (i < items.size()) {
@@ -354,8 +359,8 @@ size_t buildMenuItems(QMenu* menu, std::span<const CustomMenuItem> items, size_t
             // Render the submenu entry as a custom frame so it matches the
             // height/indentation of the other items. The submenu is attached
             // via setMenu(); Qt opens it on hover/click over the action.
-            auto [widgetAction, frame, hbox, checkIcon] =
-                createStyledMenuItemFrame(menu, ctx.rootMenu, ctx.supportCheckMarks, nullptr, {}, {}, item.title, {});
+            auto [widgetAction, frame, hbox, checkIcon] = createStyledMenuItemFrame(
+                menu, ctx.rootMenu, ctx.supportCheckMarks, nullptr, {}, {}, item.title, {});
 
             hbox->addStretch();
 
@@ -378,9 +383,23 @@ size_t buildMenuItems(QMenu* menu, std::span<const CustomMenuItem> items, size_t
         auto action_id = item.action;
         auto action = action_id.empty() ? nullptr : registry.action(action_id);
         const bool enabled = item.enabled && (!action || action->isEnabled());
-        auto [widgetAction, frame, hbox, checkIcon] =
-            createStyledMenuItemFrame(menu, ctx.rootMenu, ctx.supportCheckMarks, action, item.icon, item.iconSize,
-                                      item.title, item.description, item.onTrigger, enabled);
+        auto [widgetAction, frame, hbox, checkIcon] = createStyledMenuItemFrame(
+            menu, ctx.rootMenu, ctx.supportCheckMarks, action, item.icon, item.iconSize,
+            item.title, item.description, item.onTrigger, enabled);
+
+        // The frame is built once, but an action's enabled state changes over
+        // its lifetime (document-bound actions enable when a document opens) —
+        // mirror it onto the frame like Toolbar::connectAction does for buttons.
+        if (action) {
+            QObject::connect(
+                action, &QAction::changed, frame,
+                [widgetAction, frame, action, itemEnabled = item.enabled] {
+                    const bool en = itemEnabled && action->isEnabled();
+                    widgetAction->setEnabled(en);
+                    frame->setEnabled(en);
+                    frame->setCursor(en ? Qt::PointingHandCursor : Qt::ArrowCursor);
+                });
+        }
 
         if (checkIcon) {
             ctx.checkIcons.emplace_back(action, checkIcon);
@@ -403,7 +422,8 @@ size_t buildMenuItems(QMenu* menu, std::span<const CustomMenuItem> items, size_t
 
 } // namespace
 
-void createCustomMenuInto(QMenu* menu, std::span<const CustomMenuItem> items, bool supportCheckMarks) {
+void createCustomMenuInto(
+    QMenu* menu, std::span<const CustomMenuItem> items, bool supportCheckMarks) {
     if (!menu) return;
 
     MenuBuildContext ctx{menu, supportCheckMarks, {}, {menu}};
@@ -457,7 +477,8 @@ QMenu* appendCustomSubmenu(QMenu* menu, const QString& title) {
     return submenu;
 }
 
-QMenu* createCustomMenu(QWidget* parent, std::span<const CustomMenuItem> items, bool supportCheckMarks) {
+QMenu* createCustomMenu(
+    QWidget* parent, std::span<const CustomMenuItem> items, bool supportCheckMarks) {
     auto menu = new QMenu(parent);
     if (auto btn = qobject_cast<QToolButton*>(parent)) {
         btn->setPopupMode(QToolButton::InstantPopup);
@@ -467,7 +488,8 @@ QMenu* createCustomMenu(QWidget* parent, std::span<const CustomMenuItem> items, 
     return menu;
 }
 
-QMenu* createCustomMenu(QWidget* parent, std::span<const char* const> action_ids, bool supportCheckMarks) {
+QMenu* createCustomMenu(
+    QWidget* parent, std::span<const char* const> action_ids, bool supportCheckMarks) {
     std::vector<CustomMenuItem> items;
     for (auto action_id : action_ids) {
         items.push_back(actionToCustomMenuItem(action_id));

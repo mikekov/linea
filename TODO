@@ -1,13 +1,13 @@
 # TODO
 
 - guidelines: selected guide to show in bold?
-- guidelines: selected guide delete by pressing delete key
+- guidelines: selected guide delete by pressing delete key?
 - custom popup menus to watch actions toggle and update labels accordingly
-- replace gettext with tr
+- replace gettext with tr?
 - tool specific ActionAccel points to nonexistent actions; fix/add actions
 - obj tree model is still fubar. create text by typing with text tool and two copies show up in the tree
 - doc modified and save notification is ugly
-- cmd+a selects all objects even if i'm in a popup with line edit
+x cmd+a selects all objects even if i'm in a popup with line edit
 - Enter should go to focus number edit first, active text frame next
 - navigating virtual nodes - something is stealing focus
 - Align buttons do not work?
