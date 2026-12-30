@@ -185,13 +185,21 @@ void ActionRegistry::registerActions(LineaApplication* app, std::span<const Acti
 
     for (const auto& entry : entries) {
         auto enabled_query = [app, enabled = entry.enabled]() {
+            auto context = details::active_context<Context>(app);
+            // Application and window contexts always resolve once a window exists.
+            // Document-bound scopes (desktop, document, selection) cannot run their
+            // callback without a context, so they report disabled rather than
+            // enabled-but-inert.
+            if constexpr (!std::same_as<Context, LineaApplication*> &&
+                          !std::same_as<Context, LineaWindow*>) {
+                if (!context) {
+                    return false;
+                }
+            }
             if (!enabled) {
                 return true;
             }
-            if (auto context = details::active_context<Context>(app)) {
-                return enabled(context);
-            }
-            return false;
+            return context && enabled(context);
         };
 
         if (entry.state) {

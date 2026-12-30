@@ -21,6 +21,7 @@ class ustring;
 
 class InkscapeApplication;
 class LineaApplication;
+class LineaWindow;
 class SPDocument;
 
 namespace Linea {
@@ -31,6 +32,8 @@ using action_vector_t = std::vector<std::pair<std::string, Glib::VariantBase>>;
 
 void active_window_start_helper();
 void active_window_end_helper();
+// Enabled-state predicate for window-scoped actions that need a live document.
+bool has_document(LineaWindow* win);
 std::string get_active_desktop_commands_location();
 void show_output(const Glib::ustring& data, bool is_cerr = true);
 bool get_document_and_selection(LineaApplication* app, SPDocument** document, Linea::Selection** selection);

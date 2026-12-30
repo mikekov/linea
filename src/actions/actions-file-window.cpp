@@ -134,10 +134,6 @@ void document_close(LineaWindow* win) {
     }
 }
 
-bool has_document(LineaWindow* win) {
-    return win && win->get_desktop() && win->get_document();
-}
-
 const Glib::ustring SECTION = NC_("Action Section", "File");
 
 static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow*>>({
@@ -145,7 +141,7 @@ static auto file_window_action_defs = std::to_array<ActionSpec<LineaWindow*>>({
     {"document-new",              N_("New"),               SECTION,   N_("Create new document from the default template"), "document-new", document_new},
     {"document-dialog-templates", N_("New from Template"), SECTION,   N_("Create new project from template"), nullptr, document_dialog_templates},
     {"document-open",             N_("Open…"),             SECTION,   N_("Open an existing document"), "document-open", document_open},
-    {"document-revert",           N_("Revert"),            SECTION,   N_("Revert to the last saved version of document (changes will be lost)"), "document-revert", document_revert},
+    {"document-revert",           N_("Revert"),            SECTION,   N_("Revert to the last saved version of document (changes will be lost)"), "document-revert", document_revert, nullptr, nullptr, has_document},
     {"document-save",             N_("Save"),              SECTION,   N_("Save document"), "document-save", document_save, nullptr, nullptr, has_document},
     {"document-save-as",          N_("Save As…"),          SECTION,   N_("Save document under a new name"), "document-save-as", document_save_as, nullptr, nullptr, has_document},
     {"document-save-copy",        N_("Save a Copy"),       SECTION,   N_("Save a copy of the document under a new name"), nullptr, document_save_copy, nullptr, nullptr, has_document},

@@ -19,6 +19,7 @@
 
 // #include "inkscape-application.h"
 #include "linea-application.h"
+#include "linea-window.h"
 #include "xml/document.h" // for Document
 #include "xml/node.h"     // for Node
 #include "xml/repr.h"     // for sp_repr_document_new, sp_repr_save...
@@ -37,6 +38,10 @@ void active_window_start_helper() {
 // this is the end of previous function. Finish the wrap of actions to active desktop
 // it also save a file to allow print in the caller terminal the output to be readable by
 // external programs like extensions.
+bool has_document(LineaWindow* win) {
+    return win && win->get_desktop() && win->get_document();
+}
+
 void active_window_end_helper() {
     const auto tmpfile = get_active_desktop_commands_location();
     const auto tmpfile_next = tmpfile + ".next";

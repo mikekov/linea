@@ -19,6 +19,7 @@
 
 #include "action-meta.h"
 #include "action-registry.h"
+#include "actions-helper.h"
 #include "desktop.h"
 #include "dialog/settings-dialog.h"
 #include "extension-gallery.h"
@@ -268,19 +269,26 @@ void open_settings(LineaWindow* wnd) {
 static auto dialog_entries = std::to_array<ActionSpec<LineaWindow*>>({
     // clang-format off
     {"open-document-properties", N_("Open Document Properties"), SECTION,
-     N_("Edit properties of this document (to be saved with the document)"), "document-properties", open_document_properties},
+     N_("Edit properties of this document (to be saved with the document)"), "document-properties", open_document_properties,
+     nullptr, nullptr, has_document},
     {"open-display-properties", N_("Open Display Properties"), SECTION,
-     N_("Edit display settings of this document"), "display", open_display_properties},
+     N_("Edit display settings of this document"), "display", open_display_properties,
+     nullptr, nullptr, has_document},
     {"open-pages", N_("Open Pages"), SECTION,
-     N_("Show and edit the document's pages"), "tool-pages", open_pages},
+     N_("Show and edit the document's pages"), "tool-pages", open_pages,
+     nullptr, nullptr, has_document},
     {"open-styles", N_("Open Styles"), SECTION,
-     N_("Edit the document's reusable CSS styles"), "object-stroke-style", open_styles},
+     N_("Edit the document's reusable CSS styles"), "object-stroke-style", open_styles,
+     nullptr, nullptr, has_document},
     {"open-document-about", N_("Open About Document"), SECTION,
-     N_("Show the document's title and metadata"), "document-metadata", open_about},
+     N_("Show the document's title and metadata"), "document-metadata", open_about,
+     nullptr, nullptr, has_document},
     {"open-grids", N_("Open Grids"), SECTION,
-     N_("Manage the document's grids"), "show-grid", open_grids},
+     N_("Manage the document's grids"), "show-grid", open_grids,
+     nullptr, nullptr, has_document},
     {"open-guides", N_("Open Guides"), SECTION,
-     N_("Manage the document's guides"), "guides", open_guides},
+     N_("Manage the document's guides"), "guides", open_guides,
+     nullptr, nullptr, has_document},
     {"dialog-open-filter-gallery", N_("Open Filter Gallery"), SECTION,
      N_("Show and apply available filters"), "color-filters", open_filter_gallery},
     {"dialog-open-filter-editor", N_("Open Filter Editor"), SECTION,
