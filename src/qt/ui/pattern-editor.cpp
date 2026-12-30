@@ -8,6 +8,7 @@
 
 #include "pattern-editor.h"
 
+#include <2geom/transforms.h>
 #include <QCheckBox>
 #include <QGuiApplication>
 #include <QHBoxLayout>
@@ -16,6 +17,7 @@
 #include <QPainter>
 #include <QPen>
 #include <QPushButton>
+#include <QToolButton>
 #include <QScreen>
 #include <QShowEvent>
 #include <QSlider>
@@ -38,6 +40,7 @@
 #include "qt/ui/simple-grid.h"
 #include "ui_pattern-edit.h"
 #include "util-string/string-compare.h"
+#include "widget-utils.h"
 
 namespace Linea::UI {
 
@@ -145,7 +148,7 @@ void PatternEditor::setupCustomWidgets() {
 
     _optionsPopup = new PopupMenu(this);
     _optionsPopup->setContent(optContent);
-    connect(_ui->optionsButton, &QPushButton::clicked, this,
+    connect(_ui->optionsButton, &QToolButton::clicked, this,
             [this] { _optionsPopup->showBelowWidget(_ui->optionsButton); });
 
     // --- Link-scale button (toggle) ---
@@ -168,6 +171,8 @@ void PatternEditor::setupCustomWidgets() {
 
     const int pos = Linea::Preferences::get()->getIntLimited((_prefs + "/handlePos").c_str(), 120, 40, 9999);
     _ui->splitter->setSizes({pos, 200});
+
+    // fixColumnToolButtons(this);
 }
 
 void PatternEditor::connectSignals() {
@@ -191,11 +196,11 @@ void PatternEditor::connectSignals() {
         Linea::Preferences::get()->setInt((_prefs + "/currentSet").c_str(), index);
     });
 
-    connect(_ui->previousButton, &QPushButton::clicked, this, [this] {
+    connect(_ui->previousButton, &QToolButton::clicked, this, [this] {
         const int prev = _ui->patternCombo->currentIndex() - 1;
         if (prev >= 0) _ui->patternCombo->setCurrentIndex(prev);
     });
-    connect(_ui->nextButton, &QPushButton::clicked, this, [this] {
+    connect(_ui->nextButton, &QToolButton::clicked, this, [this] {
         const int next = _ui->patternCombo->currentIndex() + 1;
         if (next < _ui->patternCombo->count()) _ui->patternCombo->setCurrentIndex(next);
     });
@@ -256,7 +261,7 @@ void PatternEditor::connectSignals() {
     });
 
     // Edit button
-    connect(_ui->editButton, &QPushButton::clicked, this, [this] { Q_EMIT editRequested(); });
+    connect(_ui->editButton, &QToolButton::clicked, this, [this] { Q_EMIT editRequested(); });
 
     // Gallery selections
     connect(_ui->docGallery, &SimpleGrid::cellSelected, this, [this](int index) {
@@ -682,8 +687,8 @@ void PatternEditor::updateWidgetsFromPattern(const PatternItemPtr& pattern) {
         _ui->colorPicker->close();
     }
 
-    // Edit button
-    _ui->editButton->setEnabled(item.editable);
+    // Edit button for patterns (but not hatches)
+    _ui->editButton->setEnabled(item.editable && !hasPitch);
 }
 
 void PatternEditor::updateScaleLinkIcon() {

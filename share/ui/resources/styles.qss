@@ -374,6 +374,10 @@ Linea--UI--IconWidget[severity="success"] {
     border-bottom-left-radius: 8px;
 }
 
+Linea--UI--ColorPicker[class="transparent"] {
+    background: none;
+}
+
 .resize-handle {
     /* background-color: #f00; */
 }

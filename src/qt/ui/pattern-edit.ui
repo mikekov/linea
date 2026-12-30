@@ -34,7 +34,7 @@
       <item>
         <layout class="QHBoxLayout" name="headerLayout">
           <property name="spacing">
-            <number>4</number>
+            <number>0</number>
           </property>
           <item>
             <widget class="QLabel" name="titleLabel">
@@ -60,7 +60,7 @@
             </spacer>
           </item>
           <item>
-            <widget class="QPushButton" name="optionsButton">
+            <widget class="QToolButton" name="optionsButton">
               <property name="toolTip">
                 <string>Options</string>
               </property>
@@ -149,7 +149,7 @@
                     <number>0</number>
                   </property>
                   <item>
-                    <widget class="QPushButton" name="previousButton">
+                    <widget class="QToolButton" name="previousButton">
                       <property name="icon">
                         <iconset>
                           <normaloff>:/icons/pan-start</normaloff>
@@ -191,7 +191,7 @@
                     </spacer>
                   </item>
                   <item>
-                    <widget class="QPushButton" name="nextButton">
+                    <widget class="QToolButton" name="nextButton">
                       <property name="icon">
                         <iconset>
                           <normaloff>:/icons/pan-end</normaloff>
@@ -239,69 +239,106 @@
 
       <!-- Preview bar: color picker | preview drawing area | edit button -->
       <item>
-        <layout class="QHBoxLayout" name="previewBarLayout">
-          <property name="spacing">
-            <number>2</number>
+        <widget class="QWidget" name="previewBox" native="true">
+          <property name="minimumSize">
+            <size>
+              <width>0</width>
+              <height>50</height>
+            </size>
           </property>
-          <item>
-            <widget class="Linea::UI::ColorPicker" name="colorPicker" native="true">
-              <property name="minimumSize">
-                <size>
-                  <width>20</width>
-                  <height>20</height>
-                </size>
-              </property>
-              <property name="maximumSize">
-                <size>
-                  <width>24</width>
-                  <height>24</height>
-                </size>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="Linea::UI::DrawingArea" name="preview" native="true">
-              <property name="class" stdset="0">
-                <string>active-frame</string>
-              </property>
-              <property name="minimumSize">
-                <size>
-                  <width>0</width>
-                  <height>22</height>
-                </size>
-              </property>
-              <property name="sizePolicy">
-                <sizepolicy hsizetype="Expanding" vsizetype="Fixed"/>
-              </property>
-            </widget>
-          </item>
-          <item>
-            <widget class="QPushButton" name="editButton">
-              <property name="toolTip">
-                <string>Change scale, position and rotation of this pattern by dragging handles on canvas.</string>
-              </property>
-              <property name="icon">
-                <iconset>
-                  <normaloff>:/icons/edit</normaloff>
-                </iconset>
-              </property>
-            </widget>
-          </item>
-        </layout>
-      </item>
-
-      <!-- Pattern name entry -->
-      <item>
-        <widget class="QLineEdit" name="patternName">
-          <property name="placeholderText">
-            <string>name</string>
-          </property>
-          <property name="alignment">
-            <set>Qt::AlignHCenter</set>
+          <property name="maximumSize">
+            <size>
+              <width>16777215</width>
+              <height>50</height>
+            </size>
           </property>
           <property name="class" stdset="0">
-            <string>small-entry</string>
+            <string>active-frame</string>
           </property>
+          <layout class="QGridLayout" name="previewLayout" columnstretch="0,1,0" rowstretch="1,0">
+            <property name="leftMargin">
+              <number>1</number>
+            </property>
+            <property name="topMargin">
+              <number>1</number>
+            </property>
+            <property name="rightMargin">
+              <number>1</number>
+            </property>
+            <property name="bottomMargin">
+              <number>1</number>
+            </property>
+            <property name="horizontalSpacing">
+              <number>0</number>
+            </property>
+            <property name="verticalSpacing">
+              <number>1</number>
+            </property>
+            <item row="1" column="0">
+              <widget class="Linea::UI::ColorPicker" name="colorPicker" native="true">
+                <property name="minimumSize">
+                  <size>
+                    <width>22</width>
+                    <height>24</height>
+                  </size>
+                </property>
+                <property name="maximumSize">
+                  <size>
+                    <width>22</width>
+                    <height>24</height>
+                  </size>
+                </property>
+                <property name="class" stdset="0">
+                  <string>transparent</string>
+                </property>
+              </widget>
+            </item>
+            <item row="0" column="0" colspan="3">
+              <widget class="Linea::UI::DrawingArea" name="preview" native="true">
+                <property name="class" stdset="0">
+                  <string>active-frame</string>
+                </property>
+                <property name="minimumSize">
+                  <size>
+                    <width>0</width>
+                    <height>24</height>
+                  </size>
+                </property>
+                <property name="sizePolicy">
+                  <sizepolicy hsizetype="Expanding" vsizetype="Expanding"/>
+                </property>
+              </widget>
+            </item>
+            <item row="1" column="2">
+              <widget class="QToolButton" name="editButton">
+                <property name="toolTip">
+                  <string>Change scale, position and rotation of this pattern by dragging handles on canvas.</string>
+                </property>
+                <property name="icon">
+                  <iconset>
+                    <normaloff>:/icons/edit</normaloff>
+                  </iconset>
+                </property>
+              </widget>
+            </item>
+            <!-- Pattern name entry -->
+            <item row="1" column="1">
+              <widget class="QLineEdit" name="patternName">
+                <property name="placeholderText">
+                  <string>name</string>
+                </property>
+                <property name="alignment">
+                  <set>Qt::AlignHCenter</set>
+                </property>
+                <property name="frame">
+                  <bool>false</bool>
+                </property>
+                <property name="class" stdset="0">
+                  <string>small-entry</string>
+                </property>
+              </widget>
+            </item>
+          </layout>
         </widget>
       </item>
 
@@ -363,7 +400,7 @@
           </item>
 
           <!-- Row 2: Stroke label -->
-          <item row="2" column="0" colspan="2">
+          <item row="2" column="0">
             <widget class="QLabel" name="strokeLabel">
               <property name="text">
                 <string>Stroke</string>
@@ -373,8 +410,8 @@
               </property>
             </widget>
           </item>
-          <!-- Row 3: stroke spin (colspan 2) -->
-          <item row="3" column="0" colspan="2">
+          <!-- Row 3: stroke spin -->
+          <item row="3" column="0">
             <widget class="Linea::UI::NumberEdit" name="strokeSpin" native="true">
               <property name="toolTip">
                 <string>Stroke width</string>
@@ -391,6 +428,9 @@
               <property name="decimals">
                 <number>3</number>
               </property>
+              <property name="keptFractionDigits">
+                <number>1</number>
+              </property>
               <property name="icon">
                 <string>stroke-widths</string>
               </property>
@@ -399,100 +439,153 @@
               </property>
             </widget>
           </item>
-
-          <!-- Row 4: Rotation label -->
-          <item row="4" column="0" colspan="2">
-            <widget class="QLabel" name="rotationLabel">
+          <!-- Row 2: Pitch label -->
+          <item row="2" column="1">
+            <widget class="QLabel" name="pitchLabel">
               <property name="text">
-                <string>Rotation</string>
+                <string>Pitch</string>
               </property>
               <property name="class" stdset="0">
                 <string>panel-label</string>
               </property>
             </widget>
           </item>
-          <!-- Row 5: angle spin (colspan 2) -->
-          <item row="5" column="0" colspan="2">
-            <widget class="Linea::UI::NumberEdit" name="angleSpin" native="true">
+          <!-- Row 3: pitch spin -->
+          <item row="3" column="1">
+            <widget class="Linea::UI::NumberEdit" name="pitchSpin" native="true">
               <property name="toolTip">
-                <string>Pattern rotation in degrees</string>
+                <string>Hatch pitch</string>
               </property>
               <property name="minimum">
-                <double>-180.000000000000000</double>
+                <double>1.0</double>
               </property>
               <property name="maximum">
-                <double>180.000000000000000</double>
+                <double>1000000.0</double>
               </property>
               <property name="singleStep">
-                <double>1.000000000000000</double>
+                <double>1.0</double>
               </property>
               <property name="decimals">
-                <number>2</number>
+                <number>1</number>
               </property>
-              <property name="suffix">
-                <string>°</string>
+              <property name="keptFractionDigits">
+                <number>1</number>
               </property>
               <property name="icon">
-                <string>transform-rotate</string>
+                <string>distance</string>
               </property>
             </widget>
           </item>
 
-          <!-- Row 6: Offset label -->
-          <item row="6" column="0" colspan="2">
-            <widget class="QLabel" name="offsetLabel">
-              <property name="text">
-                <string>Offset</string>
+          <item row="4" column="0" colspan="2">
+            <layout class="QGridLayout" name="row4layout" columnstretch="1,1,1">
+              <property name="horizontalSpacing">
+                <number>4</number>
               </property>
-              <property name="class" stdset="0">
-                <string>panel-label</string>
+              <property name="verticalSpacing">
+                <number>4</number>
               </property>
-            </widget>
-          </item>
-          <!-- Row 7: offset-x | offset-y -->
-          <item row="7" column="0">
-            <widget class="Linea::UI::NumberEdit" name="offsetX" native="true">
-              <property name="toolTip">
-                <string>Offset X</string>
-              </property>
-              <property name="minimum">
-                <double>-10000.000000000000000</double>
-              </property>
-              <property name="maximum">
-                <double>10000.000000000000000</double>
-              </property>
-              <property name="singleStep">
-                <double>1.000000000000000</double>
-              </property>
-              <property name="decimals">
-                <number>3</number>
-              </property>
-              <property name="label">
-                <string>X</string>
-              </property>
-            </widget>
-          </item>
-          <item row="7" column="1">
-            <widget class="Linea::UI::NumberEdit" name="offsetY" native="true">
-              <property name="toolTip">
-                <string>Offset Y</string>
-              </property>
-              <property name="minimum">
-                <double>-10000.000000000000000</double>
-              </property>
-              <property name="maximum">
-                <double>10000.000000000000000</double>
-              </property>
-              <property name="singleStep">
-                <double>1.000000000000000</double>
-              </property>
-              <property name="decimals">
-                <number>3</number>
-              </property>
-              <property name="label">
-                <string>Y</string>
-              </property>
-            </widget>
+              <!-- Row 4-0: Rotation label -->
+              <item row="0" column="0">
+                <widget class="QLabel" name="rotationLabel">
+                  <property name="text">
+                    <string>Rotation</string>
+                  </property>
+                  <property name="class" stdset="0">
+                    <string>panel-label</string>
+                  </property>
+                </widget>
+              </item>
+              <!-- Row 4-1: angle spin -->
+              <item row="1" column="0">
+                <widget class="Linea::UI::NumberEdit" name="angleSpin" native="true">
+                  <property name="toolTip">
+                    <string>Pattern rotation in degrees</string>
+                  </property>
+                  <property name="minimum">
+                    <double>-180.0</double>
+                  </property>
+                  <property name="maximum">
+                    <double>180.0</double>
+                  </property>
+                  <property name="singleStep">
+                    <double>1.0</double>
+                  </property>
+                  <property name="decimals">
+                    <number>2</number>
+                  </property>
+                  <property name="suffix">
+                    <string>°</string>
+                  </property>
+                  <property name="icon">
+                    <string>transform-rotate</string>
+                  </property>
+                </widget>
+              </item>
+
+              <!-- Row 4-0: Offset label -->
+              <item row="0" column="1">
+                <widget class="QLabel" name="offsetLabel">
+                  <property name="text">
+                    <string>Offset</string>
+                  </property>
+                  <property name="class" stdset="0">
+                    <string>panel-label</string>
+                  </property>
+                </widget>
+              </item>
+              <!-- Row 4-1: offset-x | offset-y -->
+              <item row="1" column="1">
+                <widget class="Linea::UI::NumberEdit" name="offsetX" native="true">
+                  <property name="toolTip">
+                    <string>Offset X</string>
+                  </property>
+                  <property name="minimum">
+                    <double>-10000.0</double>
+                  </property>
+                  <property name="maximum">
+                    <double>10000.0</double>
+                  </property>
+                  <property name="singleStep">
+                    <double>1.0</double>
+                  </property>
+                  <property name="decimals">
+                    <number>3</number>
+                  </property>
+                  <property name="keptFractionDigits">
+                    <number>1</number>
+                  </property>
+                  <property name="label">
+                    <string>X</string>
+                  </property>
+                </widget>
+              </item>
+              <item row="1" column="2">
+                <widget class="Linea::UI::NumberEdit" name="offsetY" native="true">
+                  <property name="toolTip">
+                    <string>Offset Y</string>
+                  </property>
+                  <property name="minimum">
+                    <double>-10000.0</double>
+                  </property>
+                  <property name="maximum">
+                    <double>10000.0</double>
+                  </property>
+                  <property name="singleStep">
+                    <double>1.0</double>
+                  </property>
+                  <property name="decimals">
+                    <number>3</number>
+                  </property>
+                  <property name="keptFractionDigits">
+                    <number>1</number>
+                  </property>
+                  <property name="label">
+                    <string>Y</string>
+                  </property>
+                </widget>
+              </item>
+            </layout>
           </item>
 
           <!-- Row 8: Gap label -->
@@ -551,47 +644,9 @@
               </property>
             </widget>
           </item>
-
-          <!-- Row 10: Pitch label -->
-          <item row="10" column="0" colspan="2">
-            <widget class="QLabel" name="pitchLabel">
-              <property name="text">
-                <string>Pitch</string>
-              </property>
-              <property name="class" stdset="0">
-                <string>panel-label</string>
-              </property>
-            </widget>
-          </item>
-          <!-- Row 11: pitch spin (colspan 2) -->
-          <item row="11" column="0" colspan="2">
-            <widget class="Linea::UI::NumberEdit" name="pitchSpin" native="true">
-              <property name="toolTip">
-                <string>Hatch pitch</string>
-              </property>
-              <property name="minimum">
-                <double>1.000000000000000</double>
-              </property>
-              <property name="maximum">
-                <double>1000000.000000000000000</double>
-              </property>
-              <property name="singleStep">
-                <double>1.000000000000000</double>
-              </property>
-              <property name="decimals">
-                <number>1</number>
-              </property>
-              <property name="icon">
-                <string>distance</string>
-              </property>
-            </widget>
-          </item>
-
         </layout>
       </item>
-
     </layout>
-
   </widget>
   <customwidgets>
     <customwidget>
