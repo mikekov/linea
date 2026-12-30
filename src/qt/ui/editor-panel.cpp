@@ -34,6 +34,7 @@ EditorPanel::EditorPanel(QWidget* parent)
     connect(ui->searchEntry, &QLineEdit::textChanged, this, &EditorPanel::updateSearchHighlights);
     connect(ui->okButton, &QPushButton::clicked, this, &EditorPanel::accepted);
     ui->textEdit->installEventFilter(this);
+    setFocusProxy(ui->textEdit);
 }
 
 EditorPanel::~EditorPanel() = default;

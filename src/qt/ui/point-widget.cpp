@@ -41,6 +41,7 @@ PointWidget::PointWidget(QWidget* parent)
     _editorWidget = &_editor->getEditor();
     _editor->setStyle(QString());
     _editor->getEditor().installEventFilter(this);
+    setFocusProxy(_editorWidget);
 
     setMinimumSize(240, 120);
     setProperty("class", "point-widget");
@@ -218,6 +219,7 @@ void PointWidget::setSyntaxMode(Syntax::SyntaxMode mode) {
     _editor->setStyle(QString());
     _ui->editorLayout->addWidget(&_editor->getEditor(), 1);
     _editor->getEditor().installEventFilter(this);
+    setFocusProxy(_editorWidget);
 }
 
 QString PointWidget::attributeName() const {

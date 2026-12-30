@@ -50,6 +50,13 @@ PopupMenu::PopupMenu(QWidget* parent)
 
 PopupMenu::~PopupMenu() = default;
 
+void PopupMenu::showEvent(QShowEvent* event) {
+    QWidget::showEvent(event);
+    if (_content) {
+        _content->setFocus(Qt::PopupFocusReason);
+    }
+}
+
 void PopupMenu::hideEvent(QHideEvent* event) {
     QWidget::hideEvent(event);
     Q_EMIT popupHidden();
