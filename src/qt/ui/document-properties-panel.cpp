@@ -31,6 +31,7 @@
 #include "separator.h"
 #include "style-helpers.h"
 #include "styles-panel.h"
+#include "symbols-panel.h"
 #include "util/object-modified-tags.h"
 #include "widget-utils.h"
 
@@ -165,6 +166,7 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
 
     // Create styles panel
     _stylesPanel = new StylesPanel(this);
+    _symbolsPanel = new SymbolsPanel(this);
 
     // Add panels to the stacked widget
     _stackedWidget->addWidget(_containerWidget);
@@ -173,6 +175,7 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
     _stackedWidget->addWidget(_guidesPanel);
     _stackedWidget->addWidget(_pagesPanel);
     _stackedWidget->addWidget(_stylesPanel);
+    _stackedWidget->addWidget(_symbolsPanel);
     _stackedWidget->addWidget(_shapeBuilderWidget);
 
     // Apply left/right padding as content margins to the child panels.
@@ -197,6 +200,7 @@ DocumentPropertiesPanel::DocumentPropertiesPanel(QWidget* parent, int paddingLef
              _guidesPanel,
              _pagesPanel,
              _stylesPanel,
+             _symbolsPanel,
              _measureWidget,
          }) {
         applyHorizontalPadding(widget, paddingLeft, paddingRight);
@@ -231,6 +235,7 @@ void DocumentPropertiesPanel::setSelection(SPDesktop* desktop) {
     _selection = selection;
     _desktop = desktop;
     _document = document;
+    _symbolsPanel->setDocument(document);
     _stackedWidget->setVisible(_document != nullptr);
 
     if (!_selection) {
@@ -348,7 +353,7 @@ void DocumentPropertiesPanel::showProperties(Linea::UI::VirtualNodeType node) {
     auto scoped(_updatingFromSelection.block());
 
     switch (node) {
-        case Linea::UI::VirtualNodeType::DocumentProps:
+        case Linea::UI::VirtualNodeType::Document:
             showDocumentProperties(_desktop->getDocument());
             break;
         case Linea::UI::VirtualNodeType::Display:
@@ -359,6 +364,9 @@ void DocumentPropertiesPanel::showProperties(Linea::UI::VirtualNodeType node) {
             break;
         case Linea::UI::VirtualNodeType::Styles:
             showStyles(_desktop->getDocument());
+            break;
+        case Linea::UI::VirtualNodeType::Symbols:
+            showSymbols(_desktop->getDocument());
             break;
         case Linea::UI::VirtualNodeType::About:
             showDocumentMetadata(_desktop->getDocument());
@@ -424,6 +432,11 @@ void DocumentPropertiesPanel::showStyles(SPDocument* document) {
     _stylesPanel->setDocument(document);
     _stylesPanel->setDesktop(_desktop);
     _stackedWidget->setCurrentWidget(_stylesPanel);
+}
+
+void DocumentPropertiesPanel::showSymbols(SPDocument* document) {
+    _symbolsPanel->setDocument(document);
+    _stackedWidget->setCurrentWidget(_symbolsPanel);
 }
 
 } // namespace Linea::UI

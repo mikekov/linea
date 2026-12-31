@@ -10,6 +10,7 @@
 #include <memory>
 #include <unordered_map>
 #include <vector>
+#include <sigc++/scoped_connection.h>
 
 #include "object/object-set.h"
 #include "qt/util/virtual-node-type.h"
@@ -211,6 +212,7 @@ private:
 
     // Build virtual document properties node
     void buildVirtualDocumentProps();
+    void updateSymbolsNode(bool notify = true);
 
     // Add visible children of an object to the tree
     void addVisibleChildren(ObjectTreeItem* parentItem, SPObject* parentObject, bool useDummy = false);
@@ -226,6 +228,7 @@ private:
     // Find SPNamedView from document
     SPNamedView* findNamedView() const;
 
+    sigc::scoped_connection _symbolsChanged;
     SPDocument* _document = nullptr;
     std::unique_ptr<ObjectTreeItem> _rootItem;
     std::unique_ptr<ObjectNodeWatcher> _rootWatcher;

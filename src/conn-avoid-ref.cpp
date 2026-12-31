@@ -91,7 +91,8 @@ void SPAvoidRef::handleSettingChange() {
     if (new_setting) {
         Avoid::Polygon poly = avoid_item_poly(item);
         if (poly.size() > 0) {
-            _transformed_connection = item->connectTransformed(sigc::ptr_fun(&avoid_item_move));
+            _transformed_connection =
+                item->connectTransformed(sigc::hide(sigc::ptr_fun(&avoid_item_move)));
 
             auto id = item->getAttribute("id");
             g_assert(id.has_value());

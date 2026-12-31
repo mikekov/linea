@@ -68,6 +68,7 @@ class GridsPanel;
 class GuidesPanel;
 class PagesPanel;
 class StylesPanel;
+class SymbolsPanel;
 class PopupMenu;
 class ExportWidget;
 class Separator;
@@ -108,6 +109,7 @@ public:
     void showDisplayProperties(SPDocument* document);
     void showPages(SPDocument* document);
     void showStyles(SPDocument* document);
+    void showSymbols(SPDocument* document);
 
     // Prevent copying
     DocumentPropertiesPanel(const DocumentPropertiesPanel&) = delete;
@@ -142,6 +144,7 @@ private:
     PagesPanel* _pagesPanel = nullptr;
     // document stylesheet
     StylesPanel* _stylesPanel = nullptr;
+    SymbolsPanel* _symbolsPanel = nullptr;
     // -----------------------------------------
     // document object properties
     DynamicSizeStackedWidget* _toolWidgetStack = nullptr;

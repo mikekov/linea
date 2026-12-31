@@ -1628,7 +1628,9 @@ void ObjectSet::applyAffine(const Geom::Affine& affine, const TransformOptions& 
 
         // "clones are unmoved when original is moved" preference
         Linea::Preferences* prefs = Linea::Preferences::get();
-        int compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
+        int compensation = options.clone_compensation.value_or(
+            document()->cloneCompensationOverride().value_or(
+                prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED)));
         bool prefs_unmoved = (compensation == SP_CLONE_COMPENSATION_UNMOVED);
         bool prefs_parallel = (compensation == SP_CLONE_COMPENSATION_PARALLEL);
 
@@ -2741,16 +2743,9 @@ void ObjectSet::cloneOriginal(bool at_chain_end) {
     SPItem* original = nullptr;
     auto use = cast<SPUse>(item);
     if (use) {
-        original = use->get_original();
         // Follow the href chain to its end: a clone of a clone resolves to
         // the original (non-<use>) element when at_chain_end is requested.
-        while (at_chain_end) {
-            auto next_use = cast<SPUse>(original);
-            if (!next_use) break;
-            auto next = next_use->get_original();
-            if (!next) break;
-            original = next;
-        }
+        original = use->get_original(at_chain_end);
     } else if (auto offset = cast<SPOffset>(item)) {
         original = sp_offset_get_source(offset);
     } else if (auto text = cast<SPText>(item)) {
@@ -2962,18 +2957,11 @@ void ObjectSet::toMarker(bool apply) {
         }
     }
 
-    // Hack: Temporarily set clone compensation to unmoved, so that we can move clone-originals
-    // without disturbing clones.
-    // See ActorAlign::on_button_click() in src/ui/dialog/align-and-distribute.cpp
-    Linea::Preferences* prefs = Linea::Preferences::get();
-    int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
-    prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
+    // Move clone-originals without disturbing clones.
+    CloneCompensationScope compensation_scope(doc, SP_CLONE_COMPENSATION_UNMOVED);
 
     const gchar* mark_id = generate_marker(repr_copies, bbox, doc, center, parent_transform * move);
     (void)mark_id;
-
-    // restore compensation setting
-    prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
     DocumentUndo::done(doc, RC_("Undo", "Objects to marker"), "");
 }
@@ -3078,19 +3066,21 @@ void ObjectSet::toSymbol() {
                 // Create new list from group children.
                 items_ = object->childList(false);
 
-                // Hack: Temporarily set clone compensation to unmoved, so that we can move clone-originals
-                // without disturbing clones.
-                // See ActorAlign::on_button_click() in src/ui/dialog/align-and-distribute.cpp
-                Linea::Preferences* prefs = Linea::Preferences::get();
-                int saved_compensation =
-                    prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
-                prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
+                // Remove transform on group without disturbing clones.
+                auto options = TransformOptions::fromPreferences();
+                options.clone_compensation = SP_CLONE_COMPENSATION_UNMOVED;
+                the_group->doWriteTransform(Geom::identity(), options);
+            }
+        }
+    }
 
-                // Remove transform on group, updating clones.
-                the_group->doWriteTransform(Geom::identity());
-
-                // restore compensation setting
-                prefs->setInt("/options/clonecompensation/value", saved_compensation);
+    // Bounding box of the content in document coordinates, computed after any
+    // group-transform handling above. Used to normalize the symbol's origin.
+    Geom::OptRect bbox;
+    for (auto item : items_) {
+        if (auto spitem = cast<SPItem>(item)) {
+            if (auto bounds = spitem->documentVisualBounds()) {
+                bbox = bbox ? *bbox | *bounds : Geom::OptRect(*bounds);
             }
         }
     }
@@ -3119,7 +3109,30 @@ void ObjectSet::toSymbol() {
         the_group->removeAttribute("style");
     }
 
-    // Move selected items to new <symbol>
+    // Move selected items to new <symbol>. Content is normalized so the bbox
+    // top-left sits at (0,0) — otherwise the original location is baked into
+    // the symbol and every later <use> inherits the offset.
+    Linea::XML::Node* container = symbol_repr;
+    Linea::XML::Node* wrap = nullptr;
+    bool normalized = false;
+    if (bbox && (bbox->min().x() != 0 || bbox->min().y() != 0)) {
+        normalized = true;
+        Geom::Affine move = Geom::Translate(-bbox->min());
+        if (auto spitem = items_.size() == 1 ? cast<SPItem>(items_[0]) : nullptr) {
+            // Shift the item itself to the origin — doWriteTransform bakes the
+            // translation into its geometry (x/y, d, ...) where the item type
+            // allows it, without disturbing its clones.
+            auto options = TransformOptions::forGeometryTransform();
+            options.clone_compensation = SP_CLONE_COMPENSATION_UNMOVED;
+            const auto i2doc = spitem->i2doc_affine();
+            spitem->doWriteTransform(spitem->transform * i2doc.inverse() * move * i2doc, options);
+        } else {
+            wrap = xml_doc->createElement("svg:g");
+            wrap->setAttribute("transform", sp_svg_transform_write(move));
+            symbol_repr->addChild(wrap, nullptr);
+            container = wrap;
+        }
+    }
     for (std::vector<SPObject*>::const_reverse_iterator i = items_.rbegin(); i != items_.rend(); ++i) {
         auto title = (*i)->title();
         if (!single_group && !settitle && title) {
@@ -3137,7 +3150,7 @@ void ObjectSet::toSymbol() {
         }
         Linea::XML::Node* repr = (*i)->getRepr();
         repr->parent()->removeChild(repr);
-        symbol_repr->addChild(repr, nullptr);
+        container->addChild(repr, nullptr);
     }
 
     if (single_group && transform.isTranslation()) {
@@ -3151,6 +3164,13 @@ void ObjectSet::toSymbol() {
 
     the_parent_repr->appendChild(clone);
 
+    if (normalized) {
+        // Compensate for the normalized symbol origin so the <use> renders
+        // exactly where the content was.
+        clone->setAttributeSvgDouble("x", bbox->left());
+        clone->setAttributeSvgDouble("y", bbox->top());
+    }
+
     if (single_group && transform.isTranslation()) {
         clone->setAttributeOrRemoveIfEmpty("transform", sp_svg_transform_write(transform));
     }
@@ -3159,6 +3179,9 @@ void ObjectSet::toSymbol() {
     set(clone);
 
     // Clean up
+    if (wrap) {
+        Linea::GC::release(wrap);
+    }
     Linea::GC::release(symbol_repr);
 
     DocumentUndo::done(doc, RC_("Undo", "Group to symbol"), "");
@@ -3233,19 +3256,12 @@ void ObjectSet::tile(bool apply) {
         }
     }
 
-    // Hack: Temporarily set clone compensation to unmoved, so that we can move clone-originals
-    // without disturbing clones.
-    // See ActorAlign::on_button_click() in src/ui/dialog/align-and-distribute.cpp
-    Linea::Preferences* prefs = Linea::Preferences::get();
-    int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
-    prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
+    // Move clone-originals without disturbing clones.
+    CloneCompensationScope compensation_scope(doc, SP_CLONE_COMPENSATION_UNMOVED);
 
     Geom::Affine move = Geom::Translate(-bbox.min());
     const gchar* pat_id =
         SPPattern::produce(repr_copies, bbox, doc, move.inverse() /* patternTransform */, parent_transform * move);
-
-    // restore compensation setting
-    prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
     if (apply) {
         Linea::XML::Node* rect = xml_doc->createElement("svg:rect");

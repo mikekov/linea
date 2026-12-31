@@ -41,6 +41,9 @@ class QWheelEvent;
 class QKeyEvent;
 class QEvent;
 class QInputMethodEvent;
+class QDragEnterEvent;
+class QDragMoveEvent;
+class QDropEvent;
 QT_END_NAMESPACE
 class SPDesktop;
 
@@ -308,6 +311,9 @@ private:
     void wheelEvent(QWheelEvent* event) override;
     void keyPressEvent(QKeyEvent* event) override;
     void keyReleaseEvent(QKeyEvent* event) override;
+    void dragEnterEvent(QDragEnterEvent* event) override;
+    void dragMoveEvent(QDragMoveEvent* event) override;
+    void dropEvent(QDropEvent* event) override;
     void resizeEvent(QResizeEvent* event) override;
     bool event(QEvent* event) override;
     void inputMethodEvent(QInputMethodEvent* event) override;

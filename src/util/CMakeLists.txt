@@ -3,6 +3,8 @@
 target_sources(linea_base PRIVATE
 	action-accel.cpp
     document-fonts.cpp
+    document-symbols.cpp
+    document-symbols.h
     drawing-utils.cpp
     expression-evaluator.cpp
     filter-blur.cpp

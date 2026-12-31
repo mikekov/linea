@@ -189,7 +189,7 @@ private:
     // correspond to actual svg elements; bold for the current layer.
     QFont labelFont(const QModelIndex& index, QFont font) const {
         auto vtype = static_cast<VirtualNodeType>(index.data(ObjectTreeModel::VirtualTypeRole).toInt());
-        if (vtype != VirtualNodeType::None && vtype != VirtualNodeType::DocumentProps) {
+        if (vtype != VirtualNodeType::None && vtype != VirtualNodeType::Document) {
             font.setItalic(true);
         }
         if (index.data(ObjectTreeModel::IsLayerRole).toBool()) {
@@ -787,7 +787,7 @@ void ObjectTreeView::collapseAllExcept(SPObject* layer) {
     bool docExpanded = _model->isDocumentExpanded();
     collapseAll();
     if (docExpanded) {
-        if (auto idx = _model->indexForVirtualType(VirtualNodeType::DocumentProps); idx.isValid()) {
+        if (auto idx = _model->indexForVirtualType(VirtualNodeType::Document); idx.isValid()) {
             expand(idx);
         }
     }

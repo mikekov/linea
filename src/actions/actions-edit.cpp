@@ -49,6 +49,11 @@ void object_to_marker(Linea::Selection* selection) {
     selection->toMarker();
 }
 
+void object_to_symbol(Linea::Selection* selection) {
+    //  Objects to Marker
+    selection->toSymbol();
+}
+
 void object_to_guides(Linea::Selection* selection) {
     //  Objects to Guides
     selection->toGuides();
@@ -209,12 +214,12 @@ const Glib::ustring SECTION_SELECT = NC_("Action Section", "Select");
 const Glib::ustring SECTION_PATH = NC_("Action Section", "Path");
 const Glib::ustring SECTION_PAGE = NC_("Action Section", "Page");
 
-// std::vector<std::vector<Glib::ustring>> raw_data_edit = {
 static auto edit_action_defs = std::to_array<ActionSpec<Linea::Selection*>>({
     // clang-format off
     {"object-to-pattern",        N_("Objects to Pattern"),        SECTION_OBJECT, N_("Convert selection to a rectangle with tiled pattern fill"), nullptr, object_to_pattern},
     {"pattern-to-object",        N_("Pattern to Objects"),        SECTION_OBJECT, N_("Extract objects from a tiled pattern fill"), nullptr, pattern_to_object},
     {"object-to-marker",         N_("Objects to Marker"),         SECTION_OBJECT, N_("Convert selection to a line marker"), nullptr, object_to_marker},
+    {"object-to-symbol",         N_("Objects to Symbol"),         SECTION_OBJECT, N_("Convert selection to a symbol"), nullptr, object_to_symbol},
     {"object-to-guides",         N_("Objects to Guides"),         SECTION_OBJECT, N_("Convert selected objects to a collection of guidelines aligned with their edges"), nullptr, object_to_guides},
     {"cut",                      N_("Cut"),                       SECTION, N_("Cut selection to clipboard"), nullptr, cut},
     {"copy",                     N_("Copy"),                      SECTION, N_("Copy selection to clipboard"), nullptr, copy},

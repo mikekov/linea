@@ -64,7 +64,7 @@ static void refresh_offset_source(SPOffset* offset);
 
 static void sp_offset_quit_listening(SPOffset* offset);
 static void sp_offset_href_changed(SPObject* old_ref, SPObject* ref, SPOffset* offset);
-static void sp_offset_move_compensate(const Geom::Affine* mp, SPItem* original, SPOffset* self);
+static void sp_offset_move_compensate(const Geom::Affine* mp, SPItem* original, int mode, SPOffset* self);
 static void sp_offset_delete_self(SPObject* deleted, SPOffset* self);
 static void sp_offset_source_modified(SPObject* iSource, guint flags, SPItem* item);
 
@@ -942,10 +942,7 @@ static void sp_offset_href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/, SPO
     }
 }
 
-static void sp_offset_move_compensate(const Geom::Affine* mp, SPItem* /*original*/, SPOffset* self) {
-    Linea::Preferences* prefs = Linea::Preferences::get();
-    guint mode = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_PARALLEL);
-
+static void sp_offset_move_compensate(const Geom::Affine* mp, SPItem* /*original*/, int mode, SPOffset* self) {
     Geom::Affine m(*mp);
 
     if (!(m.isTranslation()) || mode == SP_CLONE_COMPENSATION_NONE) {

@@ -6,18 +6,18 @@ namespace Linea::UI {
  * Types of virtual nodes that don't correspond to actual SPObjects.
  */
 enum class VirtualNodeType {
-    None,          // Not a virtual node - backed by SPObject
-    DocumentProps, // "Document properties" root virtual node
-    Display,       // Display settings from namedview
-    Pages,         // Pages collection
-    Swatches,      // Swatch definitions (CSS vars) from global <style> elements
-    Styles,        // Styles collection; all reusable CSS styles
-    About,         // Combined title + metadata
-    Canvas,        // Canvas size from root viewBox
-    Grids,         // Grids collection
-    Guides,        // Guides collection
-    Symbols,       // Symbols collection in the document
-    Resources,     // Document resources (show statistics)
+    None,      // Not a virtual node - backed by SPObject
+    Document,  // "Document properties" root virtual node
+    Display,   // Display settings from namedview
+    Pages,     // Pages collection
+    Swatches,  // Swatch definitions (CSS vars) from global <style> elements
+               // not used, folded into Styles node at the moment
+    Styles,    // Styles collection; all reusable CSS styles
+    Symbols,   // Symbols collection in the document
+    About,     // Combined title + metadata
+    Grids,     // Grids collection
+    Guides,    // Guides collection
+    Resources, // Document resources (show statistics)
 };
 
 } // namespace Linea::UI

@@ -220,13 +220,13 @@
             <string>%</string>
           </property>
           <property name="minimum">
-            <double>0.000000</double>
+            <double>0.0</double>
           </property>
           <property name="maximum">
-            <double>100.000000</double>
+            <double>100.0</double>
           </property>
           <property name="singleStep">
-            <double>1.000000</double>
+            <double>1.0</double>
           </property>
           <property name="decimals">
             <number>0</number>
@@ -281,7 +281,7 @@
             </sizepolicy>
           </property>
           <property name="text">
-            <string>Weight</string>
+            <string>Width</string>
           </property>
           <property name="class" stdset="0">
             <string>panel-label</string>
@@ -292,16 +292,16 @@
       <item row="13" column="1">
         <widget class="Linea::UI::NumberEdit" name="strokeWidth">
           <property name="minimum">
-            <double>0.000000</double>
+            <double>0.0</double>
           </property>
           <property name="maximum">
-            <double>1000000.000000</double>
+            <double>1000000.0</double>
           </property>
           <property name="singleStep">
-            <double>0.100000</double>
+            <double>0.1</double>
           </property>
           <property name="decimals">
-            <number>5</number>
+            <number>6</number>
           </property>
           <property name="toolTip">
             <string>Stroke width</string>

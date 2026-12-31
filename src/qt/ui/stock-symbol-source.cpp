@@ -14,6 +14,7 @@
 #include "object/sp-root.h"
 #include "object/sp-symbol.h"
 #include "util/cast.h"
+#include "util/document-symbols.h"
 
 namespace Linea::UI {
 namespace {
@@ -45,57 +46,6 @@ QString read_title(const std::string& filename) {
         title.erase(dot);
     }
     return QString::fromUtf8(title.empty() ? _("Unnamed Symbols") : title.c_str());
-}
-
-void collect_symbols(SPObject* object, std::vector<SPSymbol*>& result) {
-    if (!object) {
-        return;
-    }
-    if (auto symbol = cast<SPSymbol>(object)) {
-        result.push_back(symbol);
-    }
-    for (auto& child : object->children) {
-        collect_symbols(&child, result);
-    }
-}
-
-std::vector<SymbolData> make_symbols(SPDocument* document) {
-    std::vector<SymbolData> result;
-    if (!document) {
-        return result;
-    }
-
-    std::vector<SPSymbol*> symbols;
-    collect_symbols(document->getRoot(), symbols);
-    result.reserve(symbols.size());
-    for (auto symbol : symbols) {
-        if (!symbol) {
-            continue;
-        }
-        auto id = symbol->getId();
-        if (!id.has_content()) {
-            continue;
-        }
-
-        auto title = symbol->title();
-        auto shortTitle = title ? QString::fromUtf8(g_dpgettext2(nullptr, "Symbol", title->c_str())) : QString::fromUtf8(id.data());
-
-        auto dimensions = Geom::Point{64, 64};
-        if (auto bounds = symbol->documentVisualBounds()) {
-            dimensions = bounds->dimensions();
-        }
-
-        auto filename = document->getDocumentFilename();
-        SymbolData data;
-        data.id = QString::fromUtf8(id.data());
-        data.title = shortTitle;
-        data.uniqueKey = QString::fromStdString((filename ? filename : "") + std::string{"\n"} + id.str());
-        data.dimensions = dimensions;
-        data.document = document;
-        data.object = symbol;
-        result.push_back(std::move(data));
-    }
-    return result;
 }
 
 } // namespace
@@ -154,7 +104,7 @@ void StockSymbolsSource::load(Set& set) {
         set.document = SPDocument::createNewDoc(set.filename.c_str());
     }
     if (set.document) {
-        _widget->appendSymbols(make_symbols(set.document.get()));
+        _widget->appendSymbols(document_symbols(set.document.get(), true));
     }
 }
 

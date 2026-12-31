@@ -229,6 +229,7 @@ void createMainMenu(QMenuBar* bar) {
         }},
         {},
         {"object-to-marker"},
+        {"object-to-symbol"},
         {"object-to-guides"},
         {},
         {"selection-top"},

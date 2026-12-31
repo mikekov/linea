@@ -322,6 +322,8 @@ target_sources(linea_base PRIVATE
     ui/grid-widget.cpp
     ui/grid-widget.h
     ui/grid-widget.ui
+    ui/symbols-panel.cpp
+    ui/symbols-panel.h
     ui/symbols-widget.cpp
     ui/symbols-widget.h
     ui/symbols-widget.ui

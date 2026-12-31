@@ -1971,8 +1971,16 @@ void SPItem::doWriteTransform(const ItemTransformPlan& plan, const Geom::Affine*
         }
     }
 
+    // Resolve the clone-compensation mode for this transform: an explicit
+    // TransformOptions override wins, then a document-scoped override, then
+    // the user preference.
+    const int clone_compensation = options.clone_compensation.value_or(
+        document->cloneCompensationOverride().value_or(
+            Linea::Preferences::get()->getInt("/options/clonecompensation/value",
+                                              SP_CLONE_COMPENSATION_PARALLEL)));
+
     // send the relative transform with a _transformed_signal
-    _transformed_signal.emit(&advertized_transform, this);
+    _transformed_signal.emit(&advertized_transform, this, clone_compensation);
 }
 
 void SPItem::set_item_transform(const Geom::Affine& transform_matrix) {

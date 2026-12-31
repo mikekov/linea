@@ -20,11 +20,12 @@
 
 #include <QTimer>
 #include <chrono>
-#include <cstddef> // for size_t
-#include <deque>   // for deque
-#include <map>     // for map
-#include <memory>  // for unique_ptr, default_de...
-#include <queue>   // for queue
+#include <cstddef>  // for size_t
+#include <deque>    // for deque
+#include <map>      // for map
+#include <memory>   // for unique_ptr, default_de...
+#include <optional>
+#include <queue>    // for queue
 #include <span>
 #include <string> // for string
 #include <string_view>
@@ -189,6 +190,8 @@ private:
     void _importDefsNode(SPDocument* source, Linea::XML::Node* defs, Linea::XML::Node* target_defs);
     SPObject* _activexmltree;
 
+    std::optional<int> _clone_compensation_override;
+
     std::unique_ptr<Linea::PageManager> _page_manager;
     std::unique_ptr<Linea::Colors::DocumentCMS> _cms_manager;
 
@@ -244,6 +247,12 @@ public:
     const SPDocument* getParent() const { return _parent_document; }
 
     Linea::Selection* getSelection() { return _selection.get(); }
+
+    /// Clone-compensation mode (SP_CLONE_COMPENSATION_*) forced on uses and
+    /// offsets responding to transforms in this document; unset falls back to
+    /// the user preference. See TransformOptions::clone_compensation.
+    std::optional<int> cloneCompensationOverride() const { return _clone_compensation_override; }
+    void setCloneCompensationOverride(std::optional<int> mode) { _clone_compensation_override = mode; }
 
     // Per-document most-recently-used color list (lazily created; loads
     // persisted entries from the namedview on first access).
@@ -554,6 +563,25 @@ public:
     void _emitModified(unsigned int object_modified_tag = 0); // Used by SPItem
     void emitReconstructionStart();
     void emitReconstructionFinish();
+};
+
+/// RAII scope forcing a clone-compensation mode (SP_CLONE_COMPENSATION_*)
+/// for transforms performed on a document; restores the previous override on
+/// destruction. Use for operations whose internals cannot take an explicit
+/// TransformOptions::clone_compensation.
+class CloneCompensationScope {
+public:
+    CloneCompensationScope(SPDocument* doc, int mode)
+        : _doc(doc), _saved(doc->cloneCompensationOverride()) {
+        _doc->setCloneCompensationOverride(mode);
+    }
+    ~CloneCompensationScope() { _doc->setCloneCompensationOverride(_saved); }
+    CloneCompensationScope(const CloneCompensationScope&) = delete;
+    CloneCompensationScope& operator=(const CloneCompensationScope&) = delete;
+
+private:
+    SPDocument* _doc;
+    std::optional<int> _saved;
 };
 
 /*

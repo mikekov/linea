@@ -100,6 +100,11 @@ LINEA_PROP(std::string, image_url,
            (apply_image_url),
            "image-url", RC_("Undo", "Set image URL"))
 
+// --- clone (svg:use) ---------------------------------------------------------
+// Link resolves to an object that can be selected (drives "go to" buttons).
+LINEA_PROP_RO(bool, clone_source_selectable, (read_clone_source_selectable))
+LINEA_PROP_RO(bool, clone_original_selectable, (read_clone_original_selectable))
+
 // --- star ------------------------------------------------------------------
 // Sides exposed as a double because NumberEdit is double-valued; rounded and
 // randomized match the existing star-toolbar ranges; spoke is the ratio of the

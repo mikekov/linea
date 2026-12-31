@@ -379,6 +379,12 @@ void ClipboardManagerImpl::copySymbol(Linea::XML::Node* symbol, const gchar* sty
     auto original = cast<SPItem>(source->getObjectByRepr(symbol));
     _copyUsedDefs(original);
     Linea::XML::Node* repr = symbol->duplicate(_doc);
+    if (auto symbol_style = repr->attribute("inkscape:symbol-style").data(); symbol_style && *symbol_style) {
+        style = symbol_style;
+    } else if (style && *style) {
+        // Preserve the source set's style on the symbol, so its preview renders correctly in the target document.
+        repr->setAttribute("inkscape:symbol-style", style);
+    }
     Glib::ustring symbol_name;
     // disambiguate symbols from various symbol sets
     if (symbol_set && *symbol_set) {

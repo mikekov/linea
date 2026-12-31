@@ -27,6 +27,11 @@ struct TransformOptions {
     bool transform_hatch : 1 = true;
     bool svg2_text : 1 = true;
 
+    /// SP_CLONE_COMPENSATION_* override for uses/offsets listening to this
+    /// transform; unset falls back to the document override, then the
+    /// "/options/clonecompensation/value" preference.
+    std::optional<int> clone_compensation;
+
     static TransformOptions fromPreferences();
     static TransformOptions forGeometryTransform();
 };

@@ -1152,7 +1152,7 @@ bool SPDesktopWidget::isConsolePanelVisible() const {
 }
 
 void SPDesktopWidget::dragEnterEvent(QDragEnterEvent* event) {
-    if (event->mimeData()->hasUrls() || event->mimeData()->hasFormat("application/x-inkscape-symbol")) {
+    if (event->mimeData()->hasUrls()) {
         event->acceptProposedAction();
     } else {
         QWidget::dragEnterEvent(event);
@@ -1161,8 +1161,7 @@ void SPDesktopWidget::dragEnterEvent(QDragEnterEvent* event) {
 
 void SPDesktopWidget::dropEvent(QDropEvent* event) {
     const auto mime = event->mimeData();
-    const auto is_symbol = mime->hasFormat("application/x-inkscape-symbol");
-    if (!mime->hasUrls() && !is_symbol) {
+    if (!mime->hasUrls()) {
         QWidget::dropEvent(event);
         return;
     }
@@ -1193,23 +1192,6 @@ void SPDesktopWidget::dropEvent(QDropEvent* event) {
     const Geom::Point canvas_pos(canvas_pos_f.x(), canvas_pos_f.y());
     const auto world_pos = canvas->canvas_to_world(canvas_pos);
     const Geom::Point dt_pos = _desktop->w2d(world_pos);
-
-    if (is_symbol) {
-        const auto payload = mime->data("application/x-inkscape-symbol");
-        QDataStream stream(payload);
-        QString symbol_id;
-        QString symbol_key;
-        stream >> symbol_id >> symbol_key;
-        if (stream.status() != QDataStream::Ok || symbol_id.isEmpty() || symbol_key.isEmpty()) {
-            event->ignore();
-            return;
-        }
-
-        Linea::UI::ClipboardManager::get()->insertSymbol(_desktop, dt_pos, false);
-        Linea::DocumentUndo::done(_desktop->getDocument(), RC_("Undo", "Drop Symbol"), "");
-        event->acceptProposedAction();
-        return;
-    }
 
     if (paths.empty() || !ink_drop_files(_desktop, paths, dt_pos)) {
         event->ignore();

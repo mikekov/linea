@@ -162,8 +162,8 @@ void SatelliteParam::start_listening(SPObject* to) {
     if (item) {
         linked_released_connection = item->connectRelease(sigc::mem_fun(*this, &SatelliteParam::linked_released));
         linked_modified_connection = item->connectModified(sigc::mem_fun(*this, &SatelliteParam::linked_modified));
-        linked_transformed_connection =
-            item->connectTransformed(sigc::mem_fun(*this, &SatelliteParam::linked_transformed));
+        linked_transformed_connection = item->connectTransformed(
+            sigc::hide(sigc::mem_fun(*this, &SatelliteParam::linked_transformed)));
         if (!param_effect->is_load) {
             linked_modified(item, SP_OBJECT_MODIFIED_FLAG);
         }

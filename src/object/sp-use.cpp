@@ -488,7 +488,7 @@ Geom::Translate SPUse::get_xy_offset() const {
  * that the clone stays unmoved or moves in parallel (depending on user setting) regardless of the
  * clone's transform.
  */
-void SPUse::move_compensate(const Geom::Affine* mp) {
+void SPUse::move_compensate(const Geom::Affine* mp, SPItem* /*original*/, int mode) {
     // the clone is orphaned; or this is not a real use, but a clone of another use;
     // we skip it, otherwise duplicate compensation will occur
     if (this->cloned) {
@@ -500,8 +500,6 @@ void SPUse::move_compensate(const Geom::Affine* mp) {
         return;
     }
 
-    Linea::Preferences* prefs = Linea::Preferences::get();
-    guint mode = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_PARALLEL);
     // user wants no compensation
     if (mode == SP_CLONE_COMPENSATION_NONE) return;
 
@@ -615,7 +613,7 @@ void SPUse::href_changed() {
                 this->_delete_connection = refobj->connectDelete(sigc::hide(sigc::mem_fun(*this, &SPUse::delete_self)));
 
                 this->_transformed_connection =
-                    refobj->connectTransformed(sigc::hide(sigc::mem_fun(*this, &SPUse::move_compensate)));
+                    refobj->connectTransformed(sigc::mem_fun(*this, &SPUse::move_compensate));
             } else {
                 delete obj;
             }
@@ -818,6 +816,22 @@ SPItem* SPUse::get_original() const {
     }
 
     return ref;
+}
+
+/**
+ * Returns the referenced object or, with @a at_chain_end, follows the href chain of clones
+ * as far as it resolves (a clone of a clone yields the first non-<use> original).
+ */
+SPItem* SPUse::get_original(bool at_chain_end) const {
+    auto original = get_original();
+    while (at_chain_end) {
+        auto next_use = cast<SPUse>(original);
+        if (!next_use) break;
+        auto next = next_use->get_original();
+        if (!next) break;
+        original = next;
+    }
+    return original;
 }
 
 void SPUse::snappoints(std::vector<Linea::SnapCandidatePoint>& p, const Linea::SnapPreferences* snapprefs) const {

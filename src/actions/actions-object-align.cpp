@@ -23,6 +23,7 @@
 
 #include "action-registry.h"
 #include "actions-helper.h"
+#include "document.h"
 #include "document-undo.h"
 #include "enums.h"            // Clones
 #include "filter-chemistry.h" // LPE bool
@@ -268,9 +269,8 @@ void object_distribute(const QString& value, Linea::Selection* selection) {
     }
     std::stable_sort(sorted.begin(), sorted.end());
 
-    // See comment in ActionAlign above (MISSING).
-    int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
-    prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
+    // Move clone-originals without disturbing clones.
+    CloneCompensationScope compensation_scope(document, SP_CLONE_COMPENSATION_UNMOVED);
 
     bool changed = false;
     if (gap) {
@@ -329,9 +329,6 @@ void object_distribute(const QString& value, Linea::Selection* selection) {
             }
         }
     }
-
-    // Restore compensation setting.
-    prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
     if (changed) {
         Linea::DocumentUndo::done(document, RC_("Undo", "Distribute"), INKSCAPE_ICON("dialog-align-and-distribute"));
@@ -636,9 +633,8 @@ void object_rearrange(const QString& value, Linea::Selection* selection) {
         return;
     }
 
-    Linea::Preferences* prefs = Linea::Preferences::get();
-    int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
-    prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
+    // Move clone-originals without disturbing clones.
+    CloneCompensationScope compensation_scope(document, SP_CLONE_COMPENSATION_UNMOVED);
 
     // clang-format off
     if      (token == "graph"     ) { graphlayout(items); }
@@ -651,9 +647,6 @@ void object_rearrange(const QString& value, Linea::Selection* selection) {
         show_output(Glib::ustring("object_rearrange: unhandled argument: ") + token.raw());
      }
     // clang-format on
-
-    // Restore compensation setting.
-    prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
     Linea::DocumentUndo::done(document, RC_("Undo", "Rearrange"), INKSCAPE_ICON("dialog-align-and-distribute"));
 }
@@ -679,14 +672,10 @@ void object_remove_overlaps(const QString& value, Linea::Selection* selection) {
         vgap = parts[1].toDouble();
     }
 
-    Linea::Preferences* prefs = Linea::Preferences::get();
-    int saved_compensation = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
-    prefs->setInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_UNMOVED);
+    // Move clone-originals without disturbing clones.
+    CloneCompensationScope compensation_scope(document, SP_CLONE_COMPENSATION_UNMOVED);
 
     removeoverlap(items, hgap, vgap);
-
-    // Restore compensation setting.
-    prefs->setInt("/options/clonecompensation/value", saved_compensation);
 
     Linea::DocumentUndo::done(document, RC_("Undo", "Remove overlaps"),
                                  INKSCAPE_ICON("dialog-align-and-distribute"));

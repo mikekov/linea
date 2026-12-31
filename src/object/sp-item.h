@@ -171,7 +171,7 @@ private:
 public:
     std::vector<SPItemView> views;
 
-    sigc::signal<void(const Geom::Affine*, SPItem*)> _transformed_signal;
+    sigc::signal<void(const Geom::Affine*, SPItem*, int)> _transformed_signal;
 
     bool isLocked() const;
     void setLocked(bool lock, bool recursive = false);
@@ -247,7 +247,7 @@ public:
      */
     void moveTo(SPItem* target, bool intoafter);
 
-    sigc::connection connectTransformed(sigc::slot<void(const Geom::Affine*, SPItem*)> slot) {
+    sigc::connection connectTransformed(sigc::slot<void(const Geom::Affine*, SPItem*, int)> slot) {
         return _transformed_signal.connect(slot);
     }
 

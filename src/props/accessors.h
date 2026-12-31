@@ -229,6 +229,11 @@ std::optional<std::string> read_image_url(SPItem* item);
 void apply_image_url(const EditTarget& target, const std::string& url);
 std::optional<std::size_t> read_image_data_size(SPItem* item);
 
+// Clone (svg:use) link: the referenced object (source) or the end of the clone
+// chain (original) resolves to something selectable on canvas.
+std::optional<bool> read_clone_source_selectable(SPItem* item);
+std::optional<bool> read_clone_original_selectable(SPItem* item);
+
 // Stable identity for the loaded pixbuf (raw pointer). Changes when the
 // image's pixbuf is swapped, even if the URL is unchanged — drives preview refresh.
 std::optional<const void*> read_image_pixbuf(SPItem* item);

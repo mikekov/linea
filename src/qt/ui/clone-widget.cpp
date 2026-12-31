@@ -44,9 +44,15 @@ void CloneWidget::bind(Linea::Props::Binder& binder) {
     // Visible only when the whole selection consists of clones (svg:use);
     // unlink/relink work on multi-selections.
     binder.visibleWhen(this, Cond::allOf<&Counts::uses>);
-    // "Go to" only makes sense for a single clone.
-    binder.enableWhen(_ui->goToSourceBtn, Cond::singleSelection);
-    binder.enableWhen(_ui->goToOriginalBtn, Cond::singleSelection);
+    // "Go to" only makes sense for a single clone whose link resolves to a selectable object.
+    binder.enableWhen(_ui->goToSourceBtn, Cond::singleSelection && [](const Props::SelectionState& s) {
+        auto& selectable = s.element.clone_source_selectable;
+        return selectable.is_single() && selectable.value();
+    });
+    binder.enableWhen(_ui->goToOriginalBtn, Cond::singleSelection && [](const Props::SelectionState& s) {
+        auto& selectable = s.element.clone_original_selectable;
+        return selectable.is_single() && selectable.value();
+    });
 }
 
 } // namespace Linea::UI

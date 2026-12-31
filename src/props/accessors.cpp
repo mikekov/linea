@@ -14,6 +14,7 @@
 #include "live_effects/effect.h"
 #include "object/sp-ellipse.h"
 #include "object/sp-flowtext.h"
+#include "object/sp-defs.h"
 #include "object/sp-image.h"
 #include "object/sp-item-group.h"
 #include "object/sp-line.h"
@@ -23,6 +24,7 @@
 #include "object/sp-root.h"
 #include "object/sp-spiral.h"
 #include "object/sp-star.h"
+#include "object/sp-symbol.h"
 #include "object/sp-text.h"
 #include "object/sp-use.h"
 #include "page-manager.h"
@@ -283,6 +285,27 @@ std::optional<bool> read_image_missing(SPItem* item) {
     auto image = cast<SPImage>(item);
     if (!image) return std::nullopt;
     return image->missing;
+}
+
+// True if the clone's link resolves to an object that can be selected on canvas;
+// symbols and anything inside <defs> cannot.
+static std::optional<bool> read_clone_link_selectable(SPItem* item, bool at_chain_end) {
+    auto use = cast<SPUse>(item);
+    if (!use) return std::nullopt;
+    auto target = use->get_original(at_chain_end);
+    if (!target || is<SPSymbol>(target)) return false;
+    for (SPObject* o = target; o && !is<SPRoot>(o); o = o->parent) {
+        if (is<SPDefs>(o)) return false;
+    }
+    return true;
+}
+
+std::optional<bool> read_clone_source_selectable(SPItem* item) {
+    return read_clone_link_selectable(item, false);
+}
+
+std::optional<bool> read_clone_original_selectable(SPItem* item) {
+    return read_clone_link_selectable(item, true);
 }
 
 std::optional<std::string> read_image_url(SPItem* item) {

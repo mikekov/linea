@@ -98,6 +98,7 @@ set(TEST_SOURCES
     object-links-test
     object-set-test
     object-style-test
+    object-tree-symbols-test
     page-management
     path/path-boolop-test
     path/path-outline-test

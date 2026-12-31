@@ -143,6 +143,11 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="object-release-clip"           keys="Cmd+Shift+M" />
   <bind action="transform-rotate-step-cw"      keys="]" />
   <bind action="transform-rotate-step-ccw"     keys="[" />
+  <bind action="object-to-marker"              keys="" />
+  <bind action="object-to-symbol"              keys="" />
+  <bind action="object-to-pattern"             keys="" />
+  <bind action="pattern-to-object"             keys="" />
+  <bind action="object-to-guides"              keys="" />
 
   <!-- Path -->
   <bind action="object-to-path"                keys="Cmd+Shift+C" />

@@ -27,7 +27,7 @@ bool SPUseReference::_acceptObject(SPObject* const obj) const {
 }
 
 static void sp_usepath_href_changed(SPObject* old_ref, SPObject* ref, SPUsePath* offset);
-static void sp_usepath_move_compensate(const Geom::Affine* mp, SPItem* original, SPUsePath* self);
+static void sp_usepath_move_compensate(const Geom::Affine* mp, SPItem* original, int mode, SPUsePath* self);
 static void sp_usepath_delete_self(SPObject* deleted, SPUsePath* offset);
 static void sp_usepath_source_modified(SPObject* iSource, guint flags, SPUsePath* offset);
 
@@ -105,9 +105,7 @@ static void sp_usepath_href_changed(SPObject* /*old_ref*/, SPObject* /*ref*/, SP
     offset->owner->requestDisplayUpdate(SP_OBJECT_MODIFIED_FLAG);
 }
 
-static void sp_usepath_move_compensate(const Geom::Affine* mp, SPItem* original, SPUsePath* self) {
-    Linea::Preferences* prefs = Linea::Preferences::get();
-    guint mode = prefs->getInt("/options/clonecompensation/value", SP_CLONE_COMPENSATION_PARALLEL);
+static void sp_usepath_move_compensate(const Geom::Affine* mp, SPItem* original, int mode, SPUsePath* self) {
     if (mode == SP_CLONE_COMPENSATION_NONE) {
         return;
     }

@@ -161,3 +161,6 @@ x hatch preview doesn't update when changing hatch parameters (like scale)
 - add guide and grid default colors to css file; rename node-handles.css or add a new one?
 - display units -> option to use doc units (default to doc instead of explicit choice)
 - dash pattern: add a popup to scale the pattern (squash - stretch)
+x add Symbols doc node, show all doc symbols
+x clone 'go to' doesn't work with symbols
+- swatches used by symbol should be added to the destination doc (they are not rendered in symbols panel either)

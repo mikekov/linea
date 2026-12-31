@@ -670,6 +670,7 @@ ObjectTreeModel::~ObjectTreeModel() = default;
 void ObjectTreeModel::buildTree(SPDocument* document) {
     beginResetModel();
 
+    _symbolsChanged.disconnect();
     _namedViewWatcher.reset();
     _defsWatcher.reset();
     _rootWatcher.reset();
@@ -710,11 +711,43 @@ void ObjectTreeModel::buildTree(SPDocument* document) {
     }
 
     endResetModel();
+    _symbolsChanged = document->connectResourcesChanged("symbol", [this] { updateSymbolsNode(); });
+}
+
+void ObjectTreeModel::updateSymbolsNode(bool notify) {
+    auto documentIndex = indexForVirtualType(VirtualNodeType::Document);
+    auto documentItem = itemForIndex(documentIndex);
+    if (!documentItem || !_document) return;
+
+    auto symbolsIndex = indexForVirtualType(VirtualNodeType::Symbols);
+    bool hasSymbols = !_document->getResourceList("symbol").empty();
+    if (hasSymbols == symbolsIndex.isValid()) return;
+
+    if (hasSymbols) {
+        auto row = indexForVirtualType(VirtualNodeType::Styles).row() + 1;
+        if (notify) {
+            beginInsertRows(documentIndex, row, row);
+        }
+        documentItem->insertChild(row, std::make_unique<ObjectTreeItem>(
+            VirtualNodeType::Symbols, QObject::tr("Symbols"), documentItem));
+        if (notify) {
+            endInsertRows();
+        }
+    } else {
+        auto row = symbolsIndex.row();
+        if (notify) {
+            beginRemoveRows(documentIndex, row, row);
+        }
+        documentItem->removeChild(row);
+        if (notify) {
+            endRemoveRows();
+        }
+    }
 }
 
 void ObjectTreeModel::buildVirtualDocumentProps() {
     auto docProps =
-        std::make_unique<ObjectTreeItem>(VirtualNodeType::DocumentProps, QObject::tr("Document"), _rootItem.get());
+        std::make_unique<ObjectTreeItem>(VirtualNodeType::Document, QObject::tr("Document"), _rootItem.get());
     auto docPropsPtr = docProps.get();
     _rootItem->addChild(std::move(docProps));
 
@@ -732,6 +765,8 @@ void ObjectTreeModel::buildVirtualDocumentProps() {
 
     auto styles = std::make_unique<ObjectTreeItem>(VirtualNodeType::Styles, QObject::tr("Styles"), docPropsPtr);
     docPropsPtr->addChild(std::move(styles));
+
+    updateSymbolsNode(false);
 
     auto about = std::make_unique<ObjectTreeItem>(VirtualNodeType::About, QObject::tr("About"), docPropsPtr);
     docPropsPtr->addChild(std::move(about));
@@ -1321,7 +1356,7 @@ void ObjectTreeModel::itemExpanded(const QModelIndex& index) {
     if (!item) return;
 
     if (item->isVirtual()) {
-        if (item->virtualType() == VirtualNodeType::DocumentProps) {
+        if (item->virtualType() == VirtualNodeType::Document) {
             _documentExpanded = true;
         } else if (item->virtualType() == VirtualNodeType::Pages) {
             _pagesExpanded = true;
@@ -1368,7 +1403,7 @@ void ObjectTreeModel::itemCollapsed(const QModelIndex& index) {
     if (!item) return;
 
     if (item->isVirtual()) {
-        if (item->virtualType() == VirtualNodeType::DocumentProps) {
+        if (item->virtualType() == VirtualNodeType::Document) {
             _documentExpanded = false;
         } else if (item->virtualType() == VirtualNodeType::Pages) {
             _pagesExpanded = false;
@@ -1397,7 +1432,7 @@ void ObjectTreeModel::restoreExpandedRecursive(QTreeView* view, ObjectTreeItem* 
 
         if (child->isVirtual()) {
             const bool expandVirtual =
-                (child->virtualType() == VirtualNodeType::DocumentProps && _documentExpanded) ||
+                (child->virtualType() == VirtualNodeType::Document && _documentExpanded) ||
                 (child->virtualType() == VirtualNodeType::Pages && (_pagesExpanded || !_filterText.isEmpty()));
             if (expandVirtual) {
                 view->expand(index);

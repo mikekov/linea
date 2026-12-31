@@ -49,8 +49,8 @@ void SatelliteArrayParam::start_listening() {
                     item->connectRelease(sigc::hide(sigc::mem_fun(*this, &SatelliteArrayParam::updatesignal))));
                 linked_connections.emplace_back(
                     item->connectModified(sigc::mem_fun(*this, &SatelliteArrayParam::linked_modified)));
-                linked_connections.emplace_back(item->connectTransformed(
-                    sigc::hide(sigc::hide(sigc::mem_fun(*this, &SatelliteArrayParam::updatesignal)))));
+                linked_connections.emplace_back(item->connectTransformed(sigc::hide(
+                    sigc::hide(sigc::hide(sigc::mem_fun(*this, &SatelliteArrayParam::updatesignal))))));
                 linked_connections.emplace_back(ref->changedSignal().connect(
                     sigc::hide(sigc::hide(sigc::mem_fun(*this, &SatelliteArrayParam::updatesignal)))));
             }

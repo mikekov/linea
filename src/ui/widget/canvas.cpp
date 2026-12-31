@@ -21,17 +21,22 @@
 #ifdef _WIN32
 #undef DOUBLE_CLICK
 #endif
+#include <QDragEnterEvent>
+#include <QDragMoveEvent>
+#include <QDropEvent>
 #include <QElapsedTimer>
 #include <QGuiApplication>
 #include <QInputMethod>
 #include <QInputMethodEvent>
 #include <QKeyEvent>
 #include <QMetaObject>
+#include <QMimeData>
 #include <QMouseEvent>
 #include <QOpenGLContext>
 #include <QRect>
 #include <QTabletEvent>
 #include <QTimer>
+#include <QUrl>
 #include <QWheelEvent>
 
 #include "qt/qt-event-converter.h"
@@ -56,7 +61,9 @@
 #include "helper/geom.h"
 #include "canvas/framecheck.h"  // For frame profiling
 #include "canvas/updaters.h"    // Update strategies
+#include "ui/drag-and-drop.h"
 #include "ui/tools/tool-base.h" // Default cursor
+#include "util/document-symbols.h"
 #define framecheck_whole_function(D) \
     auto framecheckobj = D->prefs.debug_framecheck ? FrameCheck::Event(__func__) : FrameCheck::Event();
 
@@ -413,6 +420,7 @@ Canvas::Canvas()
     setMouseTracking(true); // make mouse move fire even without button pressed
     setTabletTracking(true);
     setFocusPolicy(Qt::StrongFocus);
+    setAcceptDrops(true); // canvas is the only valid drop target for symbols/files
     // disable IM, or else OS will keep on hiding mouse cursor when some keys are pressed
     setAttribute(Qt::WA_InputMethodEnabled, false); // disable input method (IM) events by default
     // Note: do NOT set WA_AcceptTouchEvents — it suppresses QNativeGestureEvent
@@ -1262,6 +1270,56 @@ void Canvas::keyReleaseEvent(QKeyEvent* event) {
     if (!d->process_event(*canvasEvent)) {
         // Event not handled, pass to parent
         parent_type::keyReleaseEvent(event);
+    }
+}
+
+void Canvas::dragEnterEvent(QDragEnterEvent* event) {
+    if (event->mimeData()->hasUrls() || event->mimeData()->hasFormat("application/x-inkscape-symbol")) {
+        event->acceptProposedAction();
+    } else {
+        event->ignore();
+    }
+}
+
+void Canvas::dragMoveEvent(QDragMoveEvent* event) {
+    if (event->mimeData()->hasUrls() || event->mimeData()->hasFormat("application/x-inkscape-symbol")) {
+        event->acceptProposedAction();
+    } else {
+        event->ignore();
+    }
+}
+
+void Canvas::dropEvent(QDropEvent* event) {
+    const auto mime = event->mimeData();
+    const auto is_symbol = mime->hasFormat("application/x-inkscape-symbol");
+    if (!_desktop || (!mime->hasUrls() && !is_symbol)) {
+        event->ignore();
+        return;
+    }
+
+    const Geom::Point canvas_pos(event->position().x(), event->position().y());
+    const auto world_pos = canvas_to_world(canvas_pos);
+    const Geom::Point dt_pos = _desktop->w2d(world_pos);
+
+    if (is_symbol) {
+        if (Linea::UI::insert_symbol_drop(_desktop, mime, dt_pos)) {
+            event->acceptProposedAction();
+        } else {
+            event->ignore();
+        }
+        return;
+    }
+
+    std::vector<std::string> paths;
+    for (const auto& url : mime->urls()) {
+        if (url.isLocalFile()) {
+            paths.push_back(url.toLocalFile().toStdString());
+        }
+    }
+    if (!paths.empty() && ink_drop_files(_desktop, paths, dt_pos)) {
+        event->acceptProposedAction();
+    } else {
+        event->ignore();
     }
 }
 

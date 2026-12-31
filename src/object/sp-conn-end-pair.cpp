@@ -99,7 +99,8 @@ void SPConnEndPair::setAttr(const SPAttr key, const gchar* const value) {
                     _connRef = new Avoid::ConnRef(router);
                     _connRef->setRoutingType(new_conn_type == SP_CONNECTOR_POLYLINE ? Avoid::ConnType_PolyLine
                                                                                     : Avoid::ConnType_Orthogonal);
-                    _transformed_connection = _path->connectTransformed(sigc::ptr_fun(&avoid_conn_transformed));
+                    _transformed_connection =
+                        _path->connectTransformed(sigc::hide(sigc::ptr_fun(&avoid_conn_transformed)));
                 } else if (new_conn_type != _connType) {
                     _connType = new_conn_type;
                     _connRef->setRoutingType(new_conn_type == SP_CONNECTOR_POLYLINE ? Avoid::ConnType_PolyLine

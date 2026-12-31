@@ -13,7 +13,7 @@
 #include <functional>
 #include <memory>
 #include <vector>
-#include <2geom/point.h>
+#include "util/document-symbols.h"
 
 class SPDocument;
 class SPSymbol;
@@ -27,15 +27,6 @@ class Point;
 }
 
 namespace Linea::UI {
-
-struct SymbolData {
-    QString id;
-    QString title;
-    QString uniqueKey;
-    Geom::Point dimensions;
-    SPDocument* document = nullptr;
-    SPSymbol* object = nullptr;
-};
 
 /**
  * Virtual symbol gallery. The widget is source-agnostic: callers provide
@@ -52,7 +43,12 @@ public:
     void setSymbols(std::vector<SymbolData> symbols);
     void appendSymbols(std::vector<SymbolData> symbols);
     void setCollectionNames(const QStringList& names);
+    void setCollectionVisible(bool visible);
     void setCollectionChanged(std::function<void(int)> callback);
+    void setSymbolsEditable(bool editable);
+    void setRenameRequested(std::function<void(const SymbolData&, const QString&)> callback);
+    void setDeleteVisible(bool visible);
+    void setDeleteRequested(std::function<void(const SymbolData&)> callback);
 
 Q_SIGNALS:
     void symbolActivated();
@@ -63,6 +59,9 @@ private:
     std::function<void(std::vector<SymbolData>)> _setSymbols;
     std::function<void(int)> _collectionChanged;
     std::function<void(std::vector<SymbolData>)> _appendSymbols;
+    std::function<void(bool)> _setEditable;
+    std::function<void(const SymbolData&, const QString&)> _renameRequested;
+    std::function<void(const SymbolData&)> _deleteRequested;
 };
 
 } // namespace Linea::UI

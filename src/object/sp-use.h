@@ -71,6 +71,7 @@ public:
 
     SPItem* unlink();
     SPItem* get_original() const;
+    SPItem* get_original(bool at_chain_end) const;
     Geom::Affine get_parent_transform() const;
     Geom::Affine get_root_transform() const;
     bool has_xy_offset() const;
@@ -83,7 +84,7 @@ public:
 
 private:
     void href_changed();
-    void move_compensate(const Geom::Affine* mp);
+    void move_compensate(const Geom::Affine* mp, SPItem* original, int mode);
     void delete_self();
 };
 

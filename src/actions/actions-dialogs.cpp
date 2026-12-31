@@ -4,7 +4,8 @@
  *
  * Copyright (C) 2020 Tavmjong Bah
  *
- * The contents of this file may be used under the GNU General Public License Version 2 or later.
+ * The contents of this file may be used under the GNU General Public License Version 2 or
+ * later.
  *
  */
 
@@ -49,8 +50,10 @@ void open_filter_editor(LineaWindow* win, SPFilter* filter) {
                          editor->setDesktop(win->get_desktop());
                          return editor;
                      },
-                 .setDesktop = [](QWidget* widget,
-                                  SPDesktop* dt) { static_cast<Linea::UI::FilterEditor*>(widget)->setDesktop(dt); },
+                 .setDesktop =
+                     [](QWidget* widget, SPDesktop* dt) {
+                         static_cast<Linea::UI::FilterEditor*>(widget)->setDesktop(dt);
+                     },
              });
     if (dialog) {
         if (auto editor = dialog->findChild<Linea::UI::FilterEditor*>()) {
@@ -71,7 +74,8 @@ void select_virtual_node(Linea::UI::SPDesktopWidget* widget, Linea::UI::VirtualN
     widget->selectVirtualNode(type);
 }
 
-[[maybe_unused]] void select_virtual_node(SPDesktop* desktop, Linea::UI::VirtualNodeType type) {
+[[maybe_unused]] void
+select_virtual_node(SPDesktop* desktop, Linea::UI::VirtualNodeType type) {
     select_virtual_node(desktop ? desktop->getDesktopWidget() : nullptr, type);
 }
 
@@ -80,7 +84,7 @@ void select_virtual_node(LineaWindow* win, Linea::UI::VirtualNodeType type) {
 }
 
 void open_document_properties(LineaWindow* win) {
-    select_virtual_node(win, Linea::UI::VirtualNodeType::DocumentProps);
+    select_virtual_node(win, Linea::UI::VirtualNodeType::Document);
 }
 
 void open_display_properties(LineaWindow* win) {
@@ -108,6 +112,8 @@ void open_guides(LineaWindow* win) {
 }
 
 void open_filter_gallery(LineaWindow* win) {
+    if (!win) return;
+
     Linea::UI::openSharedDialog(
         win,
         {
@@ -119,11 +125,14 @@ void open_filter_gallery(LineaWindow* win) {
                     auto gallery = new Linea::UI::FilterGallery(parent);
                     auto apply = [window = QPointer<LineaWindow>(win)](const QString& id) {
                         if (window && window->get_desktop()) {
-                            Linea::apply_filter_effect_to_selection(window->get_desktop(), id.toUtf8().constData());
+                            Linea::apply_filter_effect_to_selection(
+                                window->get_desktop(), id.toUtf8().constData());
                         }
                     };
-                    QObject::connect(gallery, &Linea::UI::FilterGallery::itemActivated, gallery, apply);
-                    QObject::connect(gallery, &Linea::UI::FilterGallery::actionRequested, gallery, apply);
+                    QObject::connect(
+                        gallery, &Linea::UI::FilterGallery::itemActivated, gallery, apply);
+                    QObject::connect(
+                        gallery, &Linea::UI::FilterGallery::actionRequested, gallery, apply);
                     return gallery;
                 },
         });
@@ -134,6 +143,8 @@ void open_filter_editor_ex(LineaWindow* win) {
 }
 
 void open_symbols(LineaWindow* win) {
+    if (!win) return;
+
     Linea::UI::openSharedDialog(
         win, {
                  .prefsPath = "/dialogs/symbols",
@@ -155,6 +166,7 @@ static QPointer<Linea::UI::ScriptingDialog> scripting_dialog;
 
 void open_scripting(LineaWindow* win) {
     if (!win) return;
+
     if (scripting_dialog) {
         scripting_dialog->show();
         scripting_dialog->raise();
@@ -169,6 +181,8 @@ void open_scripting(LineaWindow* win) {
 }
 
 void open_extension_gallery(LineaWindow* win) {
+    if (!win) return;
+
     Linea::UI::openSharedDialog(
         win,
         {
@@ -181,11 +195,15 @@ void open_extension_gallery(LineaWindow* win) {
                     auto gallery = new Linea::UI::ExtensionGallery(parent);
                     auto apply = [window = QPointer<LineaWindow>(win)](const QString& id) {
                         if (window && window->get_desktop()) {
-                            Linea::apply_filter_effect_to_selection(window->get_desktop(), id.toUtf8().constData());
+                            Linea::apply_filter_effect_to_selection(
+                                window->get_desktop(), id.toUtf8().constData());
                         }
                     };
-                    QObject::connect(gallery, &Linea::UI::ExtensionGallery::itemActivated, gallery, apply);
-                    QObject::connect(gallery, &Linea::UI::ExtensionGallery::actionRequested, gallery, apply);
+                    QObject::connect(
+                        gallery, &Linea::UI::ExtensionGallery::itemActivated, gallery, apply);
+                    QObject::connect(
+                        gallery, &Linea::UI::ExtensionGallery::actionRequested, gallery,
+                        apply);
                     return gallery;
                 },
         });
