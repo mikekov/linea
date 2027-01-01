@@ -221,14 +221,16 @@ static const char preferences_skeleton[] =
              spacing_x="1.0"
              spacing_y="1.0"
              empspacing="5"
-             dotted="0"/>
+             dotted="0"
+             behinddrawing="0"/>
       <group id="axonom"
              origin_x="0.0"
              origin_y="0.0"
              spacing_y="1.0"
              angle_x="30.0"
              angle_z="30.0"
-             empspacing="5"/>
+             empspacing="5"
+             behinddrawing="0"/>
       <group id="modular"
              origin_x="0.0"
              origin_y="0.0"
@@ -238,7 +240,7 @@ static const char preferences_skeleton[] =
              gapy="10"
              marginx="0"
              marginy="0"
-             />
+             behinddrawing="0"/>
     </group>
     <group
        id="font"

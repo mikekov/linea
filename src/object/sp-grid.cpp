@@ -478,7 +478,7 @@ void SPGrid::setPrefValues() {
     setMinorColor(prefs->getColor(prefix + "/color", /*modular ? "#0047cb26" :*/ GRID_DEFAULT_MINOR_COLOR.toString()));
     setMajorLineInterval(prefs->getInt(prefix + "/empspacing", _grid_type == GridType::PERSPECTIVE ? 5 : 0));
 
-    setBehindDrawing(prefs->getBool(prefix + "/behinddrawing", _grid_type != GridType::PERSPECTIVE));
+    setBehindDrawing(prefs->getBool(prefix + "/behinddrawing", false));
 
     // these prefs are bound specifically to one type of grid
     if (_grid_type == GridType::AXONOMETRIC) {
