@@ -111,6 +111,10 @@ void open_guides(LineaWindow* win) {
     select_virtual_node(win, Linea::UI::VirtualNodeType::Guides);
 }
 
+void open_symbols(LineaWindow* win) {
+    select_virtual_node(win, Linea::UI::VirtualNodeType::Symbols);
+}
+
 void open_filter_gallery(LineaWindow* win) {
     if (!win) return;
 
@@ -142,7 +146,7 @@ void open_filter_editor_ex(LineaWindow* win) {
     open_filter_editor(win, nullptr);
 }
 
-void open_symbols(LineaWindow* win) {
+void open_symbols_dialog(LineaWindow* win) {
     if (!win) return;
 
     Linea::UI::openSharedDialog(
@@ -307,12 +311,15 @@ static auto dialog_entries = std::to_array<ActionSpec<LineaWindow*>>({
     {"open-guides", N_("Open Guides"), SECTION,
      N_("Manage the document's guides"), "guides", open_guides,
      nullptr, nullptr, has_document},
+    {"open-symbols", N_("Open Symbols"), SECTION,
+     N_("Manage the document's symbols"), "symbols", open_symbols,
+     nullptr, nullptr, has_document},
     {"dialog-open-filter-gallery", N_("Open Filter Gallery"), SECTION,
      N_("Show and apply available filters"), "color-filters", open_filter_gallery},
     {"dialog-open-filter-editor", N_("Open Filter Editor"), SECTION,
      N_("Manage, edit, and apply SVG filters"), "dialog-filters", open_filter_editor_ex},
-    {"dialog-open-symbols", N_("Open Symbols"), SECTION,
-     N_("Select symbol from a symbols palette"), "symbols", open_symbols},
+    {"dialog-open-symbols", N_("Open Stock Symbols"), SECTION,
+     N_("Select symbol from a symbols palette"), "symbols", open_symbols_dialog},
     {"dialog-open-extension-gallery", N_("Open Extension Gallery"), SECTION,
      N_("Show and run available extensions"), "dialog-extensions", open_extension_gallery},
     {"dialog-open-scripting", N_("Open Script Editor"), SECTION,

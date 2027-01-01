@@ -215,6 +215,7 @@ This file is the default keymap for LineaDraw. User customizations are stored se
   <bind action="open-document-about"           keys="" />
   <bind action="open-pages"                    keys="Cmd+Alt+P" />
   <bind action="open-styles"                   keys="Cmd+Alt+S" />
+  <bind action="open-symbols"                  keys="" />
   <bind action="open-grids"                    keys="Cmd+Alt+G" />
   <bind action="open-guides"                   keys="" />
 </keys>

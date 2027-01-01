@@ -152,6 +152,7 @@ void createMainMenu(QMenuBar* bar) {
             {"open-display-properties"},
             {"open-pages"},
             {"open-styles"},
+            {"open-symbols"},
             {"open-document-about"},
             {"open-grids"},
             {"open-guides"},
